@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9edff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0921" media="(prefers-color-scheme: dark)">
 <title>Ball Duel</title>
 <style>
 :root{--bg:#fff1cf;--dot:#f1d68a;--panel:#fffdf6;--ink:#1d1445;--edge:#1d1445;--mute:#5a5185;--line:#dcc99a;--a:#2563eb;--b:#e11d48;--pop:#ffd028;--onpop:#1d1445;--focus:#2563eb;--disp:"Arial Black","Avenir Next Heavy","Impact",system-ui,sans-serif;--arena:#f7f9fc;--grid:#e1e8f2;
@@ -410,6 +412,117 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
 #menu .mbtn:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 10px 0 var(--edge)}
 #menu .mbtn:active{transform:translateY(6px);box-shadow:0 1px 0 var(--edge)}
 }
+/* ===== V2 SKIN: blue corner vs red corner ===== */
+:root{--bg:#e9edff;--panel:#fff;--ink:#17104a;--edge:#17104a;--mute:#56507f;--line:#c6cdef;--a:#2f6bff;--b:#e92a4a;--pop:#ffd23f;--onpop:#17104a;--ca:#2f6bff;--cb:#ff3d5a;--arena:#f4f7ff;--focus:#2f6bff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0921;--panel:#1a1448;--ink:#f4f1ff;--edge:#5646c9;--mute:#b4abe8;--line:#3a2f8f;--a:#6aa0ff;--b:#ff6b81;--focus:#ffd23f;--arena:#121a2f}}
+:root[data-theme="dark"]{--bg:#0b0921;--panel:#1a1448;--ink:#f4f1ff;--edge:#5646c9;--mute:#b4abe8;--line:#3a2f8f;--a:#6aa0ff;--b:#ff6b81;--focus:#ffd23f;--arena:#121a2f}
+body{background-color:var(--bg);background-image:radial-gradient(70vmax 70vmax at -10% -10%,color-mix(in srgb,var(--ca) 22%,transparent),transparent 62%),radial-gradient(70vmax 70vmax at 110% 110%,color-mix(in srgb,var(--cb) 20%,transparent),transparent 62%);background-size:auto;background-attachment:fixed}
+main{padding-bottom:48px}
+.opt input,.opt select,.rtools select,.rtools input[type=search],#tTitle{font-size:16px}
+/* sub-screen header: back button and title share one line at every width */
+#pick>.row:first-of-type,#adv>.row:first-of-type,#hof>.row:first-of-type,#tour>.row:first-of-type{display:inline-block;margin:0 14px 6px 0;vertical-align:middle}
+#pick>h1,#adv>h1,#hof>h1,#tour>h1{display:inline-block;margin:0 0 6px!important;vertical-align:middle;font-size:clamp(1.3rem,4.4vw,1.9rem)}
+#pick>.row:first-of-type .btn,#adv>.row:first-of-type .btn,#hof>.row:first-of-type .btn,#tour>.row:first-of-type .btn{min-height:42px;padding:6px 14px}
+#pick>.sub,#adv>.sub,#hof>.sub,#tour .sub{display:block;max-width:60ch}
+/* ---- home hero: two corners meet ---- */
+main:has(#menu:not([hidden])) .logo{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;gap:0;min-height:clamp(190px,26vw,260px);margin:4px 0 26px;padding:22px 14px 56px;border:4px solid var(--edge);border-radius:30px;box-shadow:0 8px 0 var(--edge);overflow:hidden;background:linear-gradient(106deg,var(--ca) 0 49.4%,var(--pop) 49.4% 50.6%,var(--cb) 50.6%)}
+main:has(#menu:not([hidden])) .logo::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(106deg,rgba(255,255,255,.1) 0 14px,transparent 14px 30px)}
+main:has(#menu:not([hidden])) .logo .lb{display:block;width:clamp(58px,12vw,118px);height:clamp(58px,12vw,118px);border-width:5px;box-shadow:0 6px 0 var(--edge)}
+main:has(#menu:not([hidden])) .logo .lba{justify-self:start;margin-left:2%}
+main:has(#menu:not([hidden])) .logo .lbb{justify-self:end;margin-right:2%}
+main:has(#menu:not([hidden])) .logo .lt{grid-column:2;grid-row:1;font-size:clamp(2.5rem,8.4vw,5.6rem);flex-direction:column;gap:0;line-height:.88;text-align:center;-webkit-text-stroke:3px var(--edge);text-shadow:0 6px 0 var(--edge);transform:rotate(-3deg)}
+main:has(#menu:not([hidden])) .logo .lt b:first-child,main:has(#menu:not([hidden])) .logo .lt b:last-child{color:#fff}
+main:has(#menu:not([hidden])) .logo::after{content:"Pick two. Watch them fight.";position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;font-family:var(--disp);font-size:.85rem;letter-spacing:.02em;text-transform:none;background:var(--edge);color:var(--pop);padding:6px 16px;border-radius:999px}
+@media (min-width:700px){main:has(#menu:not([hidden])) .logo .lt{flex-direction:row;gap:.26em;line-height:1}}
+main:not(:has(#menu:not([hidden]))) .logo{display:none}
+/* ---- home tiles ---- */
+#menu .mbtn::after{display:none}
+#menu .mbtn{border-radius:24px}
+#menu .mbtn span{max-width:38ch}
+/* ---- pick screen ---- */
+.pk{display:flex;flex-direction:column}
+.pkL,.pkR{display:contents}
+.pkR .slots{order:1}.pkR>.row:first-of-type{order:2;margin-top:0!important;margin-bottom:10px!important}
+.pkL .rtools{order:3}.pkR .detail{order:4}.pkL #roster{order:5}.pkR>.row:not(:first-of-type){order:6}.pkR .actbar{order:7}
+@media (max-width:999px){
+ .slots:not(.many){position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0 6px;margin:0 0 4px}
+ .actbar{position:sticky;bottom:0;z-index:5;margin:12px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:3px solid var(--edge);max-width:none}
+ .actbar .btn{flex:1;min-height:50px}.actbar .primary{flex:1.6}
+}
+@media (min-width:1000px){
+ main:has(#pick:not([hidden])),main:has(#tour:not([hidden])){max-width:1240px}
+ #pick:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) 380px;column-gap:28px;align-items:start}
+ .pk{display:contents}
+ #pick>.row:first-of-type{grid-column:1;grid-row:1;margin-right:0}
+ #pick>h1{grid-column:2;grid-row:1;align-self:center}
+ #pick>.sub{grid-column:1/3;grid-row:2}
+ .pkL{display:block;grid-column:1/3;grid-row:3}
+ .pkR{grid-column:3;grid-row:1/5;display:flex;flex-direction:column;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;padding:16px;background:var(--panel);border:4px solid var(--edge);border-radius:26px;box-shadow:0 8px 0 var(--edge)}
+ .pkR>*{order:0!important}
+ .pkR .slots{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:10px}
+ .pkR .slots .vs{align-self:center;font-size:.95rem;line-height:1}
+ .pkR .slots.many{display:grid;grid-template-columns:1fr 1fr}
+ .pkR .detail{position:static;box-shadow:none;border-width:3px;margin-bottom:14px;border-radius:16px;background:var(--bg)}
+ .pkR>.row:not(:first-of-type){margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+ .pkR>.row:not(:first-of-type) .opt:nth-child(2),.pkR>.row:not(:first-of-type) .opt:nth-child(3){grid-column:1/-1}
+ .pkR .opt{font-size:.92rem}
+ .pkR .opt{flex-basis:auto!important}
+ .pkR .dstats{grid-template-columns:1fr!important}
+ .pkR .actbar{position:sticky;bottom:-16px;z-index:2;margin:10px -16px -16px;padding:12px 16px 16px;border:0;border-top:3px solid var(--edge);background:var(--panel);max-width:none;border-radius:0 0 22px 22px}
+ .pkR .actbar .primary{flex:2}
+ .pkL .rtools{position:sticky;top:0;z-index:3;padding:8px 0;margin-top:-8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px)}
+ #roster{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important}
+}
+@media (max-width:359px){#roster,.advroster{grid-template-columns:repeat(3,1fr)!important}}
+/* ---- fight screen ---- */
+.fgrid{display:flex;flex-direction:column;width:100%}
+.fside{display:contents}
+#tRec{order:0}#cond{order:1}#hud{order:2}.fmain{order:3}#stats{order:4}#sd{order:5}#res{order:6}#fight .row{order:7}
+.cvw{max-width:none}
+#cv{width:100%;max-width:none!important}
+@media (max-width:699px){
+ .fgrid{min-height:calc(100dvh - 28px)}
+ #fight .row{margin-top:auto!important;position:sticky;bottom:0;z-index:5;margin:10px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:3px solid var(--edge);max-width:none}
+ #fight .row .btn{flex:1;min-height:50px}
+ .hud{gap:12px;margin-bottom:8px}
+ #cv{border-width:3px;border-radius:16px;box-shadow:0 5px 0 var(--edge);margin-bottom:8px}
+}
+@media (min-width:700px) and (max-width:999px){.fgrid{max-width:680px;margin:0 auto}#hud,#stats,#sd,#res,#fight .row{max-width:none;margin-left:0;margin-right:0}#fight .row .btn{flex:1}}
+@media (min-width:1000px){
+ main:has(#fight:not([hidden])){max-width:1240px}
+ .fgrid{display:grid;grid-template-columns:minmax(0,700px) minmax(300px,1fr);gap:32px;align-items:start}
+ .fmain{order:0}
+ .fside{display:flex;flex-direction:column;gap:14px;position:sticky;top:14px}
+ .fside>*{order:0!important;max-width:none!important;margin:0!important}
+ .fside>[hidden]{display:none!important}
+ .hud:not(.many){flex-direction:column;gap:12px}
+ .hud:not(.many)>.hp{padding:12px 16px 14px;background:var(--panel);border:3px solid var(--edge);border-left-width:10px;border-radius:16px;box-shadow:0 4px 0 var(--edge)}
+ .hud:not(.many)>.hp:first-child{border-left-color:var(--a)}
+ .hud:not(.many)>.hp:not(:first-child){border-left-color:var(--b)}
+ .hud:not(.many)>.hp>div:first-child{font-size:1.05rem}
+ .hud:not(.many) #tScore{align-self:center}
+ .fside .stats{margin-top:0}
+ .fside .row{gap:12px}
+ .fside .row .btn{flex:1}
+ #cv{border-radius:24px;box-shadow:0 10px 0 var(--edge)}
+}
+/* ---- small polish ---- */
+main #slots .slot.on b,main #slots .slot.on small{color:var(--onpop)!important}
+.opt input{flex:none}
+.rules h3,#tRec,.rnd h3{text-transform:none;letter-spacing:0}
+.rules h3{font-size:.95rem}
+.tpick{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.card{border-radius:12px}
+.slot{border-radius:18px}
+.tag{border-radius:8px}
+.chip{border-radius:999px}
+#res{border-radius:20px}
+@media (prefers-reduced-motion:no-preference){
+ main:has(#menu:not([hidden])) .logo .lba{animation:lbA2 2.4s ease-in-out infinite}
+ main:has(#menu:not([hidden])) .logo .lbb{animation:lbB2 2.4s ease-in-out infinite}
+ @keyframes lbA2{0%,100%{transform:translateX(0) rotate(0)}45%,55%{transform:translateX(min(9vw,70px)) rotate(40deg)}}
+ @keyframes lbB2{0%,100%{transform:translateX(0) rotate(0)}45%,55%{transform:translateX(max(-9vw,-70px)) rotate(-40deg)}}
+}
 </style>
 </head>
 <body>
@@ -435,11 +548,15 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
   <div class="row" style="margin-top:0"><button class="btn" id="pickBack">← Menu</button></div>
   <h1 style="margin-top:12px">Fight</h1>
   <p class="sub">Pick your fighters and let the physics decide. No controls once the fight starts.</p>
+<div class="pk">
+<div class="pkL">
+  <div class="rtools"><input type="search" id="rq" placeholder="Search fighters" aria-label="Search fighters" autocomplete="off"><div class="chips" id="rchips"></div><select id="rsort" aria-label="Sort fighters"><option value="default">Default order</option><option value="az">A to Z</option><option value="dmg">Offense</option><option value="def">Defense</option><option value="spd">Speed</option><option value="con">Consistency</option></select></div>
+  <div class="grid" id="roster"></div>
+</div>
+<aside class="pkR">
   <div class="slots" id="slots"></div>
   <div class="row" style="margin-top:0;margin-bottom:12px"><button class="btn" id="addF">+ Add fighter</button><label class="opt" style="flex-basis:auto"><input type="checkbox" id="teamOn"> Team mode</label><label class="opt" style="flex-basis:auto" id="udLbl" hidden><input type="checkbox" id="udOn"> Underdog boost</label><span class="tcount" id="pickMsg"></span></div>
-  <div class="rtools"><input type="search" id="rq" placeholder="Search fighters" aria-label="Search fighters" autocomplete="off"><div class="chips" id="rchips"></div><select id="rsort" aria-label="Sort fighters"><option value="default">Default order</option><option value="az">A to Z</option><option value="dmg">Offense</option><option value="def">Defense</option><option value="spd">Speed</option><option value="con">Consistency</option></select></div>
   <div class="detail" id="detail"></div>
-  <div class="grid" id="roster"></div>
   <div class="row">
     <label class="opt"><input type="checkbox" id="sdOn" checked> Sudden death after 40 seconds</label>
     <label class="opt">Arena <select id="arenaSel"><option value="random">Random</option><option value="classic">Classic</option><option value="dojo">Dojo</option><option value="space">Space</option><option value="volcano">Volcano</option><option value="ice">Ice cave</option><option value="neon">Neon grid</option><option value="meadow">Meadow</option><option value="golden">Golden arena</option></select></label>
@@ -448,13 +565,19 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
     <label class="opt"><input type="checkbox" id="musOn" checked> Music</label>
   </div>
   <div class="actbar"><button class="btn" id="rand">Random pair</button><button class="btn primary" id="go">Fight</button></div>
+</aside>
+</div>
 </section>
 
 <section id="fight" hidden>
+<div class="fgrid">
+<div class="fmain">
+  <div class="cvw"><canvas id="cv"></canvas><button class="btn" id="spd" type="button" aria-label="Playback speed">▶ 1×</button></div>
+</div>
+<div class="fside">
   <div id="tRec" hidden></div>
   <div id="cond" hidden></div>
   <div class="hud" id="hud"></div>
-  <div class="cvw"><canvas id="cv"></canvas><button class="btn" id="spd" type="button" aria-label="Playback speed">▶ 1×</button></div>
   <div class="stats" id="stats"></div>
   <div id="sd"></div>
   <div class="row">
@@ -462,6 +585,8 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
     <button class="btn" id="back">Change fighters</button>
   </div>
   <div id="res" hidden></div>
+</div>
+</div>
 </section>
 
 <section id="hof" hidden>
