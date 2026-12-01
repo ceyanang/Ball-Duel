@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  headless:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Opponent perk sanity (expect nbad 0)
+        run: |
+          out=$(node tests/compat2.js | tail -1); echo "$out"
+          echo "$out" | grep -q '"nbad":0'
+      - name: Crash test (expect errs 0)
+        run: |
+          out=$(node tests/allperk.js | tail -1); echo "$out"
+          echo "$out" | grep -q '"errs":0'
+      - name: Relic rules (expect failures 0)
+        run: |
+          out=$(node tests/relic_unit.js); echo "$out"
+          echo "$out" | grep -q '^failures 0$'

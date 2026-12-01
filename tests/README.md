@@ -1,0 +1,56 @@
+# Ball Duel tests
+
+Headless tests that run the game's real `step()` and `draw()` code under Node. Nothing needs installing (Node only); `shots.js` and `flow.js` also need Playwright + Chromium.
+
+`harness.js` loads the script out of `../index.html` (override with `BD_HTML=/path/to/file.html`), stubs the DOM, seeds `Math.random`, and is required by every other test.
+
+## Always after a change
+```
+node tests/compat2.js | tail -1   # opponent perk sanity, expect "nbad":0
+node tests/allperk.js | tail -1   # crash test with draw(), expect "errs":0
+node tests/blue_count.js          # build-defining epics with fewer than 2 supporting rares (see note below)
+```
+Then a win-rate sim for any number change, and report the win rate (target 70-78% for a balanced epic build):
+```
+BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
+```
+
+## Scripts
+| Script | What it does |
+|---|---|
+| `compat2.js` | Opponents never get two core epics; gated perks only appear with their core. |
+| `allperk.js` | 25 Adventure fights with perks, calling `step` and `draw`. |
+| `blue_count.js` | Design check: each core epic needs at least 2 supporting rares. Akuma, World Warrior and wizard spells are exempt. |
+| `sword_test.js` | Adventure win-rate sim: `BALL=<ball> RUNS=<n> node sword_test.js adv <perk+perk> ...` (also `probe`, `base` modes). |
+| `regress.js` | Deterministic 1v1 regression run; diff the output before and after a change. |
+| `crash.js` | Draw-loop crash test for one ball and perk (edit ids inside). |
+| `roster.js` | Prints balls not yet in `ADROSTER`. |
+| `rival_test.js` | Rival Duel / Street Fighter route: `BALL=sf RUNS=12 node rival_test.js <perk+perk>`. |
+| `ak6.js` | Akuma and World Warrior vs an epic + 8 points build (`ONLY=`, `RUNS=`, `WINS=`). |
+| `tiertest.js` | Samples every opponent tier at every stage: `node tiertest.js <ball> <runs> <seed>`. |
+| `relic_unit.js` | Relic rules: break table, wear, drops, repair, sets, caches, scaling, save/load. Expect `failures 0`. |
+| `relic_crash.js` | Every relic on every Adventure ball plus every set, with `draw()`. Expect `errs 0` (about 6-9% unfinished is normal). Slow: runs more than 5 minutes. |
+| `runsim.js` | Full-run bot with a fixed relic loadout: `BALL=sword RUNS=60 RELICS=rrrr node runsim.js`. |
+| `campaign.js` | Multi-run campaign with the real relic economy: `CAMP=24 RUNS=10 node campaign.js` (`NOREL=1` for the baseline). |
+| `shots.js`, `flow.js` | Playwright screenshots and click-through of the relic screens (write to `/tmp`). |
+
+## Screenshot / draw check (Playwright)
+Use this pattern to look at an effect (it also catches draw-loop errors through `pageerror`):
+```js
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:900,height:1000},deviceScaleFactor:1.3})).newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
+await p.goto('file:///PATH/index.html');await p.waitForTimeout(400);
+await p.evaluate(()=>{pick=[ALL.find(r=>r.id==='wizard'),ALL.find(r=>r.id==='sword')];document.getElementById('fightBtn').click();});await p.waitForTimeout(300);await p.click('#go').catch(()=>{});
+await p.evaluate(()=>{const a=sim.F[0];Object.assign(a,{/* set perk state flags here */})});
+await p.waitForTimeout(1200);await p.screenshot({path:'shot.png',clip:{x:60,y:130,width:700,height:500}});
+console.log('errs',errs.join('|'));await b.close()})();
+```
+If `ALL` is not defined in `page.evaluate`, the game script threw while loading (usually an apostrophe inside a single-quoted string): check `pageerror`.
+
+## Notes
+- The design notes mention more scripts that were not in the project docs when this repo was created and are therefore missing here: `adv.js` (Adventure win-rate sim with `PGJ` knob overrides), `foes.js`, `relsim.js`, `pgdbg.js`, `pgstun.js`, `pgjest.js`, `pgprint.js`, `pgprint2.js`, `relics_icons.js`, `gallery.js`. If you have them, drop them in this folder. `sword_test.js adv` covers the main win-rate job in the meantime.
+- Patch style for editing the game: exact string replacement with a match-count assertion, for example
+  ```js
+  const once=(a,b)=>{const n=s.split(a).length-1;if(n!==1)throw new Error('match '+n+' for: '+a.slice(0,80));s=s.replace(a,()=>b)};
+  ```
+- `blue_count.js` currently flags a few epics with only 1 supporting rare (Warlock Fiend, Archfey and Old One, Delinquent Star Player, Photographer Autofocus, Street Fighter Temptation). The Temptation case is likely intended; the others were added after the rule was written, so check whether they need a second rare.
