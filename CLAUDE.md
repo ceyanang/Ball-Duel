@@ -24,4 +24,5 @@ Ball Duel is a single-file HTML canvas game (`index.html`) where weapon-balls fi
 - Do not install packages unless the owner says so. The game and tests need only Node (and Playwright + Chromium for screenshot checks).
 - GitHub Pages serves `index.html` from the repo root, so the game must stay a single self-contained file with no external requests.
 - The Hall of Fame "add season" feature uses the Claude artifact database (`window.claude.use('db')`). On GitHub Pages that API does not exist and the code returns early, so only the static `HOF` list shows there. Do not break that guard.
+- **Every change Claude makes must be pushed to `main`, which GitHub Pages serves.** After the tests pass, commit and push to `main` so the live game updates. Never leave finished work only on a side branch.
 - When the owner says "make a handoff", write a summary of the current state, in-flight work and open questions that a fresh chat can continue from (put it in `docs/HANDOFF.md`).
