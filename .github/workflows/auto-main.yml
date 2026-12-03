@@ -1,0 +1,33 @@
+# When a claude/* branch is pushed, run the headless tests and, if they pass,
+# fast-forward main so GitHub Pages serves the new index.html.
+name: Auto-merge claude branches to main
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: write
+concurrency:
+  group: auto-main
+  cancel-in-progress: false
+jobs:
+  ff-main:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: |
+          node tests/allperk.js | tail -1 | grep '"errs":0'
+          node tests/compat2.js | tail -1 | grep '"nbad":0'
+      - name: Fast-forward main
+        run: |
+          git fetch origin main
+          if git merge-base --is-ancestor origin/main HEAD; then
+            git push origin HEAD:main
+          else
+            echo "main has commits this branch lacks; not fast-forwarding" && exit 1
+          fi
