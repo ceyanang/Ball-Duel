@@ -1276,8 +1276,8 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
     kunoBlink(b);b.cv=1;return}
   if((a.d.fpl||a.skDk)&&a.pb>0){fx=(5+a.force/2)*(a.skDm||1);big=a.skDk?'#b36bff':'#ff2d3d'}
   if(a.d.cmb&&a.axN>0)big='#ff8a3d';
-  const ck=a.crit||a.pfin||a.icyD||a.ishat||a.adr||a.wb||a.sats||a.exe||a.bsk||a.dzK||a.ssr||a.bhs>0||a.jgldT>0?adK(a,b):1,base0=ck*(fx!==undefined?fx:a.dmg*(mu||1))*(a.d.rap&&a.lgs>0?5:1)*(a.udm||(a.o&&a.o.udm)||1)*(a.bspT>0?2:1)*(a.bk||1)*(a.busD||1)*wkM(a)*exM(a,b),full=(a.d.sfc&&a.axN>0?Math.max(a.dmgMax/2,base0+a.axN*(a.cmbK||1)):base0)*sd,sn=a.d.sam?(a.bus?1:Math.max(1,Math.round(full))):0,dmg=a.d.sam&&!a.bus?sd:full,dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy)||1,kb=160*a.kb;
-  let hd=(b.wlFearU>sim.t&&a.skFr?1+a.skFr:1)*(b.tk||1)*(b.vln>0?b.vlk:1)*(a.wlHexU>sim.t?1-WLP.hk-(a.wlHexX||0):1)*(b.wlWardU>sim.t?1-WLP.wardK:1)*(b.pgSpU>sim.t?1+(b.pgSpK||0):1)*(b.foc?adFoc(b):1)*(b.fk===1?1-(b.fkA||FKT.arm):1)*(b.dr?dmg*(1-b.dr):dmg);let arAbs=0;if(b.maB>0){arAbs=1;const ab=Math.min(b.maB,hd);b.maB-=ab;hd-=ab;b.maT=0;wzFx(b.x,b.y,'#9fd8ff',6);if(b.maB<=0)wizBreak(b,a)}b.hp-=hd;if(b.fk===1){spark(b.x,b.y,'#ffe98a',6);sfx('clank',.5)}b.fl=.12;a.cd=a.pf&&!(a.thP>0)?a.hcd*8:a.hcd;if(a.bus)busFill(a,3);if(a.d.dl)for(let i=0;i<3;i++)punchFx(b);
+  const ck=a.crit||a.pfin||a.icyD||a.ishat||a.adr||a.wb||a.sats||a.exe||a.bsk||a.opn||a.dzK||a.ssr||a.bhs>0||a.jgldT>0?adK(a,b):1,base0=ck*(fx!==undefined?fx:a.dmg*(mu||1))*(a.d.rap&&a.lgs>0?5:1)*(a.udm||(a.o&&a.o.udm)||1)*(a.bspT>0?2:1)*(a.bk||1)*(a.busD||1)*wkM(a)*exM(a,b),full=(a.d.sfc&&a.axN>0?Math.max(a.dmgMax/2,base0+a.axN*(a.cmbK||1)):base0)*sd,sn=a.d.sam?(a.bus?1:Math.max(1,Math.round(full))):0,dmg=a.d.sam&&!a.bus?sd:full,dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy)||1,kb=160*a.kb;
+  let hd=(b.wlFearU>sim.t&&a.skFr?1+a.skFr:1)*(b.tk||1)*(b.vln>0?b.vlk:1)*(a.wlHexU>sim.t?1-WLP.hk-(a.wlHexX||0):1)*(b.wlWardU>sim.t?1-WLP.wardK:1)*(b.pgSpU>sim.t?1+(b.pgSpK||0):1)*(b.foc?adFoc(b):1)*(b.fk===1?1-(b.fkA||FKT.arm):1)*(b.lst&&b.hp<b.max*.4?1-b.lst:1)*(b.dr?dmg*(1-b.dr):dmg);let arAbs=0;if(b.maB>0){arAbs=1;const ab=Math.min(b.maB,hd);b.maB-=ab;hd-=ab;b.maT=0;wzFx(b.x,b.y,'#9fd8ff',6);if(b.maB<=0)wizBreak(b,a)}b.hp-=hd;if(b.fk===1){spark(b.x,b.y,'#ffe98a',6);sfx('clank',.5)}b.fl=.12;a.cd=a.pf&&!(a.thP>0)?a.hcd*8:a.hcd;if(a.bus)busFill(a,3);if(a.d.dl)for(let i=0;i<3;i++)punchFx(b);
   if(a.d.sam)slashFx(b);
   for(let i=1;i<sn;i++)(a.sq=a.sq||[]).push({t:.1*i,b,d:sd});
   if(b.fk!==1){b.vx+=dx/m*kb;b.vy+=dy/m*kb}
@@ -1303,7 +1303,7 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
   if((a.d.cmb||a.d.sfc)&&a.axN>=2)comboPop(a,dmg);
 }
 // Adventure crits: a.crit is the chance, a.critM the multiplier
-function adK(a,b){return(a.crit?critK(a,b):1)*(a.adr&&a.hp<a.max*.4?1+a.adr:1)*(a.wb?1+(a.pinK||PINK)*a.wb:1)*(a.sats?1+(a.satK||SATK)*(1-Math.max(0,a.hp)/a.max):1)*(a.exe&&b.hp<b.max*.3?1+a.exe:1)*(a.bsk?1+Math.min(.6,a.bsk*(a.bskN||0)):1)*(a.dzK&&b.slwK===.5&&b.slw>0?1+a.dzK:1)*(a.ssr?adSS(a,b):1)*(a.icyD&&b.chl>0?1+a.icyD*b.chl:1)*(a.pfin?adFin(a,b):1)*(a.ishat&&b.frz>0?2:1)*(a.bhs>0?1.5:1)*(a.jgldT>0?2:1)}
+function adK(a,b){return(a.crit?critK(a,b):1)*(a.adr&&a.hp<a.max*.4?1+a.adr:1)*(a.wb?1+(a.pinK||PINK)*a.wb:1)*(a.sats?1+(a.satK||SATK)*(1-Math.max(0,a.hp)/a.max):1)*(a.exe&&b.hp<b.max*.3?1+a.exe:1)*(a.bsk?1+Math.min(.6,a.bsk*(a.bskN||0)):1)*(a.opn&&(a.opC=(a.opC||0)+1)<=a.opn?2:1)*(a.dzK&&b.slwK===.5&&b.slw>0?1+a.dzK:1)*(a.ssr?adSS(a,b):1)*(a.icyD&&b.chl>0?1+a.icyD*b.chl:1)*(a.pfin?adFin(a,b):1)*(a.ishat&&b.frz>0?2:1)*(a.bhs>0?1.5:1)*(a.jgldT>0?2:1)}
 function adSS(a,b){a.ssr=0;sfx('backstab');sim.T.push({x:b.x,y:b.y-b.r-30,v:'BACKSTAB!',l:.8,c:'#b98cff',oc:'#1a0d3a'});return a.ssK||2}
 function chlFx(f){const n=f.chl||0,t=(sim&&sim.t)||0;ctx.save();
   ctx.globalAlpha=.1+.07*n;ctx.fillStyle='#8fdcff';ctx.beginPath();ctx.arc(f.x,f.y,f.r+2,0,6.283);ctx.fill();
@@ -3910,6 +3910,9 @@ function adRelicStats(id,L0){
   if(p.exe)o.push(['🎯','Finisher','+'+Math.round(p.exe*100)+'% vs low HP']);
   if(p.adr)o.push(['😤','Low HP rage','+'+Math.round(p.adr*100)+'%']);
   if(p.bsk)o.push(['🔥','Bloodrush','+'+Math.round(p.bsk*100)+'% per hit']);
+  if(p.tk>1.001)o.push(['💔','Damage taken','+'+Math.round((p.tk-1)*100)+'%']);
+  if(p.opn)o.push(['💥','Opening salvo','first '+p.opn+' hits x2']);
+  if(p.lst)o.push(['🛟','Last stand','-'+Math.round(p.lst*100)+'% below 40% HP']);
   if(p.grow)o.push(['🌱','Grows per hit','+'+p.grow]);
   if(p.wind)o.push(['🪶','Revive','once at 35% HP']);
   if(R.frr)o.push(['🎲','Free rerolls',R.frr]);
@@ -4511,7 +4514,23 @@ const ADP=[
   {id:'odrive',r:'e',n:'Overdrive',t:'Spin and fire 15% faster and move 10% faster. Stacks.',a:p=>{p.spd*=1.15;p.mv*=1.1;p.od=(p.od||0)+1},ok:p=>(p.od||0)<3,sum:n=>'Spins and fires '+Math.round((1.15**n-1)*100)+'% faster, moves '+Math.round((1.1**n-1)*100)+'% faster.'},
   {id:'lblood',r:'e',n:'Lifeblood',t:'Heal 15% of the damage you deal and 1 HP every second. Stacks.',a:p=>{p.steal+=.15;p.regen+=1;p.lb=(p.lb||0)+1},ok:p=>(p.lb||0)<3,sum:n=>'Heals '+15*n+'% of the damage it deals and '+n+' HP every second.'},
   {id:'colos',r:'e',n:'Colossus',t:'+8 size and take 10% less damage. Stacks.',a:p=>{p.size+=8;p.dr+=.1;p.cl=(p.cl||0)+1},ok:p=>(p.cl||0)<2,sum:n=>'+'+8*n+' size and takes '+10*n+'% less damage.'},
-  {id:'titan',r:'e',n:'Titan',t:'+16 max HP and 12 more size, weapon included.',a:p=>{p.hp+=25;p.size+=12;p.titan=1},ok:p=>!p.titan,sum:()=>'+16 max HP and 12 more size.'}
+  {id:'titan',r:'e',n:'Titan',t:'+16 max HP and 12 more size, weapon included.',a:p=>{p.hp+=25;p.size+=12;p.titan=1},ok:p=>!p.titan,sum:()=>'+16 max HP and 12 more size.'},
+  {id:'grit',r:'c',n:'Grit',t:'+6 max HP and take 3% less damage.',a:p=>{p.hp+=9;p.dr+=.03},ok:p=>p.dr<.25,sum:n=>'+'+Math.round(9*HPS*n)+' max HP, takes '+3*n+'% less damage.'},
+  {id:'bruis',r:'c',n:'Bruiser',t:'Deal 6% more damage and gain 2 size.',a:p=>{p.dmg*=1.06;p.size+=2},ok:p=>p.size<18,sum:n=>'Deals ×'+fm(1.06**n)+' damage, +'+2*n+' size.'},
+  {id:'leech',r:'c',n:'Leech',t:'Heal 4% of the damage you deal.',a:p=>{p.steal+=.04},ok:p=>p.steal<.3,sum:n=>'Heals '+4*n+'% of the damage it deals.'},
+  {id:'pick',r:'c',n:'Pick-me-up',t:'Heal 1 HP every time you land a hit.',a:p=>{p.rally+=1},ok:p=>p.rally<6,sum:n=>'Heals '+n+' HP on every hit it lands.'},
+  {id:'barb',r:'c',n:'Barbed hide',t:'Anyone who hits you takes 0.5 damage.',a:p=>{p.thorn+=.5},ok:p=>p.thorn<3,sum:n=>'Anyone who hits it takes '+fm(.5*n)+' damage.'},
+  {id:'lucky',r:'c',n:'Lucky strike',t:'+4% crit chance and crits deal 15% more.',a:p=>{p.crit+=.04;p.critM+=.15},ok:p=>p.crit<.35&&p.critM<3.2,sum:n=>'+'+4*n+'% crit chance, crits deal '+15*n+'% more.'},
+  {id:'glass',r:'r',n:'Glass cannon',t:'Deal 25% more damage, but take 12% more damage.',a:p=>{p.dmg*=1.25;p.tk=(p.tk||1)*1.12;p.gls=(p.gls||0)+1},ok:p=>(p.gls||0)<2,sum:n=>'Deals ×'+fm(1.25**n)+' damage, takes '+Math.round((1.12**n-1)*100)+'% more damage.'},
+  {id:'bulw',r:'r',n:'Bulwark',t:'+10% max HP and take 5% less damage.',a:p=>{p.hpk*=1.1;p.dr+=.05},ok:p=>p.hpk<1.5&&p.dr<.25,sum:n=>'+'+Math.round((1.1**n-1)*100)+'% max HP, takes '+5*n+'% less damage.'},
+  {id:'trans',r:'r',n:'Transfusion',t:'Heal 1 HP every second and 5% of the damage you deal.',a:p=>{p.regen+=1;p.steal+=.05},ok:p=>p.regen<2.5&&p.steal<.3,sum:n=>'Heals '+n+' HP every second and '+5*n+'% of the damage it deals.'},
+  {id:'qdraw',r:'r',nb:1,n:'Quickdraw',t:'Spin and fire 8% faster and deal 4% more damage.',a:p=>{p.spd*=1.08;p.dmg*=1.04},ok:p=>p.spd<1.33,sum:n=>'Spins and fires '+Math.round((1.08**n-1)*100)+'% faster, deals ×'+fm(1.04**n)+' damage.'},
+  {id:'momen',r:'r',n:'Momentum',t:'Move 10% faster and deal 8% more damage.',a:p=>{p.mv*=1.1;p.dmg*=1.08},ok:p=>p.mv<1.3,sum:n=>'Moves '+Math.round((1.1**n-1)*100)+'% faster, deals ×'+fm(1.08**n)+' damage.'},
+  {id:'salvo',r:'r',n:'Opening salvo',t:'The first 3 hits of every match deal double damage.',a:p=>{p.opn=3},ok:p=>!p.opn,sum:()=>'The first 3 hits of every match deal double damage.'},
+  {id:'warlord',r:'e',n:'Warlord',t:'Deal 18% more damage, +12% max HP and move 6% faster.',a:p=>{p.dmg*=1.18;p.hpk*=1.12;p.mv*=1.06;p.war=1},ok:p=>!p.war,sum:()=>'Deals ×1.18 damage, +12% max HP, moves 6% faster.'},
+  {id:'blust',r:'e',n:'Warpath',t:'Every hit you land adds 4% damage this match (up to +60%).',a:p=>{p.bsk+=.04;p.blst=1},ok:p=>!p.blst,sum:()=>'Every hit landed adds 4% damage this match (up to +60%).'},
+  {id:'unst',r:'e',n:'Unstoppable',t:'+20% max HP and take 10% less damage, but move 5% slower.',a:p=>{p.hpk*=1.2;p.dr+=.1;p.mv*=.95;p.unst=1},ok:p=>!p.unst&&p.mv>.8,sum:()=>'+20% max HP, takes 10% less damage, moves 5% slower.'},
+  {id:'lstand',r:'e',n:'Last stand',t:'Below 40% HP, take 45% less damage.',a:p=>{p.lst=.45},ok:p=>!p.lst,sum:()=>'Below 40% HP, takes 45% less damage.'}
 ];
 const adPt=(x,p)=>typeof x.t==='function'?x.t(p):x.t;
 const adBase=()=>HP0+ADT.hero+(AD.ball==='bow'?ADT.heroBow:AD.ball==='unarmed'?ADT.heroUa:AD.ball==='luchador'?ADT.heroLu:AD.ball==='sf'?ADT.heroSf:AD.ball==='spear'?ADT.heroSp:AD.ball==='nunchuck'?ADT.heroNk:AD.ball==='dagger'?ADT.heroDg:AD.ball==='jester'?ADT.heroJs:0);
@@ -4756,7 +4775,7 @@ function adApply(f,st){
   if(st.crit){f.crit=st.crit;f.critM=st.critM}
   if(st.wind)f.wind=1;
   if(st.hpk&&st.hpk!==1){f.max=Math.round(f.max*st.hpk);f.hp=f.max}if(st.exe)f.exe=st.exe;if(st.rally)f.rally=st.rally;if(st.bsk)f.bsk=st.bsk;
-  if(st.tk&&st.tk!==1)f.tk=st.tk;if(st.dr)f.dr=st.dr;if(st.mv&&st.mv!==1)f.mvk=st.mv;if(st.regen)f.regen=st.regen;if(st.thorn)f.refl=(f.refl||0)+st.thorn;if(st.adr)f.adr=st.adr}
+  if(st.tk&&st.tk!==1)f.tk=st.tk;if(st.dr)f.dr=st.dr;if(st.mv&&st.mv!==1)f.mvk=st.mv;if(st.regen)f.regen=st.regen;if(st.thorn)f.refl=(f.refl||0)+st.thorn;if(st.adr)f.adr=st.adr;if(st.opn)f.opn=st.opn;if(st.lst)f.lst=st.lst}
 // the wrapped def for a ball with a perk set g: per-hit growth plus unarmed / Street Fighter rule changes
 function adDefFor(d,g){const id=d.id,over=id==='unarmed'?{rk:d.rk*(g.rkm||1),...(g.cmbT?{sfc:1}:{}),...(g.spdst?{ramp:0}:{})}:id==='sf'&&(g.sats||g.akuma)?{sfc:0}:id==='nunchuck'&&g.movie?{sfc:1}:null;
   return adWrap(d,g.grow,id==='sword'||id==='protagonist'||id==='vampire'?g.sgrow:0,over)}
