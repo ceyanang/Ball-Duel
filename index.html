@@ -659,7 +659,7 @@ function renderRoster(){
       if(sc!==sec){sec=sc;const h=document.createElement('h2');h.className='cat';h.textContent=sc;box.appendChild(h)}}
     const b=document.createElement('button');
     b.className='card'+(pick[0]===r?' selA':'')+(pick[1]===r?' selB':'')+(pick.slice(2).includes(r)?' selX':'')+(r===d?' insp':'');
-    const ic=document.createElement('span');ic.className='ic';ic.appendChild(icon(r,40));
+    const ic=document.createElement('span');ic.className='ic';ic.appendChild(cardIcon(r));
     const n=document.createElement('div');n.className='nmz';n.textContent=r.name;
     b.append(ic,n);
     if(rsort in ki)b.appendChild(starsEl(rate(r)[ki[rsort]]));
@@ -995,6 +995,9 @@ function drawBoom(){
   const arm=(col,w)=>{ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo(-6,-20,B.x,B.y);ctx.quadraticCurveTo(-6,20,C.x,C.y);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()};
   arm('#7a4a22',17);arm('#dcaa66',12);
 }
+// Picker cards are rebuilt on every tap, so their pictures are drawn once and moved into the new card (one spot at a time only)
+const CARDIC={};
+function cardIcon(d){const key=d.id+window.devicePixelRatio;return CARDIC[key]||(CARDIC[key]=icon(d,40))}
 function icon(d,s){
   const c=document.createElement('canvas'),dp=window.devicePixelRatio||1,main=ctx,w=!!d.w;
   c.width=c.height=Math.round(s*dp);c.style.width=c.style.height=s+'px';
@@ -5053,7 +5056,7 @@ function renderAdv(){
     for(const[hd,list]of[['Starters',ids.filter(i=>!DSHOP.some(x=>x.id===i))],['Diamond shop',ids.filter(i=>DSHOP.some(x=>x.id===i))]]){
       g.append(adEl('h2','cat',hd));
       for(const id of list){const r=ALL.find(x=>x.id===id),ow=adHas(id),sh=DSHOP.find(x=>x.id===id),b=adEl('button','card'+(id===AD.sel?' insp':'')+(ow?'':' lock'));
-        const ic=adEl('span','ic');ic.append(icon(r,40));b.append(ic,adEl('div','nmz',r.name));if(!ow)b.append(adEl('div','lk','🔒 '+sh.c+' 💎'));
+        const ic=adEl('span','ic');ic.append(cardIcon(r));b.append(ic,adEl('div','nmz',r.name));if(!ow)b.append(adEl('div','lk','🔒 '+sh.c+' 💎'));
         b.onclick=()=>{AD.sel=id;renderAdv()};g.append(b)}}
     B.append(g);return}
   if(ph==='shop'){adShop(B);return}
