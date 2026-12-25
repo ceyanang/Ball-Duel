@@ -522,7 +522,7 @@ const ALL=[
 {id:'sniper',name:'Sniper',col:'#a1887f',spin:2.4,len:70,spd:200,w:'rifle',nm:1,sn:1,fcd:.74,dmg0:15,grow:'Fires a powerful shot on a timer in whatever direction it is aimed. Every hit makes the next shot hit a little harder. Its rifle can parry.',up:f=>{f.dmg+=1},st:f=>'Damage: '+fm(f.dmg*(f.snK||1))+'\nNext shot: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'shinobi',name:'Shinobi',col:'#56607a',spin:3,len:16,spd:230,w:'scroll',tan:1,kb:1.2,dmg0:6,grow:'Steady damage with its scroll. Every hit spawns clones that fight on their own, and every other hit adds one more clone to each spawn.',up:f=>{f.dmg=6;f.sm=1;f.rt=0;const n=Math.floor(f.cn);f.cq++;if(f.cq%2===0)f.cn+=1;for(let i=0;i<n;i++)spawnClone(f)},st:f=>'Clones per hit: '+Math.floor(f.cn)+'\nClones: '+sim.C.filter(c=>c.o===f).length},
 {id:'kunoichi',name:'Kunoichi',col:'#ff6fae',spin:3.2,len:40,spd:225,w:'kunai',kn:1,nm:1,fcd:0.6,dmg0:2,grow:'Throws three kunai in a spread on a timer. Sometimes she dodges, taking only a sliver of the hit as she vanishes in sakura petals to the far side of the arena, and her next throw comes at once and hits twice as hard. Every kunai hit sharpens her kunai and makes her dodge more often.',up:f=>{f.dg=Math.min(KDM,(f.dg===undefined?KD0:f.dg)+KDI);f.kdmg=(f.kdmg||2)+KDS},st:f=>'Dodge: '+Math.round(100*(f.dg===undefined?KD0:f.dg))+'%\nKunai: 3 × '+fm(f.kdmg||2)+(f.cv?' (×'+KCV+' counter!)':'')+'\nNext throw: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
-{id:'bomber',name:'Bomber',col:'#e8553a',spin:2.6,len:60,spd:205,w:'dynamite',nm:1,bmb:1,fcd:.95,grow:'Throws dynamite on a timer that explodes on contact with a wall or enemy. Every hit makes future explosions bigger.',up:f=>{f.dmg+=1;f.rad+=1},st:f=>'Damage: '+fm(f.dmg)+'\nRadius: '+fm(f.rad)+'\nNext throw: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
+{id:'bomber',name:'Bomber',col:'#e8553a',spin:2.6,len:60,spd:205,w:'dynamite',nm:1,bmb:1,fcd:.95,grow:'Throws dynamite on a timer that explodes on contact with a wall or enemy. Every hit makes future explosions bigger.',up:f=>{f.dmg+=1;f.rad+=1},st:f=>'Damage: '+fm(f.dmg*(f.bmK||1))+'\nRadius: '+fm(f.rad*(f.bmR||1))+'\nNext throw: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'vampire',name:'Vampire',col:'#7b1e3a',spin:3.4,len:76,spd:210,w:'stake',steal:1,grow:'A simple blade that grows with every hit and heals for all the damage it deals.',up:f=>{f.dmg+=.5},st:f=>'Damage: '+fm(f.dmg)},
 {id:'nunchuck',name:'Nunchuck',col:'#c77f3e',spin:3,len:16,spd:215,w:'nunchuck',nm:1,nck:1,grow:'A chained stick whips around on its momentum and lands the hits. Speed and rotation build between hits and mostly reset after each one, while its damage and speed ceiling keep climbing.',up:f=>{f.dmg+=.2;f.spdMax+=.2;const kept=(Math.min(f.spdMax,f.nv||1)-1)*NKR;f.rt=Math.sqrt(Math.max(0,kept)/.9)},st:f=>'Damage: '+f.dmg.toFixed(1)+'\nSpeed: '+(f.nv||1).toFixed(1)+'\nMax speed: '+f.spdMax.toFixed(1)},
 {id:'samurai',name:'Samurai',col:'#d62839',spin:3.6,len:92,spd:215,w:'katana',sam:1,grow:'Every hit lands as a flurry of rapid strikes. It grows only from parrying, not from hits.',up:f=>{f.dmg+=.2},pr:f=>{f.dmg+=.6*(f.psK||1)+(f.psp||0);if(f.psh)f.hp=Math.min(f.max,f.hp+f.psh);busFill(f,12)},st:f=>'Damage: '+fm(f.dmg)+(f.bus?'':'\nSlashes per hit: '+Math.max(1,Math.round(f.dmg)))},
@@ -1465,6 +1465,7 @@ function mine(f,x,y){
 }
 const JKEEP=new Set(['x','y','vx','vy','hp','max','ang','dir','team','cd','fl','pc','jt','jn','jT','jc']);
 const JDYN=['bdI','bdL','bdN','bdK','bdS','bdC','bdM','palSmN','palSoak','snG','snGT','snHot','dlJ','dlJn','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
+JDYN.push('bsL','bmRu','bmT0');
 function morph(f,d,n){
   const fr=mk(d,f.x,f.y,f.team);sfx('jester',.7);
   for(const k of JDYN)delete f[k];
@@ -2696,7 +2697,7 @@ function bolt(f,sd,mu,nu){
 }
 const FBM=62;
 function explode(p,sd){
-  const o=p.o,R=(p.rr||100+15*(o.rad-1))*sk(o);
+  const o=p.o,R=(p.rr||100+15*(o.rad-1))*sk(o)*(o.bmR||1);
   sim.W.push({x:p.x,y:p.y,r:R,v:0,l:.3,c:p.pink?'#ff5ea8':'#ff9f43',disc:1});
   if(p.pink){for(const c of['#ff5ea8','#ff9ad5','#ffd6f0','#ffffff','#ffd34d','#c77dff'])spark(p.x,p.y,c,9);for(let i=0;i<18;i++){const a=Math.random()*6.283,v=40+Math.random()*260;sim.P.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:.6+Math.random()*.6,c:['#ffffff','#ffd6f0','#ffd34d'][i%3],z:3+Math.random()*4})}sfx('coin',.7)}
   else{spark(p.x,p.y,'#ff9f43',22);spark(p.x,p.y,'#ffd34d',14)}
@@ -2706,11 +2707,104 @@ function explode(p,sd){
     sim.fl=sim.fl||[];sim.fl.push({x:p.x,y:p.y,t:0,R})}
   sfx(p.fb?'boom':'bomb');sim.hs=Math.max(sim.hs,p.fb?.09:.05);
   const dxo=o.x-p.x,dyo=o.y-p.y,dd=Math.hypot(dxo,dyo)||1,rr=R+o.r;
-  if(dd<rr&&!p.cb&&!p.fb){const jk=Math.max(.3,1-dd/rr)*1100;o.vx+=dxo/dd*jk;o.vy+=dyo/dd*jk;o.bs=.6}
+  if(dd<rr&&!p.cb&&!p.fb){const jk=Math.max(.3,1-dd/rr)*1100*(o.bmHc?BMP.hcV:1);o.vx+=dxo/dd*jk;o.vy+=dyo/dd*jk;o.bs=o.bsL||.6}
   let first=true;const cs=o.cd,cannon=p.cb&&!p.rf;
-  for(const t of tg(o))if(Math.hypot(t.x-p.x,t.y-p.y)<R+t.r){hit(o,t,sd,cannon||!first,undefined,p.fx,p.rf?'#6fe3ff':undefined);first=false;if(p.burn&&!t.dead){t.bld=3;t.bldD=1}}
+  for(const t of tg(o))if(Math.hypot(t.x-p.x,t.y-p.y)<R+t.r){hit(o,t,sd,cannon||!first,o.bmK,p.fx,p.rf?'#6fe3ff':undefined);first=false;if(p.burn&&!t.dead){t.bld=3;t.bldD=1}}
   if(cannon)o.cd=cs;
+  if(o.bmCl&&!p.cb&&!p.fb&&!p.rf)bmSpit(p);
 }
+/* ---------- Bomber, Adventure builds ---------- */
+// Hot Potato: hpT fuse, hpD damage, hpP added per pass, hpF fuse lost per pass, hpS the share he takes himself
+// Human Cannonball: hcV launch power, hcD ram damage, hcC seconds between rams
+// Chain Letter: clN bomblets, clK damage, clR blast size, clM most alive at once, clV speed, clL fuse, clA seconds before they can hit, clH turn rate
+const BMP={hpT:2.5,hpD:2,hpP:.3,hpF:.3,hpS:.5,hcV:1.6,hcD:2,hcC:.35,clN:3,clK:.45,clR:.5,clM:12,clV:400,clL:.85,clA:.16,clH:4.5};
+function bmApply(P,g){
+  P.bmK=1+.12*(g.bmBp||0);P.fcd*=Math.pow(.93,g.bmSw||0);P.bmR=1+.08*(g.bmBb||0);
+  if(g.bmhp){P.bmHp=1;P.col='#c98f4e';P.bmFu=BMP.hpT+.5*(g.bmLf||0);P.bmPs=BMP.hpP+.15*(g.bmIn||0)}
+  if(g.bmhc){P.bmHc=1;P.col='#2f63c9';P.bsL=.6+.25*(g.bmAb||0);P.bmHe=Math.pow(.7,g.bmCh||0)}
+  if(g.bmcl){P.bmCl=1;P.col='#cdbb92';P.bmN=BMP.clN+(g.bmEp||0);P.bmRs=g.bmRs?1:0}
+  P.ft=P.fcd*.5}
+function bmStat(f,L){
+  if(f.bmHp){const q=(sim.BP||[]).find(q=>q.o===f);L.push('Hot Potato: '+(q?(q.h===f?'YOU HAVE IT ':'')+Math.max(0,q.t).toFixed(1)+'s, '+fm(f.dmg*f.bmK*bmHeat(q))+' damage':'land a direct hit'))}
+  if(f.bmHc)L.push('Cannonball: '+(f.bs>0?'FLYING '+f.bs.toFixed(1)+'s':'needs a blast'));
+  if(f.bmCl)L.push('Bomblets: '+sim.D.filter(p=>p.bl&&p.o===f).length+' / '+BMP.clM)}
+const bmTxt=(f,v,c,sz)=>sim.T.push({x:Math.max(115,Math.min(W-115,f.x)),y:f.y-f.r-62<6?f.y+f.r+100:Math.max(30,f.y-f.r-74),v,l:.8,l0:.8,sz,c,oc:'#3a1405'});
+// Hot Potato: q = {o: the Bomber, h: who holds it, t: fuse, n: passes, x/y: where it flew from, u: when}
+const bmHeat=q=>BMP.hpD*(1+(q.o.bmPs||BMP.hpP)*q.n);
+function bmStick(o,t){const s=sim,L=s.BP=s.BP||[];
+  if(t.hp<=0||t.dead||L.some(q=>q.o===o))return;
+  L.push({o,h:t,t:o.bmFu,t0:o.bmFu,n:0,x:o.x,y:o.y,u:s.t});sfx('fuse',1.2);bmTxt(t,'HOT POTATO!','#ffb347',28)}
+function bmBump(s,a,b,sd){
+  for(const q of s.BP||[])if((q.h===a||q.h===b)&&s.t-q.u>.2){const f=q.h,e=f===a?b:a;q.h=e;q.x=f.x;q.y=f.y;q.u=s.t;q.n++;q.t=Math.max(Math.min(q.t,.15),q.t-BMP.hpF);sfx('swing',.8);bmTxt(e,'PASS!','#ffd34d',24)}
+  for(const[x,y]of[[a,b],[b,a]])if(x.bmHc&&x.bs>0&&!x.dead&&!(s.t<x.bmRu)&&!(x.stn>0||x.frz>0)){
+    x.bmRu=s.t+BMP.hcC;if(shieldBlock(x,y,sd))continue;
+    const cd=x.cd;hit(x,y,sd,0,BMP.hcD*x.bmK,undefined,'#ffd34d');x.cd=cd;
+    s.W.push({x:(x.x+y.x)/2,y:(x.y+y.y)/2,r:x.r*1.5,v:0,l:.25,c:'#ffd34d',disc:1});wzFx((x.x+y.x)/2,(x.y+y.y)/2,'#fff3b0',10);sfx('slam',.7)}}
+function bmStep(s,h,sd){
+  for(const f of s.F)if(f.bmHe&&f.bmHe<1){if(f.bmT0===undefined)f.bmT0=f.tk||1;f.tk=f.bmT0*(f.bs>0?f.bmHe:1)}
+  if(!s.BP||!s.BP.length)return;
+  for(const q of s.BP){const b=q.h,o=q.o;
+    if(o.dead||b.dead||b.hp<=0||!(s.F.includes(b)||s.C.includes(b))||!s.F.includes(o)){q.x=-1;continue}
+    const t0=q.t;q.t-=h;if(q.t>0){if(q.t<1.5&&Math.floor(t0*4)!==Math.floor(q.t*4))sfx('fuse',.45);continue}
+    q.x=-1;const m=bmHeat(q);
+    if(b.team===o.team){if(!(b.jinv>0||b.pgInv>s.t)){const d=o.dmg*o.bmK*m*BMP.hpS*(o.udm||1)*sd*(1-(b.dr||0));b.hp-=d;b.fl=.12;bmTxt(b,Math.round(d*10)/10,'#ff5a4d',40)}}
+    else{const cd=o.cd;hit(o,b,sd,1,o.bmK*m,undefined,'#ff8a1f');o.cd=cd}
+    for(const[k,c]of[[1,'#e8480f'],[.72,'#ff9f43'],[.42,'#fff3b0']])s.W.push({x:b.x,y:b.y,r:(b.r+58+8*Math.min(6,q.n))*k,v:0,l:.18+.12*k,c,disc:1});
+    wzFx(b.x,b.y,'#ffd34d',16);wzFx(b.x,b.y,'#ff8a1f',16);wzFx(b.x,b.y,'#ffffff',8);sfx('boom',.8);s.hs=Math.max(s.hs,.07)}
+  s.BP=s.BP.filter(q=>q.x!==-1)}
+// Chain Letter: a blast mails out bomblets. They hop along, then blow on a wall, an enemy, or when the fuse runs out
+function bmSpit(p){const s=sim,o=p.o,n=Math.min(o.bmN,BMP.clM-s.D.filter(q=>q.bl&&q.o===o&&!q.dead).length),m=30;
+  const wall=p.x<m||p.x>W-m||p.y<m||p.y>W-m,a0=wall?Math.atan2(W/2-p.y,W/2-p.x):Math.random()*6.283,g=wall?2.1/Math.max(1,o.bmN-1):6.283/o.bmN;
+  for(let i=0;i<n;i++){const a=a0+(wall?i-(n-1)/2:i)*g+(Math.random()-.5)*.35,v=BMP.clV*(.85+.3*Math.random());
+    s.D.push({bl:1,o,x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,rot:0,t:0,l:BMP.clL*(.85+.3*Math.random()),sp:v,hm:o.bmRs,rr:(100+15*(o.rad-1))*BMP.clR*(o.bmR||1)*sk(o),dm:o.dmg*(o.bmK||1)*BMP.clK})}}
+function bmLet(p,h,sd){const s=sim,o=p.o,M=9;p.t+=h;
+  if(p.hm&&!p.rf&&p.t>BMP.clA){let e=null,bd=1e9;for(const t of tg(o)){const d=Math.hypot(t.x-p.x,t.y-p.y);if(d<bd){bd=d;e=t}}
+    if(e){const a=Math.atan2(p.vy,p.vx);let df=Math.atan2(e.y-p.y,e.x-p.x)-a;df=Math.atan2(Math.sin(df),Math.cos(df));const b=a+Math.max(-BMP.clH*h,Math.min(BMP.clH*h,df));p.vx=Math.cos(b)*p.sp;p.vy=Math.sin(b)*p.sp}}
+  p.x+=p.vx*h;p.y+=p.vy*h;
+  const shB=p.t>BMP.clA&&shieldTry(p,{x:p.x,y:p.y},{x:p.x,y:p.y},12);if(shB){reflectP(p,shB,p.dm);p.t=0;return}
+  const w=p.x<M||p.x>W-M||p.y<M||p.y>W-M,t=p.t>BMP.clA&&tg(o).some(t=>Math.hypot(t.x-p.x,t.y-p.y)<t.r+10);
+  if(!(t||p.t>=p.l||w&&p.t>.05)){if(w){p.x=Math.max(M,Math.min(W-M,p.x));p.y=Math.max(M,Math.min(W-M,p.y))}return}
+  p.dead=1;p.x=Math.max(M,Math.min(W-M,p.x));p.y=Math.max(M,Math.min(W-M,p.y));
+  s.W.push({x:p.x,y:p.y,r:p.rr,v:0,l:.24,c:'#ffb35c',disc:1});wzFx(p.x,p.y,'#fff6df',5);wzFx(p.x,p.y,'#ff8a1f',4);sfx('bomb',.35);
+  const cd=o.cd;for(const t of tg(o))if(Math.hypot(t.x-p.x,t.y-p.y)<p.rr+t.r)hit(o,t,sd,1,1,p.dm,p.rf?'#6fe3ff':undefined);o.cd=cd}
+// ---- drawing (all smooth vector shapes; flicker comes from sines of the clock, never Math.random)
+function bmBody(f){const T=sim.t;ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.r/34,f.r/34);ctx.lineCap='round';ctx.lineJoin='round';
+  if(f.bmHp){ctx.fillStyle='#8f5f2c';for(const[x,y,a]of[[-19,-12,.5],[17,-18,-.4],[22,9,.9],[-12,21,-.2],[9,23,.3],[-25,6,1.2]]){ctx.beginPath();ctx.ellipse(x,y,3.4,1.9,a,0,6.283);ctx.fill()}
+    ctx.strokeStyle='#fff';ctx.lineWidth=3;for(let i=0;i<3;i++){const u=(T*.7+i/3)%1;ctx.globalAlpha=.6*Math.sin(u*Math.PI);ctx.beginPath();ctx.moveTo((i-1)*13,-36-u*16);ctx.quadraticCurveTo((i-1)*13+7*Math.sin(T*5+i),-43-u*16,(i-1)*13,-50-u*16);ctx.stroke()}ctx.globalAlpha=1}
+  else if(f.bmHc){ctx.beginPath();ctx.arc(0,0,37,Math.PI+.28,-.28);ctx.quadraticCurveTo(0,-20,-35.5,-10);ctx.closePath();ctx.fillStyle='#f6f7fb';ctx.fill();ctx.strokeStyle='#8d97ad';ctx.lineWidth=2.5;ctx.stroke();
+    ctx.save();ctx.clip();ctx.fillStyle='#e0322f';ctx.fillRect(-7,-40,14,30);ctx.restore();
+    ctx.strokeStyle='#222a3a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-35,-11);ctx.quadraticCurveTo(0,-21,35,-11);ctx.stroke();
+    for(const k of[-1,1]){ctx.beginPath();ctx.ellipse(k*11,-17,9,6.5,k*.1,0,6.283);ctx.fillStyle='#ffd34d';ctx.fill();ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(k*11-3,-19,2.6,1.6,0,0,6.283);ctx.fill()}}
+  else if(f.bmCl){ctx.lineCap='butt';ctx.lineWidth=6;for(let i=0;i<16;i++){ctx.strokeStyle=i%2?'#d8433b':'#3b6fd0';const a=i*.3927+T*.4;ctx.beginPath();ctx.arc(0,0,30,a,a+.24);ctx.stroke()}}
+  ctx.restore()}
+function bmTrail(s,f){const v=Math.hypot(f.vx,f.vy)||1,q=Math.min(1,f.bs/(f.bsL||.6)),r=f.r,T=s.t;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.atan2(f.vy,f.vx));
+  for(const[w,L,c,al]of[[1.02,3.3,'#e8480f',.55],[.78,2.6,'#ff9f43',.75],[.48,1.9,'#fff3b0',.9]]){const e=-r*(1+(L-1)*(.35+.65*q)),k=r*.12*Math.sin(T*38+L*.5);ctx.globalAlpha=al*Math.min(1,.35+q);ctx.fillStyle=c;
+    ctx.beginPath();ctx.moveTo(r*.2,-r*w);ctx.bezierCurveTo(-r*.8,-r*w,e*.62,-r*w*.45+k,e,k*1.3);ctx.bezierCurveTo(e*.62,r*w*.45+k,-r*.8,r*w,r*.2,r*w);ctx.closePath();ctx.fill()}
+  ctx.globalAlpha=.75*q;ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,r+9,-.75,.75);ctx.stroke();ctx.restore()}
+// one bundle of dynamite with a clock face, centred on the current origin
+function bmBundle(q,T){ctx.lineJoin='round';for(const y of[-11,0,11]){ctx.fillStyle='#d63a2a';ctx.strokeStyle='#6b1f14';ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(-22,y-5.5,44,11,4);ctx.fill();ctx.stroke()}
+  ctx.fillStyle='#2a2320';ctx.fillRect(-14,-17,5,34);ctx.fillRect(9,-17,5,34);
+  ctx.beginPath();ctx.arc(0,0,10,0,6.283);ctx.fillStyle='#fff8e6';ctx.fill();ctx.strokeStyle='#2a2320';ctx.stroke();const a=-Math.PI/2-6.283*Math.max(0,q.t)/q.t0;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*7,Math.sin(a)*7);ctx.stroke();
+  const u=Math.max(0,q.t/q.t0),ex=22+16*u,ey=-10*u;ctx.strokeStyle='#e9d8b4';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(22,0);ctx.quadraticCurveTo(22+9*u,3*u,ex,ey);ctx.stroke();
+  ctx.fillStyle='#ffd34d';ctx.beginPath();for(let i=0;i<12;i++){const b=i*.5236+T*9,R=i%2?3.5:9+2*Math.sin(T*50+i);ctx[i?'lineTo':'moveTo'](ex+Math.cos(b)*R,ey+Math.sin(b)*R)}ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex,ey,2.6,0,6.283);ctx.fill()}
+function bmOver(s){
+  for(const f of s.F)if((f.bmHp||f.bmHc||f.bmCl)&&!f.dead&&f.d.bmb){tint(f.pgPrint?pgFilt(f):'none');adGO(f);bmBody(f);tint('none');
+    // the helmet and stamps sit over the HP number, so print it again on top
+    ctx.font='bold '+Math.round(f.r*.8)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.strokeText(rh(f.hp),f.x,f.y+1);ctx.fillStyle='#fff';ctx.fillText(rh(f.hp),f.x,f.y+1);ctx.textBaseline='alphabetic'}
+  if(!s.BP||s.over)return;
+  for(const q of s.BP){const b=q.h;if(b.dead)continue;const T=s.t,u=Math.max(0,q.t/q.t0),hot=q.t<.8,col=q.t>1.5?'#ffd34d':hot?'#ff4a3d':'#ff9f2e',beat=Math.max(0,1-((q.t%(hot?.2:.5))/(hot?.2:.5))),fl=Math.min(1,(T-q.u)/.16);
+    ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(20,8,4,.6)';ctx.lineWidth=9;ctx.beginPath();ctx.arc(b.x,b.y,b.r+9,0,6.283);ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=6;ctx.beginPath();ctx.arc(b.x,b.y,b.r+9,-Math.PI/2,-Math.PI/2+6.283*u);ctx.stroke();
+    const low=b.y-b.r-62<6,dy=low?1:-1,hx=Math.max(70,Math.min(W-70,b.x))-22,hy=b.y+dy*(b.r+36),px=q.x+(hx-q.x)*fl,py=q.y+(hy-q.y)*fl-Math.sin(fl*Math.PI)*40;
+    ctx.save();ctx.translate(px,py);ctx.rotate(-.25+.05*Math.sin(T*30)*(1-u)+(1-fl)*6);const z=1+.12*beat*(1-u);ctx.scale(z,z);bmBundle(q,T);ctx.restore();
+    if(fl>=1){ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='900 '+Math.round(36+(hot?10:5)*beat)+'px system-ui,sans-serif';ctx.lineJoin='round';ctx.lineWidth=8;ctx.strokeStyle='#2a0d05';const v=Math.max(0,q.t).toFixed(1);ctx.strokeText(v,hx+34,hy);ctx.fillStyle=col;ctx.fillText(v,hx+34,hy);
+      if(q.n){ctx.font='bold 17px system-ui,sans-serif';ctx.lineWidth=5;const m='×'+fm(1+(q.o.bmPs||BMP.hpP)*q.n);ctx.strokeText(m,hx+38,hy+dy*27);ctx.fillStyle='#fff';ctx.fillText(m,hx+38,hy+dy*27)}}
+    ctx.restore();ctx.textBaseline='alphabetic'}}
+// a little airmail envelope with a lit fuse, hopping along
+function bmLetDraw(s,p){const T=s.t+p.sp,hop=Math.abs(Math.sin(p.t*9))*9*Math.max(0,1-p.t/p.l*.6),K=1.05+.15*Math.min(1.5,sk(p.o));ctx.save();ctx.translate(p.x,p.y);
+  ctx.globalAlpha=.25;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(0,9,10-hop*.3,3.5,0,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.translate(0,-hop);ctx.scale(K,K);ctx.rotate(.35*Math.sin(p.t*11+p.sp));ctx.lineJoin='round';
+  ctx.fillStyle=p.rf?'#bfeeff':'#fff6df';ctx.strokeStyle='#3b6fd0';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-13,-9,26,18,2.5);ctx.fill();ctx.stroke();ctx.strokeStyle='#d8433b';ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#a8926a';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-11,-7);ctx.lineTo(0,2);ctx.lineTo(11,-7);ctx.stroke();ctx.fillStyle='#c2281f';ctx.beginPath();ctx.arc(0,1.5,3.8,0,6.283);ctx.fill();
+  ctx.strokeStyle='#222';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(12,-8);ctx.quadraticCurveTo(15,-14,20,-13);ctx.stroke();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(20,-13,3.6+1.4*Math.sin(T*45),0,6.283);ctx.fill();ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.arc(20,-13,1.8,0,6.283);ctx.fill();ctx.restore()}
 function holyBoom(f,px,py,sd,mu){
   if(f.palDv)return palPillar(f,px,py,sd,mu);
   const R=(110+10*(f.dmg-1))*sk(f)*(f.palR||1),D=f.dmg*(mu||1);
@@ -2866,7 +2960,7 @@ function arrows(h,sd){
       if(f.weave)for(const k of['mmT','fbT','tpT'])if(f[k]!==undefined)f[k]-=.6}
   }
   for(const f of s.F)if(f.d.bmb){
-    f.ft-=h;f.bs=(f.bs||0)-h;f.sm=1+(f.bs>0?.8*f.bs/.6:0);
+    f.ft-=h;f.bs=(f.bs||0)-h;f.sm=1+(f.bs>0?.8*f.bs/(f.bsL||.6):0);
     if(f.ft<=0){
       const c=Math.cos(f.ang),sn=Math.sin(f.ang),d=f.r+f.len;
       s.D.push({x:f.x+c*d,y:f.y+sn*d,vx:c*520,vy:sn*520,o:f,rot:0});sfx('fuse');if(f.jbomb){s.D[s.D.length-1].pink=1;f.jbomb--;if(f.jbomb<=0)f.jT=Math.min(f.jT,.5);else f.jT=Math.max(f.jT,f.fcd+.4)}
@@ -2874,9 +2968,10 @@ function arrows(h,sd){
     }
   }
   for(const p of s.D){
+    if(p.bl){bmLet(p,h,sd);continue}
     p.x+=p.vx*h;p.y+=p.vy*h;p.rot+=12*h;
     const shD=shieldTry(p,{x:p.x,y:p.y},{x:p.x,y:p.y},18);
-    if(shD){if(!p.cb)p.rr=100+15*(p.o.rad-1);reflectP(p,shD,p.cb?p.fx:p.o.dmg);continue}
+    if(shD){if(!p.cb)p.rr=100+15*(p.o.rad-1);reflectP(p,shD,p.cb?p.fx:p.o.dmg*(p.o.bmK||1));continue}
     const M=p.fb?FBM:14;
     if(p.fb){p.tr=p.tr||[];p.tr.push({x:p.x,y:p.y});if(p.tr.length>16)p.tr.shift();for(let i=0;i<2;i++){const a=Math.random()*6.283,v=30+Math.random()*90;sim.P.push({x:p.x,y:p.y,vx:Math.cos(a)*v-p.vx*.1,vy:Math.sin(a)*v-40-p.vy*.1,l:.3+Math.random()*.35,c:['#fff3b0','#ffd34d','#ff8a1f','#e8480f'][Math.floor(Math.random()*4)],rd:1,z:3+Math.random()*4})}}
     if(p.fb)p.dist=(p.dist||0)+Math.hypot(p.vx,p.vy)*h;
@@ -2884,8 +2979,10 @@ function arrows(h,sd){
     const t=tg(p.o).find(t=>Math.hypot(t.x-p.x,t.y-p.y)<t.r+14*sk(p.o));
     if(p.fb&&wl&&!t&&p.bn>0){p.bn--;p.dist=0;if(p.x<M||p.x>W-M){p.vx=-p.vx;p.x=Math.max(M,Math.min(W-M,p.x))}if(p.y<M||p.y>W-M){p.vy=-p.vy;p.y=Math.max(M,Math.min(W-M,p.y))}wzFx(p.x,p.y,'#ffd34d',10);s.W.push({x:p.x,y:p.y,r:50,v:0,l:.2,c:'#ff8a1f',disc:1});continue}
     if(wl||t){p.dead=1;p.x=Math.max(M,Math.min(W-M,p.x));p.y=Math.max(M,Math.min(W-M,p.y));explode(p,sd)}
+    if(t&&p.dead&&p.o.bmHp&&!p.fb&&!p.cb)bmStick(p.o,t);
   }
   s.D=s.D.filter(p=>!p.dead);
+  bmStep(s,h,sd);
   for(const f of s.F)if(f.d.lu&&f.gc>0&&f.gc<90)f.gc-=h;
   for(const f of s.F)if((f.d.dl||f.tw)&&!f.dead){
     if(f.tsc===undefined)f.tsc=TSI*.6*(f.d.dl?(f.twCd||1):1);
@@ -3400,6 +3497,7 @@ function step(h){
       a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;
       const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
       if(rv<0){sfx('bounce',1.4);const wa=a.d.rap&&a.lgs>0?.1:1,wb=b.d.rap&&b.lgs>0?.1:1;a.vx+=rv*nx*wa;a.vy+=rv*ny*wa;b.vx-=rv*nx*wb;b.vy-=rv*ny*wb}
+      if(s.BP||a.bmHc||b.bmHc)bmBump(s,a,b,sd);
       if(a.d.body&&a.cd<=0&&!a.grb){if(shieldBlock(a,b,sd))a.cd=.35;else{hit(a,b,sd,0,1,a.uc>0?1.5*a.dmgMax*(a.shK||1)*(a.dkHitM||1):undefined,a.uc>0?(a.akm?'#b45cff':'#ffb02e'):undefined);a.uc=0;a.dkHitM=1}}
       if(b.d.body&&b.cd<=0&&!b.grb){if(shieldBlock(b,a,sd))b.cd=.35;else{hit(b,a,sd,0,1,b.uc>0?1.5*b.dmgMax*(b.shK||1)*(b.dkHitM||1):undefined,b.uc>0?(b.akm?'#b45cff':'#ffb02e'):undefined);b.uc=0;b.dkHitM=1}}
     }
@@ -3830,6 +3928,7 @@ function draw(){
   s.anyGold=s.F.some(f=>f.jgldT>0);
   for(const f of s.F)f.bk=1;
   bdSpkDraw(s);
+  for(const f of s.F)if(f.bmHc&&f.bs>0&&!f.dead)bmTrail(s,f);
   for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
     if(f.chl>0&&!(f.frz>0))chlFx(f);if(f.frz>0)frzFx(f);if(f.frz>0){ctx.globalAlpha=.5;ctx.fillStyle='#d6f3ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r+3,0,6.283);ctx.fill()}ctx.restore()}}
   tint('none');
@@ -3838,6 +3937,7 @@ function draw(){
       ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,f.r*1.2,0,6.283);ctx.fill();ctx.strokeStyle='#ffd34d';ctx.lineWidth=3;ctx.globalAlpha=.6+.4*Math.sin(s.t*10);ctx.beginPath();ctx.arc(f.x,f.y,f.r+4,0,6.283);ctx.stroke();ctx.restore();
       if(Math.random()<.3)sim.P.push({x:f.x+(Math.random()-.5)*f.r*2,y:f.y+(Math.random()-.5)*f.r*2,vx:0,vy:-30,l:.5,c:Math.random()<.5?'#ffffff':'#ffd34d'})}}tint('none');
   tint('none');
+  bmOver(s);
   if(s.teams){ctx.save();for(const f of[...s.F,...s.C])if(!f.dead){ctx.strokeStyle=TEAMS[f.team].c;ctx.lineWidth=f.o?4:6;ctx.globalAlpha=f.o?.55:.95;ctx.beginPath();ctx.arc(f.x,f.y,f.r+(f.o?7:13),0,6.283);ctx.stroke()}ctx.restore()}
   for(const c of s.C){ctx.fillStyle='#fff';ctx.strokeStyle='#14213d';ctx.lineWidth=1.5;for(let i=0;i<(c.hl<10?c.hl:0);i++){ctx.beginPath();ctx.arc(c.x+(i-(c.hl-1)/2)*11,c.y+c.r+9,4,0,6.283);ctx.fill();ctx.stroke()}}
   for(const f of s.F)if(f.d.nck&&f.ch&&f.stk&&!f.dead){
@@ -3897,7 +3997,7 @@ function draw(){
     const a=sim.t*14+p.ph*2;ctx.fillStyle='#7ad7ff';ctx.beginPath();ctx.arc(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,2.4,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-Math.cos(a)*12,p.y-Math.sin(a)*12,2,0,6.283);ctx.fill();ctx.restore()}
   warDraw(s);palDraw(s);bardDraw(s);
   for(const p of s.BM){adGO(p.o);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(1.4*sk(p.o),1.4*sk(p.o));drawBoom();ctx.restore()}
-  for(const p of s.D){adGO(p.o);if(p.fb){fbDraw(p,s.t);continue}if(p.cb){ctx.fillStyle='#23262e';ctx.beginPath();ctx.arc(p.x,p.y,12,0,6.283);ctx.fill();ctx.fillStyle='#5b6070';ctx.beginPath();ctx.arc(p.x-3,p.y-3,4,0,6.283);ctx.fill();continue}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(sk(p.o),sk(p.o));ctx.fillStyle=p.pink?'#ff5ea8':'#d63a2a';ctx.fillRect(-16,-7,32,14);ctx.fillStyle='#f4d03f';ctx.fillRect(-3,-7,6,14);ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(24,-6);ctx.stroke();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(24,-6,4,0,6.283);ctx.fill();ctx.restore()}
+  for(const p of s.D){adGO(p.o);if(p.bl){bmLetDraw(s,p);continue}if(p.fb){fbDraw(p,s.t);continue}if(p.cb){ctx.fillStyle='#23262e';ctx.beginPath();ctx.arc(p.x,p.y,12,0,6.283);ctx.fill();ctx.fillStyle='#5b6070';ctx.beginPath();ctx.arc(p.x-3,p.y-3,4,0,6.283);ctx.fill();continue}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(sk(p.o),sk(p.o));ctx.fillStyle=p.pink?'#ff5ea8':'#d63a2a';ctx.fillRect(-16,-7,32,14);ctx.fillStyle='#f4d03f';ctx.fillRect(-3,-7,6,14);ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(24,-6);ctx.stroke();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(24,-6,4,0,6.283);ctx.fill();ctx.restore()}
   tint('none');
   for(const q of s.K){
     if(q.o.dead)continue;
@@ -4382,6 +4482,7 @@ const adCoins=()=>AD.admin?'∞':String(AD.coins);
 const adDia=()=>AD.admin?'∞':String(AD.dia);
 // balls you can unlock with diamonds
 const DSHOP=[{id:'luchador',c:2},{id:'nunchuck',c:2},{id:'samurai',c:2},{id:'vampire',c:5},{id:'sf',c:10},{id:'jester',c:10},{id:'hammer',c:5},{id:'scallywag',c:15},{id:'roadrager',c:10},{id:'wizard',c:10},{id:'sorcerer',c:15},{id:'photographer',c:10},{id:'warlock',c:12},{id:'druid',c:10},{id:'spaceknight',c:12},{id:'delinquent',c:12},{id:'sniper',c:5},{id:'paladin',c:12},{id:'bard',c:12}];
+DSHOP.push({id:'bomber',c:5});
 const adHas=id=>!DSHOP.some(x=>x.id===id)||AD.unl.includes(id);
 function adUnlock(it){if(adHas(it.id))return;if(!AD.admin){if(AD.dia<it.c)return;AD.dia-=it.c}AD.unl.push(it.id);adSave();renderAdv()}
 function adBuy(it){if(!AD.admin){if(AD.coins<it.c)return;AD.coins-=it.c}if(it.k==='dia')AD.dia+=it.n;else if(it.k)AD.inv[it.k]+=it.n;else if(it.e)AD.err+=it.n;else AD.rr+=it.n;adSave();renderAdv()}
@@ -4742,6 +4843,19 @@ const ADP=[
   {id:'bdlb',r:'r',b:'bard',n:'Longer Blade',t:'Swords: your rapier is 15% longer.',sum:n=>'Swords: your rapier is '+15*n+'% longer.',a:p=>{p.bdLb=(p.bdLb||0)+1;p.bp+=.12},ok:p=>p.core==='bdsw'&&(p.bdLb||0)<3},
   {id:'bdss',r:'r',b:'bard',n:'Spell Savant',t:'Lore: your borrowed spells are 40% stronger, healing included.',sum:n=>'Lore: your borrowed spells are '+40*n+'% stronger, healing included.',a:p=>{p.bdSs=(p.bdSs||0)+1;p.bp+=.12},ok:p=>p.core==='bdlo'&&(p.bdSs||0)<3},
   {id:'bdfs',r:'r',b:'bard',n:'Fire and Storm',t:'Lore: you throw 1 more flame and your lightning bounces 2 more times.',sum:n=>'Lore: you throw '+n+' more flame'+(n>1?'s':'')+' and your lightning bounces '+2*n+' more times.',a:p=>{p.bdFs=(p.bdFs||0)+1;p.bp+=.12},ok:p=>p.core==='bdlo'&&(p.bdFs||0)<2},
+  // BOMBER: three epic builds (pick one), plus perks that sharpen them. Numbers live in BMP
+  {id:'bmhp',r:'e',core:1,b:'bomber',n:'Hot Potato',t:'Direct hits stick dynamite on the enemy: 2.5 second fuse, double damage. Every bump passes it (+30% damage, 0.3s less fuse). You take half if it blows on you.',a:p=>{p.bmhp=1;p.bp+=.25}},
+  {id:'bmhc',r:'e',core:1,b:'bomber',n:'Human Cannonball',t:'Your own blasts launch you 60% harder, and ramming an enemy while you fly deals double your damage.',a:p=>{p.bmhc=1;p.bp+=.25}},
+  {id:'bmcl',r:'e',core:1,b:'bomber',n:'Chain Letter',t:'Your blasts spit out 3 bomblets: 45% damage, half the blast size. They do not grow your damage and never split again.',a:p=>{p.bmcl=1;p.bp+=.25}},
+  {id:'bmbp',r:'c',b:'bomber',n:'Black Powder',t:'Your hits deal 12% more damage.',sum:n=>'Your hits deal '+12*n+'% more damage.',a:p=>{p.bmBp=(p.bmBp||0)+1;p.bp+=.12},ok:p=>(p.bmBp||0)<4},
+  {id:'bmsw',r:'c',b:'bomber',n:'Short Wick',t:'You throw 7% sooner.',sum:n=>'You throw '+Math.round((1-Math.pow(.93,n))*100)+'% sooner.',a:p=>{p.bmSw=(p.bmSw||0)+1;p.bp+=.12},ok:p=>(p.bmSw||0)<4},
+  {id:'bmbb',r:'c',b:'bomber',n:'Big Bada Boom',t:'Your explosions are 8% wider.',sum:n=>'Your explosions are '+8*n+'% wider.',a:p=>{p.bmBb=(p.bmBb||0)+1;p.bp+=.12},ok:p=>(p.bmBb||0)<4},
+  {id:'bmlf',r:'r',b:'bomber',n:'Long Fuse',t:'Hot Potato: the fuse burns 0.5 seconds longer.',sum:n=>'Hot Potato: the fuse burns '+fm(.5*n)+' seconds longer.',a:p=>{p.bmLf=(p.bmLf||0)+1;p.bp+=.12},ok:p=>p.core==='bmhp'&&(p.bmLf||0)<2},
+  {id:'bmin',r:'r',b:'bomber',n:'Interest',t:'Hot Potato: every pass adds 15% more damage.',sum:n=>'Hot Potato: every pass adds '+15*n+'% more damage.',a:p=>{p.bmIn=(p.bmIn||0)+1;p.bp+=.12},ok:p=>p.core==='bmhp'&&(p.bmIn||0)<3},
+  {id:'bmch',r:'r',b:'bomber',n:'Crash Helmet',t:'Human Cannonball: you take 30% less damage while you fly.',sum:n=>'Human Cannonball: you take '+Math.round((1-Math.pow(.7,n))*100)+'% less damage while you fly.',a:p=>{p.bmCh=(p.bmCh||0)+1;p.bp+=.12},ok:p=>p.core==='bmhc'&&(p.bmCh||0)<2},
+  {id:'bmab',r:'r',b:'bomber',n:'Afterburner',t:'Human Cannonball: you fly 0.25 seconds longer.',sum:n=>'Human Cannonball: you fly '+fm(.25*n)+' seconds longer.',a:p=>{p.bmAb=(p.bmAb||0)+1;p.bp+=.12},ok:p=>p.core==='bmhc'&&(p.bmAb||0)<3},
+  {id:'bmep',r:'r',b:'bomber',n:'Extra Postage',t:'Chain Letter: your blasts spit out 1 more bomblet.',sum:n=>'Chain Letter: your blasts spit out '+n+' more bomblet'+(n>1?'s':'')+'.',a:p=>{p.bmEp=(p.bmEp||0)+1;p.bp+=.12},ok:p=>p.core==='bmcl'&&(p.bmEp||0)<2},
+  {id:'bmrs',r:'r',b:'bomber',n:'Return to Sender',t:'Chain Letter: your bomblets curve toward enemies.',a:p=>{p.bmRs=1;p.bp+=.12},ok:p=>p.core==='bmcl'&&!p.bmRs},
   // SNIPER: four epic loadouts (pick one), plus perks that sharpen them
   {id:'snar',r:'e',core:1,b:'sniper',n:'Assault Rifle',t:'You swap to an assault rifle. Every bullet deals 90% less damage, but you shoot 10 times faster.',a:p=>{p.snar=1;p.bp+=.25}},
   {id:'snls',r:'e',core:1,b:'sniper',n:'Laser Sight',t:'Your rifle gains a red dashed aiming beam. While an enemy is inside the beam, your rifle turns 40% slower and your shot timer runs 20% faster.',a:p=>{p.snls=1;p.bp+=.25}},
@@ -4993,6 +5107,7 @@ const adPM=(x,id)=>x.b===id||(id==='roadrager'&&adSFs(x));
 for(const id of['akuma','denjin']){const x=ADP.find(y=>y.id===id);x.sum=()=>x.t}
 const adPts=()=>Object.entries(AD.p.taken).reduce((t,[id,n])=>id==='nobl'?t:(id==='akuma'||id==='denjin')?t+12:t+COST[ADP.find(x=>x.id===id).r]*n,0);
 const ADROSTER=['sword','bow','unarmed','spear','boomerang','dagger','luchador','nunchuck','vampire','sf','jester','samurai','hammer','scallywag','scythe','roadrager','wizard','sorcerer','photographer','warlock','druid','spaceknight','delinquent','sniper','paladin','bard'];
+ADROSTER.push('bomber');
 function adOppPerks(budget,epic,start,bid){
   const o=start||adFresh(),list=[],wt={c:5,r:3.5,e:2},own=ADROSTER.includes(bid),spinless=bid&&!ALL.find(r=>r.id===bid).spin;let left=budget,guard=0;
   // enemies of a ball that has an Adventure build go for a build-defining perk first (when epics are allowed and the budget covers it), then roll the rest
@@ -5206,6 +5321,7 @@ function adStat(f){const L=[];
   if(f.snLs)L.push('Laser Sight: '+(f.snHot?'ON TARGET':'searching'));
   if(f.snCr)L.push('Cripple Shot: '+fm(f.snCrT)+'s stun');
   if(f.snSp)L.push('Spy Gear: '+(f.snG?'GRAPPLING':Math.max(0,f.snGT===undefined?f.snGC*.6:f.snGT).toFixed(1)+'s'));
+  if(f.d.bmb)bmStat(f,L);
   if(f.stn>0)L.push('STUNNED');
   if(f.bh)L.push('Blackhole: '+Math.max(0,f.bhT).toFixed(1)+'s');
   if(f.sstep)L.push(f.ssr?'BACKSTAB READY':'Shadow Step: '+Math.max(0,f.ssT).toFixed(1)+'s');
@@ -5265,6 +5381,7 @@ function adBallApply(P,g,id){
     if(g.bdsw){P.bdSw=BDP.swD*(1+.35*(g.bdFl||0));P.col='#4a6fd0';P.d=Object.assign({},P.d,{w:'rapier',rap:1,lg0:1e9,nm:0});P.lgt=1e9;P.len=116*(1+.15*(g.bdLb||0))*sk(P);P.spin=2.6*(P.spinK||1)}
     if(g.bdlo){P.bdLo=1;P.col='#6a4fc0';P.bdHat=['#3b4fc4','#1a2566','#7f92ff'];P.bdSk=1+.4*(g.bdSs||0);P.bdFl=g.bdFs||0;P.bb=3+2*(g.bdFs||0)}
     P.ft=P.fcd*.5}
+  if(id==='bomber')bmApply(P,g);
   if(id==='sniper'){P.snK=1+.12*(g.snHp||0);P.fcd*=Math.pow(.92,g.snQb||0);P.snAd=.3*(g.snAd||0);
     if(g.snar){P.snAr=1;P.snK*=SNP.arK*(1+.2*(g.snAm||0));P.fcd*=Math.pow(.88,g.snMg||0)/SNP.arR;P.kb*=.3;P.hcd*=.2}
     if(g.snls){P.snLs=1;P.snLsK=SNP.lsK+.35*(g.snSt||0);P.snLsW=SNP.lsW*(1+(g.snWb||0))}
