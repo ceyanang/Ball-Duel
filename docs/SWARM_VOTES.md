@@ -67,3 +67,49 @@ Exception: Miner (31) tied 4-4, but the owner asked for at least three existing 
 - **Boss Designer:** Casual Kid pitched a whoopee cushion with googly eyes, which is less a fighter than a cry for a bedtime.
 - **Hype Beast:** Speedrunner pitched a Skip-to-KO button, which is like buying front row tickets and asking to be driven straight to the parking lot.
 - **Mobile Player:** Speedrunner pitched keyboard hotkeys for a game people play with one thumb, which is the slowest any%-run strategy ever invented.
+
+## Round 2 ballot
+
+All 12 personalities saw wave 1 screenshots and win rates, roasted each other and pitched three changes. Duplicates were merged, everyone could vote for up to nine items.
+
+| Votes | Result | # | Item | Pitched by |
+|---|---|---|---|---|
+| 4-0 | passed | 1 | Popup Bouncer: popups are smaller, never cover a ball, stay inside the walls; K.O. text takes the half without the winner | Hype, Art, Speedrunner, Mobile, Minimalist, Chaos, Casual, Bug |
+| 6-1 | passed | 2 | No Take-Backs: reload mid-fight in Adventure replays the same fight once, a second reload is a loss | Speedrunner, Mobile, Boss, Roguelike, Bug |
+| 7-3 | passed | 8 | Boss card haircut: replace the five-line intro with "You: 4 pts, Boss: 9 pts" and one short sentence; fold extra chips | Minimalist, Bug |
+| 7-4 | passed | 6 | Phase Two you can SEE: glowing cracks and a low burning crown on the boss, draw only | Boss |
+| 7-4 | passed | 12 | Wild Magic Wizard: every 4th cast surges at random: triple bolt, giant bolt or swap places; tuned toward 45% (he wins 17%) | Chaos |
+| 6-5 | passed | 10 | Grudge Ledger: winner card says "Sword leads Axe 4 to 2", saved on the device | Lore |
+| 6-5 | passed | 22 | Doffed Hats: tall hats squash and tip near the top wall | Art |
+| 5-5 | rejected | 5 | Boss Entrance: 1.5s, arena dims, boss drops in, title plate named from its mutations, tap to skip | Hype, Boss |
+| 5-6 | rejected | 17 | Tap To Go: tap the arena after a K.O. to start the next random fight | Speedrunner |
+| 4-6 | rejected | 3 | Solid corner buttons: cream pills with navy outline, readable on every floor | Art, Minimalist |
+| 4-7 | rejected | 11 | Last Words: the loser says one line on the K.O. screen | Lore |
+| 4-7 | rejected | 15 | Mutation Theft: beat a mutant boss, one bonus pick can be one of its mutations | Roguelike |
+| 4-7 | rejected | 16 | Duo Radar: perks that start or finish a Duo epic get a "1 away from Duo" chip | Roguelike |
+| 4-7 | rejected | 18 | Wizard and Luchador number buffs to 45% or more in Fight mode, no new mechanics | Balance |
+| 4-7 | rejected | 19 | Top Five Haircut: small Fight mode damage cuts for Scythe, Bard, Warlock, Unarmed, Delinquent down to 55-58% | Balance |
+| 4-7 | rejected | 20 | Vegas Odds: win chance shown before a Fight, "UPSET!" on the winner card | Balance |
+| 4-7 | rejected | 21 | Squishy Balls: balls squash on wall hits and big hits, looks only | Casual |
+| 3-8 | rejected | 7 | Crowd Roar: synthesized crowd noise that swells on big hits and comebacks | Hype |
+| 2-9 | rejected | 4 | Thumb Bar: move Skip, mute and speed out of the arena into a row under it | Mobile |
+| 2-9 | rejected | 9 | Boss Epithets: a funny title line on each boss card | Lore |
+| 1-10 | rejected | 13 | Chicken Zap: every 8s Wizard turns the enemy into a chicken that cannot attack for 1s; tuned | Casual |
+| 1-10 | rejected | 14 | Portal Pair: optional Fight arena with two mirrored portals, off by default | Chaos |
+
+Skipped the vote (director's call): Bug Hunter's fixes and Balance Nerd's first three rebalance pitches in round 1, because they fix things that were simply broken.
+
+### Round 2 roasts
+
+- **Chaos Gremlin:** Casual Kid built a gorgeous runaway mine cart, then parked the words "RUNAWAY CART!" directly on top of it, so the only thing that ran away was my view.
+- **Speedrunner:** Hype Beast built a K.O. cinematic so majestic that I shipped a Skip button in the same wave, and mine is the one with replay value.
+- **Boss Designer:** Chaos Gremlin, your Deja Vu repeats his last 1.5 seconds forever, which makes him less a time lord and more my uncle telling the fishing story.
+- **Casual Kid:** Hype Beast made a K.O. sign so huge that when my guy wins near the top, the trophy moment is just him getting sat on by the letter O.
+- **Bug Hunter:** Deja Vu replays the last 1.5 seconds, which is also what players do by hitting reload every time they lose in Adventure.
+- **Balance Nerd:** Deja Vu is a clock that replays his last 1.5 seconds, and he still wins only 47%, so he gets to watch himself lose twice.
+- **Art Snob:** Casual Kid painted an exquisite little minecart, then hung a billboard over it, like captioning the Mona Lisa across her face.
+- **Mobile Player:** Casual Kid, your cart text is so big that on my screen the crack was easier to read.
+- **Minimalist:** Your Miner yells "RUNAWAY CART!" in letters wider than the cart, on top of the cart, in case we missed the cart you are hiding.
+- **Lore Goblin:** Hype Beast's K.O. screen is so in love with its own giant letters that it shoved the winner off the poster at his own coronation.
+- **Roguelike Addict:** The K.O. screen is so huge that I beat the boss and still had to check the HP bar to find out which ball was me.
+- **Hype Beast:** Minimalist, you spent a whole wave making perk text honest while the boss card still opens with a terms of service.

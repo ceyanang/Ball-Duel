@@ -43,7 +43,7 @@ In Adventure, Wizard has **four epic spells but can only learn two** (spells use
 
 ## 4. Per-ball Adventure unlocks and roster
 `ADROSTER` (balls playable in Adventure): sword, bow, unarmed, spear, boomerang, dagger, luchador, nunchuck, vampire, sf, jester, samurai, hammer, scallywag, scythe, roadrager, wizard (plus later additions: paladin, delinquent, space knight, warlock, sorcerer, druid, photographer; check `ADROSTER` in `index.html` for the current list).
-Diamond shop `DSHOP` (balls you unlock with diamonds, price): luchador 2, nunchuck 2, samurai 2, vampire 5, sf 10, jester 10, hammer 5, scallywag 15, roadrager 10, wizard 10. Sword, bow, unarmed, spear, boomerang, dagger, scythe are free. `adHas(id)`. **Three lists must be updated for a new Adventure ball**: `ADROSTER`, `DSHOP` (if gated), and the ball-picker's hardcoded `ids` array in the Adventure select screen (this was the Wizard bug: he could be bought but never appeared). Also add the ball to Jester's pool and the `RATE` star grades.
+Diamond shop `DSHOP` (balls you unlock with diamonds, price): luchador 2, nunchuck 2, samurai 2, vampire 5, sf 10, jester 10, hammer 5, scallywag 15, roadrager 10, wizard 10. Sword, bow, unarmed, spear, boomerang, dagger, scythe are free. `adHas(id)`. Swarm additions (December 2026): miner 5, bomber 5, berserker 5, dejavu 10, serpent 10. **Two lists must be updated for a new Adventure ball**: `ADROSTER` and `DSHOP` (if gated). The ball picker now reads `ADROSTER` itself, so the old hardcoded `ids` array is gone. New balls are registered with one-line pushes after each constant (`RATE.x=`, `JDYN.push`, `STUNK.push`, `ADROSTER.push`, `DSHOP.push`). Also add the ball to Jester's pool and the `RATE` star grades.
 
 ## 5. Adventure mode (the big system)
 **Loop**: select a ball, then a free pick of one of **three random epics** (counts toward perk points; "Lucky start" shop item gives five). Each match you see **three opponent cards** (green Easy, yellow Medium, red Hard) with different rewards. Beat one, get perk offers, repeat. One life; a lost match ends the run (a shop "Second chance" can revive once). Every 5th match (`wins % 5 === 4`) is a **boss** with two boss cards.
@@ -55,6 +55,17 @@ Universal perks: 24 (Power, Vitality, Big boned, Tough skin, Fleet foot, Regener
 **Special fights**: from win 3 a red card can be a **2v2** (you plus an ally against a Titan boss) or **1v2** (two 50 HP fighters), 25% of the time. **Rival Duel** (`adRival`): when you play Street Fighter or Road Rager, 45% of the time the red card is the *other* one with your build mirrored (`RIVQ/RIVR` perk mapping), not back to back. Red and boss cards carry **mutations** (`ADMUT`: Blinker, Slammer, Phasing, Magnetic, Chrono field, Static, Satellites, Copycat) and **match conditions** (`ADCOND`: Gravity, Sudden death, Hazardous walls, No heals, Glass arena, Storm). Shown as badges over the health bars.
 **Street Fighter route (SF only)**: `Satsui no Hado` is a core epic that offers **Temptation** (+1 Satsui, +50% damage and damage taken) and **Resist** (skip, -1 Satsui). At +4 you face a fated **Road Rager** ("I can not let this go on, brother..."; after that, Rival Duels with Road Rager stop for the run) and winning makes you **Akuma** (dark red, black flame aura, 3 purple Hadoukens, built-in Dragon Kick, Shinryuken; the Satsui rares refund as random points). At -4 you face **Akuma** ("I will make you regret not embracing your true power.") and winning makes you the **World Warrior** (Denjin Hadouken, always max speed and damage, Denjin Renki aura, Shin Shoryuken: a big blue fire fist, 2 hits). Fate opponents get your perk points plus 30% of what they spend on other things (minus 4 for Road Rager's Shinryuken, minus 12 for Akuma's package). Akuma and World Warrior have their own rares. Balance targets reached: World Warrior about 76%, Akuma about 71% (stronger than an epic + 8 points, since they cost 12 points). Pixel art here is correct (SF and Road Rager only).
 **Noble's Favors** (Samurai): offers include a mystery legendary card worth 6 to 8 points. **Jester**: Chaos timer, Encore, Joker of Crime, Stacked Deck pool (`JLS`), gold forms (`GOLDF`). Jester's pool is `R` (all special/normal balls except mace, brute, thorn), and `morph(f,d,n)` replays `d.up(f)` n times for scaling (`JDYN` lists per-ball state cleared on morph).
+
+## 5b. What the December 2026 swarm added
+Votes and rejected ideas: `docs/SWARM_VOTES.md`. Per-ball numbers: `SERPENT_NOTES.md`, `DEJAVU_NOTES.md`, `MINER_NOTES.md`, `BOMBER_NOTES.md`, `BERSERKER_NOTES.md`.
+- **Draw order in `draw()`**: camera, arena, wall cracks (`duoDraw`), K.O. wash, ball parts, `drawParts`, impact stars (`imDraw`), then HP numbers (`hpPut` queues them, `hpFlush` paints them), crit popups, K.O. text. Anything drawn after `hpFlush` covers the numbers.
+- **K.O. show**: `koHold`, `camera`, `koWash`, `koBreak`, `koText`. It lives in `loop()` and `draw()` only; `step()` never waits for it. Reduced motion turns it off.
+- **Costumes**: `DECO` tables drawn by `ballDeco`. A new ball needs a `DECO.x=[...]` line or its own face (Serpent `srFace`, Deja Vu `dvFace`).
+- **Fight flow**: `fl*` functions and `FL` (winner card, Skip to K.O., Another one, tournament autoplay, two-tap forfeit).
+- **Phone speed**: canvas pixel ratio capped at 2, painted arenas cached at canvas size (`arenaFit`), theme colors cached in `ARCOL`.
+- **Bosses**: Phase Two below half HP (`PH2`, `ph2*`), Nemesis (`AD.nem`, `adNem*`).
+- **Duo epics and Wall Splat**: `DUO`, `WSP`, `duo*`. A duo needs both ingredients (`ok`), and `tests/deadperk.js` proves it can be reached.
+- **`tests/regress.js`** pairs balls by roster size, so a new ball changes every line. Compare with `SKIP=<new ball ids>`.
 
 ## 6. Conventions, pitfalls and decisions
 - Edit with exact string replacement + assertions. Never retype big blocks from memory.
@@ -73,7 +84,7 @@ Universal perks: 24 (Power, Vitality, Big boned, Tough skin, Fleet foot, Regener
 - Ricochet perk trim.
 - Optional World Warrior perks: Chain lightning Hadouken, Perfect Focus.
 - Wizard balance: Fireball + Teleport is the weakest pair in the sim; Fireball cooldown 5.5 s (user wanted 2 s, which was far too strong with flat damage, see Fireball above).
-- A new idea list for more Adventure balls: any existing ball not yet in `ADROSTER` (shuriken, kunoichi, bomber, rapier, miner, laser, shield, axe, shinobi, dark saber, six paths shinobi). `tests/roster.js` prints the current list.
+- A new idea list for more Adventure balls: any existing ball not yet in `ADROSTER` (shuriken, kunoichi, rapier, laser, shield, axe, shinobi, dark saber, six paths shinobi). `tests/roster.js` prints the current list.
 
 ## 8. Where things are in this repo
 - `index.html`: the game (source of truth).

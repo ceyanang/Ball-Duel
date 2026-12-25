@@ -2423,7 +2423,7 @@ function srFace(f){
 /* ---------- Serpent, Adventure builds ---------- */
 // bm his damage in Adventure; Constrictor: coK extra damage per full wrap, coO how tight he circles, coT turn speed, coN extra segments, coP squeeze speed, coS slow;
 // Hydra: hyN heads, hyK their damage, hyL their life, hyC seconds until one grows by itself; Venom: vnP poison a second as a share of his damage, vnT poison time, vnC strike timer, vnV strike speed, vnB bite damage next to a body hit
-const SRP={bm:.75,coK:.75,coO:165,coT:3.4,coN:5,coP:80,coS:.55,hyN:2,hyK:.34,hyL:8,hyC:6,hyV:330,vnP:.08,vnT:4,vnC:6,vnV:1000,vnB:1};
+const SRP={bm:.75,coK:.75,coO:165,coT:3.4,coN:5,coP:80,coS:.55,hyN:2,hyK:.34,hyL:8,hyC:6,hyV:330,vnP:.065,vnT:4,vnC:6,vnV:1000,vnB:1};
 function srPoison(f,t){if(t.dead)return;t.bldD=Math.max(t.bld>0?t.bldD||0:0,f.dmg*f.srPk);t.bld=SRP.vnT;t.srPs=sim.t+SRP.vnT;t.slw=Math.max(t.slw||0,1.5);t.slwK=.7}
 function srEpic(f,s,h,sd){
   const out=f.stn>0||f.frz>0||f.grb||f.lsx||f.sj>0;
