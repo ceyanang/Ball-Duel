@@ -51,7 +51,7 @@ const ok = (n, c, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
     // adventure: win, late tap guard, loss, run it back, forfeit confirm
     await p.evaluate(() => { AD.inv.head = 1; AD.inv.luck = 1 }); await p.click('#advBtn'); await p.evaluate(() => { AD.sel = 'sword'; adStartRun('sword') }); await p.waitForTimeout(400);
     const toCards = async () => { await p.waitForTimeout(400); await p.click('#advBody .menu .mbtn >> nth=0'); await p.waitForTimeout(400) };
-    const fight = async win => { await p.click('#advBody .menu .mbtn >> nth=0', { position: { x: 12, y: 12 } }); await p.evaluate(win => { for (const f of sim.F) if ((f.team === 0) !== win) f.hp = .01; for (const f of sim.F) if ((f.team === 0) === win) f.hp = 900 }, win) };
+    const fight = async win => { await p.click('#advBody .menu .mbtn >> nth=0', { position: { x: 12, y: 12 } }); await p.evaluate(win => { for (const f of sim.F) if ((f.team === 0) !== win) f.hp = -1; for (const f of sim.F) if ((f.team === 0) === win) f.hp = 900 }, win) };
     await toCards(); await fight(true); ok(N('no random button in adventure'), !(await vis('#anoth'))); await noDraw('#wgo');
     ok(N('win card'), await txt('#wgo') === 'Choose reward', await txt('#res')); await p.waitForTimeout(350); await shot('adv_win');
     await p.waitForFunction(() => AD.phase === 'perk' && !$('adv').hidden, null, { timeout: 5000 });
