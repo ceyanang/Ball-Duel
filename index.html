@@ -3591,6 +3591,7 @@ function arenaFit(key){
 }
 function drawArena(key){
   if(!key||key==='classic'||!ARENAS[key]){
+    if(!ARCOL){const cs=getComputedStyle(document.documentElement);ARCOL=[cs.getPropertyValue('--arena'),cs.getPropertyValue('--grid')]}
     ctx.fillStyle=ARCOL[0];ctx.fillRect(0,0,W,W);
     ctx.strokeStyle=ARCOL[1];ctx.lineWidth=1;
     for(let i=50;i<W;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,W);ctx.moveTo(0,i);ctx.lineTo(W,i);ctx.stroke()}
@@ -3604,14 +3605,14 @@ function fit(){
   const d=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth||600; // above 2 the extra pixels cost far more than they show
   cv.width=cv.height=Math.round(w*d);k=cv.width/W;
   fitKey=w+'@'+d;TXK=Math.min(1.5,Math.max(1,13*W/(18*w))); // a normal popup is at least 13 CSS px
-  const cs=getComputedStyle(document.documentElement);ARCOL=[cs.getPropertyValue('--arena'),cs.getPropertyValue('--grid')];
+  ARCOL=null;
 }
 let fitKey='',TXK=1,ARCOL=null;
 const TXMX=34; // popups are only enlarged up to this size; bigger ones keep their own size
 const txSz=z=>Math.max(z,Math.min(z*TXK,TXMX));
 // phones fire resize when the address bar slides, so only a real size change rebuilds the canvas
 addEventListener('resize',()=>{if(sim&&fitKey!==(cv.clientWidth||600)+'@'+Math.min(2,window.devicePixelRatio||1)){statLock(1);fit();draw()}});
-// the classic arena reads its colors in fit(), so a theme change has to run it again
+// the classic arena keeps its colors until the next fit(), so a theme change has to run it
 {const re=()=>{if(sim){fit();draw()}};matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',re);
  if(typeof MutationObserver!=='undefined')new MutationObserver(re).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}
 function star(r,c){
