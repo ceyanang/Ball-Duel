@@ -1858,7 +1858,7 @@ function bardStep(s,h,sd){
 // what a landed Power Chord does for each Adventure build
 function bdLand(s,o,t,sd){
   if(o.pgPrint)return; // copies of a Bard only play music
-  if(o.bdHm)bdSpkAdd(s,o);
+  if(o.bdHm)bdSpkAdd(s,o,t);
   if(o.bdCr&&!t.dead&&t.hp>0&&!t.pgPrint&&s.F.includes(t)&&s.F.filter(c=>c.pgPrint&&c.pgOwn===o&&!c.dead&&c.hp>0).length<BDP.crN+(o.bdCn||0))
     pgMakePrint(s,o,t,{k:1,hp:BDP.crHp+(o.bdCh||0),dm:BDP.crD*(o.bdCd||1),inv:.6,txt:'CREATED!'});
   if(o.bdSw&&!(o.lgs>0)&&!t.dead){o.ang=Math.atan2(t.y-o.y,t.x-o.x);o.lgt=0;o.cd=0;o.pc=0}
@@ -1873,13 +1873,15 @@ function bdSpell(s,f,t,sd){
   else{const v=Math.min(f.max-f.hp,BDP.hl*k);if(v>0)f.hp+=v;wzFx(f.x,f.y,'#7dff8a',18);s.W.push({x:f.x,y:f.y,r:f.r+26,v:0,l:.3,c:'#7dff8a',disc:1});sfx('heal',.6)}
   s.T.push({x:Math.max(80,Math.min(W-80,f.x)),y:Math.max(40,f.y-f.r-34),v:i===2?'+'+fm(BDP.hl*k)+' HP':BDSP[i][0].toUpperCase()+'!',l:.9,l0:.9,sz:28,c:BDSP[i][1],oc:'#14213d'});
 }
-// Heavy Metal: a solid speaker where he stands. Whoever is on top of it when it lands can walk off first
-function bdSpkAdd(s,f){
-  if(s.SPK.filter(k=>k.o===f).length>=BDP.spN+(f.bdSn||0))return;
+// Heavy Metal: a solid speaker where the enemy was hit; past the limit the oldest one breaks. Whoever is on top of it when it lands can walk off first
+function bdSpkAdd(s,f,t){
   // no gaps too small for a ball to fit through: snap flush to a nearby wall
   const fit=(v,e)=>v-e<120?e:W-v-e<120?W-e:v;
-  const k={o:f,x:fit(f.x,BDP.spW),y:fit(f.y,BDP.spH),k:.3,b:.35,on:new Set([...s.F,...s.C])};
-  if(s.SPK.some(q=>Math.hypot(q.x-k.x,q.y-k.y)<90))return;
+  const k={o:f,x:fit(t.x,BDP.spW),y:fit(t.y,BDP.spH),k:.3,b:.35,on:new Set([...s.F,...s.C])};
+  const bust=q=>{s.SPK.splice(s.SPK.indexOf(q),1);wzFx(q.x,q.y,'#8d93a3',12);wzFx(q.x,q.y,'#1d1d24',10)};
+  // a speaker already standing in this spot is swapped for the new one
+  for(const q of s.SPK.filter(q=>Math.hypot(q.x-k.x,q.y-k.y)<90))bust(q);
+  for(let L=s.SPK.filter(q=>q.o===f);L.length>=BDP.spN+(f.bdSn||0);)bust(L.shift());
   s.SPK.push(k);wzFx(k.x,k.y,'#ff3b30',14);sfx('slam',.35);
 }
 function bdSpkStep(s,h){
@@ -1899,9 +1901,9 @@ function bdSpkStep(s,h){
     }}
 }
 // College of Creation: the glow and drifting notes that mark a copy
-function bdAura(f){const T=sim.t;ctx.save();const g=ctx.createRadialGradient(f.x,f.y,f.r*.8,f.x,f.y,f.r+20);g.addColorStop(0,'rgba(255,211,77,.75)');g.addColorStop(1,'rgba(255,120,210,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,f.r+20,0,6.283);ctx.fill();
-  ctx.strokeStyle='#ffd34d';ctx.lineWidth=3;ctx.setLineDash([9,7]);ctx.lineDashOffset=-T*30;ctx.beginPath();ctx.arc(f.x,f.y,f.r+8,0,6.283);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle=ctx.strokeStyle='#e08a1f';for(let i=0;i<3;i++){const a=T*1.5+i*2.094;bdNote(f.x+Math.cos(a)*(f.r+17),f.y+Math.sin(a)*(f.r+17),1,0)}ctx.restore()}
+function bdAura(f){const T=sim.t;ctx.save();const g=ctx.createRadialGradient(f.x,f.y,f.r*.8,f.x,f.y,f.r+20);g.addColorStop(0,'rgba(90,170,255,.6)');g.addColorStop(1,'rgba(90,170,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,f.r+20,0,6.283);ctx.fill();
+  ctx.strokeStyle='#6db8ff';ctx.lineWidth=3;ctx.setLineDash([9,7]);ctx.lineDashOffset=-T*30;ctx.beginPath();ctx.arc(f.x,f.y,f.r+8,0,6.283);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=ctx.strokeStyle='#3f8fe8';for(let i=0;i<3;i++){const a=T*1.5+i*2.094;bdNote(f.x+Math.cos(a)*(f.r+17),f.y+Math.sin(a)*(f.r+17),1,0)}ctx.restore()}
 function bdSpkDraw(s){
   for(const k of s.SPK||[]){const p=k.k>0?k.k/.3:0,w=BDP.spW,h=BDP.spH,z=1+(k.b>0?.12*Math.sin(k.b*18):0)+.05*p;
     ctx.save();ctx.translate(k.x,k.y);ctx.scale(z,z);ctx.lineJoin='round';
@@ -2468,7 +2470,7 @@ function pgStep(s,h,sd){
   s.PB=s.PB.filter(p=>!p.dead);
   for(const q of s.PF)q.l-=h;s.PF=s.PF.filter(q=>q.l>0);
 }
-function pgFilt(f){if(f.bdCopy)return'none';const k=f.pgInv>sim.t&&PGP.inv>0?(f.pgInv-sim.t)/PGP.inv:0;return k>0?'grayscale(1) brightness('+(1+1.2*k).toFixed(2)+') contrast('+(1-.5*k).toFixed(2)+')':'grayscale(1)'}
+function pgFilt(f){if(f.bdCopy)return BDBLU;const k=f.pgInv>sim.t&&PGP.inv>0?(f.pgInv-sim.t)/PGP.inv:0;return k>0?'grayscale(1) brightness('+(1+1.2*k).toFixed(2)+') contrast('+(1-.5*k).toFixed(2)+')':'grayscale(1)'}
 function pgBack(f){if(f.bdCopy){bdAura(f);return}const R=f.r+7,len=f.len+f.r;ctx.save();ctx.fillStyle='#ffffff';ctx.strokeStyle='rgba(40,28,22,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(f.x-R,f.y-R,R*2,R*2+R*.45,3):ctx.rect(f.x-R,f.y-R,R*2,R*2+R*.45);ctx.fill();ctx.stroke();ctx.restore()}
 function pgDraw(s){
   if(!s.PB)return;
@@ -3720,27 +3722,31 @@ function standFist(x,y,r,a,gold){
 }
 // Joker's Gambit golden forms: a gold filter over anything that fighter draws (ball, weapon, projectiles)
 const GOLDF='sepia(1) saturate(3.2) hue-rotate(-14deg) brightness(1.12)';
-function adGO(o){if(!sim||!sim.anyGold)return;tint(o&&o.jgldT>0?GOLDF:'none')}
+function adGO(o){if(!sim||!sim.anyGold||(o&&o.bdCopy&&tintF===BDBLU))return;tint(o&&o.jgldT>0?GOLDF:'none')}
 // A live ctx.filter re-filters the whole canvas for every shape drawn (up to 800ms a frame), so tint(F) recolors fills, strokes, gradients and sprites with F instead. End on tint('none').
 let tintF='none';
 const TINTM={},TINTI=new WeakMap();
-function tint(F){tintF=F}
+// BDBLU: a Bard's copies, blue and see-through. It is worked out by hand, not with a CSS filter
+const BDBLU='bdblue',BDGA=.6;
+let tintA=1;
+function tint(F){tintF=F;const a=F===BDBLU?BDGA:1;if(a!==tintA){tintA=a;ctx.globalAlpha=1}}
 // F applied to one CSS color, alpha kept as it was; each solid color is worked out once
 function tintCol(v){
   if(tintF==='none'||typeof v!=='string')return v;
   const m=/^rgba\((.+),([^,]+)\)$/.exec(v),col=m?'rgb('+m[1]+')':v,key=tintF+col;
-  if(!TINTM[key]){const x=TINTM.x||(TINTM.x=document.createElement('canvas').getContext('2d',{willReadFrequently:true}));x.filter=tintF;x.fillStyle=col;x.fillRect(0,0,1,1);TINTM[key]=x.getImageData(0,0,1,1).data.slice(0,3).join(',')}
+  if(!TINTM[key]){const x=TINTM.x||(TINTM.x=document.createElement('canvas').getContext('2d',{willReadFrequently:true})),B=tintF===BDBLU;x.filter=B?'none':tintF;x.fillStyle=col;x.fillRect(0,0,1,1);let c=[...x.getImageData(0,0,1,1).data].slice(0,3);if(B){const l=(.3*c[0]+.59*c[1]+.11*c[2])/255;c=[10+190*l,60+178*l,150+105*l].map(Math.round)}TINTM[key]=c.join(',')}
   return m?'rgba('+TINTM[key]+','+m[2]+')':'rgb('+TINTM[key]+')';
 }
 // sprites are tinted once and kept, except PXB, which pxBeam repaints every frame
 function tintImg(c){
   if(tintF==='none')return c;
   let t=TINTI.get(c);if(!t)TINTI.set(c,t={});if(t[tintF]&&c!==PXB)return t[tintF];
-  const n=document.createElement('canvas');n.width=c.width;n.height=c.height;const x=n.getContext('2d');x.filter=tintF;x.drawImage(c,0,0);return t[tintF]=n;
+  const n=document.createElement('canvas');n.width=c.width;n.height=c.height;const x=n.getContext('2d');if(tintF===BDBLU){x.drawImage(c,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(40,130,255,.65)';x.fillRect(0,0,n.width,n.height)}else{x.filter=tintF;x.drawImage(c,0,0)}return t[tintF]=n;
 }
 if(typeof CanvasRenderingContext2D!=='undefined'){ // the Node tests have no real canvas
   const P=CanvasRenderingContext2D.prototype;
   for(const p of['fillStyle','strokeStyle','shadowColor']){const d=Object.getOwnPropertyDescriptor(P,p);Object.defineProperty(ctx,p,{get(){return d.get.call(this)},set(v){d.set.call(this,tintCol(v))}})}
+  {const d=Object.getOwnPropertyDescriptor(P,'globalAlpha');Object.defineProperty(ctx,'globalAlpha',{get(){return d.get.call(this)/tintA},set(v){d.set.call(this,v*tintA)}})}
   for(const p of['createRadialGradient','createLinearGradient'])ctx[p]=function(...a){const g=P[p].apply(this,a),add=g.addColorStop;g.addColorStop=(o,c)=>add.call(g,o,tintCol(c));return g};
   ctx.drawImage=function(c,...a){P.drawImage.call(this,tintImg(c),...a)};
 }
@@ -4717,8 +4723,8 @@ const ADP=[
   {id:'dlfd',r:'r',b:'delinquent',n:'Double Poke',t:'Star Finger: a second finger follows right behind the first.',sum:n=>'Star Finger: '+n+' extra finger'+(n>1?'s':'')+' follow'+(n>1?'':'s')+' the first.',a:p=>{p.dlFd=(p.dlFd||0)+1;p.bp+=.12},ok:p=>p.dlsf&&(p.dlFd||0)<1},
   {id:'dlsb',r:'r',b:'delinquent',n:'Cool Down',t:'Star Player: you heal 4% of your max HP every time a time stop ends.',sum:n=>'Star Player: you heal '+4*n+'% of your max HP every time a time stop ends.',a:p=>{p.dlSb=(p.dlSb||0)+1;p.bp+=.12},ok:p=>p.dlsp&&(p.dlSb||0)<3},
   // BARD: four epic colleges (pick one), each set off by a Power Chord that lands, plus perks that sharpen them
-  {id:'bdhm',r:'e',core:1,b:'bard',n:'Heavy Metal',t:'You trade your lute for a red electric guitar. Every Power Chord that lands drops a solid speaker where you stand, up to 3. Whenever you play, your speakers play too, at half damage and half reach. Everyone bounces off them.',a:p=>{p.bdhm=1;p.bp+=.25}},
-  {id:'bdcr',r:'e',core:1,b:'bard',n:'College of Creation',t:'Every Power Chord that lands creates a full size copy of the enemy it hit, and it fights for you. Copies have 12 HP and deal 20% less damage. Up to 2 at once, and they vanish if you fall.',a:p=>{p.bdcr=1;p.bp+=.25}},
+  {id:'bdhm',r:'e',core:1,b:'bard',n:'Heavy Metal',t:'You trade your lute for a red electric guitar. Every Power Chord that lands drops a solid speaker where the enemy was hit. You can have 3, and a new one replaces the oldest. Whenever you play, your speakers play too, at half damage and half reach. Everyone bounces off them.',a:p=>{p.bdhm=1;p.bp+=.25}},
+  {id:'bdcr',r:'e',core:1,b:'bard',n:'College of Creation',t:'Every Power Chord that lands creates a full size, see-through blue copy of the enemy it hit, and it fights for you. Copies have 12 HP and deal 20% less damage. Up to 2 at once, and they vanish if you fall.',a:p=>{p.bdcr=1;p.bp+=.25}},
   {id:'bdsw',r:'e',core:1,b:'bard',n:'College of Swords',t:'You wield a rapier that can parry. Every Power Chord that lands sends you lunging blade first at the enemy: you cannot be hurt mid-lunge and it hits 5 times as hard. Only your music counts as notes, not your blade.',a:p=>{p.bdsw=1;p.bp+=.25}},
   {id:'bdlo',r:'e',core:1,b:'bard',n:'College of Lore',t:'Magical Secrets: your Power Chord comes every 3 hits instead of 4, and every one that lands also casts a borrowed spell. First flames, then bouncing lightning, then healing, and around again.',a:p=>{p.bdlo=1;p.bp+=.25}},
   {id:'bdff',r:'c',b:'bard',n:'Fortissimo',t:'Your music hits 12% harder.',sum:n=>'Your music hits '+12*n+'% harder.',a:p=>{p.bdFf=(p.bdFf||0)+1;p.bp+=.12},ok:p=>(p.bdFf||0)<4},
