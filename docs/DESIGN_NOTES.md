@@ -73,10 +73,10 @@ Universal perks: 24 (Power, Vitality, Big boned, Tough skin, Fleet foot, Regener
 - Ricochet perk trim.
 - Optional World Warrior perks: Chain lightning Hadouken, Perfect Focus.
 - Wizard balance: Fireball + Teleport is the weakest pair in the sim; Fireball cooldown 5.5 s (user wanted 2 s, which was far too strong with flat damage, see Fireball above).
-- A new idea list for more Adventure balls: any existing ball not yet in `ADROSTER` (shuriken, kunoichi, bomber, rapier, miner, berserker, laser, shield, axe, shinobi, dark saber, six paths shinobi). `tests/roster.js` prints the current list.
+- A new idea list for more Adventure balls: any existing ball not yet in `ADROSTER` (shuriken, kunoichi, bomber, rapier, miner, laser, shield, axe, shinobi, dark saber, six paths shinobi). `tests/roster.js` prints the current list.
 
 ## 8. Where things are in this repo
 - `index.html`: the game (source of truth).
-- `docs/DESIGN_NOTES.md`: this file. Other `docs/*_NOTES.md` cover the relic system, Sniper, Miner, Delinquent, Space Knight, Photographer, Paladin, Bard and Warlock/Sorcerer/Druid.
+- `docs/DESIGN_NOTES.md`: this file. Other `docs/*_NOTES.md` cover the relic system, Sniper, Miner, Deja Vu, Serpent, Bomber, Berserker, Delinquent, Space Knight, Photographer, Paladin, Bard and Warlock/Sorcerer/Druid.
 - `tests/`: the headless harness and test scripts (see `tests/README.md`).
 - `CLAUDE.md`: working rules for Claude Code sessions.
