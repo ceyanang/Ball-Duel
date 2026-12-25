@@ -9,8 +9,8 @@ const run=(t,cb)=>{const n=Math.round(t/H);for(let i=0;i<n&&!sim.over;i++){step(
 // park both balls (weapons pointing away from each other) so only the thing under test happens
 const park=(a,e,d)=>{for(const f of[a,e]){f.vx=f.vy=0;f.spin=0;f.d=Object.assign({},f.d,{spd:0,krm:0})}a.x=150;a.y=300;e.x=150+d;e.y=300;a.ang=e.ang=Math.PI/2;a.ft=99};
 ok('in the roster and the shop',ADROSTER.includes('darksaber')&&DSHOP.some(x=>x.id==='darksaber')&&R.some(r=>r.id==='darksaber'));
-{const[a,e]=mk(['dspm']);park(a,e,200);a.ang=Math.PI;let h0=e.hp;step(H);ok('Phantom Menace: second blade hits for half (got '+(h0-e.hp).toFixed(2)+')',near(h0-e.hp,a.dmg*.5)&&a.force===2);
-  run(1);a.ang=Math.PI/2;run(.1);forcePull(a);e.x=350;e.vx=0;a.ang=Math.PI;a.cd=0;h0=e.hp;const w=dsPw(a)*.5;step(H);ok('and half of a pull hit after a pull (got '+(h0-e.hp).toFixed(2)+')',near(h0-e.hp,w));ok('both blades can parry',segsOf(a).length===2);a.cd=0;a.ang=0;a.pb=0;h0=e.hp;step(H);ok('main blade hits in full',near(h0-e.hp,a.dmg))}
+{const[a,e]=mk(['dspm']);park(a,e,200);a.ang=Math.PI;let h0=e.hp;step(H);ok('Phantom Menace: second blade hits for 75% (got '+(h0-e.hp).toFixed(2)+')',near(h0-e.hp,.75)&&a.force===2);
+  run(1);a.ang=Math.PI/2;run(.1);forcePull(a);e.x=350;e.vx=0;a.ang=Math.PI;a.cd=0;h0=e.hp;const w=(5+a.force/2)*.75;step(H);ok('and 75% of a pull hit after a pull (got '+(h0-e.hp).toFixed(2)+')',near(h0-e.hp,w));ok('both blades can parry',segsOf(a).length===2);a.cd=0;a.ang=0;a.pb=0;h0=e.hp;step(H);ok('main blade hits exactly as hard',near(h0-e.hp,.75))}
 {const[a,e]=mk(['dslt']);park(a,e,250);const h0=e.hp;a.pb=.01;a.dsW=1;run(.05);ok('Force Lightning fires when a pull is wasted (got '+(h0-e.hp).toFixed(2)+')',near(h0-e.hp,dsPw(a)*a.dsLt)&&sim.DL.length===1);ok('builds no Force on its own',a.force===1);
   const h1=e.hp;run(1);a.pb=.05;a.dsW=1;a.ang=0;e.x=330;step(H);const f1=a.force;run(.5);ok('no lightning after a saber hit',f1===2&&!sim.DL.length)}
 {const[a,e]=mk(['dslt']);park(a,e,250);e.x=150;e.y=550;a.pb=.01;a.dsW=1;run(.05);ok('the cone is aimed at the enemy',near(sim.DL[0].a,Math.PI/2));}

@@ -1997,16 +1997,16 @@ function s4Over(s){if(s.over)return;
       ctx.globalAlpha=.78;ctx.fillStyle='#9a9a92';ctx.beginPath();ctx.arc(f.x,f.y,f.r+1,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#4a4a44';ctx.lineWidth=3.5;ctx.stroke();ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<5;i++){const a=i*1.257+.4,r=f.r;ctx.moveTo(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r);ctx.lineTo(f.x+Math.cos(a+.2)*r*.8,f.y+Math.sin(a+.2)*r*.8);ctx.lineTo(f.x+Math.cos(a-.05)*r*.62,f.y+Math.sin(a-.05)*r*.62)}ctx.stroke();ctx.restore()}
     if(f.dvDb>.5){const u=Math.min(1,f.dvDb/(f.max*.4));ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(30,10,60,.55)';ctx.lineWidth=8;ctx.beginPath();ctx.arc(f.x,f.y,f.r+9,-1.571,-1.571+6.283*u);ctx.stroke();ctx.strokeStyle='#b58cff';ctx.lineWidth=4.5;ctx.stroke();ctx.restore()}}}
 /* ---------- Dark Saber, Adventure builds ---------- */
-// bm saber damage, pmB Phantom Menace: second blade share of the main blade; lt* Force Lightning: share of a pull hit, reach, half angle of the cone;
+// bm saber damage, pmK Phantom Menace: damage of each of the two blades; lt* Force Lightning: share of a pull hit, reach, half angle of the cone;
 // ch* Force Choke: stun, slow time, slowed speed; mo* Death Moon: share of a pull hit, blast radius, warning time
-const DSP={bm:1,pmB:.5,ltD:.55,ltR:330,ltA:.42,chT:.4,chS:1,chK:.6,moD:3,moR:70,moT:1};
+const DSP={bm:1,pmK:.75,ltD:.55,ltR:330,ltA:.42,chT:.4,chS:1,chK:.6,moD:3,moR:70,moT:1};
 JDYN.push('dsW','dsCkU');
 const dsPw=f=>(5+f.force/2)*(f.skDm||1);
 // a perk hit: keeps its own damage while the after-pull saber bonus is up, builds no Force and does not use up the swing
 function dsBlow(o,t,sd,fx,c){o.dsx=1;const ok=mnHit(o,t,sd,1,fx,c);o.dsx=0;return ok}
 function dsApply(P,g){
   const sd=DSP.bm*(1+.12*(g.dsSd||0));P.dmg*=sd;P.skDm=sd;P.force+=2*(g.dsFo||0);P.fcd*=Math.pow(.92,g.dsCd||0);P.skRg=1+.25*(g.dsRg||0);P.dsPb=.2*(g.dsAn||0);
-  if(g.dspm){const k=1+.25*(g.dsFa||0);P.dbl=1;P.dblL=1;P.dblK=DSP.pmB;P.dmg*=k;P.skDm*=k;P.spin*=1+.2*(g.dsTw||0);P.col='#7a1420'}
+  if(g.dspm){const k=DSP.pmK*(1+.25*(g.dsFa||0));P.dbl=1;P.dblL=1;P.dblK=1;P.dmg*=k;P.skDm*=k;P.spin*=1+.2*(g.dsTw||0);P.col='#7a1420'}
   if(g.dslt){P.dsLt=DSP.ltD*(1+.3*(g.dsUp||0));P.dsFp=.5*(g.dsFp||0);P.col='#3a3f86'}
   if(g.dsch){P.dsCh=DSP.chT+.05*(g.dsTi||0);P.dsCr=.1*(g.dsCr||0);P.col='#5a2348'}
   if(g.dsmo){P.dsMo=DSP.moD*(1+.25*(g.dsOc||0));P.dsMr=DSP.moR*(1+.2*(g.dsWi||0));P.col='#59616f'}}
@@ -5908,7 +5908,7 @@ const ADP=[
   {id:'druhw',r:'r',b:'druid',n:'Heartwood',t:'Shepherd: saplings hit 30% harder.',sum:n=>'Shepherd: saplings hit '+30*n+'% harder.',a:p=>{p.druHw=(p.druHw||0)+1;p.bp+=.12},ok:p=>p.dcsh&&(p.druHw||0)<3},
   {id:'drugr',r:'r',b:'druid',n:'Grove',t:'Shepherd: you can have 1 more sapling at once, and they last 3 seconds longer.',sum:n=>'Shepherd: you can have '+n+' more sapling'+(n>1?'s':'')+' at once, and they last '+3*n+' seconds longer.',a:p=>{p.druGr=(p.druGr||0)+1;p.bp+=.12},ok:p=>p.dcsh&&(p.druGr||0)<2},
   // DARK SABER: four paths (pick one), plus perks that sharpen the pull
-  {id:'dspm',r:'e',core:1,b:'darksaber',n:'Phantom Menace',t:'Your saber grows a second blade on the other side. It hits for half damage, parries and builds Force too.',a:p=>{p.dspm=1;p.bp+=.25}},
+  {id:'dspm',r:'e',core:1,b:'darksaber',n:'Phantom Menace',t:'Your saber grows a second blade on the other side. Both blades are equal: each hits for 75% damage, parries and builds Force.',a:p=>{p.dspm=1;p.bp+=.25}},
   {id:'dslt',r:'e',core:1,b:'darksaber',n:'Force Lightning',t:'When a pull ends without a saber hit, you blast a cone of lightning at the enemy for 55% of a pull hit.',a:p=>{p.dslt=1;p.bp+=.25}},
   {id:'dsch',r:'e',core:1,b:'darksaber',n:'Force Choke',t:'Your pull chokes: the enemy is stunned for 0.4 seconds while you drag it in, then slowed by 40% for 1 second.',a:p=>{p.dsch=1;p.bp+=.25}},
   {id:'dsmo',r:'e',core:1,b:'darksaber',n:'Death Moon',t:'Every saber hit marks the spot. A moment later the Death Moon fires on it for 3 times a pull hit.',a:p=>{p.dsmo=1;p.bp+=.25}},
