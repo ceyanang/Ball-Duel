@@ -29,6 +29,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 | `crash.js` | Draw-loop crash test for one ball and perk (edit ids inside). |
 | `duo_test.js` | Wall Splat and the four Duo epics: each effect fires for both sides, gates need both ingredients, stacked fights with `draw()`. Expect `failures 0`. |
 | `bard_test.js` | Bard: the four Adventure colleges, songs staying on their chords, Jester morphing into Bard, and stacked fights with `draw()`. Expect `failures 0`. |
+| `bomber_test.js` | Bomber Adventure builds, Jester morphing into Bomber, and stacked and team fights with `draw()`. Expect `failures 0`. |
 | `sniper_test.js` | Sniper Adventure builds, Jester morphing into Sniper, and stacked fights with `draw()`. Expect `failures 0`. |
 | `miner_test.js` | Miner Adventure builds (gem counting, rocks, cart), Jester morphing into Miner, and stacked fights with `draw()`. Expect `failures 0`. |
 | `dejavu_test.js` | Deja Vu: echoes, parries and paradoxes, the three Adventure epics, Jester, prints and brawls with `draw()`. Expect `failures 0`. |
