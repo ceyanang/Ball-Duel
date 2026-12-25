@@ -1514,7 +1514,7 @@ function fkDraw(f){
   }
   ctx.restore()}
 
-const STUNK=['ft','snGT','ab','gc','lgt','p6c','p6t','mc','rcd','hc','javT','sumT','batT','bhT','ssT','fanT','focT','axT','jT'],PINK=.25,PINM=5,HOMR=1.1,SATK=1.6,FOCI=5,DKV=1500;
+const STUNK=['ft','snGT','ab','gc','lgt','p6c','p6t','mc','rcd','hc','javT','sumT','batT','bhT','ssT','fanT','focT','axT','jT'],PINK=.2,PINM=5,HOMR=1.1,SATK=1.6,FOCI=5,DKV=1500;
 function adFoc(b){b.foc=0;b.focT=FOCI*(b.focK||1);spark(b.x,b.y,'#ffffff',14);sim.T.push({x:b.x,y:b.y-b.r-30,v:'FOCUS!',l:.8,c:'#ffffff',oc:'#000'});return b.focR||.2}
 // Shinku Hadouken drawn as pixel art: the beam is painted at 1/PXS resolution on its own canvas, then blown up with no smoothing
 let PXB=null;
@@ -1543,7 +1543,7 @@ function adShinku(f){sim.LB.push({o:f,l:1.2+(f.shL||0),s0:1.2+(f.shL||0),age:0,r
 function adDragon(f,s){f.dkDone=1;f.dkHitM=1.4*(1+(f.akAsh||0)*.35);f.dkY=f.y;f.ab=1.5*(f.abK||1);f.dkT=.6*(f.dkL||1);f.dkD=f.x<W/2?1:-1;f.uc=.6;sfx('kick');s.T.push({x:f.x,y:f.y-f.r-18,v:'Dragon Kick!',l:.8,c:'#ffb02e'})}
 function kSeg(f){const a=f.kang!==undefined?f.kang:f.ang+Math.PI,c=Math.cos(a),s=Math.sin(a),d=f.r+8,w=f.ksz||KSH;return[{x:f.x+c*d-s*w,y:f.y+s*d+c*w},{x:f.x+c*d+s*w,y:f.y+s*d-c*w}]}
 // a blocked hit: the shield sends half of the blocked damage back, and both sides get the usual parry pause
-function kParry(f,a,dmg,sd){f.kc=.3;a.pc=Math.max(a.pc,.22);a.dir*=-1;sfx('parry');sfx('clank',.8);const k=kSeg(f);spark((k[0].x+k[1].x)/2,(k[0].y+k[1].y)/2,'#ffe98a',12);sim.hs=Math.max(sim.hs,.04);
+function kParry(f,a,dmg,sd){f.kc=.3;if(f.khand)f.rt=99;a.pc=Math.max(a.pc,.22);a.dir*=-1;sfx('parry');sfx('clank',.8);const k=kSeg(f);spark((k[0].x+k[1].x)/2,(k[0].y+k[1].y)/2,'#ffe98a',12);sim.hs=Math.max(sim.hs,.04);
   if(f.kpd)hit(f,a,sd,1,1,f.kpd,'#a77bff');
   const k2=f.ksr!==undefined?f.ksr:KSR;if(dmg>0&&k2>0)hit(f,a,sd,1,1,dmg*k2,'#ffd34d')}
 // Parrying Hand: a small purple fist orbiting the ball
@@ -1606,7 +1606,8 @@ function adJPool(a){if(a.jls){const q=R.filter(r=>JLS.includes(r.id)&&r!==a.d);r
 // Adventure Encore: when a form runs out, jump straight into a new one
 // Joker of Crime: every 4th transformation is a Bomber that throws one bomb, then the form ends
 function adJPick(a){a.jtc=(a.jtc||0)+1;if(a.joc&&!a.jls&&a.jtc%2===0){a.jbomb=1+(a.demo||0);a.jbl=1;sim.T.push({x:a.x,y:a.y-a.r-46,v:'JOKER OF CRIME! 💣',l:1.1,l0:1.1,sz:32,c:'#b44bd6',oc:'#1a0024'});return ALL.find(r=>r.id==='bomber')}a.jbomb=0;a.jbl=0;const pool=adJPool(a);return pool[Math.random()*pool.length|0]}
-function adEncore(f){const d=adJPick(f);morph(f,d,Math.round(f.jn));f.jT=3+(f.jTX||0)*.5;f.jinv=JIV;if(f.onMorph)f.onMorph(f,d);sim.T.push({x:f.x,y:f.y-f.r-18,v:'ENCORE! → '+d.name,l:.9,c:'#ffd34d'})}
+const ENCK=.6,THK=.75;
+function adEncore(f){const d=adJPick(f);morph(f,d,Math.round(f.jn*ENCK));f.jT=3+(f.jTX||0)*.5;f.jinv=JIV;if(f.onMorph)f.onMorph(f,d);sim.T.push({x:f.x,y:f.y-f.r-18,v:'ENCORE! → '+d.name,l:.9,c:'#ffd34d'})}
 // Adventure: forms are raw roster fighters, so Bloodrush, Warpath and Swell are counted here instead of in adWrap
 function adJGrow(a){if(a.d.wr)return;if(a.bsk)a.bskN=(a.bskN||0)+1;if(a.growA)adResize(a,a.r+a.growA)}
 function jesterHit(a){
@@ -3547,7 +3548,7 @@ function step(h){
       if(t)hit(a,t,sd);
     }
     for(const[bi,sg]of(a.tri?triSegs(a).map((q,i)=>[i,q]):a.d.wk&&seg(a)?[[0,seg(a)],...bladeSegs(a).map(q=>[0,q])]:[[0,seg(a)]])){
-    a.bk=bi?.6:1;if(a.thor&&a.thP>.5)a.bk*=1+(a.thE||0);
+    a.bk=bi?.6:1;if(a.thor&&a.thP>0)a.bk*=THK*(a.thP>.5?1+(a.thE||0):1);
     if(!sg||a.d.nm||a.grb)continue;
     if(b.ksh&&!b.dead&&a.cd<=0&&a.pc<=0&&!(b.kc>0)){const ks=kSeg(b);if(segX(sg[0],sg[1],ks[0],ks[1])){kParry(b,a,a.dmg,sd);continue}}
     for(const t of[b,...s.C.filter(c=>c.o===b)]){
@@ -4379,7 +4380,7 @@ function flRunBack(B){
 /* ---------- adventure ---------- */
 const adFresh=()=>({hpk:1,exe:0,rally:0,bsk:0,cmbT:0,cmbK:0,dr:0,mv:1,regen:0,thorn:0,adr:0,hp:0,dmg:1,spd:1,size:0,grow:0,steal:0,bigS:0,crit:0,critM:2,wind:0,sdmg:0,sgrow:0,arrows:0,reload:0,defl:0,bp:0,core:null,taken:{}});
 // epic balance knobs (Adventure build-defining perks)
-const EPX={dl:0.7,hr:2,hm:1.2,dk:{daze:1.3,sumo:1.3,elas:1.7,cmd:1.8,dbl:0.8,wlen:0.8,rep:0.85},gi:1.5,gr:0.05,gm:1.15,gd:1,pr:1.3,prg:0.3,db:0.4,tw:0.2,gs:0.6,sh:0.1,wl:1.25,wf:0.3,th:4.5,dz:0.7,sm:0.45,br:1.7,bl:2.4,el:1.4,nb:1,kdm:0.55,cdm:0.8,tag:1,tK:1.8,tCd:4,tR:3};
+const EPX={dl:0.7,hr:2,hm:1.2,dk:{daze:1.3,sumo:1.3,elas:1.7,cmd:1.8,dbl:0.8,wlen:0.8,rep:0.85},gi:1.5,gr:0.05,gm:1.15,gd:1,pr:1.3,prg:0.3,db:0.4,tw:0.2,gs:0.6,sh:0.1,wl:1.25,wf:0.3,th:5.5,dz:0.7,sm:0.45,br:1.7,bl:2.4,el:1.4,nb:1,kdm:0.55,cdm:0.8,tag:1,tK:1.8,tCd:4,tR:3};
 function adProto(p){const F0=adFresh(),o={...p};for(const k in p){const v=p[k];if(typeof v!=='number'||k==='bp'||k==='icyN'||k==='rp')continue;if(v===1&&!F0[k])continue;const f0=typeof F0[k]==='number'?F0[k]:(k==='swing'||k==='focK')?1:0;o[k]=f0+(v-f0)*EPX.pr}o.sgrow=(o.sgrow||0)+EPX.prg;return o}
 const AD={phase:'select',ball:null,wins:0,score:0,p:adFresh(),cards:null,perks:null,card:null,live:false,done:false,won:false,pts:0,best:0,bestScore:0};
 const ADK='bd_adv_v1';
@@ -4758,7 +4759,7 @@ const ADP=[
   {id:'blood',r:'r',b:'sword',n:'Bloodlust',t:'+0.15 extra damage per hit.',a:p=>{p.sgrow+=.15;p.bp+=.2},ok:p=>p.sgrow<.6},
   {id:'draw',r:'r',b:'bow',n:'Quick draw',t:'Reload 10% faster.',a:p=>{p.reload+=10;p.bp+=.1},ok:p=>p.reload<50},
   {id:'crit',r:'e',core:1,b:'sword',n:'Critical edge',t:'20% chance to land a CRITICAL hit for 2.5x damage, with a gold X-slash, a shockwave and a hit-freeze. Unlocks crit upgrades.',a:p=>{p.crit=.2;p.critM=2.5;p.bp+=.1}},
-  {id:'eagle',r:'e',core:1,b:'bow',n:'Eagle eye',t:'Arrows have a 10% chance to crit for double damage. Unlocks crit upgrades.',a:p=>{p.crit=.1;p.critM=2}},
+  {id:'eagle',r:'e',core:1,b:'bow',n:'Eagle eye',t:'Arrows have a 20% chance to crit for double damage. Unlocks crit upgrades.',a:p=>{p.crit=.2;p.critM=2}},
   {id:'knight',r:'e',core:1,b:'sword',n:'Knight in Shining Armor',t:'A small shield on the back of your ball blocks hits and sends half the damage back. It never grows. Every 8 seconds you also unleash a Focus Attack: a gold ring on your ball shows it is charged, you brace (60% less damage, no knockback), then lunge, hit for half your damage and crumple the enemy for 0.8 seconds.',a:p=>{p.ksh=1;p.bp+=.2}},
   {id:'proto',r:'e',core:1,po:1,b:'sword',n:'Protagonist',t:'You become the hero: your sword is a glowing legendary blade, every perk you take is 30% more effective, and you gain 0.3 more damage with every hit. Unlocks hero upgrades.',a:p=>{p.proto=1;p.bp+=.4}},
   {id:'ryu',r:'e',core:1,po:1,b:'roadrager',n:'Sho..Ryu?',t:'TAG TEAM: every fight you bring a mini Street Fighter (75% size) who copies your universal perks and deals 45% less damage. Every 4 seconds you tag: you swap places with him and you both hit 80% harder for 3 seconds. If you fall and he wins, the fight still counts as your win.',a:p=>{p.ryu=1;p.bp+=.1}},
@@ -4779,8 +4780,8 @@ const ADP=[
   {id:'mom',r:'r',b:'unarmed',n:'Momentum',t:'Keep about a third of your ramp-up after landing a hit.',a:p=>{p.keep=.58;p.bp+=.15},ok:p=>p.core!=='speed'&&!p.keep},
   {id:'combo',r:'e',core:1,b:'unarmed',n:'Combo Master',t:'Quick hits chain into a combo (bar under your HP). Each combo hit adds damage, never less than half your max. Unlocks combo upgrades.',a:p=>{p.cmbT=1.5;p.cmbK=.5;p.bp+=.2}},
   {id:'speed',r:'e',core:1,b:'unarmed',n:'Speedster',t:'No more ramp-up: you always move and hit at half of your maximum, and never slow back down after a hit.',a:p=>{p.spdst=1;p.bp+=.2},ok:p=>!((p.rkm||1)>1)&&!p.keep},
-  {id:'phand',r:'e',core:1,b:'unarmed',n:'Parrying Hand',t:'A small fist circles your ball and parries weapons and arrows it touches.',a:p=>{p.phand=1;p.bp+=.2}},
-  {id:'pin',r:'e',core:1,b:'unarmed',n:'Pinball',t:'Move 15% faster. Every wall bounce charges your next hit with +25% damage (up to 5 charges).',a:p=>{p.pin=1;p.bp+=.2}},
+  {id:'phand',r:'e',core:1,b:'unarmed',n:'Parrying Hand',t:'A small fist circles your ball and parries weapons and arrows it touches. Every parry charges your next punch to its max.',a:p=>{p.phand=1;p.bp+=.2}},
+  {id:'pin',r:'e',core:1,b:'unarmed',n:'Pinball',t:'Move 15% faster. Every wall bounce charges your next hit with +20% damage (up to 5 charges).',a:p=>{p.pin=1;p.bp+=.2}},
   {id:'lpunch',r:'c',b:'luchador',n:'Brass knuckles',t:'+0.5 punch damage.',a:p=>{p.lpunch=(p.lpunch||0)+.5;p.bp+=.12},ok:p=>(p.lpunch||0)<2},
   {id:'lring',r:'c',b:'luchador',n:'Ring veteran',t:'Start with +3 slam power.',a:p=>{p.lslm=(p.lslm||0)+3;p.bp+=.12},ok:p=>(p.lslm||0)<12},
   {id:'lgrip',r:'r',b:'luchador',n:'Iron grip',t:'Grab again 25% sooner after a slam.',a:p=>{p.lgc=(p.lgc||1)*.75;p.bp+=.15},ok:p=>(p.lgc||1)>.5},
@@ -4788,7 +4789,7 @@ const ADP=[
   {id:'lhype',r:'r',b:'luchador',n:'Hype train',t:'Every slam adds +1 more slam power.',a:p=>{p.lgain=(p.lgain||0)+1;p.bp+=.15},ok:p=>(p.lgain||0)<3},
   {id:'pile',r:'e',core:1,b:'luchador',n:'Piledriver',t:'Every slam counts as a full-height drop, so it always deals your whole slam power.',a:p=>{p.pile=1;p.bp+=.2}},
   {id:'daze',r:'e',core:1,b:'luchador',n:'Dazed and Confused',t:'Slams leave the enemy dizzy: 50% slower movement and spin for 2.5 seconds, and dazed enemies take 70% more damage from you. You also hit 30% harder.',a:p=>{p.daze=1;p.bp+=.2}},
-  {id:'crowd',r:'e',core:1,b:'luchador',n:'Crowd Favorite',t:'The crowd goes wild: every slam heals you for 25% of its damage and adds +0.5 punch damage.',a:p=>{p.crowd=1;p.bp+=.2}},
+  {id:'crowd',r:'e',core:1,b:'luchador',n:'Crowd Favorite',t:'The crowd goes wild: every slam heals you for 50% of its damage and adds +1 punch damage.',a:p=>{p.crowd=1;p.bp+=.2}},
   {id:'sumo',r:'e',core:1,b:'luchador',n:'Sumo Wrestling',t:'Every few seconds, when his spinning hand swings toward the enemy, he lunges along it and his fist opens into a huge palm that slaps for 95% of your slam power. You also hit 30% harder.',a:p=>{p.sumo=1;p.bp+=.2}},
   {id:'vfang',r:'c',b:'vampire',n:'Sharp fangs',t:'+0.4 starting damage.',a:p=>{p.sdmg+=.4;p.bp+=.12},ok:p=>p.sdmg<2},
   {id:'vthirst',r:'r',b:'vampire',n:'Bloodthirst',t:'+0.15 extra damage per hit.',a:p=>{p.sgrow+=.15;p.bp+=.2},ok:p=>p.sgrow<.6},
@@ -4800,7 +4801,7 @@ const ADP=[
   {id:'vstake',r:'c',b:'vampire',n:'Long stake',t:'+12 stake length.',a:p=>{p.vlen=(p.vlen||0)+12;p.bp+=.1},ok:p=>(p.vlen||0)<36},
   {id:'vbleed',r:'r',b:'vampire',n:'Hemorrhage',t:'Hits make the enemy bleed for 1 damage per second for 3 seconds.',a:p=>{p.vbleed=(p.vbleed||0)+1;p.bp+=.15},ok:p=>(p.vbleed||0)<3},
   {id:'bats',r:'e',core:1,b:'vampire',n:'Bat Swarm',t:'Every 4 seconds a bat flies out and attacks the enemy (up to 3 at once). Each bat bites twice for 2.5, then vanishes.',a:p=>{p.bats=1;p.bp+=.2}},
-  {id:'bmoon',r:'e',core:1,b:'vampire',n:'Blood Moon',t:'Below half HP you swing 30% faster and your lifesteal doubles.',a:p=>{p.bmoon=1;p.bp+=.2}},
+  {id:'bmoon',r:'e',core:1,b:'vampire',n:'Blood Moon',t:'Below half HP you swing 50% faster, hit 35% harder and heal 2.5 times as much from your hits.',a:p=>{p.bmoon=1;p.bp+=.2}},
   {id:'nosf',r:'e',core:1,b:'vampire',n:'Nosferatu',t:'Every hit permanently raises your max HP by 2 for the rest of the match.',a:p=>{p.nosf=1;p.bp+=.2}},
   {id:'sfhado',r:'c',b:'sf',n:'Hadouken mastery',t:'Hadoukens hit 20% harder.',a:p=>{p.hdK=(p.hdK||1)*1.2;p.bp+=.1},ok:p=>(p.hdK||1)<1.7},
   {id:'sftiger',r:'c',b:'sf',n:'Tiger uppercut',t:'Shoryukens (and Dragon Kicks) hit 20% harder.',a:p=>{p.shK=(p.shK||1)*1.2;p.bp+=.1},ok:p=>(p.shK||1)<1.7},
@@ -4945,7 +4946,7 @@ const ADP=[
   {id:'creep',r:'e',core:1,b:'scythe',n:'Creeping Rot',t:'Weakened enemies rot, losing HP every second while the weaken lasts: 0.25 HP per second for every 10% of weaken. Unlocks rot upgrades.',a:p=>{p.crot=1;p.bp+=.2}},
   {id:'rotvir',r:'r',b:'scythe',n:'Virulent rot',t:'Rot deals 40% more damage. Stacks up to 2 times.',a:p=>{p.rotV=(p.rotV||0)+.4;p.bp+=.12},ok:p=>p.core==='creep'&&(p.rotV||0)<.8},
   {id:'rotgan',r:'r',b:'scythe',n:'Gangrene',t:'Rot keeps eating for 2 seconds after the weaken fades. Stacks up to 2 times.',a:p=>{p.rotX=(p.rotX||0)+2;p.bp+=.12},ok:p=>p.core==='creep'&&(p.rotX||0)<4},
-  {id:'thor',r:'e',core:1,b:'hammer',n:'God of Thunder',t:'Every 4.5 seconds, once it points at an enemy, he hurls his golden Mjolnir. It flies out in a curve and returns to his hand at the speed it spins, hitting once on each pass. Hitting a wall sends it straight back. The return hit does not grow.',a:p=>{p.thor=1;p.bp+=.2}},
+  {id:'thor',r:'e',core:1,b:'hammer',n:'God of Thunder',t:'Every 5.5 seconds, once it points at an enemy, he hurls his golden Mjolnir. It flies out in a curve and returns to his hand at the speed it spins, hitting once on each pass for 25% less damage. Hitting a wall sends it straight back. The return hit does not grow.',a:p=>{p.thor=1;p.bp+=.2}},
   {id:'wham',r:'e',core:1,b:'hammer',n:'War Hammer',t:'A bigger head, 25% longer. It always keeps swinging, never drops below 30% of its max damage, and hits 20% softer.',a:p=>{p.wlen=1;p.bp+=.2}},
   {id:'crush',r:'e',core:1,b:'hammer',n:'Ground Crusher',t:'No swing ramp, and the hammer swings at 85% speed. It always hits for 90% of its max damage. Every wall bounce shakes the ground and hurts enemies touching the walls, scaled to his max damage.',a:p=>{p.crush=1;p.bp+=.2}},
   {id:'repm',r:'e',core:1,b:'hammer',n:'Repairman',t:'Every hammer hit has a 45% chance to set up a temporary cannon that lasts 4.5 seconds, like the Scallywag. Metal spikes burst out of the floor where it lands. Your hammer hits 15% softer.',a:p=>{p.rep=1;p.bp+=.2}},
@@ -5219,7 +5220,7 @@ const ADP=[
   {id:'hqk',r:'c',b:'unarmed',n:'Quick hand',t:'Your Parrying Hand circles 30% faster.',a:p=>{p.khr=(p.khr||1)*1.3},ok:p=>p.core==='phand'&&(p.khr||1)<2},
   {id:'hiron',r:'r',b:'unarmed',n:'Iron palm',t:'Attackers your hand parries take 3 damage.',a:p=>{p.kpd=(p.kpd||0)+3},ok:p=>p.core==='phand'&&(p.kpd||0)<6},
   {id:'pbnc',r:'c',b:'unarmed',n:'Bouncy',t:'Pinball holds up to 7 wall charges.',a:p=>{p.pinM=7},ok:p=>p.core==='pin'&&!p.pinM},
-  {id:'ppow',r:'r',b:'unarmed',n:'Power bounce',t:'Each wall charge adds 35% instead of 25%.',a:p=>{p.pinK=.35},ok:p=>p.core==='pin'&&!p.pinK},
+  {id:'ppow',r:'r',b:'unarmed',n:'Power bounce',t:'Each wall charge adds 30% instead of 20%.',a:p=>{p.pinK=.3},ok:p=>p.core==='pin'&&!p.pinK},
   {id:'ltop',r:'c',b:'luchador',n:'Top rope',t:'Piledrivers hit 15% harder.',a:p=>{p.lslk=(p.lslk||1)*1.15},ok:p=>p.core==='pile'&&(p.lslk||1)<1.9},
   {id:'lseis',r:'r',b:'luchador',n:'Seismic slam',t:'Every slam adds +2 more slam power.',a:p=>{p.lgain=(p.lgain||0)+2},ok:p=>p.core==='pile'&&(p.lgain||0)<5},
   {id:'dlong',r:'c',b:'luchador',n:'Long daze',t:'Daze lasts 1 second longer.',a:p=>{p.dzX=(p.dzX||0)+1},ok:p=>p.core==='daze'&&(p.dzX||0)<2},
@@ -5231,7 +5232,7 @@ const ADP=[
   {id:'bbig',r:'c',b:'vampire',n:'Big bats',t:'Bats bite for 1 more damage.',a:p=>{p.batD=(p.batD||0)+1},ok:p=>p.core==='bats'&&(p.batD||0)<3},
   {id:'bcol',r:'r',b:'vampire',n:'Colony',t:'Up to 5 bats at once.',a:p=>{p.batM=5},ok:p=>p.core==='bats'&&!p.batM},
   {id:'mcrim',r:'c',b:'vampire',n:'Crimson sky',t:'Blood Moon rises below 65% HP instead of 50%.',a:p=>{p.bmT=.65},ok:p=>p.core==='bmoon'&&!p.bmT},
-  {id:'mfren',r:'r',b:'vampire',n:'Blood frenzy',t:'Blood Moon speeds your swing by 50% instead of 30%.',a:p=>{p.bmS=1.5},ok:p=>p.core==='bmoon'&&!p.bmS},
+  {id:'mfren',r:'r',b:'vampire',n:'Blood frenzy',t:'Blood Moon speeds your swing by 75% instead of 50%.',a:p=>{p.bmS=1.75},ok:p=>p.core==='bmoon'&&!p.bmS},
   {id:'nanc',r:'c',b:'vampire',n:'Ancient blood',t:'Nosferatu adds 1 more max HP per hit.',a:p=>{p.nosfG=(p.nosfG||0)+1},ok:p=>p.core==='nosf'&&(p.nosfG||0)<3},
   {id:'klong',r:'c',b:'sf',n:'Long kick',t:'Dragon Kick dashes 50% longer.',a:p=>{p.dkL=1.5},ok:p=>p.core==='dkick'&&!p.dkL},
   {id:'kmtr',r:'c',b:'sf',n:'Super meter',t:'Shinku beam lasts 0.4 seconds longer.',a:p=>{p.shL=(p.shL||0)+.4},ok:p=>p.core==='shinku'&&(p.shL||0)<1.2},
@@ -5273,7 +5274,7 @@ const ADP=[
   {id:'jjug',r:'c',b:'jester',n:'Juggler',t:'Transformations last 1 second longer.',a:p=>{p.jTX=(p.jTX||0)+1},ok:p=>(p.jTX||0)<3},
   {id:'jqc',r:'r',b:'jester',n:'Quick change',t:'You stay untouchable 0.3s longer every time you transform.',a:p=>{p.jinvX=(p.jinvX||0)+.3},ok:p=>(p.jinvX||0)<.9},
   {id:'joc',r:'e',core:1,b:'jester',n:'Joker of Crime',t:'Every 2nd transformation is always a Bomber that throws a single pink glitter bomb, then the form ends. Unlocks card and bomb upgrades.',a:p=>{p.joc=1}},
-  {id:'encore',r:'e',core:1,b:'jester',n:'Encore',t:'When a form runs out you instantly transform into a new one (3 seconds each) instead of turning back into Jester. Unlocks show upgrades.',a:p=>{p.encore=1}},
+  {id:'encore',r:'e',core:1,b:'jester',n:'Encore',t:'When a form runs out you instantly transform into a new one (3 seconds each, with 60% of your hits counted) instead of turning back into Jester. Unlocks show upgrades.',a:p=>{p.encore=1}},
   {id:'prank',r:'e',core:1,b:'jester',n:'Prankster',t:'Every transformation pranks the enemy: their spin flips direction and they are 30% slower for 2 seconds. Unlocks prank upgrades.',a:p=>{p.prank=2}},
   {id:'wtj',r:'e',core:1,b:'jester',n:'WTJ?',t:'Literally every hit you land, in any form, transforms you into a new random fighter. Pure chaos.',a:p=>{p.wtj=1}},
   {id:'jbank',r:'r',b:'jester',n:'Blood bank',t:'Below 20% HP you instantly turn into a lifesteal fighter (Vampire or Paladin), and you only roll lifesteal fighters until you are back above 40% HP.',a:p=>{p.bbank=1},ok:p=>p.core==='wtj'&&!p.bbank},
@@ -5557,14 +5558,14 @@ function adStat(f){const L=[];
   if(f.fkOn)L.push('Focus Attack: '+(f.fk===1?'BRACING':f.fk===2?'LUNGING':f.fkT>0?f.fkT.toFixed(1)+'s':'ready'));
   if(f.khand)L.push('Parrying hand: '+(f.kc>0?f.kc.toFixed(1)+'s':'ready'));
   if(f.cmbT)L.push('Combo: '+(f.axN||0)+(f.axT>0?' ('+f.axT.toFixed(1)+'s)':''));
-  if(f.pin)L.push('Wall charges: '+(f.wb||0)+'/'+PINM+' (+'+Math.round(PINK*100*(f.wb||0))+'%)');
+  if(f.pin)L.push('Wall charges: '+(f.wb||0)+'/'+(f.pinM||PINM)+' (+'+Math.round((f.pinK||PINK)*100*(f.wb||0))+'%)');
   if(f.sumo)L.push('Sumo lunge: '+(f.sumD>0?'LUNGING':f.sumT>0?f.sumT.toFixed(1)+'s':'ready'));
   if(f.tw)L.push(sim&&sim.ts>0&&sim.tso===f?'TIME STOPPED: '+sim.ts.toFixed(1)+'s ('+sim.tsq+' blows)':'The World: '+Math.max(0,f.tsc===undefined?TSI*.6:f.tsc).toFixed(1)+'s');
   if(f.dlOr)L.push('Ora Rush: '+f.dlOrN+' fists per blow, '+Math.round(f.dlOrK*100)+'% each');
   if(f.dlJg)L.push('Judge: '+(f.dlJ?'OUT '+f.dlJ.t.toFixed(1)+'s':(f.dlJn||0)+'/'+f.dlJgH+' hits'));
   if(f.dlSf)L.push('Star Finger: '+fm(f.dmg*f.dlSfK*(f.dlTd||1))+' damage x'+(f.dlSfN||1));
   if(f.bats)L.push('Next bat: '+Math.max(0,f.batT).toFixed(1)+'s');
-  if(f.bmoon)L.push('Blood Moon: '+(f.bmOn?'ACTIVE':'below 50% HP'));
+  if(f.bmoon)L.push('Blood Moon: '+(f.bmOn?'ACTIVE':'below '+Math.round(100*(f.bmT||.5))+'% HP'));
   if(f.nosf)L.push('Nosferatu: max HP '+Math.round(f.max));
   if(f.bld>0)L.push('Bleeding '+f.bld.toFixed(1)+'s');
   if(f.focus)L.push('Focus armour: '+(f.foc?'READY':Math.max(0,f.focT).toFixed(1)+'s'));
@@ -5674,7 +5675,7 @@ function adBallApply(P,g,id){
     if(g.phand){P.ksh=1;P.khand=1;P.kang=0;P.ksz=22;P.ksr=0;P.khr=g.khr||1;if(g.kpd)P.kpd=g.kpd}if(g.pin){P.pin=1;P.wb=0;P.mvk=(P.mvk||1)*1.15;P.pinM=g.pinM||PINM;P.pinK=g.pinK||PINK}}
   if(id==='luchador'){P.dmg+=g.lpunch||0;P.slm+=g.lslm||0;P.gcK=g.lgc||1;if(g.sumo){P.sumo=1;P.sumT=SUMI*.6;P.sumD=0;P.sumK=(g.sumK||.5)+EPX.sm;P.sumI=g.sumI||1}if(g.dzK)P.dzK=g.dzK;if(g.daze&&EPX.dz)P.dzK=(P.dzK||0)+EPX.dz;P.slK=g.lslk||1;P.slmG=g.lgain||0;if(g.pile)P.pile=1;
     if(g.daze||g.crowd)P.onSlam=(o,t,D)=>{if(g.daze&&!t.dead){t.slw=2.5+(g.dzX||0);t.slwK=.5;spark(t.x,t.y,'#ffe14d',14);sim.T.push({x:t.x,y:t.y-t.r-22,v:'DAZED!',l:.8,c:'#ffe14d'})}
-      if(g.crowd){o.hp=Math.min(o.max,o.hp+D*(.25+(g.crH||0)));o.dmg+=.5+(g.crP||0);sim.T.push({x:o.x,y:o.y-o.r-22,v:'CROWD GOES WILD!',l:.9,c:'#7dff8a'})}}}
+      if(g.crowd){o.hp=Math.min(o.max,o.hp+D*(.5+(g.crH||0)));o.dmg+=1+(g.crP||0);sim.T.push({x:o.x,y:o.y-o.r-22,v:'CROWD GOES WILD!',l:.9,c:'#7dff8a'})}}}
   if(id==='roadrager'){P.uiron=g.uiron||0;P.hdK=g.hdK||1;P.shK=g.shK||1;P.hcK=g.hcK||1;P.abK=g.abK||1;P.cmbX=g.cmbX||0;
     if(g.shin){P.shin=1;P.fpD=.7*(1+(g.shD||0));P.shinW=1+(g.shW2||0)}
     if(g.hw){P.hwOn=1;P.hwC=Math.max(1.8,HW.cd-(g.hwQ||0)*.9);P.hwK=HW.dk+(g.hwK||0)}
@@ -5689,7 +5690,7 @@ function adBallApply(P,g,id){
     if(g.kus){P.kgOn=1;P.kgC=Math.max(1.6,SKT.kg-(g.kgQ||0)*.8);P.kgDm=1+(g.kgH||0)}
     if(g.crot){P.crot=1;P.rotV=g.rotV||0;P.rotX=g.rotX||0}}
   if(id==='scallywag'){P.xh=g.xh||0;P.xsz=g.xsz||0;P.xdur=g.xdur||0;P.xrew=g.xrew||0;P.bomb=g.bomb||0;P.bbR=g.bbR||0;P.bbD=g.bbD||0;P.pf=g.pf||0;P.pfPs=1+(g.pfPs||0);P.pfRs=1+(g.pfRs||0);P.pfD=g.pfD||0;P.pfSz=g.pfSz||0;P.dmg+=g.pfF||0;P.fm=g.fm||0;if(g.pf){P.pfR=(P.pfR||0)+(g.sedL||0);P.pfD=(P.pfD||0)+(g.sedD||0);if(g.sedS)P.pfPs*=1.25}else{if(g.sedL)P.len*=1+g.sedL;if(g.sedD)P.dmg+=g.sedD;if(g.sedS)P.spin*=1.25}P.dmg+=g.sealg||0;P.xint=g.xint||1;P.xbon=g.xbon||0;P.xgr=g.xgr||0}
-  if(id==='vampire'){P.nosfG=g.nosfG||0;P.nosfH=g.nosfH||0;P.dmg+=g.sdmg;if(g.vlen)P.len+=g.vlen*(P.sk||1);if(g.vbleed)P.bleed=g.vbleed;if(g.bats){P.bats=1;P.batT=2;P.batD=g.batD||0;P.batM=g.batM||3}if(g.bmoon){P.bmoon=1;P.spin0=P.spin;P.st0=P.steal;P.bmT=g.bmT||.5;P.bmS=g.bmS||1.3}if(g.nosf){P.nosf=1;P.nosfG=g.nosfG||0}if(g.tw){P.tw=1;P.tsDmg=.5+(g.twD||0);P.twSt=.5;P.twX=g.twX||0;P.tsh=g.twS||0;P.twCd=g.twCd||1}}
+  if(id==='vampire'){P.nosfG=g.nosfG||0;P.nosfH=g.nosfH||0;P.dmg+=g.sdmg;if(g.vlen)P.len+=g.vlen*(P.sk||1);if(g.vbleed)P.bleed=g.vbleed;if(g.bats){P.bats=1;P.batT=2;P.batD=g.batD||0;P.batM=g.batM||3}if(g.bmoon){P.bmoon=1;P.spin0=P.spin;P.st0=P.steal;P.bmT=g.bmT||.5;P.bmS=g.bmS||1.5}if(g.nosf){P.nosf=1;P.nosfG=g.nosfG||0}if(g.tw){P.tw=1;P.tsDmg=.8+(g.twD||0);P.twSt=.5;P.twX=g.twX||0;P.tsh=g.twS||0;P.twCd=g.twCd||1}}
   if(id==='spear'){P.len+=(g.splen||0)*(P.sk||1);P.dmg+=g.spdmg||0;if(g.rch)P.rch=g.rch;if(g.phx)P.phx=g.phx;P.phD=g.phD||.2;if(g.jav){P.jav=1;P.javCd=g.javCd||1;P.javT=2;P.jvM=g.jvM||2}if(g.impale)P.impale=g.impale;P.impS=g.impS;if(g.whirl){P.whirl=g.whirl;P.whCap=P.spin*1.6}}
   if(id==='boomerang'){P.blastD=g.blastD||1.3;P.bd=1+(g.bdmg||0);if(g.bdg)P.bdg=g.bdg;if(g.bfcd){P.fcd*=g.bfcd;P.ft=P.fcd*.5}if(g.bret)P.bret=g.bret;if(g.brng)P.brng=g.brng;if(g.twin)P.twin=g.twin;if(g.brico)P.brico=g.brico;if(g.bhom)P.bhom=g.bhom;if(g.blast){P.blast=1;P.blastR=g.blastR||0}}
   if(id==='dagger'){P.dmg+=g.ddmg||0;if(g.dhcd)P.hcd*=g.dhcd;if(g.dbl)P.dbl=1;if(g.dlen)P.len+=g.dlen*(P.sk||1);
@@ -5706,7 +5707,7 @@ function adBallApply(P,g,id){
       if(g.gamb&&Math.random()<g.gamb){a.jgldOn=1;a.jT+=g.jack||0;a.jgldT=a.jT;sim.T.push({x:a.x,y:a.y-a.r-40,v:'GOLDEN '+d.name.toUpperCase()+'!',l:1.1,l0:1.1,sz:34,c:'#ffd34d',oc:'#3a2a00'});sfx('coin')}}}
   if(id==='nunchuck'){P.dmg+=g.ndmg||0;P.spdMax+=g.nspd||0;
     if(g.gold){P.gold=1;P.mvk=(P.mvk||1)*EPX.gm;P.dmg*=EPX.gd;P.stnT=EPX.gs+(g.stnX||0);P.goldD=g.goldD||0}
-    if(g.movie){P.cmbT=1.5+(g.mvT||0);P.cmbK=.4+(g.mvK||0);P.axN=0;P.axT=0}
+    if(g.movie){P.cmbT=1.5+(g.mvT||0);P.cmbK=.85+(g.mvK||0);P.axN=0;P.axT=0}
     if(g.elas){P.elas=g.elasK||.35;P.dmg*=EPX.el;if(g.sling)P.dmg*=1.25}
     if(g.mace){P.mace=1;P.maceR=16+(g.mcR||0);P.maceG=1.5+(g.mcG||0)}}
   if(id==='sword'||id==='protagonist')P.dmg+=g.sdmg;else if(id==='bow'){P.volley+=g.arrows;P.fcd*=1-Math.min(.5,g.reload/100);P.ft=P.fcd*.5}
@@ -5743,7 +5744,7 @@ function adSim(){
     if(f.slw>0){f.slw-=h;if(f.slw<=0&&f.frR){f.frR=0;f.chl=1;f.slw=ICYT;f.slwK=1-ICYS}else if(f.slw<=0&&f.chl>0){f.chl--;if(f.chl>0){f.slw=ICYT;f.slwK=1-ICYS*f.chl}}}if(f.frz>0){if(!f.fzV)f.fzV=[f.vx,f.vy];f.frz-=h;f.vx=f.vy=0}else if(f.fzV){f.vx=f.fzV[0];f.vy=f.fzV[1];f.fzV=null}if(f.kc>0)f.kc-=h;
     if(f.bld>0&&f.hp>0){f.bld-=h;f.hp-=f.bldD*h;if(Math.random()<h*6)spark(f.x,f.y,'#b3261e',2)}
     if(f.bats&&!f.dead){f.batT-=h;if(f.batT<=0){f.batT=4;if(s.C.filter(c=>c.o===f&&!c.dead).length<(f.batM||3)){spawnClone(f);const c=s.C[s.C.length-1];if(c&&c.o===f){c.col='#2a1020';c.bat=1;c.hl=2;c.dmg=2.5+(f.batD||0)}s.T.push({x:f.x,y:f.y-f.r-18,v:'🦇',l:.7});sfx('bat')}}}
-    if(f.bmoon){const on=f.hp<f.max*(f.bmT||.5);if(on!==!!f.bmOn){f.bmOn=on;f.spin=f.spin0*(on?(f.bmS||1.3):1);f.steal=f.st0*(on?2:1);if(on){s.T.push({x:f.x,y:f.y-f.r-22,v:'BLOOD MOON',l:1,c:'#ff4d6d'});sfx('frenzy')}}}
+    if(f.bmoon){const on=f.hp<f.max*(f.bmT||.5);if(on!==!!f.bmOn){f.bmOn=on;f.spin=f.spin0*(on?(f.bmS||1.5):1);f.steal=f.st0*(on?2.5:1);f.udm=(f.udm||1)*(on?1.35:1/1.35);if(on){s.T.push({x:f.x,y:f.y-f.r-22,v:'BLOOD MOON',l:1,c:'#ff4d6d'});sfx('frenzy')}}}
     if(f.cmbT&&f.axT>0){f.axT-=h;if(f.axT<=0)f.axN=0}
     if(f.khand)f.kang+=4.2*(f.khr||1)*h;
     // stunned: no movement, and every build-up (ramp speed, rotation ramp, nunchuck speed) is held at zero for the whole stun
