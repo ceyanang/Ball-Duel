@@ -20,6 +20,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 |---|---|
 | `compat2.js` | Opponents never get two core epics; gated perks only appear with their core. |
 | `allperk.js` | 25 Adventure fights with perks, calling `step` and `draw`. |
+| `paladin.js` | Paladin oath rules (King share, Intervene, madness, pillars) and crash runs with `draw()`. Expect `failures 0`. |
 | `blue_count.js` | Design check: each core epic needs at least 2 supporting rares. Akuma, World Warrior and wizard spells are exempt. |
 | `sword_test.js` | Adventure win-rate sim: `BALL=<ball> RUNS=<n> node sword_test.js adv <perk+perk> ...` (also `probe`, `base` modes). |
 | `regress.js` | Deterministic 1v1 regression run; diff the output before and after a change. |

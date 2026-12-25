@@ -42,7 +42,7 @@ In Adventure, Wizard has **four epic spells but can only learn two** (spells use
 - Jester: Wizard is in his pool. A Jester morphed into Wizard only has the base bolt (no spells), because spells come from perks.
 
 ## 4. Per-ball Adventure unlocks and roster
-`ADROSTER` (balls playable in Adventure): sword, bow, unarmed, spear, boomerang, dagger, luchador, nunchuck, vampire, sf, jester, samurai, hammer, scallywag, scythe, roadrager, wizard (plus later additions: delinquent, space knight, warlock, sorcerer, druid, photographer; check `ADROSTER` in `index.html` for the current list).
+`ADROSTER` (balls playable in Adventure): sword, bow, unarmed, spear, boomerang, dagger, luchador, nunchuck, vampire, sf, jester, samurai, hammer, scallywag, scythe, roadrager, wizard (plus later additions: paladin, delinquent, space knight, warlock, sorcerer, druid, photographer; check `ADROSTER` in `index.html` for the current list).
 Diamond shop `DSHOP` (balls you unlock with diamonds, price): luchador 2, nunchuck 2, samurai 2, vampire 5, sf 10, jester 10, hammer 5, scallywag 15, roadrager 10, wizard 10. Sword, bow, unarmed, spear, boomerang, dagger, scythe are free. `adHas(id)`. **Three lists must be updated for a new Adventure ball**: `ADROSTER`, `DSHOP` (if gated), and the ball-picker's hardcoded `ids` array in the Adventure select screen (this was the Wizard bug: he could be bought but never appeared). Also add the ball to Jester's pool and the `RATE` star grades.
 
 ## 5. Adventure mode (the big system)
@@ -73,10 +73,10 @@ Universal perks: 24 (Power, Vitality, Big boned, Tough skin, Fleet foot, Regener
 - Ricochet perk trim.
 - Optional World Warrior perks: Chain lightning Hadouken, Perfect Focus.
 - Wizard balance: Fireball + Teleport is the weakest pair in the sim; Fireball cooldown 5.5 s (user wanted 2 s, which was far too strong with flat damage, see Fireball above).
-- A new idea list for more Adventure balls: any existing ball not yet in `ADROSTER` (shuriken, kunoichi, bomber, rapier, miner, berserker, laser, shield, axe, sniper, shinobi, paladin, dark saber, six paths shinobi). `tests/roster.js` prints the current list.
+- A new idea list for more Adventure balls: any existing ball not yet in `ADROSTER` (shuriken, kunoichi, bomber, rapier, miner, berserker, laser, shield, axe, sniper, shinobi, dark saber, six paths shinobi). `tests/roster.js` prints the current list.
 
 ## 8. Where things are in this repo
 - `index.html`: the game (source of truth).
-- `docs/DESIGN_NOTES.md`: this file. Other `docs/*_NOTES.md` cover the relic system, Delinquent, Space Knight, Photographer and Warlock/Sorcerer/Druid.
+- `docs/DESIGN_NOTES.md`: this file. Other `docs/*_NOTES.md` cover the relic system, Delinquent, Space Knight, Photographer, Paladin and Warlock/Sorcerer/Druid.
 - `tests/`: the headless harness and test scripts (see `tests/README.md`).
 - `CLAUDE.md`: working rules for Claude Code sessions.

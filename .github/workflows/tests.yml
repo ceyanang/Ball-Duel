@@ -20,6 +20,8 @@ jobs:
         run: |
           out=$(node tests/allperk.js | tail -1); echo "$out"
           echo "$out" | grep -q '"errs":0'
+      - name: Paladin oaths (expect failures 0)
+        run: node tests/paladin.js
       - name: Relic rules (expect failures 0)
         run: |
           out=$(node tests/relic_unit.js); echo "$out"
