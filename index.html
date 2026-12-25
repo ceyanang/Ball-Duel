@@ -536,7 +536,7 @@ const ALL=[
 {id:'photographer',name:'Photographer',col:'#e07a5f',spin:2.6,len:56,spd:210,w:'camera',pg:1,dmg0:1e-6,grow:'His camera does no damage. A viewfinder box drifts around the arena, bouncing off the walls. The longer an enemy stays framed inside it, the more it focuses, and once focus is full he snaps a photo: a flash that deals damage and stuns the enemy. Every photo hits harder and makes the box a little bigger.',up:()=>{},st:f=>'Photo damage: '+fm(pgDmg(f))+'\nBox size: '+Math.round(pgHS(f)*2)+'\nFocus: '+pgFocus(f)+'%'},
 {id:'warlock',name:'Warlock',col:'#5b2a86',spin:2.4,len:62,spd:200,w:'wlrod',nm:1,wl:1,kb:.3,dmg0:1,grow:'Charges up, then unleashes a flurry of eldritch blasts along a fixed aim, without turning while it casts. Every burst lasts the same time, but every blast that lands makes its blasts fire faster. After each burst it needs 2 seconds to recover and moves at half speed meanwhile. Its rod can parry.',up:f=>{f.wlh=(f.wlh||0)+1},st:f=>'Fire rate: '+fm(wlRate(f)/(WLX.iv*(f.wliv||1)))+' blasts/s\n'+(f.wlS===2?'Firing':f.wlS===1?'Charging':'Recovering '+Math.max(0,f.wlT||0).toFixed(1)+'s')},
 {id:'bard',name:'Bard',col:'#2f9e8f',spin:2,len:0,spd:215,w:null,bd1:1,kb:.8,fcd:1.5,dmg0:3,grow:'Carries a lute on his back and fights with music. On a timer he strums a sound wave that spreads in every direction. It cannot be parried, but he has no weapon to block with either. Every wave that hits raises his frequency, so he plays faster. After three hits his next wave to land is a Power Chord, which reaches further, hits harder and blasts the enemy away. He plays a real song: every note comes from the current chord, and each Power Chord that lands moves the song to its next chord.',up:f=>{f.bdN=(f.bdN||0)+1},st:f=>'Frequency: '+fm(1/bdGap(f))+' waves/s\nSong: '+bdSong(f).n+'\nChord: '+bdName(bdCh(f))+' → '+bdName(bdCh(f,1))+'\nPower Chord: '+(bdChord(f)?'READY':(f.bdN||0)%bdEv(f)+'/'+(bdEv(f)-1))+'\nNext wave: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
-{id:'dejavu',name:'Deja Vu',col:'#9fe3ee',spin:2.6,len:45,spd:210,w:'dvhand',dv:1,dmg0:3,grow:'A short clock-hand blade, and his past self is still swinging. An echo repeats everything he did 1.5 seconds ago, and its blade hits for 60% damage. When he touches an echo while his clock is full, the two collide in a Paradox blast. Every hit adds 0.4 damage and makes paradoxes stronger. A second echo joins after 4 hits, a third after 10. Echoes cannot parry, and every time he is parried his oldest echo vanishes for 3 seconds.',up:f=>{f.dmg+=.4;f.dvH=(f.dvH||0)+1},pr:f=>dvLose(f),st:f=>'Damage: '+fm(f.dmg)+'\nEchoes: '+(f.dvE||[]).filter(e=>e.on).length+'/'+dvMax(f)+'\nParadox: '+(f.dvP===undefined||f.dvP>0?(f.dvP===undefined?DVX.pC0:f.dvP).toFixed(1)+'s':'READY')+' ('+fm(dvPow(f))+' damage)'},
+{id:'dejavu',name:'Deja Vu',col:'#9fe3ee',spin:2.6,len:45,spd:210,w:'dvhand',dv:1,dmg0:3,grow:'A short clock-hand blade, and his past self is still swinging. An echo repeats everything he did 1.5 seconds ago, and its blade hits for 60% damage. When he touches an echo while his clock is full, the two collide in a Paradox blast. Every hit adds 0.4 damage and makes paradoxes stronger. A second echo joins after 4 hits, a third after 10. Echoes cannot parry, and every time he is parried his oldest echo vanishes for 3 seconds.',up:f=>{f.dmg+=.4;f.dvH=(f.dvH||0)+1},pr:f=>dvLose(f),st:f=>'Damage: '+fm(f.dmg)+'\nEchoes: '+(f.dvE||[]).filter(e=>e.on).length+'/'+dvMax(f)+'\nParadox: '+(f.dvP===undefined||f.dvP>0?(f.dvP===undefined?DVX.pC0:f.dvP).toFixed(1)+'s':'READY')+' ('+fm(dvPow(f))+' dmg)'},
 {id:'sorcerer',name:'Sorcerer',sp:1,col:'#d2552b',spin:6,len:58,spd:210,w:'sorc',sc:1,hcd:.08,dmg0:1.8,kb:.5,grow:'A dragon circles it. On a timer it casts whatever fits the range at that moment: 3 flames in a spread when far, a thunderous shockwave that shoves the enemy back at mid range, or a super fast green flame blade that stays out for 3.5 seconds up close. Every hit makes all of it hit harder.',up:f=>{f.dmg+=.03},st:f=>'Range: '+['Close, flame blade','Mid, shockwave','Long, flames'][f.scM||0]+'\nNext attack: '+(f.scB>0?'blade out '+f.scB.toFixed(1)+'s':Math.max(0,f.scT||0).toFixed(1)+'s')+'\nDamage: '+fm(f.dmg)},
 {id:'wizard',name:'Wizard',sp:1,col:'#4b3fbf',spin:2.4,len:70,spd:205,w:'staff',nm:1,wz:1,fcd:1.9,dmg0:3,bb:1,grow:'Fires lightning on a timer that bounces off walls and passes through enemies. Every hit adds a bounce and 0.2 damage. Its staff can parry.',up:f=>{f.bb+=1;f.dmg+=.2;f.wzH=(f.wzH||0)+1},st:f=>'Bounces: '+f.bb+'\nDamage: '+fm(f.dmg)+'\nNext bolt: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'spaceknight',name:'Space Knight',sp:1,col:'#4fc16a',spin:2.494,len:88,spd:210,w:'saber',fpu:1,fcd:2.6,dmg0:2,krm:9.067,grow:'A lightsaber that always hits for the same damage and spins faster the longer it goes without a hit. Every saber hit builds Force. On a timer it pushes nearby enemies across the arena, harder the closer they are. Pushed enemies take damage on wall impacts, more the faster they were moving, and a stronger Force means a longer, harder push.',up:f=>{f.force+=1;f.rt=0},st:f=>'Force: '+f.force.toFixed(1)+'\nNext push: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
@@ -2039,8 +2039,8 @@ function drDraw(s){
 // off: seconds an echo stays gone after a parry, tR how close his centre and the echo centre must be (in ball radii) to touch,
 // pR/pD/pK/pC: paradox radius, base damage, damage per landed hit, cooldown (pC0 at the start of a fight), cap: samples kept (11s)
 const DVX={lag:180,n2:4,n3:10,mu:.6,cd:.6,off:3,tR:1.8,pR:110,pD:4,pK:.5,pC:6,pC0:3,fl:.45,cap:1320};
-// Adventure: pe* Paradox Engine cooldown, radius and steering (radians a second), rw* Rewind HP line and steps back, gd Groundhog Day steps an echo jumps back
-const DVP={peC:.5,peR:1.3,peT:5,rwH:.3,rwN:600,gd:40};
+// Adventure: bm all his damage, pe* Paradox Engine cooldown, radius and steering (radians a second), rw* Rewind HP line, steps back and strength of the paradox he leaves, gd/gdK Groundhog Day steps an echo jumps back and strength of the repeat
+const DVP={bm:1.1,peC:.5,peR:1.3,peT:5,rwH:.3,rwN:720,rwK:4,gd:40,gdK:.5};
 const dvMax=f=>1+((f.dvH||0)>=DVX.n2?1:0)+((f.dvH||0)>=DVX.n3?1:0);
 const dvPow=f=>(DVX.pD+DVX.pK*(f.dvH||0))*(f.dvPm||1);
 // sample n of his recorded path: x, y, angle, HP (null once it is too old or not recorded yet)
@@ -2065,10 +2065,11 @@ function dvRewind(f,sd){
   s.W.push({x:f.x,y:f.y,r:f.r+70,v:-230,l:.3,c:'#eafcff'});sfx('blackhole');
   s.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,f.y-f.r-26),v:'REWIND!',l:1.2,l0:1.2,sz:36,c:'#d8f7ff',oc:'#0d2b36'});
 }
-// Paradox Engine: turn toward the first point where he can meet one of his echoes (their path is already known)
-function dvSteer(f,h){
+// Paradox Engine: turn toward the first point where he can meet one of his echoes with an enemy inside the blast (their path is already known)
+const dvIn=(f,x,y,T)=>T.some(t=>!t.dead&&Math.hypot(t.x-x,t.y-y)<DVX.pR*(f.dvPr||1)*sk(f)+t.r);
+function dvSteer(f,h,T){
   const v=Math.hypot(f.vx,f.vy)*h;if(f.grb||f.sj>0||v<.5)return;let best=null,bt=1e9;
-  f.dvE.forEach((e,k)=>{if(!e.on)return;for(let u=6;u<DVX.lag&&u<bt;u+=12){const q=dvAt(f,f.dvB.n-1-DVX.lag*(k+1)+u);if(q&&Math.hypot(q[0]-f.x,q[1]-f.y)<=v*u+f.r){bt=u;best=q}}});
+  f.dvE.forEach((e,k)=>{if(!e.on)return;for(let u=6;u<DVX.lag&&u<bt;u+=12){const q=dvAt(f,f.dvB.n-1-DVX.lag*(k+1)+u);if(q&&Math.hypot(q[0]-f.x,q[1]-f.y)<=v*u+f.r&&dvIn(f,q[0],q[1],T)){bt=u;best=q}}});
   if(!best)return;const a=Math.atan2(f.vy,f.vx),d=wnr(Math.atan2(best[1]-f.y,best[0]-f.x)-a),r=Math.max(-DVP.peT*h,Math.min(DVP.peT*h,d)),c=Math.cos(r),n=Math.sin(r);
   [f.vx,f.vy]=[f.vx*c-f.vy*n,f.vx*n+f.vy*c];
 }
@@ -2082,7 +2083,7 @@ function dvStep(s,h,sd){
     B.d.set([f.x,f.y,f.ang,f.hp],(B.n%DVX.cap)*4);B.n++;
     while(E.length<dvMax(f))E.push({x:f.x,y:f.y,a:f.ang,on:0,off:0,j:0,lw:0,ll:0,m:new WeakMap()});
     f.dvP=(f.dvP===undefined?DVX.pC0:f.dvP)-h;
-    const T=tg(f),L=f.r+f.len;if(f.dvPe&&f.dvP<=0)dvSteer(f,h);
+    const T=tg(f),L=f.r+f.len;if(f.dvPe&&f.dvP<=0)dvSteer(f,h,T);
     E.forEach((e,k)=>{
       if(e.off>0){e.off-=h;return}
       if(e.lw>0)e.lw--;else if(e.j>0)e.j--;
@@ -2098,7 +2099,7 @@ function dvStep(s,h,sd){
         // Groundhog Day: jump back a moment and swing again (the repeat counts as a hit of his own)
         if(f.dvGd){if(!rp)e.ll=f.dvGd;if(e.ll>0){e.ll--;e.j+=DVP.gd;e.lw=DVP.gd+20;e.m.set(t,s.t+.1);sfx('charge')}else e.lw=0}
       }
-      if(f.dvP<=0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*DVX.tR){f.dvP=DVX.pC*(f.dvPc||1);dvParadox(f,e,sd);if(f.dvCh)for(const o of E)if(o!==e&&o.on)dvParadox(f,o,sd,.5)}
+      if(f.dvP<=0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*DVX.tR&&(!f.dvPe||dvIn(f,e.x,e.y,T))){f.dvP=DVX.pC*(f.dvPc||1);dvParadox(f,e,sd);if(f.dvCh)for(const o of E)if(o!==e&&o.on)dvParadox(f,o,sd,.5)}
     });
   }
 }
@@ -2110,7 +2111,7 @@ function dvHand(a,e){ctx.lineJoin='round';
 // clock face on the rim of the ball: the twelve ticks light up as the paradox recharges, all gold when it is ready
 function dvFace(f){const r=f.r,p=f.nt||f.dvP===undefined?0:Math.max(0,Math.min(1,1-f.dvP/(DVX.pC*(f.dvPc||1)))),rdy=p>=1;ctx.save();ctx.lineCap='round';
   for(let i=0;i<12;i++){const a=i*.5236-1.5708,on=i<Math.floor(p*12+1e-6),big=i%3===0,c=Math.cos(a),n=Math.sin(a);
-    ctx.globalAlpha=(on?.95:.32)*(tintF===BDBLU?BDGA:1);ctx.strokeStyle=rdy?'#e08a00':'#12505f';ctx.lineWidth=(big?5:3)*sk(f);
+    ctx.globalAlpha=on?.95:.32;ctx.strokeStyle=rdy?'#e08a00':'#12505f';ctx.lineWidth=(big?5:3)*sk(f);
     ctx.beginPath();ctx.moveTo(f.x+c*r*(big?.74:.8),f.y+n*r*(big?.74:.8));ctx.lineTo(f.x+c*r*.88,f.y+n*r*.88);ctx.stroke()}
   ctx.restore()}
 // echoes: outline and one hand each, fading with age, drawn under every ball so no HP number is ever covered
@@ -2122,22 +2123,22 @@ function dvDraw(s){
   for(const f of s.F){
     if(!f.d.dv||f.dead||!f.dvB||!f.dvE)continue;
     const fd=s.over?Math.max(0,1-s.ko*2.5):1;if(fd<=0)continue;
-    tint(f.pgPrint?pgFilt(f):'none');const K=sk(f),G=tintF===BDBLU?BDGA:1,rdy=f.dvP<=0;let near=null,nd=1e9;
+    tint(f.pgPrint?pgFilt(f):'none');const K=sk(f),rdy=f.dvP<=0;let near=null,nd=1e9;
     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
     // dotted trail from him to the newest echo
     const e0=f.dvE[0];
-    if(e0&&e0.on){ctx.globalAlpha=.5*fd*G;ctx.strokeStyle='#5fc9dc';ctx.lineWidth=3*K;ctx.setLineDash([.1,11]);ctx.beginPath();let px=null;
-      for(let i=0;i<=DVX.lag;i+=6){const q=dvAt(f,f.dvB.n-1-DVX.lag+i);if(!q||Math.hypot(q[0]-e0.x,q[1]-e0.y)<f.r)continue;if(px&&Math.hypot(q[0]-px[0],q[1]-px[1])<70)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);px=q}
+    if(e0&&e0.on&&!f.pgPrint){ctx.globalAlpha=.5*fd;ctx.strokeStyle='#5fc9dc';ctx.lineWidth=3*K;ctx.setLineDash([.1,11]);ctx.beginPath();let px=null;
+      for(let i=-e0.j;i<=DVX.lag;i+=6){const q=dvAt(f,f.dvB.n-1-DVX.lag+i);if(!q||Math.hypot(q[0]-e0.x,q[1]-e0.y)<f.r)continue;if(px&&Math.hypot(q[0]-px[0],q[1]-px[1])<70)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);px=q}
       ctx.stroke();ctx.setLineDash([])}
     for(let k=f.dvE.length-1;k>=0;k--){const e=f.dvE[k];if(!e.on||e.off>0)continue;
       const d=Math.hypot(e.x-f.x,e.y-f.y);if(d<nd){nd=d;near=e}
       ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.a);ctx.scale(K,K);
-      const A=[.95,.65,.42][k]*fd*G,R0=f.r/K,R1=(f.r+f.len)/K;
+      const A=[.95,.72,.5][k]*fd,R0=f.r/K,R1=(f.r+f.len)/K;
       for(const[c,w,al]of[['#0d2b36',6,.45],[e.lw>0?'#8dffb0':rdy?'#ffc561':'#8feaff',3,1]]){ctx.globalAlpha=A*al;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,R0-1.5,0,6.283);ctx.stroke();dvHandPath(R0,R1);ctx.stroke()}
       ctx.restore()}
     // paradox ready and he is closing in on an echo: show exactly how far the blast will reach
-    if(rdy&&near&&nd<260*K){const p=.5+.5*Math.sin(s.t*14),a=Math.min(1,(260*K-nd)/(90*K));ctx.globalAlpha=(.45+.4*p)*a*fd*G;ctx.strokeStyle='#ff9f1a';ctx.lineWidth=4;ctx.setLineDash([14,10]);ctx.lineDashOffset=-s.t*40;ctx.beginPath();ctx.arc(near.x,near.y,DVX.pR*(f.dvPr||1)*K,0,6.283);ctx.stroke();ctx.setLineDash([]);
-      ctx.globalAlpha=.1*a*fd*G;ctx.fillStyle='#ff9f1a';ctx.fill()}
+    if(rdy&&near&&nd<260*K){const p=.5+.5*Math.sin(s.t*14),a=Math.min(1,(260*K-nd)/(90*K));ctx.globalAlpha=(.45+.4*p)*a*fd;ctx.strokeStyle='#ff9f1a';ctx.lineWidth=4;ctx.setLineDash([14,10]);ctx.lineDashOffset=-s.t*40;ctx.beginPath();ctx.arc(near.x,near.y,DVX.pR*(f.dvPr||1)*K,0,6.283);ctx.stroke();ctx.setLineDash([]);
+      ctx.globalAlpha=.1*a*fd;ctx.fillStyle='#ff9f1a';ctx.fill()}
     ctx.restore();
   }
   tint('none');ctx.globalAlpha=1;
@@ -5089,9 +5090,9 @@ const ADP=[
 ];
 // DEJA VU: three ways to abuse time (pick one), plus perks that sharpen them
 ADP.push(
-  {id:'dvpe',r:'e',core:1,b:'dejavu',n:'Paradox Engine',t:'Once your paradox is ready you steer into your own echo on purpose. It recharges twice as fast and the blast is 30% wider.',a:p=>{p.dvpe=1;p.bp+=.25}},
-  {id:'dvrw',r:'e',core:1,b:'dejavu',n:'Rewind',t:'Once per fight, when you drop below 30% HP, you jump back to where you were 5 seconds ago with the HP you had then. A paradox goes off where you left.',a:p=>{p.dvrw=1;p.bp+=.25}},
-  {id:'dvgd',r:'e',core:1,b:'dejavu',n:'Groundhog Day',t:'When an echo hits, it jumps back a moment and lives that swing once more. If the repeat hits, it counts as a hit of your own, so you grow from it.',a:p=>{p.dvgd=1;p.bp+=.25}},
+  {id:'dvpe',r:'e',core:1,b:'dejavu',n:'Paradox Engine',t:'Your paradox recharges twice as fast, blasts 30% wider and waits for a victim: when an enemy is close to an echo, you steer into it.',a:p=>{p.dvpe=1;p.bp+=.25}},
+  {id:'dvrw',r:'e',core:1,b:'dejavu',n:'Rewind',t:'Once per fight, below 30% HP, you jump back to where you were 6 seconds ago with the HP you had then. The spot you left blows up as a paradox 4 times as strong.',a:p=>{p.dvrw=1;p.bp+=.25}},
+  {id:'dvgd',r:'e',core:1,b:'dejavu',n:'Groundhog Day',t:'When an echo hits, it jumps back a moment and lives that swing once more. The repeat hits half as hard, but counts as a hit of your own, so you grow from it.',a:p=>{p.dvgd=1;p.bp+=.25}},
   {id:'dvhh',r:'c',b:'dejavu',n:'Honed Hand',t:'Your blade starts with 0.6 more damage. Your echoes swing the same blade.',sum:n=>'Your blade starts with '+fm(.6*n)+' more damage.',a:p=>{p.dvHh=(p.dvHh||0)+1;p.bp+=.12},ok:p=>(p.dvHh||0)<4},
   {id:'dvvm',r:'c',b:'dejavu',n:'Vivid Memory',t:'Your echoes hit for 8% more of your damage (60% to start with).',sum:n=>'Your echoes hit for '+(60+8*n)+'% of your damage.',a:p=>{p.dvVm=(p.dvVm||0)+1;p.bp+=.12},ok:p=>(p.dvVm||0)<4},
   {id:'dvsp',r:'c',b:'dejavu',n:'Wound Spring',t:'Your paradox recharges 12% sooner.',sum:n=>'Your paradox recharges '+Math.round((1-Math.pow(.88,n))*100)+'% sooner.',a:p=>{p.dvSp=(p.dvSp||0)+1;p.bp+=.12},ok:p=>(p.dvSp||0)<3},
@@ -5099,7 +5100,7 @@ ADP.push(
   {id:'dvch',r:'r',b:'dejavu',n:'Chain Reaction',t:'Paradox Engine: every paradox also sets off all your other echoes, at half damage.',a:p=>{p.dvCh=1;p.bp+=.12},ok:p=>p.core==='dvpe'&&!p.dvCh},
   {id:'dvcm',r:'r',b:'dejavu',n:'Critical Mass',t:'Paradox Engine: your paradoxes hit 25% harder.',sum:n=>'Paradox Engine: your paradoxes hit '+25*n+'% harder.',a:p=>{p.dvCm=(p.dvCm||0)+1;p.bp+=.12},ok:p=>p.core==='dvpe'&&(p.dvCm||0)<3},
   {id:'dvsl',r:'r',b:'dejavu',n:'Second Loop',t:'Rewind: you can rewind one more time per fight.',a:p=>{p.dvSl=1;p.bp+=.12},ok:p=>p.core==='dvrw'&&!p.dvSl},
-  {id:'dvlm',r:'r',b:'dejavu',n:'Long Memory',t:'Rewind: you go 2 seconds further back, and the paradox you leave behind hits twice as hard.',sum:n=>'Rewind: you go '+2*n+' seconds further back, and the paradox you leave behind hits '+(1+n)+' times as hard.',a:p=>{p.dvLm=(p.dvLm||0)+1;p.bp+=.12},ok:p=>p.core==='dvrw'&&(p.dvLm||0)<2},
+  {id:'dvlm',r:'r',b:'dejavu',n:'Long Memory',t:'Rewind: you go 2 seconds further back, and the paradox you leave behind hits 30% harder.',sum:n=>'Rewind: you go '+2*n+' seconds further back, and the paradox you leave behind hits '+30*n+'% harder.',a:p=>{p.dvLm=(p.dvLm||0)+1;p.bp+=.12},ok:p=>p.core==='dvrw'&&(p.dvLm||0)<2},
   {id:'dvsr',r:'r',b:'dejavu',n:'Stuck Record',t:'Groundhog Day: when the repeat hits too, the echo lives that swing one more time.',sum:n=>'Groundhog Day: a swing can repeat '+(1+n)+' times, as long as each repeat hits.',a:p=>{p.dvSr=(p.dvSr||0)+1;p.bp+=.12},ok:p=>p.core==='dvgd'&&(p.dvSr||0)<2},
   {id:'dvwe',r:'r',b:'dejavu',n:'Practice Makes Perfect',t:'Groundhog Day: repeated swings hit 30% harder.',sum:n=>'Groundhog Day: repeated swings hit '+30*n+'% harder.',a:p=>{p.dvWe=(p.dvWe||0)+1;p.bp+=.12},ok:p=>p.core==='dvgd'&&(p.dvWe||0)<3}
 );
@@ -5399,10 +5400,10 @@ function adBallApply(P,g,id){
     if(g.bdsw){P.bdSw=BDP.swD*(1+.35*(g.bdFl||0));P.col='#4a6fd0';P.d=Object.assign({},P.d,{w:'rapier',rap:1,lg0:1e9,nm:0});P.lgt=1e9;P.len=116*(1+.15*(g.bdLb||0))*sk(P);P.spin=2.6*(P.spinK||1)}
     if(g.bdlo){P.bdLo=1;P.col='#6a4fc0';P.bdHat=['#3b4fc4','#1a2566','#7f92ff'];P.bdSk=1+.4*(g.bdSs||0);P.bdFl=g.bdFs||0;P.bb=3+2*(g.bdFs||0)}
     P.ft=P.fcd*.5}
-  if(id==='dejavu'){P.dmg+=.6*(g.dvHh||0);P.dvMu=.08*(g.dvVm||0);P.dvPc=Math.pow(.88,g.dvSp||0);if(g.dvUn)P.dvOf=1/3;
+  if(id==='dejavu'){P.udm=(P.udm||1)*DVP.bm;P.dmg+=.6*(g.dvHh||0);P.dvMu=.08*(g.dvVm||0);P.dvPc=Math.pow(.88,g.dvSp||0);if(g.dvUn)P.dvOf=1/3;
     if(g.dvpe){P.dvPe=1;P.col='#f2c79a';P.dvPc*=DVP.peC;P.dvPr=DVP.peR;P.dvPm=1+.25*(g.dvCm||0);P.dvCh=g.dvCh||0}
-    if(g.dvrw){P.col='#b9c6f8';P.dvRw=1+(g.dvSl||0);P.dvRs=2*(g.dvLm||0);P.dvRm=1+(g.dvLm||0)}
-    if(g.dvgd){P.col='#a9e6bd';P.dvGd=1+(g.dvSr||0);P.dvGk=1+.3*(g.dvWe||0)}}
+    if(g.dvrw){P.col='#b9c6f8';P.dvRw=1+(g.dvSl||0);P.dvRs=2*(g.dvLm||0);P.dvRm=DVP.rwK*(1+.3*(g.dvLm||0))}
+    if(g.dvgd){P.col='#a9e6bd';P.dvGd=1+(g.dvSr||0);P.dvGk=DVP.gdK*(1+.3*(g.dvWe||0))}}
   if(id==='sniper'){P.snK=1+.12*(g.snHp||0);P.fcd*=Math.pow(.92,g.snQb||0);P.snAd=.3*(g.snAd||0);
     if(g.snar){P.snAr=1;P.snK*=SNP.arK*(1+.2*(g.snAm||0));P.fcd*=Math.pow(.88,g.snMg||0)/SNP.arR;P.kb*=.3;P.hcd*=.2}
     if(g.snls){P.snLs=1;P.snLsK=SNP.lsK+.35*(g.snSt||0);P.snLsW=SNP.lsW*(1+(g.snWb||0))}
