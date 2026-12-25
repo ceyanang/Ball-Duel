@@ -1586,9 +1586,9 @@ function fireB(f,k){
 /* ---------- Berserker: damage curve and Adventure builds ---------- */
 // lo: damage at full HP. bm: Adventure base damage. pS/pM Blood Pact starting HP and missing-HP weight,
 // rT/rN/rH Deathless Rage seconds, hits needed and heal, qT/qR/qK/qI Rampage speed needed, reach, damage share and shortest gap, qD wave time
-const BKP={lo:1,bm:1,pS:.65,pM:1.4,rT:3,rN:3,rH:.3,qT:1.5,qR:110,qK:.4,qI:.3,qD:.28};
+const BKP={lo:1,bm:1,pS:.7,pM:1.5,rT:3,rN:3,rH:.3,qT:1.6,qR:110,qK:.3,qI:.3,qD:.28};
 const bkMiss=f=>Math.max(0,Math.min(99,(f.max-f.hp)*(f.bkMs||1)));
-function bkDmg(f){const m=bkMiss(f);if(f.bkMi&&!(f.stn>0))f.rm=f.hp<f.max*.5?1+f.bkMi:1;return(m<=50?BKP.lo+(15-BKP.lo)*m/50:15+5*(m-50)/49)*(f.bkA||1)}
+function bkDmg(f){const m=bkMiss(f);if(f.bkMi&&!(f.stn>0))f.rm=f.hp<f.max*.5?1+f.bkMi:1;return(m<=50?BKP.lo+(15-BKP.lo)*m/50:15+5*(m-50)/49)*(f.bkA||1)*(f.bkR>0?f.bkRd||1:1)}
 const bkOn=f=>f.bkQ&&(f.bsm||1)>=f.bkQt-1e-6;
 // every club hit that counts: Rage tally, Blood Feast, Rampage wave
 function bkHit(f){
@@ -1597,7 +1597,7 @@ function bkHit(f){
   if(bkOn(f))bkWave(f)}
 function bkWave(f){const s=sim;if(f.dead||f.stn>0||f.frz>0||f.bkCd>s.t)return;f.bkCd=s.t+BKP.qI;
   const Q=s.BKW=s.BKW||[];if(Q.length>7)Q.shift();
-  Q.push({o:f,x:f.x,y:f.y,r0:f.r,R:f.r+f.bkQr*sk(f),t:0,d:f.dmg*BKP.qK,h:new Set()});sfx('heavy',.5)}
+  Q.push({o:f,x:f.x,y:f.y,r0:f.r,R:f.r+f.bkQr*sk(f),t:0,d:f.dmg*BKP.qK*(f.bkQd||1),h:new Set()});sfx('heavy',.5)}
 const bkRad=q=>{const p=Math.min(1,q.t/BKP.qD);return q.r0+(q.R-q.r0)*(1-(1-p)*(1-p))};
 function bkSay(f,v,c,sz){sim.T.push({x:Math.max(100,Math.min(W-100,f.x)),y:Math.max(50,f.y-f.r-30),v,l:1.2,l0:1.2,sz,c,oc:'#2a0508'})}
 // runs last in a step, right before the fallen are counted
@@ -1625,18 +1625,18 @@ function bkWaves(s){for(const q of s.BKW){const p=Math.min(1,q.t/BKP.qD),R=bkRad
 // drawn behind the ball: Rampage speed streaks, Rage flames, Blood Pact heartbeat
 function bkBack(f){const r=f.r,t=(sim&&sim.t)||0,K=r/RB;ctx.save();ctx.translate(f.x,f.y);ctx.lineCap='round';
   if(bkOn(f)){const a=Math.atan2(f.vy,f.vx)+Math.PI;ctx.save();ctx.rotate(a);for(let i=-2;i<=2;i++){const y=i*r*.38,x0=Math.sqrt(Math.max(0,r*r-y*y)),L=r*(.75+.35*Math.sin(t*19+i*2.1))*(1-.18*Math.abs(i));ctx.globalAlpha=.75;ctx.strokeStyle=i%2?'#ff9a3a':'#ff3b2a';ctx.lineWidth=(i%2?5:8)*K;ctx.beginPath();ctx.moveTo(x0+4,y);ctx.lineTo(x0+4+L,y*.8);ctx.stroke()}ctx.restore()}
-  if(f.bkR>0)for(const[n,l,c,sp]of[[15,.75,'#8a0f14',5],[15,.52,'#ff3b1f',7],[12,.3,'#ffb347',9]]){ctx.fillStyle=c;ctx.globalAlpha=.92;ctx.beginPath();
-    for(let i=0;i<n;i++){const a=i*6.283/n+t*.6,w=3.3/n,L=r*(1+l*(.7+.3*Math.sin(t*sp+i*2.4))),b=a+.12*Math.sin(t*sp*.7+i);ctx.moveTo(Math.cos(a-w)*r*.9,Math.sin(a-w)*r*.9);ctx.quadraticCurveTo(Math.cos(a-w*.5)*r*1.15,Math.sin(a-w*.5)*r*1.15,Math.cos(b)*L,Math.sin(b)*L);ctx.quadraticCurveTo(Math.cos(a+w*.5)*r*1.15,Math.sin(a+w*.5)*r*1.15,Math.cos(a+w)*r*.9,Math.sin(a+w)*r*.9)}ctx.fill()}
+  if(f.bkR>0)for(const[n,l,c,sp]of[[11,1.15,'#8a0f14',5],[11,.85,'#ff3b1f',7],[9,.55,'#ffb347',9]]){ctx.fillStyle=c;ctx.globalAlpha=.92;ctx.beginPath();
+    for(let i=0;i<n;i++){const a=i*6.283/n+t*.6,w=3.6/n,L=r*(1+l*(.7+.3*Math.sin(t*sp+i*2.4))),b=a+.12*Math.sin(t*sp*.7+i);ctx.moveTo(Math.cos(a-w)*r*.9,Math.sin(a-w)*r*.9);ctx.quadraticCurveTo(Math.cos(a-w*.6)*r*1.4,Math.sin(a-w*.6)*r*1.4,Math.cos(b)*L,Math.sin(b)*L);ctx.quadraticCurveTo(Math.cos(a+w*.6)*r*1.4,Math.sin(a+w*.6)*r*1.4,Math.cos(a+w)*r*.9,Math.sin(a+w)*r*.9)}ctx.fill()}
   if(f.bkMs){const u=(f.bkPh||0)%1,b=Math.exp(-(((u-.1)/.06)**2))+.7*Math.exp(-(((u-.34)/.07)**2));
     ctx.globalAlpha=.55*(1-u);ctx.strokeStyle='#ff2136';ctx.lineWidth=4*K;ctx.beginPath();ctx.arc(0,0,r+5+30*K*u,0,6.283);ctx.stroke();
     ctx.globalAlpha=.6+.4*Math.min(1,b);ctx.strokeStyle='#c20a1e';ctx.lineWidth=(6+8*b)*K;ctx.beginPath();ctx.arc(0,0,r+3+3*b*K,0,6.283);ctx.stroke();
-    ctx.fillStyle='#c20a1e';for(let i=0;i<5;i++){const v=(t*.8+i*.37)%1,a=.5+i*.535,x=Math.cos(a)*r,y=Math.sin(a)*r+v*30*K,z=5*K*(1-v*.5);ctx.globalAlpha=.9*(1-v);ctx.beginPath();ctx.arc(x,y,z,0,6.283);ctx.fill();ctx.beginPath();ctx.moveTo(x-z*.8,y-z*.5);ctx.lineTo(x,y-z*2.4);ctx.lineTo(x+z*.8,y-z*.5);ctx.fill()}}
+    ctx.fillStyle='#e0142a';for(let i=0;i<5;i++){const v=(t*.8+i*.37)%1,a=.5+i*.535,x=Math.cos(a)*r,y=Math.sin(a)*r+v*38*K,z=7*K*(1-v*.4);ctx.globalAlpha=.9*(1-v);ctx.beginPath();ctx.arc(x,y,z,0,6.283);ctx.fill();ctx.beginPath();ctx.moveTo(x-z*.8,y-z*.5);ctx.lineTo(x,y-z*2.4);ctx.lineTo(x+z*.8,y-z*.5);ctx.fill()}}
   ctx.restore()}
 // drawn over the ball: the Rage countdown ring and one pip per hit still owed
-function bkRing(f){const r=f.r,u=Math.max(0,Math.min(1,f.bkR/f.bkRT)),R=r+14;ctx.save();ctx.lineCap='butt';
-  ctx.strokeStyle='rgba(20,4,6,.75)';ctx.lineWidth=11;ctx.beginPath();ctx.arc(f.x,f.y,R,0,6.283);ctx.stroke();
-  ctx.strokeStyle=u>.33?'#ffe14d':'#ff4a3a';ctx.lineWidth=7;ctx.beginPath();ctx.arc(f.x,f.y,R,-Math.PI/2,-Math.PI/2+6.283*u);ctx.stroke();
-  for(let i=0;i<BKP.rN;i++){const a=-Math.PI/2+(i-(BKP.rN-1)/2)*.34,x=f.x+Math.cos(a)*(R+17),y=f.y+Math.sin(a)*(R+17),on=(f.bkRh||0)>i;ctx.beginPath();ctx.arc(x,y,7,0,6.283);ctx.fillStyle=on?'#7dff8a':'#2a0508';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=on?'#eaffea':'#ff8a7a';ctx.stroke()}
+function bkRing(f){const r=f.r,u=Math.max(0,Math.min(1,f.bkR/f.bkRT)),R=r+9,up=f.y>r+60?-1:1;ctx.save();ctx.lineCap='butt';
+  ctx.strokeStyle='rgba(20,4,6,.75)';ctx.lineWidth=9;ctx.beginPath();ctx.arc(f.x,f.y,R,0,6.283);ctx.stroke();
+  ctx.strokeStyle=u>.33?'#ffe14d':'#ff4a3a';ctx.lineWidth=5.5;ctx.beginPath();ctx.arc(f.x,f.y,R,-Math.PI/2,-Math.PI/2+6.283*u);ctx.stroke();
+  for(let i=0;i<BKP.rN;i++){const a=up*Math.PI/2+(i-(BKP.rN-1)/2)*-up*.3,x=f.x+Math.cos(a)*(R+17),y=f.y+Math.sin(a)*(R+17),on=(f.bkRh||0)>i;ctx.beginPath();ctx.arc(x,y,7,0,6.283);ctx.fillStyle=on?'#7dff8a':'#2a0508';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=on?'#eaffea':'#ff8a7a';ctx.stroke()}
   ctx.restore()}
 /* ---------- Sniper, Adventure builds ---------- */
 // arK/arR Assault Rifle damage and fire rate, lsK Laser Sight extra timer speed, lsS spin speed while on target and lsW beam half width,
@@ -4820,19 +4820,19 @@ const ADP=[
   {id:'snas',r:'r',b:'sniper',n:'Licence to Kill',t:'Spy Gear: your corner shots hit 20% harder.',sum:n=>'Spy Gear: your corner shots hit '+20*n+'% harder.',a:p=>{p.snAs=(p.snAs||0)+1;p.bp+=.12},ok:p=>p.core==='snsp'&&(p.snAs||0)<3},
   {id:'sndt',r:'r',b:'sniper',n:'Double Tap',t:'Spy Gear: you fire a second shot from the corner at half damage.',a:p=>{p.snDt=1;p.bp+=.12},ok:p=>p.core==='snsp'&&!p.snDt},
   // BERSERKER: three epics (pick one), plus perks that sharpen them
-  {id:'bkpact',r:'e',core:1,b:'berserker',n:'Blood Pact',t:'You start every fight at 65% HP, but missing HP counts 40% more toward your damage.',a:p=>{p.bkpact=1;p.bp+=.25}},
+  {id:'bkpact',r:'e',core:1,b:'berserker',n:'Blood Pact',t:'You start every fight at 70% HP, but missing HP counts 50% more toward your damage.',a:p=>{p.bkpact=1;p.bp+=.25}},
   {id:'bkrage',r:'e',core:1,b:'berserker',n:'Deathless Rage',t:'Once per fight, a killing blow leaves you at 1 HP and nothing can kill you for 3 seconds. Land 3 hits in that time to heal 30% of your max HP.',a:p=>{p.bkrage=1;p.bp+=.25}},
-  {id:'bkquake',r:'e',core:1,b:'berserker',n:'Rampage',t:'Once you reach 1.5× speed, every hit and every wall bounce sends out a shockwave for 40% of your damage.',a:p=>{p.bkquake=1;p.bp+=.25}},
+  {id:'bkquake',r:'e',core:1,b:'berserker',n:'Rampage',t:'Once you reach 1.6× speed, every hit and every wall bounce sends out a shockwave for 30% of your damage.',a:p=>{p.bkquake=1;p.bp+=.25}},
   {id:'bkhv',r:'c',b:'berserker',n:'Heavy Club',t:'Your club hits 12% harder.',sum:n=>'Your club hits '+12*n+'% harder.',a:p=>{p.bkHv=(p.bkHv||0)+1;p.bp+=.12},ok:p=>(p.bkHv||0)<4},
   {id:'bkfr',r:'c',b:'berserker',n:'Frenzy',t:'Every hit makes you 2% faster on top of the usual 10%.',sum:n=>'Every hit makes you '+2*n+'% faster on top of the usual 10%.',a:p=>{p.bkFr=(p.bkFr||0)+1;p.bp+=.1},ok:p=>(p.bkFr||0)<3},
   {id:'bklh',r:'c',b:'berserker',n:'Long Handle',t:'Your club is 8 longer.',sum:n=>'Your club is '+8*n+' longer.',a:p=>{p.bkLh=(p.bkLh||0)+1;p.bp+=.1},ok:p=>(p.bkLh||0)<3},
   {id:'bkmist',r:'r',b:'berserker',n:'Red Mist',t:'Below half HP, your club spins 20% faster.',sum:n=>'Below half HP, your club spins '+20*n+'% faster.',a:p=>{p.bkMi=(p.bkMi||0)+1;p.bp+=.12},ok:p=>(p.bkMi||0)<2},
-  {id:'bkscar',r:'r',b:'berserker',n:'Old Scars',t:'Blood Pact: missing HP counts another 20% more toward your damage.',sum:n=>'Blood Pact: missing HP counts another '+20*n+'% more toward your damage.',a:p=>{p.bkSc=(p.bkSc||0)+1;p.bp+=.12},ok:p=>p.core==='bkpact'&&(p.bkSc||0)<2},
-  {id:'bkfeast',r:'r',b:'berserker',n:'Blood Feast',t:'Blood Pact: below half HP, every club hit heals you for 2 HP.',sum:n=>'Blood Pact: below half HP, every club hit heals you for '+2*n+' HP.',a:p=>{p.bkFe=(p.bkFe||0)+1;p.bp+=.12},ok:p=>p.core==='bkpact'&&(p.bkFe||0)<2},
-  {id:'bklong',r:'r',b:'berserker',n:'Refuse to Die',t:'Deathless Rage lasts 1 second longer.',sum:n=>'Deathless Rage lasts '+n+' second'+(n>1?'s':'')+' longer.',a:p=>{p.bkLo=(p.bkLo||0)+1;p.bp+=.12},ok:p=>p.core==='bkrage'&&(p.bkLo||0)<2},
-  {id:'bkgore',r:'r',b:'berserker',n:'Blood Price',t:'Deathless Rage heals 15% more of your max HP.',sum:n=>'Deathless Rage heals '+15*n+'% more of your max HP.',a:p=>{p.bkGo=(p.bkGo||0)+1;p.bp+=.12},ok:p=>p.core==='bkrage'&&(p.bkGo||0)<2},
-  {id:'bkwide',r:'r',b:'berserker',n:'Earthshaker',t:'Rampage: your shockwaves reach 25% further.',sum:n=>'Rampage: your shockwaves reach '+25*n+'% further.',a:p=>{p.bkWi=(p.bkWi||0)+1;p.bp+=.12},ok:p=>p.core==='bkquake'&&(p.bkWi||0)<2},
-  {id:'bkearly',r:'r',b:'berserker',n:'Short Fuse',t:'Rampage: your shockwaves start at 1.3× speed instead of 1.5×.',a:p=>{p.bkEa=1;p.bp+=.12},ok:p=>p.core==='bkquake'&&!p.bkEa},
+  {id:'bkscar',r:'r',b:'berserker',n:'Old Scars',t:'Blood Pact: your club hits 15% harder and missing HP counts another 20% more.',sum:n=>'Blood Pact: your club hits '+15*n+'% harder and missing HP counts another '+20*n+'% more.',a:p=>{p.bkSc=(p.bkSc||0)+1;p.bp+=.12},ok:p=>p.core==='bkpact'&&(p.bkSc||0)<2},
+  {id:'bkfeast',r:'r',b:'berserker',n:'Blood Feast',t:'Blood Pact: below half HP, every club hit heals you for 5 HP.',sum:n=>'Blood Pact: below half HP, every club hit heals you for '+5*n+' HP.',a:p=>{p.bkFe=(p.bkFe||0)+1;p.bp+=.12},ok:p=>p.core==='bkpact'&&(p.bkFe||0)<2},
+  {id:'bklong',r:'r',b:'berserker',n:'Refuse to Die',t:'Deathless Rage lasts 1 second longer, and you hit 40% harder during it.',sum:n=>'Deathless Rage lasts '+n+' second'+(n>1?'s':'')+' longer, and you hit '+40*n+'% harder during it.',a:p=>{p.bkLo=(p.bkLo||0)+1;p.bp+=.12},ok:p=>p.core==='bkrage'&&(p.bkLo||0)<2},
+  {id:'bkgore',r:'r',b:'berserker',n:'Blood Price',t:'Deathless Rage heals another 25% of your max HP.',sum:n=>'Deathless Rage heals another '+25*n+'% of your max HP.',a:p=>{p.bkGo=(p.bkGo||0)+1;p.bp+=.12},ok:p=>p.core==='bkrage'&&(p.bkGo||0)<2},
+  {id:'bkwide',r:'r',b:'berserker',n:'Earthshaker',t:'Rampage: your shockwaves reach 25% further and hit 35% harder.',sum:n=>'Rampage: your shockwaves reach '+25*n+'% further and hit '+35*n+'% harder.',a:p=>{p.bkWi=(p.bkWi||0)+1;p.bp+=.12},ok:p=>p.core==='bkquake'&&(p.bkWi||0)<2},
+  {id:'bkearly',r:'r',b:'berserker',n:'Short Fuse',t:'Rampage: your shockwaves start at 1.3× speed instead of 1.6×.',a:p=>{p.bkEa=1;p.bp+=.12},ok:p=>p.core==='bkquake'&&!p.bkEa},
   // PHOTOGRAPHER: four epic styles (pick one), plus perks that sharpen them
   {id:'pvid',r:'e',core:1,b:'photographer',n:'Videographer',t:'You trade your camera for a video camera. You no longer snap photos: any enemy inside your frame takes damage every moment it stays there, and every 1.3 seconds of footage makes your filming hit harder.',a:p=>{p.pvid=1;p.bp+=.25}},
   {id:'pprt',r:'e',core:1,b:'photographer',n:'Photo Print',t:'Every photo prints a black and white, half size copy of your subject that fights for you, with all their perks and full scaling but only 1 HP. Fresh prints cannot be hurt for 2 seconds while they develop. Up to 3 prints at once, and they vanish if you fall.',a:p=>{p.pprt=1;p.bp+=.25}},
@@ -5344,9 +5344,9 @@ function adBallApply(P,g,id){
     if(g.bdlo){P.bdLo=1;P.col='#6a4fc0';P.bdHat=['#3b4fc4','#1a2566','#7f92ff'];P.bdSk=1+.4*(g.bdSs||0);P.bdFl=g.bdFs||0;P.bb=3+2*(g.bdFs||0)}
     P.ft=P.fcd*.5}
   if(id==='berserker'){P.bkA=BKP.bm*(1+.12*(g.bkHv||0));P.bkG=.02*(g.bkFr||0);P.len+=8*(g.bkLh||0)*(P.sk||1);P.bkMi=.2*(g.bkMi||0);
-    if(g.bkpact){P.bkMs=BKP.pM+.2*(g.bkSc||0);P.bkFe=2*(g.bkFe||0);P.hp=P.max*BKP.pS}
-    if(g.bkrage){P.bkRg=1;P.bkRT=BKP.rT+(g.bkLo||0);P.bkRH=BKP.rH+.15*(g.bkGo||0)}
-    if(g.bkquake){P.bkQ=1;P.bkQt=g.bkEa?1.3:BKP.qT;P.bkQr=BKP.qR*(1+.25*(g.bkWi||0))}}
+    if(g.bkpact){P.bkMs=BKP.pM+.2*(g.bkSc||0);P.bkA*=1+.15*(g.bkSc||0);P.bkFe=5*(g.bkFe||0);P.hp=P.max*BKP.pS}
+    if(g.bkrage){P.bkRg=1;P.bkRT=BKP.rT+(g.bkLo||0);P.bkRd=1+.4*(g.bkLo||0);P.bkRH=BKP.rH+.25*(g.bkGo||0)}
+    if(g.bkquake){P.bkQ=1;P.bkQt=g.bkEa?1.3:BKP.qT;P.bkQd=1+.35*(g.bkWi||0);P.bkQr=BKP.qR*(1+.25*(g.bkWi||0))}}
   if(id==='sniper'){P.snK=1+.12*(g.snHp||0);P.fcd*=Math.pow(.92,g.snQb||0);P.snAd=.3*(g.snAd||0);
     if(g.snar){P.snAr=1;P.snK*=SNP.arK*(1+.2*(g.snAm||0));P.fcd*=Math.pow(.88,g.snMg||0)/SNP.arR;P.kb*=.3;P.hcd*=.2}
     if(g.snls){P.snLs=1;P.snLsK=SNP.lsK+.35*(g.snSt||0);P.snLsW=SNP.lsW*(1+(g.snWb||0))}
