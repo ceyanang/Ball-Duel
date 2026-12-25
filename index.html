@@ -536,6 +536,7 @@ const ALL=[
 {id:'photographer',name:'Photographer',col:'#e07a5f',spin:2.6,len:56,spd:210,w:'camera',pg:1,dmg0:1e-6,grow:'His camera does no damage. A viewfinder box drifts around the arena, bouncing off the walls. The longer an enemy stays framed inside it, the more it focuses, and once focus is full he snaps a photo: a flash that deals damage and stuns the enemy. Every photo hits harder and makes the box a little bigger.',up:()=>{},st:f=>'Photo damage: '+fm(pgDmg(f))+'\nBox size: '+Math.round(pgHS(f)*2)+'\nFocus: '+pgFocus(f)+'%'},
 {id:'warlock',name:'Warlock',col:'#5b2a86',spin:2.4,len:62,spd:200,w:'wlrod',nm:1,wl:1,kb:.3,dmg0:1,grow:'Charges up, then unleashes a flurry of eldritch blasts along a fixed aim, without turning while it casts. Every burst lasts the same time, but every blast that lands makes its blasts fire faster. After each burst it needs 2 seconds to recover and moves at half speed meanwhile. Its rod can parry.',up:f=>{f.wlh=(f.wlh||0)+1},st:f=>'Fire rate: '+fm(wlRate(f)/(WLX.iv*(f.wliv||1)))+' blasts/s\n'+(f.wlS===2?'Firing':f.wlS===1?'Charging':'Recovering '+Math.max(0,f.wlT||0).toFixed(1)+'s')},
 {id:'bard',name:'Bard',col:'#2f9e8f',spin:2,len:0,spd:215,w:null,bd1:1,kb:.8,fcd:1.5,dmg0:3,grow:'Carries a lute on his back and fights with music. On a timer he strums a sound wave that spreads in every direction. It cannot be parried, but he has no weapon to block with either. Every wave that hits raises his frequency, so he plays faster. After three hits his next wave to land is a Power Chord, which reaches further, hits harder and blasts the enemy away. He plays a real song: every note comes from the current chord, and each Power Chord that lands moves the song to its next chord.',up:f=>{f.bdN=(f.bdN||0)+1},st:f=>'Frequency: '+fm(1/bdGap(f))+' waves/s\nSong: '+bdSong(f).n+'\nChord: '+bdName(bdCh(f))+' → '+bdName(bdCh(f,1))+'\nPower Chord: '+(bdChord(f)?'READY':(f.bdN||0)%bdEv(f)+'/'+(bdEv(f)-1))+'\nNext wave: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
+{id:'serpent',name:'Serpent',col:'#3fae49',spin:0,len:0,spd:215,w:null,sr:1,kb:.6,dmg0:4,grow:'No weapon, just a long body that trails behind its head. Anyone who touches the body gets hurt. Every hit makes it longer and stronger. But a blade that crosses the body chops the end off, and a heavy blow to the head knocks some loose. The lost pieces lie around as apples: the Serpent eats them to grow back, its enemy eats them to heal.',up:f=>{f.dmg+=SRX.g;srGrow(f,1)},st:f=>'Damage: '+fm(f.dmg)+'\nLength: '+srLen(f)+' segments'},
 {id:'sorcerer',name:'Sorcerer',sp:1,col:'#d2552b',spin:6,len:58,spd:210,w:'sorc',sc:1,hcd:.08,dmg0:1.8,kb:.5,grow:'A dragon circles it. On a timer it casts whatever fits the range at that moment: 3 flames in a spread when far, a thunderous shockwave that shoves the enemy back at mid range, or a super fast green flame blade that stays out for 3.5 seconds up close. Every hit makes all of it hit harder.',up:f=>{f.dmg+=.03},st:f=>'Range: '+['Close, flame blade','Mid, shockwave','Long, flames'][f.scM||0]+'\nNext attack: '+(f.scB>0?'blade out '+f.scB.toFixed(1)+'s':Math.max(0,f.scT||0).toFixed(1)+'s')+'\nDamage: '+fm(f.dmg)},
 {id:'wizard',name:'Wizard',sp:1,col:'#4b3fbf',spin:2.4,len:70,spd:205,w:'staff',nm:1,wz:1,fcd:1.9,dmg0:3,bb:1,grow:'Fires lightning on a timer that bounces off walls and passes through enemies. Every hit adds a bounce and 0.2 damage. Its staff can parry.',up:f=>{f.bb+=1;f.dmg+=.2;f.wzH=(f.wzH||0)+1},st:f=>'Bounces: '+f.bb+'\nDamage: '+fm(f.dmg)+'\nNext bolt: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'spaceknight',name:'Space Knight',sp:1,col:'#4fc16a',spin:2.494,len:88,spd:210,w:'saber',fpu:1,fcd:2.6,dmg0:2,krm:9.067,grow:'A lightsaber that always hits for the same damage and spins faster the longer it goes without a hit. Every saber hit builds Force. On a timer it pushes nearby enemies across the arena, harder the closer they are. Pushed enemies take damage on wall impacts, more the faster they were moving, and a stronger Force means a longer, harder push.',up:f=>{f.force+=1;f.rt=0},st:f=>'Force: '+f.force.toFixed(1)+'\nNext push: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
@@ -555,6 +556,7 @@ const W=600,RB=54,HP0=100,SP=1.8,SPN=2.2,H=1/120,fm=n=>+n.toFixed(2),rh=h=>h>0?M
 let pick=[R[0],R[3]],active=0,sim=null,speed=1,raf=0,k=1;
 // star grades out of 5, in order: offense, defense, speed, consistency. Re-grade anybody right here.
 const RATE={sword:[4,3,2,3],dagger:[3,3,4,4],spear:[2,3,2,2],axe:[4,2,2,2],unarmed:[5,1,5,4],bow:[2,4,2,1],shuriken:[2,3,5,4],hammer:[2,3,2,4],sniper:[5,3,1,2],shinobi:[4,3,3,5],kunoichi:[1,5,2,2],bomber:[3,2,1,1],vampire:[1,5,2,4],nunchuck:[3,2,5,5],samurai:[1,3,4,1],rapier:[4,4,4,2],luchador:[4,2,4,4],miner:[4,3,2,2],berserker:[4,2,3,5],boomerang:[4,2,2,2],laser:[2,3,5,4],scallywag:[4,4,2,2],shield:[1,4,3,1],sf:[4,1,4,5],roadrager:[5,1,5,4],delinquent:[5,2,5,3],wizard:[1,3,1,2],warlock:[3,2,2,3],druid:[2,3,3,2],photographer:[3,2,3,3],sorcerer:[3,3,3,2],spaceknight:[3,3,4,5],darksaber:[4,1,4,3],paladin:[1,4,2,3],jester:[3,4,3,1],sixpaths:[5,1,4,2],bard:[3,3,3,3],scythe:[2,3,3,4]};
+RATE.serpent=[3,3,3,3];
 const STATK=[['dmg','Offense'],['def','Defense'],['spd','Speed'],['con','Consistency']];
 const rate=d=>RATE[d.id]||[3,3,3,3];
 function starsEl(n){const s=document.createElement('span');s.className='stars';s.setAttribute('role','img');s.setAttribute('aria-label',n+' out of 5');const on=document.createTextNode('★'.repeat(n)),off=document.createElement('span');off.className='off';off.textContent='★'.repeat(5-n);s.append(on,off);return s}
@@ -1294,6 +1296,7 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
   const ck=a.crit||a.pfin||a.icyD||a.ishat||a.adr||a.wb||a.sats||a.exe||a.bsk||a.opn||a.dzK||a.ssr||a.bhs>0||a.jgldT>0||a.palVn?adK(a,b):1,base0=ck*(fx!==undefined?fx:a.dmg*(mu||1))*(a.d.rap&&a.lgs>0?5:1)*(a.udm||(a.o&&a.o.udm)||1)*(a.bspT>0?2:1)*(a.bk||1)*(a.busD||1)*wkM(a)*exM(a,b),full=(a.d.sfc&&a.axN>0?Math.max(a.dmgMax/2,base0+a.axN*(a.cmbK||1)):base0)*sd,sn=a.d.sam?(a.bus?1:Math.max(1,Math.round(full))):0,dmg=a.d.sam&&!a.bus?sd:full,dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy)||1,kb=160*a.kb;
   let hd=(b.wlFearU>sim.t&&a.skFr?1+a.skFr:1)*(b.tk||1)*(b.vln>0?b.vlk:1)*(a.wlHexU>sim.t?1-WLP.hk-(a.wlHexX||0):1)*(b.wlWardU>sim.t?1-WLP.wardK:1)*(b.palGdU>sim.t?1-PLP.gK:1)*(b.pgSpU>sim.t?1+(b.pgSpK||0):1)*(b.foc?adFoc(b):1)*(b.fk===1?1-(b.fkA||FKT.arm):1)*(b.lst&&b.hp<b.max*.4?1-b.lst:1)*(b.dr?dmg*(1-b.dr):dmg);let arAbs=0;if(b.maB>0){arAbs=1;const ab=Math.min(b.maB,hd);b.maB-=ab;hd-=ab;b.maT=0;wzFx(b.x,b.y,'#9fd8ff',6);if(b.maB<=0)wizBreak(b,a)}b.hp-=palGuards(b)?palShare(b,hd):hd;if(b.fk===1){spark(b.x,b.y,'#ffe98a',6);sfx('clank',.5)}b.fl=.12;a.cd=a.pf&&!(a.thP>0)?a.hcd*8:a.hcd;if(a.bus)busFill(a,3);if(a.d.dl)for(let i=0;i<3;i++)punchFx(b);
   if(a.d.sam)slashFx(b);
+  if(b.d.sr&&dmg>=SRX.pop)srPop(b);
   for(let i=1;i<sn;i++)(a.sq=a.sq||[]).push({t:.1*i,b,d:sd});
   if(b.fk!==1){b.vx+=dx/m*kb;b.vy+=dy/m*kb}
   if(a.steal)a.hp=Math.min(a.max,a.hp+dmg*a.steal);
@@ -1465,6 +1468,7 @@ function mine(f,x,y){
 }
 const JKEEP=new Set(['x','y','vx','vy','hp','max','ang','dir','team','cd','fl','pc','jt','jn','jT','jc']);
 const JDYN=['bdI','bdL','bdN','bdK','bdS','bdC','bdM','palSmN','palSoak','snG','snGT','snHot','dlJ','dlJn','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
+JDYN.push('srP','srS','srN','srH','srC','srPt');
 function morph(f,d,n){
   const fr=mk(d,f.x,f.y,f.team);sfx('jester',.7);
   for(const k of JDYN)delete f[k];
@@ -1963,6 +1967,129 @@ function bdCap(f){if(f.bdHm){bdHair(f);return}const H=f.bdHat||['#b23a5e','#5e17
   ctx.beginPath();ctx.moveTo(-45,-31);ctx.bezierCurveTo(-46,-58,-28,-70,-6,-66);ctx.bezierCurveTo(18,-62,44,-52,58,-31);ctx.quadraticCurveTo(0,-46,-45,-31);ctx.closePath();ctx.fillStyle=H[0];ctx.fill();ctx.strokeStyle=H[1];ctx.lineWidth=3.5;ctx.stroke();
   ctx.beginPath();ctx.moveTo(-49,-28);ctx.quadraticCurveTo(4,-46,58,-29);ctx.strokeStyle=H[1];ctx.lineWidth=11;ctx.stroke();ctx.strokeStyle=H[2];ctx.lineWidth=6;ctx.stroke();
   ctx.restore()}
+/* ---------- Serpent: the body behind the head is the weapon ---------- */
+// gap segment spacing, R touch radius, n0 starting segments, cap the most it can grow to, min it never drops below,
+// cut seconds between two cuts, pop damage of a blow to the head that knocks pop2 segments off, apL apple life, apN most apples per Serpent,
+// g damage per hit, tr turn speed and or how wide it circles (it slithers around its enemy instead of flying straight)
+const SRX={gap:25,R:15,n0:12,cap:20,min:6,cut:3.5,pop:8,pop2:2,apL:5,apN:8,g:.8,tr:2.6,or:200};
+const srLen=f=>f.srN===undefined?SRX.n0+(f.srX0||0):f.srN;
+function srGrow(f,n){f.srN=Math.min(SRX.cap+(f.srCx||0),srLen(f)+n)}
+// lays the segments along the trail the head left behind
+function srLay(f){
+  const K=sk(f),P=f.srP=f.srP||[],L=P[P.length-1],d0=L?Math.hypot(f.x-L.x,f.y-L.y):0;
+  if(d0>90)P.length=0;
+  if(!L||d0>=6)P.push({x:f.x,y:f.y});
+  if(Math.hypot(f.vx,f.vy)>20){const a=Math.atan2(f.vy,f.vx);if(f.srH===undefined)f.srH=a;let d=a-f.srH;d=Math.atan2(Math.sin(d),Math.cos(d));f.srH+=d*.13}
+  const S=f.srS=[],n=srLen(f),gap=SRX.gap*K;let want=f.r+gap*.4,d=0,px=f.x,py=f.y,i=P.length-1;
+  for(;i>=0&&S.length<n;i--){const q=P[i],m=Math.hypot(q.x-px,q.y-py);
+    while(m>0&&d+m>=want&&S.length<n){const u=(want-d)/m;S.push({x:px+(q.x-px)*u,y:py+(q.y-py)*u});want+=gap}
+    d+=m;px=q.x;py=q.y}
+  if(i>6)P.splice(0,i-6);
+  return S;
+}
+function srApple(f,q){const s=sim;s.AP=s.AP||[];s.AP.push({o:f,x:Math.max(16,Math.min(W-16,q.x)),y:Math.max(16,Math.min(W-16,q.y)),l:SRX.apL,t:0});
+  const mine=s.AP.filter(p=>p.o===f);if(mine.length>SRX.apN)mine[0].l=0}
+// everything from segment i back comes off; every other lost segment lies there as an apple
+function srCut(f,i){
+  const S=f.srS||[],n=srLen(f),lost=S.slice(i);f.srN=Math.max(SRX.min,i);f.srC=SRX.cut;
+  for(const q of lost)wzFx(q.x,q.y,f.col,3);
+  for(let k=0;k<lost.length;k+=2)srApple(f,lost[k]);
+  if(S[i]){wzFx(S[i].x,S[i].y,'#ffffff',8);sim.T.push({x:Math.max(60,Math.min(W-60,S[i].x)),y:Math.max(40,S[i].y-22),v:'CHOP! -'+(n-f.srN),l:.8,c:'#ffffff',oc:'#5a1020'})}
+  sfx('slash');
+}
+// a heavy blow to the head knocks the end of the tail off
+function srPop(f){
+  const n=srLen(f);if(n<=SRX.min||f.srPt>sim.t)return;f.srPt=sim.t+.4;
+  const S=f.srS||[],m=Math.max(SRX.min,n-SRX.pop2),q=S[Math.min(m,S.length-1)];f.srN=m;if(q){wzFx(q.x,q.y,f.col,6);srApple(f,q)}
+}
+// it curls around the nearest enemy: far away it heads in, close by it turns sideways and circles
+function srSteer(f,h){
+  const e=foe(f);if(!e||e===f||e.dead||f.stn>0||f.frz>0||f.grb||f.lsx||f.sj>0||f.fp)return;
+  const dx=e.x-f.x,dy=e.y-f.y,d=Math.hypot(dx,dy)||1,v=Math.hypot(f.vx,f.vy);if(v<40)return;
+  const a=Math.atan2(f.vy,f.vx),R=(f.srOr||SRX.or)+f.r-RB,side=f.vx*dy-f.vy*dx>0?1:-1,k=Math.max(-1,Math.min(1,(d-R)/130));
+  let q=Math.atan2(dy,dx)-side*1.571*(1-k*.85)-a;q=Math.atan2(Math.sin(q),Math.cos(q));
+  const m=(f.srTr||SRX.tr)*h,t=a+Math.max(-m,Math.min(m,q));f.vx=Math.cos(t)*v;f.vy=Math.sin(t)*v;
+}
+function srStep(s,h,sd){
+  for(const f of s.F){if(!f.d.sr||f.dead||f.hp<=0)continue;
+    srSteer(f,h);const S=srLay(f),R=SRX.R*sk(f);f.srC=(f.srC||0)-h;
+    for(const t of tg(f)){if(t.grb||t.hp<=0)continue;const q=S.find(p=>Math.hypot(p.x-t.x,p.y-t.y)<t.r+R);if(!q)continue;
+      if(f.cd<=0){hit(f,t,sd);wzFx((q.x+t.x)/2,(q.y+t.y)/2,'#c9f7a0',5)}
+      // the body is solid: whoever runs into it bounces off (only the speed turns, nobody is shoved through a wall)
+      if(t.lgs>0||t.p6s===2||t.sj>0||t.lsx||t.fp)continue;
+      const dx=t.x-q.x,dy=t.y-q.y,m=Math.hypot(dx,dy)||1,v=(t.vx*dx+t.vy*dy)/m;if(v<0){t.vx-=2*v*dx/m;t.vy-=2*v*dy/m}}
+    if(f.srC<=0&&S.length>SRX.min)cut:for(const e of s.F){if(e.team===f.team||e.dead||e.stn>0||e.frz>0)continue;
+      for(const g of segsOf(e))for(let i=SRX.min;i<S.length;i++)if(dSeg(S[i].x,S[i].y,g[0],g[1])<R*.7){srCut(f,i);s.hs=Math.max(s.hs,.03);break cut}}
+  }
+  if(!s.AP||!s.AP.length)return;
+  for(const p of s.AP){p.l-=h;p.t+=h;if(p.o.dead)p.l=0;if(p.l<=0||p.t<.5)continue;
+    for(const f of s.F){if(f.dead||f.hp<=0||Math.hypot(f.x-p.x,f.y-p.y)>f.r+9)continue;
+      if(f===p.o)srGrow(f,1);else if(f.team!==p.o.team)f.hp=Math.min(f.max,f.hp+1);else continue;
+      p.l=0;wzFx(p.x,p.y,'#ff5a5a',7);sfx('catch',.8);s.T.push({x:Math.max(50,Math.min(W-50,p.x)),y:Math.max(36,p.y-14),v:f===p.o?'YUM! +1':'+1 HP',l:.6,c:f===p.o?'#b8f08a':'#7dff9a'});break}}
+  s.AP=s.AP.filter(p=>p.l>0);
+}
+// one path of circles along the trail makes a smooth tapered tube that also survives sharp turns
+function srTube(pts,g,ox,oy){ctx.beginPath();for(const p of pts){const r=p.r+g;if(r<=0)continue;ctx.moveTo(p.x+ox+r,p.y+oy);ctx.arc(p.x+ox,p.y+oy,r,0,6.283)}ctx.fill()}
+function srPts(f){
+  const P=f.srP||[],K=sk(f),pts=[],full=f.r+SRX.gap*K*(srLen(f)+.6);let d=0,px=f.x,py=f.y;
+  for(let i=P.length-1;i>=0;i--){const q=P[i],m=Math.hypot(q.x-px,q.y-py);d+=m;if(d>full)break;
+    if(d>f.r*.55)pts.push({x:q.x,y:q.y,d,nx:m?(q.y-py)/m:0,ny:m?(px-q.x)/m:0});px=q.x;py=q.y}
+  const L=Math.min(full,d),T=sim.t;
+  for(const p of pts){const u=Math.max(0,1-p.d/L),w=Math.sin(p.d*.045-T*9)*3.2*K*Math.min(1,(p.d-f.r*.5)/60);
+    p.r=(5+15*Math.pow(u,.55))*K;p.x+=p.nx*w;p.y+=p.ny*w}
+  return pts;
+}
+function srBody(f){
+  const pts=srPts(f);if(pts.length<2)return;const K=sk(f),c=f.fl>0?'#ffffff':f.col;
+  ctx.globalAlpha=.2;ctx.fillStyle='#000000';srTube(pts,2*K,4*K,7*K);ctx.globalAlpha=1;
+  ctx.fillStyle=tone(f.col,-.62);srTube(pts,3*K,0,0);
+  ctx.fillStyle=c;srTube(pts,0,0,0);
+  // a row of diamonds down the back, then their bright centres
+  const dia=(k,col)=>{ctx.fillStyle=col;ctx.beginPath();let nx=f.r+14*K;for(const p of pts){if(p.d<nx)continue;nx=p.d+22*K;const w=p.r*.78*k,l=9.5*K*k;
+    ctx.moveTo(p.x+p.nx*w,p.y+p.ny*w);ctx.lineTo(p.x-p.ny*l,p.y+p.nx*l);ctx.lineTo(p.x-p.nx*w,p.y-p.ny*w);ctx.lineTo(p.x+p.ny*l,p.y-p.nx*l);ctx.closePath()}ctx.fill()};
+  if(!(f.fl>0)){dia(1,tone(f.col,-.42));dia(.5,f.srDi||'#ffe07a')}
+  ctx.globalAlpha=.4;ctx.strokeStyle=tone(f.col,.6);ctx.lineWidth=3*K;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+  let on=0;for(const p of pts){if(p.r<8*K)break;const x=p.x-p.r*.3,y=p.y-p.r*.52;if(on)ctx.lineTo(x,y);else ctx.moveTo(x,y);on=1}ctx.stroke();ctx.globalAlpha=1;
+}
+function srDraw(s){
+  for(const p of s.AP||[]){if(p.o.dead)continue;const u=Math.min(1,p.t*5),bl=p.l<1.2?.45+.55*Math.abs(Math.sin(p.l*9)):1,y=p.y-Math.abs(Math.sin(Math.min(1,p.t*2.5)*Math.PI))*14;
+    ctx.save();ctx.globalAlpha=.22*bl;ctx.fillStyle='#000000';ctx.beginPath();ctx.ellipse(p.x,p.y+11,10*u,3.5*u,0,0,6.283);ctx.fill();
+    ctx.globalAlpha=bl;ctx.translate(p.x,y);ctx.scale(u,u);ctx.fillStyle='#e23b3b';ctx.strokeStyle='#6e1220';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(0,-6);ctx.bezierCurveTo(6,-12,14,-7,12,2);ctx.bezierCurveTo(10,11,4,13,0,10);ctx.bezierCurveTo(-4,13,-10,11,-12,2);ctx.bezierCurveTo(-14,-7,-6,-12,0,-6);ctx.closePath();ctx.stroke();ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(-6,-3,2.4,4,.5,0,6.283);ctx.fill();
+    ctx.strokeStyle='#6b4a22';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-6);ctx.quadraticCurveTo(0,-11,3,-13);ctx.stroke();
+    ctx.fillStyle='#6fcf4a';ctx.beginPath();ctx.moveTo(2,-9);ctx.quadraticCurveTo(7,-17,13,-13);ctx.quadraticCurveTo(9,-7,2,-9);ctx.fill();ctx.restore()}
+  // when a Serpent falls its body bursts from neck to tail
+  for(const f of s.ALL||s.F)if(f.dead&&f.srS&&f.srS.length&&f.d.sr){for(const q of f.srS){wzFx(q.x,q.y,f.col,4);wzFx(q.x,q.y,'#ffe07a',1)}f.srS=[]}
+  for(const f of s.F)if(f.d.sr&&!f.dead){ctx.save();tint(f.pgPrint?pgFilt(f):'none');adGO(f);srBody(f);ctx.restore()}
+  tint('none');
+}
+// snout and forked tongue under the ball, eyes and scales on top of it (the eyes sit on the rim, clear of the HP number)
+function srSnout(f){
+  const r=f.r,a=f.srH===undefined?-.5:f.srH,T=(typeof sim!=='undefined'&&sim&&!f.nt)?sim.t:.25,fk=Math.max(0,Math.sin(T*5.2))*(Math.sin(T*1.7)>-.5?1:0),dk=tone(f.col,-.4);
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(a);ctx.scale(r/54,r/54);ctx.lineCap='round';ctx.lineJoin='round';
+  if(fk>.05){const e=66+30*fk,w=Math.sin(T*46)*4;ctx.strokeStyle='#ff3b5c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(56,0);ctx.quadraticCurveTo(66,w,e,w);ctx.moveTo(e,w);ctx.lineTo(e+11,w-8);ctx.moveTo(e,w);ctx.lineTo(e+11,w+8);ctx.stroke()}
+  ctx.beginPath();ctx.moveTo(26,-48);ctx.bezierCurveTo(58,-40,74,-24,74,0);ctx.bezierCurveTo(74,24,58,40,26,48);ctx.closePath();
+  ctx.fillStyle=f.fl>0?'#ffffff':f.col;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=dk;ctx.stroke();
+  ctx.fillStyle=dk;for(const k of[-1,1]){ctx.beginPath();ctx.ellipse(66,k*8,3.4,2.2,k*.5,0,6.283);ctx.fill()}
+  ctx.restore();
+}
+function srFace(f){
+  const r=f.r,a=f.srH===undefined?-.5:f.srH,T=(typeof sim!=='undefined'&&sim&&!f.nt)?sim.t:.25,shut=T%3.7<.12||f.stn>0||f.frz>0;
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(a);ctx.scale(r/54,r/54);ctx.lineCap='round';ctx.lineJoin='round';
+  if(!(f.fl>0)){
+    ctx.save();ctx.beginPath();ctx.arc(0,0,51,0,6.283);ctx.clip();
+    // overlapping scales fading in toward the neck, and a light belly glow on the snout side
+    ctx.strokeStyle=tone(f.col,-.32);ctx.lineWidth=3;ctx.globalAlpha=.75;ctx.beginPath();
+    for(let i=0;i<4;i++)for(let j=-3;j<=3;j++){const x=-50+i*13,y=(j+(i%2)*.5)*17;ctx.moveTo(x,y-8.5);ctx.arc(x,y,8.5,-1.57,1.57)}ctx.stroke();
+    ctx.globalAlpha=.9;ctx.fillStyle=f.srDi||'#ffe07a';ctx.beginPath();for(const[x,l]of[[-30,11],[-46,8]]){ctx.moveTo(x+l,0);ctx.lineTo(x,l*.8);ctx.lineTo(x-l,0);ctx.lineTo(x,-l*.8);ctx.closePath()}ctx.fill();ctx.restore()}
+  for(const k of[-1,1]){ctx.save();ctx.translate(34,k*37);
+    ctx.beginPath();ctx.arc(0,0,14,0,6.283);ctx.fillStyle=tone(f.col,.12);ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=tone(f.col,-.45);ctx.stroke();
+    if(shut){ctx.strokeStyle='#1d2a12';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(-1,0,7,-1.1,1.1);ctx.stroke()}
+    else{ctx.beginPath();ctx.arc(2,0,9.5,0,6.283);ctx.fillStyle=f.srEy||'#ffe14d';ctx.fill();ctx.beginPath();ctx.ellipse(4,0,6.5,2.7,0,0,6.283);ctx.fillStyle='#16210d';ctx.fill();ctx.beginPath();ctx.arc(0,-3.5,2.2,0,6.283);ctx.fillStyle='#ffffff';ctx.fill()}
+    ctx.strokeStyle=tone(f.col,-.55);ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(-10,k*3-k*13);ctx.lineTo(13,-k*7);ctx.stroke();ctx.restore()}
+  ctx.restore();
+}
 /* ---------- Druid: thorns grow out of the wall where the ball hits it ---------- */
 const DRX={w0:48,d0:28,tk:.3,gr:7,cap:170,max:20};
 // walls: 0 left, 1 right, 2 top, 3 bottom. u runs along the wall, v is the distance in from it (the thorns grow along v).
@@ -2860,6 +2987,7 @@ function arrows(h,sd){
   wizStep(s,h,sd);
   warStep(s,h,sd);
   bardStep(s,h,sd);
+  srStep(s,h,sd);
   for(const f of s.F)if(f.d.wz){
     f.ft-=h;
     if(f.ft<=0){const d0=f.dmg;f.dmg*=(f.wzDm||1)*(f.sgOn?2:1);f.sgOn=0;bolt(f,sd);f.dmg=d0;f.ft=f.fcd*(f.wzC||1);
@@ -3779,6 +3907,7 @@ function drawBall(f){
     for(let i=0;i<6;i++){const a=(f.oa||0)+i*1.0472,rr=r+30+(i%2)*7,ox=f.x+Math.cos(a)*rr,oy=f.y+Math.sin(a)*rr;ctx.beginPath();ctx.arc(ox,oy,9,0,6.283);ctx.fillStyle='#1c1a14';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#5a5238';ctx.stroke()}
   }
   if(f.d.bd1)bdLute(f);
+  if(f.d.sr)srSnout(f);
   if(f.d.rr&&f.uc>0){
     // flames streaming off the trailing side while he is mid-Shoryuken
     ctx.save();ctx.lineCap='round';
@@ -3801,6 +3930,7 @@ function drawBall(f){
     ctx.beginPath();ctx.arc(f.x,f.y,r,0,6.283);ctx.lineWidth=5;ctx.strokeStyle=tone(f.col,-.4);ctx.stroke();
   }
   if(f.d.bd1)bdCap(f);
+  if(f.d.sr)srFace(f);
   if(f.jt&&f.jT>0){ctx.beginPath();ctx.arc(f.x,f.y,r+8,-Math.PI/2,-Math.PI/2+6.283*Math.min(1,f.jT/5));ctx.strokeStyle='#c26bff';ctx.lineWidth=5;ctx.stroke()}
   if(f.uc>0){ctx.beginPath();ctx.arc(f.x,f.y,r+8,0,6.283);ctx.strokeStyle=f.akm?'#b45cff':'#ffd34d';ctx.lineWidth=5;ctx.stroke()}
   if(f.nt)return;
@@ -3830,6 +3960,7 @@ function draw(){
   s.anyGold=s.F.some(f=>f.jgldT>0);
   for(const f of s.F)f.bk=1;
   bdSpkDraw(s);
+  srDraw(s);
   for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
     if(f.chl>0&&!(f.frz>0))chlFx(f);if(f.frz>0)frzFx(f);if(f.frz>0){ctx.globalAlpha=.5;ctx.fillStyle='#d6f3ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r+3,0,6.283);ctx.fill()}ctx.restore()}}
   tint('none');
