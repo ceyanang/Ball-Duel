@@ -42,6 +42,10 @@ jobs:
         run: |
           out=$(node tests/miner_test.js); echo "$out"
           echo "$out" | grep -q '^failures 0$'
+      - name: Dark Saber builds (expect failures 0)
+        run: |
+          out=$(node tests/darksaber_test.js); echo "$out"
+          echo "$out" | grep -q '^failures 0$'
       - name: Berserker builds (expect failures 0)
         run: |
           out=$(node tests/berserker_test.js); echo "$out"

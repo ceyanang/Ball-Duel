@@ -578,7 +578,7 @@ const ALL=[
 {id:'sorcerer',name:'Sorcerer',sp:1,col:'#d2552b',spin:6,len:58,spd:210,w:'sorc',sc:1,hcd:.08,dmg0:1.8,kb:.5,grow:'A dragon circles it. On a timer it casts whatever fits the range at that moment: 3 flames in a spread when far, a thunderous shockwave that shoves the enemy back at mid range, or a super fast green flame blade that stays out for 3.5 seconds up close. Every hit makes all of it hit harder.',up:f=>{f.dmg+=.03},st:f=>'Range: '+['Close, flame blade','Mid, shockwave','Long, flames'][f.scM||0]+'\nNext attack: '+(f.scB>0?'blade out '+f.scB.toFixed(1)+'s':Math.max(0,f.scT||0).toFixed(1)+'s')+'\nDamage: '+fm(f.dmg)},
 {id:'wizard',name:'Wizard',sp:1,col:'#4b3fbf',spin:2.4,len:70,spd:205,w:'staff',nm:1,wz:1,fcd:1.9,dmg0:3,bb:1,grow:'Fires lightning on a timer that bounces off walls and passes through enemies. Every hit adds a bounce, and giant bolt hits also add 0.2 damage. Every 4th cast is a Wild Magic surge, picked at random: three bolts aimed at the enemy, one giant slow bolt that bounces around, or swapping places with the enemy and zapping them. A swirl around him means the next cast is wild. Its staff can parry.',up:f=>{f.bb+=1;f.dmg+=.2;f.wzH=(f.wzH||0)+1},st:f=>'Bounces: '+f.bb+'\nDamage: '+fm(f.dmg)+'\nNext bolt: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')+'\nWild Magic: '+(wzWild(f)?'NEXT CAST':'in '+(WZX.n-(f.wzN||0)%WZX.n)+' casts')},
 {id:'spaceknight',name:'Space Knight',sp:1,col:'#4fc16a',spin:2.494,len:88,spd:210,w:'saber',fpu:1,fcd:2.6,dmg0:2,krm:9.067,grow:'A lightsaber that always hits for the same damage and spins faster the longer it goes without a hit. Every saber hit builds Force. On a timer it pushes nearby enemies across the arena, harder the closer they are. Pushed enemies take damage on wall impacts, more the faster they were moving, and a stronger Force means a longer, harder push.',up:f=>{f.force+=1;f.rt=0},st:f=>'Force: '+f.force.toFixed(1)+'\nNext push: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
-{id:'darksaber',name:'Dark Saber',sp:1,col:'#202028',dk:1,spin:2.494,len:88,spd:210,w:'dsaber',fpl:1,fcd:2,dmg0:1,krm:9.067,grow:'A red lightsaber that always hits for the same damage and spins faster the longer it goes without a hit. Every saber hit builds Force. On a timer it pulls nearby enemies toward it without damage. Each hit widens and strengthens the pull, and its saber hits harder right after each pull.',up:f=>{f.force+=1;f.rt=0},st:f=>'Force: '+f.force.toFixed(1)+'\nNext pull: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')+'\nSaber damage: '+(f.pb>0?fm(5+f.force/2):'1')},
+{id:'darksaber',name:'Dark Saber',sp:1,col:'#202028',dk:1,spin:2.494,len:88,spd:210,w:'dsaber',fpl:1,fcd:2,dmg0:1,krm:9.067,grow:'A red lightsaber that always hits for the same damage and spins faster the longer it goes without a hit. Every saber hit builds Force. On a timer it pulls nearby enemies toward it without damage. Each hit widens and strengthens the pull, and its saber hits harder right after each pull.',up:f=>{f.force+=1;f.rt=0},st:f=>'Force: '+f.force.toFixed(1)+'\nNext pull: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')+'\nSaber damage: '+fm(f.pb>0?(5+f.force/2)*(f.skDm||1):f.dmg)},
 {id:'paladin',name:'Paladin',sp:1,col:'#f0c93b',spin:2.267,len:74,spd:205,w:'dhammer',hram:1,pal:1,steal:.25,grow:'A divine hammer that starts slow and speeds up the longer it swings without a hit. Every hit raises its damage and swing speed ceiling, slower than a hammer. It heals for part of its damage, and the hammer detonates on impact, bigger the more it has built up.',up:f=>{f.dmgMax+=.6;f.dmg=1;f.rm=1;f.rt=0},st:f=>'Damage/Rotation: '+f.dmg.toFixed(1)+'\nMax: '+fm(f.dmgMax)+'\nBlast radius: '+Math.round(110+10*(f.dmg-1))},
 {id:'jester',name:'Jester',sp:1,col:'#b44bd6',spin:3.4,len:70,spd:215,w:'jscep',grow:'Has no power of its own. Every hit it lands turns it into a random other fighter, scaled as if it had landed every hit it has so far. Every hit counts as one and a half. Hits landed while transformed extend the transformation a little. It is briefly untouchable whenever it transforms or changes back.',up:()=>{},st:f=>'Form: Jester\nHits: '+fm(f.jn||0)},
 {id:'sixpaths',name:'Six Paths Shinobi',sp:1,col:'#f2c94c',spin:3,len:76,spd:225,w:'bstaff',kb:1.2,sp6:1,grow:'A black staff that hits for steady damage. Its hits summon a few unarmed clones that get tougher and hit harder with every hit. Now and then it stops, charges a Rasengan and dashes at the enemy, immune to damage while dashing. Every hit makes the Rasengan hit harder.',up:f=>{f.p6n++;if(REPLAY)return;const al=sim.C.filter(c=>c.o===f&&!c.dead);for(const c of al){c.hp+=.5;c.max+=.5;c.dmg+=.5}for(let i=al.length;i<3;i++)spawnPath(f)},st:f=>'Clones: '+sim.C.filter(c=>c.o===f&&!c.dead).length+'/3\nRasengan: '+fm(2+1.5*f.p6n)+'\nNext: '+(f.p6s===1?'charging':f.p6s===2?'dashing':Math.max(0,f.p6c).toFixed(1)+'s')},
@@ -1165,7 +1165,7 @@ function seg(f){
 // Scythe: the curved blade is a real hitbox (3 segments along its centre line, on the side it is spinning toward)
 function bladeSegs(f){if(!f.d.wk||!f.d.w)return[];const K=sk(f),c=Math.cos(f.ang),s=Math.sin(f.ang),X=f.r+f.len+(f.thL||0),sg=f.dir<0?1:-1,P=[[-2,-6],[1,-30],[-9,-52],[-35,-68]].map(([dx,dy])=>{const lx=X+dx*K,ly=dy*K*1.15*sg;return{x:f.x+c*lx-s*ly,y:f.y+s*lx+c*ly}});return[[P[0],P[1]],[P[1],P[2]],[P[2],P[3]]]}
 function segsOf(f){const a=seg(f),r=a?[a]:[];if(f.scClk&&f.d.sc&&!f.dead)r.push(...scHandSegs(f));if(a&&f.d.wk)r.push(...bladeSegs(f));if(f.d.nck&&f.stk)r.push(f.stk);if(f.dbl){const b=seg2(f);if(b)r.push(b)}if(f.tri)return triSegs(f).filter(Boolean);return r}
-function seg2(f){const a=f.ang,l=f.len;f.ang+=Math.PI;f.len*=EPX.dl;const r=seg(f);f.ang=a;f.len=l;return r}
+function seg2(f){const a=f.ang,l=f.len;f.ang+=Math.PI;f.len*=f.dblL||EPX.dl;const r=seg(f);f.ang=a;f.len=l;return r}
 // Three Sword style: the katana plus two blades 120 degrees apart (index 0 is the main blade)
 // Three Swords layout (from the sketch): one long main blade lies along the top of the body, and two shorter blades stand straight up out of that edge, side by side
 function triBlades(f){const a=f.ang,c=Math.cos(a),s=Math.sin(a),U=a-1.5708,uc=Math.cos(U),us=Math.sin(U),R=f.r,L=f.len,bx=f.x+uc*R*.95,by=f.y+us*R*.95;
@@ -1402,7 +1402,7 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
     const raw=(fx!==undefined?fx:a.dmg*(mu||1))*sd;
     if(raw>1){const c=Math.max(1,raw*KCH);b.hp-=c;b.fl=.08;sim.T.push({x:b.x+(Math.random()-.5)*20,y:b.y-b.r-4,v:Math.round(c*10)/10,l:.7})}
     kunoBlink(b);b.cv=1;return}
-  if((a.d.fpl||a.skDk)&&a.pb>0){fx=(5+a.force/2)*(a.skDm||1);big=a.skDk?'#b36bff':'#ff2d3d'}
+  if((a.d.fpl||a.skDk)&&a.pb>0&&!a.dsx){fx=(5+a.force/2)*(a.skDm||1);big=a.skDk?'#b36bff':'#ff2d3d'}
   if(a.d.cmb&&a.axN>0)big='#ff8a3d';
   if(a.avla||a.oact||a.crnr||b.crnr){const q=duoK(a,b,nu);if(!a.d.sam)sd*=q;else if(fx!==undefined)fx*=q;else mu=(mu||1)*q}
   const ck=a.crit||a.pfin||a.icyD||a.ishat||a.adr||a.wb||a.sats||a.exe||a.bsk||a.opn||a.dzK||a.ssr||a.bhs>0||a.jgldT>0||a.palVn?adK(a,b):1,base0=ck*(fx!==undefined?fx:a.dmg*(mu||1))*(a.d.rap&&a.lgs>0?5:1)*(a.udm||(a.o&&a.o.udm)||1)*(a.bspT>0?2:1)*(a.bk||1)*(a.busD||1)*wkM(a)*exM(a,b),full=(a.d.sfc&&a.axN>0?Math.max(a.dmgMax/2,base0+a.axN*(a.cmbK||1)):base0)*sd,sn=a.d.sam?(a.bus?1:Math.max(1,Math.round(full))):0,dmg=a.d.sam&&!a.bus?sd:full,dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy)||1,kb=160*a.kb;
@@ -1431,6 +1431,7 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
   if(a.thor&&a.thP>0)boltStrike(b.x,b.y);
   if(!nu&&a.d.wk&&!b.dead)scytheHit(a,b);
   if(!nu&&!arAbs){if(!(a.thP>.5))a.d.up(a);if(a.jt)jesterHit(a);if(a.dlJg&&!a.dead)dlJudge(a,b);if(a.dlHs&&a.tsc>0&&!(sim.ts>0))a.tsc-=a.dlHs}
+  if(!nu&&a.d.fpl)dsLand(a,b);
   if(!nu&&a.rep&&Math.random()<.45+(a.rCh||0)){sim.TU.push({o:a,x:b.x,y:b.y,l:4.5+(a.rcL||0),ft:.6,ang:Math.random()*6.283});spikeBurst(b.x,b.y+b.r);sim.T.push({x:b.x,y:b.y-b.r-18,v:'CANNON!',l:.9})}
   if((a.d.cmb||a.d.sfc)&&a.axN>=2)comboPop(a,dmg);
 }
@@ -1995,6 +1996,85 @@ function s4Over(s){if(s.over)return;
     if(f.srStU>s.t){const q=f.srStF,u=s.t-q[2];ctx.save();if(u<.3){ctx.globalAlpha=1-u/.3;ctx.lineCap='round';for(const[w,c]of[[14,'#ff8a2a'],[5,'#fff3b0']]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(f.x,f.y);ctx.stroke()}}
       ctx.globalAlpha=.78;ctx.fillStyle='#9a9a92';ctx.beginPath();ctx.arc(f.x,f.y,f.r+1,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#4a4a44';ctx.lineWidth=3.5;ctx.stroke();ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<5;i++){const a=i*1.257+.4,r=f.r;ctx.moveTo(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r);ctx.lineTo(f.x+Math.cos(a+.2)*r*.8,f.y+Math.sin(a+.2)*r*.8);ctx.lineTo(f.x+Math.cos(a-.05)*r*.62,f.y+Math.sin(a-.05)*r*.62)}ctx.stroke();ctx.restore()}
     if(f.dvDb>.5){const u=Math.min(1,f.dvDb/(f.max*.4));ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(30,10,60,.55)';ctx.lineWidth=8;ctx.beginPath();ctx.arc(f.x,f.y,f.r+9,-1.571,-1.571+6.283*u);ctx.stroke();ctx.strokeStyle='#b58cff';ctx.lineWidth=4.5;ctx.stroke();ctx.restore()}}}
+/* ---------- Dark Saber, Adventure builds ---------- */
+// bm saber damage, pmB Phantom Menace: second blade share of the main blade; lt* Force Lightning: share of a pull hit, reach, half angle of the cone;
+// ch* Force Choke: stun, slow time, slowed speed; mo* Death Moon: share of a pull hit, blast radius, warning time
+const DSP={bm:1,pmB:.5,ltD:.55,ltR:330,ltA:.42,chT:.4,chS:1,chK:.6,moD:3,moR:70,moT:1};
+JDYN.push('dsW','dsCkU');
+const dsPw=f=>(5+f.force/2)*(f.skDm||1);
+// a perk hit: keeps its own damage while the after-pull saber bonus is up, builds no Force and does not use up the swing
+function dsBlow(o,t,sd,fx,c){o.dsx=1;const ok=mnHit(o,t,sd,1,fx,c);o.dsx=0;return ok}
+function dsApply(P,g){
+  const sd=DSP.bm*(1+.12*(g.dsSd||0));P.dmg*=sd;P.skDm=sd;P.force+=2*(g.dsFo||0);P.fcd*=Math.pow(.92,g.dsCd||0);P.skRg=1+.25*(g.dsRg||0);P.dsPb=.2*(g.dsAn||0);
+  if(g.dspm){const k=1+.25*(g.dsFa||0);P.dbl=1;P.dblL=1;P.dblK=DSP.pmB;P.dmg*=k;P.skDm*=k;P.spin*=1+.2*(g.dsTw||0);P.col='#7a1420'}
+  if(g.dslt){P.dsLt=DSP.ltD*(1+.3*(g.dsUp||0));P.dsFp=.5*(g.dsFp||0);P.col='#3a3f86'}
+  if(g.dsch){P.dsCh=DSP.chT+.05*(g.dsTi||0);P.dsCr=.1*(g.dsCr||0);P.col='#5a2348'}
+  if(g.dsmo){P.dsMo=DSP.moD*(1+.25*(g.dsOc||0));P.dsMr=DSP.moR*(1+.2*(g.dsWi||0));P.col='#59616f'}}
+function dsStat(f,L){
+  if(f.dsLt)L.push('Lightning: '+(f.dsW?'if this pull misses':'waiting for a pull')+', '+fm(dsPw(f)*f.dsLt)+' damage');
+  if(f.dsCh)L.push('Force Choke: '+(+f.dsCh.toFixed(2))+'s stun');
+  if(f.dsMo)L.push('Death Moon: '+fm(dsPw(f)*f.dsMo)+' damage, '+(sim.DM||[]).filter(q=>q.o===f&&q.t>0).length+' charging')}
+// a real saber hit landed: the pull is cashed in, and the Death Moon marks the spot
+function dsLand(f,t){
+  if(f.pb>0)f.dsW=0;
+  if(!f.dsMo)return;const L=sim.DM=sim.DM||[];
+  L.push({o:f,x:Math.max(30,Math.min(W-30,t.x)),y:Math.max(30,Math.min(W-30,t.y)),t:DSP.moT,R:f.dsMr*sk(f)});if(L.length>8)L.shift();sfx('charge',.4)}
+// the enemy keeps sliding toward him while its weapon and cooldowns are frozen (see the stun block in adSim)
+function dsChoke(f,t){
+  if(t.dead||t.o||t.frz>0||t.grb||t.sj>0||t.lgs>0||t.jinv>0||t.pgInv>sim.t||t.p6s===2)return;
+  if(!(t.stn>0))t.lockA=t.ang;
+  t.stn=Math.max(t.stn||0,f.dsCh);t.dsCkU=sim.t+f.dsCh;t.dsCkT=f.dsCh;const k0=t.slw>0?(t.slwK||1):1;t.slwK=Math.min(k0,DSP.chK);t.slw=Math.max(t.slw||0,f.dsCh+DSP.chS);
+  if(f.dsCr)dsBlow(f,t,sdOf(sim),dsPw(f)*f.dsCr,'#ff4d6d')}
+function dsBolt(s,f,sd){
+  const e=foe(f);if(!e||e===f||e.dead)return;const a=Math.atan2(e.y-f.y,e.x-f.x),R=DSP.ltR*sk(f);
+  (s.DL=s.DL||[]).push({o:f,e,a,R,l:.4});sfx('thunder',.7);
+  for(const t of tg(f)){if(t.dead)continue;const dx=t.x-f.x,dy=t.y-f.y,d=Math.hypot(dx,dy)||1;let q=Math.atan2(dy,dx)-a;q=Math.abs(Math.atan2(Math.sin(q),Math.cos(q)));
+    if(d-t.r>R||q>DSP.ltA+Math.asin(Math.min(1,t.r/d)))continue;
+    if(dsBlow(f,t,sd,dsPw(f)*f.dsLt,'#9db8ff')){wzFx(t.x,t.y,'#b9ccff',12);f.force+=f.dsFp}}}
+function dsStep(s,h,sd){
+  for(const f of s.F)if(f.dsW&&!(f.pb>0)&&!s4Out(f)){f.dsW=0;if(f.dsLt)dsBolt(s,f,sd)}
+  if(s.DL&&s.DL.length){for(const q of s.DL)q.l-=h;s.DL=s.DL.filter(q=>q.l>0&&!q.o.dead)}
+  if(s.DM&&s.DM.length){for(const q of s.DM){if(q.o.dead){q.x0=1;continue}const w=q.t>0;q.t-=h;if(q.t<=-.4)q.x0=1;if(!w||q.t>0)continue;
+      s.W.push({x:q.x,y:q.y,r:q.R,v:0,l:.3,c:'#8dff9a',disc:1});wzFx(q.x,q.y,'#8dff9a',16);wzFx(q.x,q.y,'#ffffff',8);sfx('boom');s.shk=Math.max(s.shk||0,4);
+      for(const t of tg(q.o))if(!t.dead&&Math.hypot(t.x-q.x,t.y-q.y)<q.R+t.r*.7)dsBlow(q.o,t,sd,dsPw(q.o)*q.o.dsMo,'#8dff9a')}
+    s.DM=s.DM.filter(q=>!q.x0)}
+}
+// the moon hangs in the top corner furthest from its target
+const dsMoonAt=q=>({x:q.x<W/2?W-52:52,y:52});
+function dsUnder(s){if(s.over)return;
+  for(const q of s.DM||[]){if(q.o.dead||q.t<=0)continue;const u=1-q.t/DSP.moT;ctx.save();ctx.translate(q.x,q.y);
+    ctx.fillStyle='rgba(60,220,90,'+(.12+.28*u).toFixed(2)+')';ctx.beginPath();ctx.arc(0,0,q.R*u,0,6.283);ctx.fill();
+    ctx.strokeStyle='#2fae4a';ctx.lineWidth=5;ctx.setLineDash([14,9]);ctx.lineDashOffset=-s.t*70;ctx.beginPath();ctx.arc(0,0,q.R,0,6.283);ctx.stroke();ctx.setLineDash([]);
+    ctx.lineWidth=3;ctx.rotate(s.t*1.5);ctx.beginPath();for(let i=0;i<4;i++){const a=i*1.571;ctx.moveTo(Math.cos(a)*q.R*.35,Math.sin(a)*q.R*.35);ctx.lineTo(Math.cos(a)*q.R*.8,Math.sin(a)*q.R*.8)}ctx.stroke();ctx.restore()}}
+function dsMoon(m,al,u){
+  ctx.save();ctx.globalAlpha=al;ctx.translate(m.x,m.y);const g=ctx.createRadialGradient(-10,-12,4,0,0,36);g.addColorStop(0,'#e3e8ee');g.addColorStop(.6,'#98a2ae');g.addColorStop(1,'#59626f');
+  ctx.beginPath();ctx.arc(0,0,34,0,6.283);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#262b34';ctx.stroke();
+  ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-33,5);ctx.lineTo(33,5);ctx.stroke();ctx.globalAlpha=al*.35;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-28,17);ctx.lineTo(28,17);ctx.moveTo(-31,-8);ctx.lineTo(-6,-8);ctx.stroke();ctx.globalAlpha=al;
+  const d=m.x>W/2?-1:1;ctx.beginPath();ctx.arc(11*d,-11,9.5,0,6.283);ctx.fillStyle='#6c7683';ctx.fill();ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(11*d,-11,2+6*u,0,6.283);ctx.fillStyle='#8dff9a';ctx.fill();ctx.restore()}
+function dsOver(s){
+  // Force Lightning: forks fanning out of him, always turned to the enemy
+  for(const q of s.DL||[]){const f=q.o,e=q.e;if(f.dead)continue;if(e&&!e.dead&&!s.over)q.a=Math.atan2(e.y-f.y,e.x-f.x);
+    const u=q.l/.4,A=DSP.ltA,k=Math.floor(s.t*30),rn=i=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
+    ctx.save();ctx.translate(f.x,f.y);ctx.rotate(q.a);ctx.lineCap='round';ctx.lineJoin='round';
+    const g=ctx.createRadialGradient(0,0,f.r*.8,0,0,q.R);g.addColorStop(0,'rgba(120,150,255,'+(.5*u).toFixed(2)+')');g.addColorStop(1,'rgba(120,90,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,q.R,-A,A);ctx.closePath();ctx.fill();
+    const L=[];for(let i=0;i<6;i++){const b=-A+(i+.5)*A/3,P=[[Math.cos(b*.6)*f.r,Math.sin(b*.6)*f.r]];for(let j=1;j<=7;j++){const d=f.r+(q.R-f.r)*j/7*(.8+.2*rn(i)),w=b+(rn(i*11+j)-.5)*.22;P.push([Math.cos(w)*d,Math.sin(w)*d])}L.push(P);
+      const z=P[3+i%3],w=b+(rn(i+70)-.5)*1.1;L.push([z,[z[0]+Math.cos(w)*30,z[1]+Math.sin(w)*30+6],[z[0]+Math.cos(w)*62,z[1]+Math.sin(w)*62]])}
+    for(const[w,c,al]of[[10,'#5b6cff',.35],[5,'#8fa8ff',.9],[2,'#ffffff',1]]){ctx.globalAlpha=al*Math.min(1,u*1.6);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(const P of L)P.forEach((z,i)=>i?ctx.lineTo(z[0],z[1]):ctx.moveTo(z[0],z[1]));ctx.stroke()}
+    ctx.restore()}
+  // Force Choke: an unseen hand closing around the enemy
+  for(const t of s.F)if(!t.dead&&t.dsCkU>s.t&&!s.over){const u=Math.max(0,(t.dsCkU-s.t)/t.dsCkT),R=t.r+4+16*u;ctx.save();ctx.translate(t.x,t.y);ctx.lineCap='round';
+    for(const[c,w]of[['#2a0712',13],['#ff2d4d',6]]){ctx.strokeStyle=c;ctx.lineWidth=w;for(let i=0;i<4;i++){const y=(i-1.5)*t.r*.42;ctx.beginPath();ctx.moveTo(-R-6,y*1.25);ctx.quadraticCurveTo(-R*.9,y,-Math.sqrt(Math.max(0,t.r*t.r-y*y))*.55,y*.8);ctx.stroke()}
+      ctx.beginPath();ctx.moveTo(R+6,-6);ctx.quadraticCurveTo(R*.95,-t.r*.35,t.r*.45,-t.r*.3);ctx.stroke()}
+    ctx.restore()}
+  if(s.over)return;
+  // Death Moon: it charges in the corner, then fires
+  const sn=new Map();for(const q of s.DM||[]){if(q.o.dead)continue;const m=dsMoonAt(q),u=1-Math.max(0,q.t)/DSP.moT,al=Math.min(1,(DSP.moT-q.t)*5,(q.t+.4)*5),o=sn.get(m.x);if(!o||o.al<al||o.u<u)sn.set(m.x,{m,al:Math.max(al,o?o.al:0),u:Math.max(u,o?o.u:0)})}
+  for(const v of sn.values())dsMoon(v.m,.92*v.al,v.u);
+  for(const q of s.DM||[]){if(q.o.dead||q.t>0||q.t<-.3)continue;const m=dsMoonAt(q),d=m.x>W/2?-1:1,k=1+q.t/.3;ctx.save();ctx.lineCap='round';
+    for(const[w,c,al]of[[34,'#38e05a',.3],[18,'#6dff86',.8],[7,'#ffffff',1]]){ctx.globalAlpha=al*Math.min(1,k*2);ctx.strokeStyle=c;ctx.lineWidth=w*k;ctx.beginPath();ctx.moveTo(m.x+11*d,m.y-11);ctx.lineTo(q.x,q.y);ctx.stroke()}
+    ctx.globalAlpha=k;ctx.fillStyle='#eaffee';ctx.beginPath();ctx.arc(q.x,q.y,q.R*.5*k,0,6.283);ctx.fill();ctx.restore()}
+}
 /* ---------- Sniper, Adventure builds ---------- */
 // arK/arR Assault Rifle damage and fire rate, lsK Laser Sight extra timer speed, lsS spin speed while on target and lsW beam half width,
 // crT Cripple stun and crD its damage bonus, sgC Spy Gear cooldown, sgV grapple speed, sgH aim time in the corner
@@ -2056,7 +2136,7 @@ function forcePush(f){
   sfx('force');
 }
 function forcePull(f){
-  f.pb=.55;
+  f.pb=.55+(f.dsPb||0);if(f.dsLt)f.dsW=1;
   sim.K.push({o:f,l:.35,rng:(130+20*(f.force-1))*sk(f)*(f.skRg||1),F:f.force,pull:1,hit:new Set()});
   sfx('force');
 }
@@ -2071,7 +2151,7 @@ function forceWaves(){
       if(q.pull){
         const v0=t.d.spd*SP*t.sm+110+100*q.F;
         t.vx=-dx/dist*v0;t.vy=-dy/dist*v0;t.fp=null;
-        spark(t.x-dx/dist*t.r,t.y-dy/dist*t.r,f.skDk?'#b36bff':'#ff6b6b',14);
+        spark(t.x-dx/dist*t.r,t.y-dy/dist*t.r,f.skDk?'#b36bff':'#ff6b6b',14);if(f.dsCh)dsChoke(f,t);
         continue;
       }
       const near=1-ed/q.rng,F=q.F,base=t.d.spd*SP*t.sm;
@@ -3741,7 +3821,7 @@ function arrows(h,sd){
     if(f.stT||f.frz>0)continue;f.mc=(f.mc||0)-h;const sg=seg(f);
     if(sg&&f.mc<=0){const t=sg[1];if(t.x<4||t.x>W-4||t.y<4||t.y>W-4){f.mc=MWC*(f.mnWq||1);sfx('heavy',.6);const mx=Math.max(8,Math.min(W-8,t.x)),my=Math.max(8,Math.min(W-8,t.y));if(f.jt)f.dmg+=1;else{mine(f,mx,my);if(f.mnCv||f.mnCt)mnDig(f,mx,my);if(f.mnCy)s4Crystal(f,mx,my)}}}
   }
-  mnStep(s,h,sd);s4Step(s,h,sd);
+  mnStep(s,h,sd);s4Step(s,h,sd);dsStep(s,h,sd);
   for(const f of s.F)if(f.d.rap){
     // Rapier: on a timer it dashes along wherever its blade points (no aiming), like the Rasengan: the blade locks forward,
     // the speed holds for the whole dash, and the blade stays still a moment after; it is immune mid-dash and dash hits land five times as hard
@@ -4271,7 +4351,7 @@ function step(h){
   }
   }
   for(const[A,B]of OP)for(const[a,b]of[[A,B],[B,A]]){
-    if(a.dbl&&a.cd<=0&&a.pc<=0){const s2=seg2(a);if(s2){const t=[b,...s.C.filter(c=>c.o===b)].find(t=>!t.dead&&dSeg(t.x,t.y,s2[0],s2[1])<t.r+12*sk(a));if(t)hit(a,t,sd,undefined,EPX.db)}}
+    if(a.dbl&&a.cd<=0&&a.pc<=0){const s2=seg2(a);if(s2){const t=[b,...s.C.filter(c=>c.o===b)].find(t=>!t.dead&&dSeg(t.x,t.y,s2[0],s2[1])<t.r+12*sk(a));if(t){if(a.dblK){a.bk=a.dblK;hit(a,t,sd);a.bk=1}else hit(a,t,sd,undefined,EPX.db)}}}
     if(a.d.nck&&a.stk&&a.cd<=0&&a.pc<=0){
       const t=[b,...s.C.filter(c=>c.o===b)].find(t=>!t.dead&&dSeg(t.x,t.y,a.stk[0],a.stk[1])<t.r+8*sk(a)+(a.mace?a.maceR*sk(a):0));
       if(t)hit(a,t,sd);
@@ -4810,10 +4890,10 @@ function draw(){
   s.anyGold=s.F.some(f=>f.jgldT>0);
   for(const f of s.F)f.bk=1;
   hpQ=[];glowN=0;glowAdd=/^(space|volcano|neon)$/.test(s.arena)||((!s.arena||s.arena==='classic')&&ARCOL&&ARCOL[0].trim()[1]<'8');
-  bdSpkDraw(s);mnUnder(s);s4Under(s);dvDraw(s);srDraw(s);if(s.BKW)bkWaves(s);
+  bdSpkDraw(s);mnUnder(s);s4Under(s);dsUnder(s);dvDraw(s);srDraw(s);if(s.BKW)bkWaves(s);
   for(const f of s.F)if(f.bmHc&&f.bs>0&&!f.dead)bmTrail(s,f);
   if(s.ph2W)ph2Back(s);
-  for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wz)wzSwirl(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
+  for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wz)wzSwirl(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=f.dblL||EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
     if(f.chl>0&&!(f.frz>0))chlFx(f);if(f.frz>0)frzFx(f);if(f.frz>0){ctx.globalAlpha=.5;ctx.fillStyle='#d6f3ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r+3,0,6.283);ctx.fill()}ctx.restore()}}
   tint('none');
   for(const f of[...s.C,...s.F])if(!f.dead){tint(f.pgPrint?pgFilt(f):'none');adGO(f.o||f);if(isRetro(f))pxBall(f);else drawBall(f);if(f.bus)busBar(f);if(f.thor&&!(f.thP>0))thBar(f);
@@ -4880,7 +4960,7 @@ function draw(){
     let g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,20);g.addColorStop(0,'rgba(255,150,230,.9)');g.addColorStop(1,'rgba(199,125,255,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,20,0,6.283);ctx.fill();
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.x,p.y,5,0,6.283);ctx.fill();
     const a=sim.t*14+p.ph*2;ctx.fillStyle='#7ad7ff';ctx.beginPath();ctx.arc(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,2.4,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-Math.cos(a)*12,p.y-Math.sin(a)*12,2,0,6.283);ctx.fill();ctx.restore()}
-  warDraw(s);palDraw(s);bardDraw(s);mnOver(s);s4Over(s);
+  warDraw(s);palDraw(s);bardDraw(s);mnOver(s);s4Over(s);dsOver(s);
   for(const p of s.BM){adGO(p.o);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(1.4*sk(p.o),1.4*sk(p.o));drawBoom();ctx.restore()}
   for(const p of s.D){adGO(p.o);if(p.bl){bmLetDraw(s,p);continue}if(p.fb){fbDraw(p,s.t);continue}if(p.cb){ctx.fillStyle='#23262e';ctx.beginPath();ctx.arc(p.x,p.y,12,0,6.283);ctx.fill();ctx.fillStyle='#5b6070';ctx.beginPath();ctx.arc(p.x-3,p.y-3,4,0,6.283);ctx.fill();continue}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(sk(p.o),sk(p.o));ctx.fillStyle=p.pink?'#ff5ea8':'#d63a2a';ctx.fillRect(-16,-7,32,14);ctx.fillStyle='#f4d03f';ctx.fillRect(-3,-7,6,14);ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(24,-6);ctx.stroke();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(24,-6,4,0,6.283);ctx.fill();ctx.restore()}
   tint('none');
@@ -5540,6 +5620,7 @@ DSHOP.push({id:'dejavu',c:10});
 DSHOP.push({id:'serpent',c:10});
 DSHOP.push({id:'bomber',c:5});
 DSHOP.push({id:'berserker',c:5});
+DSHOP.push({id:'darksaber',c:12});
 const adHas=id=>!DSHOP.some(x=>x.id===id)||AD.unl.includes(id);
 function adUnlock(it){if(adHas(it.id))return;if(!AD.admin){if(AD.dia<it.c)return;AD.dia-=it.c}AD.unl.push(it.id);adSave();renderAdv()}
 function adBuy(it){if(!AD.admin){if(AD.coins<it.c)return;AD.coins-=it.c}if(it.k==='dia')AD.dia+=it.n;else if(it.k)AD.inv[it.k]+=it.n;else if(it.e)AD.err+=it.n;else AD.rr+=it.n;adSave();renderAdv()}
@@ -5826,6 +5907,24 @@ const ADP=[
   {id:'druse',r:'r',b:'druid',n:'Scorched Earth',t:'Wildfire: floor fires are 20% wider, last 1.5 seconds longer, and you can leave 2 more.',sum:n=>'Wildfire: floor fires are '+20*n+'% wider, last '+fm(1.5*n)+' seconds longer, and you can leave '+2*n+' more.',a:p=>{p.druSe=(p.druSe||0)+1;p.bp+=.12},ok:p=>p.dcwf&&(p.druSe||0)<2},
   {id:'druhw',r:'r',b:'druid',n:'Heartwood',t:'Shepherd: saplings hit 30% harder.',sum:n=>'Shepherd: saplings hit '+30*n+'% harder.',a:p=>{p.druHw=(p.druHw||0)+1;p.bp+=.12},ok:p=>p.dcsh&&(p.druHw||0)<3},
   {id:'drugr',r:'r',b:'druid',n:'Grove',t:'Shepherd: you can have 1 more sapling at once, and they last 3 seconds longer.',sum:n=>'Shepherd: you can have '+n+' more sapling'+(n>1?'s':'')+' at once, and they last '+3*n+' seconds longer.',a:p=>{p.druGr=(p.druGr||0)+1;p.bp+=.12},ok:p=>p.dcsh&&(p.druGr||0)<2},
+  // DARK SABER: four paths (pick one), plus perks that sharpen the pull
+  {id:'dspm',r:'e',core:1,b:'darksaber',n:'Phantom Menace',t:'Your saber grows a second blade on the other side. It hits for half damage, parries and builds Force too.',a:p=>{p.dspm=1;p.bp+=.25}},
+  {id:'dslt',r:'e',core:1,b:'darksaber',n:'Force Lightning',t:'When a pull ends without a saber hit, you blast a cone of lightning at the enemy for 55% of a pull hit.',a:p=>{p.dslt=1;p.bp+=.25}},
+  {id:'dsch',r:'e',core:1,b:'darksaber',n:'Force Choke',t:'Your pull chokes: the enemy is stunned for 0.4 seconds while you drag it in, then slowed by 40% for 1 second.',a:p=>{p.dsch=1;p.bp+=.25}},
+  {id:'dsmo',r:'e',core:1,b:'darksaber',n:'Death Moon',t:'Every saber hit marks the spot. A moment later the Death Moon fires on it for 3 times a pull hit.',a:p=>{p.dsmo=1;p.bp+=.25}},
+  {id:'dsfo',r:'c',b:'darksaber',n:'Dark Side',t:'You start with 2 more Force.',sum:n=>'You start with '+2*n+' more Force.',a:p=>{p.dsFo=(p.dsFo||0)+1;p.bp+=.12},ok:p=>(p.dsFo||0)<3},
+  {id:'dssd',r:'c',b:'darksaber',n:'Dark Training',t:'Your saber hits 12% harder.',sum:n=>'Your saber hits '+12*n+'% harder.',a:p=>{p.dsSd=(p.dsSd||0)+1;p.bp+=.12},ok:p=>(p.dsSd||0)<4},
+  {id:'dscd',r:'c',b:'darksaber',n:'Impatience',t:'You pull 8% sooner.',sum:n=>'You pull '+Math.round((1-Math.pow(.92,n))*100)+'% sooner.',a:p=>{p.dsCd=(p.dsCd||0)+1;p.bp+=.12},ok:p=>(p.dsCd||0)<3},
+  {id:'dsrg',r:'r',b:'darksaber',n:'Long Arm of the Dark',t:'Your pull reaches 25% further.',sum:n=>'Your pull reaches '+25*n+'% further.',a:p=>{p.dsRg=(p.dsRg||0)+1;p.bp+=.12},ok:p=>(p.dsRg||0)<2},
+  {id:'dsan',r:'r',b:'darksaber',n:'Anger',t:'Your saber keeps its bonus damage 0.2 seconds longer after a pull.',sum:n=>'Your saber keeps its bonus damage '+fm(.2*n)+' seconds longer after a pull.',a:p=>{p.dsAn=(p.dsAn||0)+1;p.bp+=.12},ok:p=>(p.dsAn||0)<2},
+  {id:'dsfa',r:'r',b:'darksaber',n:'Duel of Fates',t:'Phantom Menace: both blades hit 25% harder.',sum:n=>'Phantom Menace: both blades hit '+25*n+'% harder.',a:p=>{p.dsFa=(p.dsFa||0)+1;p.bp+=.12},ok:p=>p.core==='dspm'&&(p.dsFa||0)<3},
+  {id:'dstw',r:'r',b:'darksaber',n:'Acrobat',t:'Phantom Menace: your saber spins 20% faster.',sum:n=>'Phantom Menace: your saber spins '+20*n+'% faster.',a:p=>{p.dsTw=(p.dsTw||0)+1;p.bp+=.12},ok:p=>p.core==='dspm'&&(p.dsTw||0)<3},
+  {id:'dsup',r:'r',b:'darksaber',n:'Unlimited Power',t:'Force Lightning: lightning hits 30% harder.',sum:n=>'Force Lightning: lightning hits '+30*n+'% harder.',a:p=>{p.dsUp=(p.dsUp||0)+1;p.bp+=.12},ok:p=>p.core==='dslt'&&(p.dsUp||0)<3},
+  {id:'dsfp',r:'r',b:'darksaber',n:'Feed on Pain',t:'Force Lightning: each lightning hit builds 0.5 Force.',sum:n=>'Force Lightning: each lightning hit builds '+fm(.5*n)+' Force.',a:p=>{p.dsFp=(p.dsFp||0)+1;p.bp+=.12},ok:p=>p.core==='dslt'&&(p.dsFp||0)<2},
+  {id:'dsti',r:'r',b:'darksaber',n:'Tight Grip',t:'Force Choke: the stun lasts 0.05 seconds longer.',sum:n=>'Force Choke: the stun lasts '+(.05*n).toFixed(2)+' seconds longer.',a:p=>{p.dsTi=(p.dsTi||0)+1;p.bp+=.12},ok:p=>p.core==='dsch'&&(p.dsTi||0)<3},
+  {id:'dscr',r:'r',b:'darksaber',n:'Crushing Grip',t:'Force Choke: the choke itself hits for 10% of a pull hit.',sum:n=>'Force Choke: the choke itself hits for '+10*n+'% of a pull hit.',a:p=>{p.dsCr=(p.dsCr||0)+1;p.bp+=.12},ok:p=>p.core==='dsch'&&(p.dsCr||0)<3},
+  {id:'dsoc',r:'r',b:'darksaber',n:'Overcharge',t:'Death Moon: the blast hits 25% harder.',sum:n=>'Death Moon: the blast hits '+25*n+'% harder.',a:p=>{p.dsOc=(p.dsOc||0)+1;p.bp+=.12},ok:p=>p.core==='dsmo'&&(p.dsOc||0)<3},
+  {id:'dswi',r:'r',b:'darksaber',n:'Wide Beam',t:'Death Moon: the blast is 20% wider.',sum:n=>'Death Moon: the blast is '+20*n+'% wider.',a:p=>{p.dsWi=(p.dsWi||0)+1;p.bp+=.12},ok:p=>p.core==='dsmo'&&(p.dsWi||0)<2},
   // SPACE KNIGHT: four styles (pick one), plus perks that sharpen the Force
   {id:'pvng',r:'e',core:1,b:'paladin',n:'Oath of Vengeance',t:'Silver and dark red. Your hammer no longer heals you. Instead you hit harder, move faster and swing faster the lower your HP drops, up to 2.8× damage and nearly double speed near death.',a:p=>{p.pvng=1;p.bp+=.25},ok:p=>!p.palLy},
   {id:'pdev',r:'e',core:1,b:'paladin',n:'Oath of Devotion',t:'Your smites call down a pillar of light from floor to ceiling instead of an explosion. The pillar hits 20% harder and keeps burning anyone standing in it, and a direct hammer hit adds its own damage on top.',a:p=>{p.pdev=1;p.bp+=.25}},
@@ -6254,6 +6353,7 @@ ADROSTER.push('dejavu');
 ADROSTER.push('serpent');
 ADROSTER.push('bomber');
 ADROSTER.push('berserker');
+ADROSTER.push('darksaber');
 function adOppPerks(budget,epic,start,bid){
   const o=start||adFresh(),list=[],wt={c:5,r:3.5,e:2},own=ADROSTER.includes(bid),spinless=bid&&!ALL.find(r=>r.id===bid).spin;let left=budget,guard=0;
   // enemies of a ball that has an Adventure build go for a build-defining perk first (when epics are allowed and the budget covers it), then roll the rest
@@ -6567,7 +6667,7 @@ function adStat(f){const L=[];
   if(f.mnLd)L.push('Motherlode: '+(f.mnLd-(f.mnG||0)<2?'NEXT GEM!':'in '+(f.mnLd-(f.mnG||0))+' gems'));
   if(f.mnCv)L.push('Cave-In: '+f.mnCv+' rocks per wall dig');
   if(f.mnCt)L.push('Runaway Cart: '+(f.mnCtC>0?f.mnCtC.toFixed(1)+'s':'READY, needs a wall'));
-  s4Stat(f,L);if(f.d.bmb)bmStat(f,L);
+  s4Stat(f,L);dsStat(f,L);if(f.d.bmb)bmStat(f,L);
   if(f.stn>0)L.push('STUNNED');
   if(f.bh)L.push('Blackhole: '+Math.max(0,f.bhT).toFixed(1)+'s');
   if(f.sstep)L.push(f.ssr?'BACKSTAB READY':'Shadow Step: '+Math.max(0,f.ssT).toFixed(1)+'s');
@@ -6637,6 +6737,7 @@ function adBallApply(P,g,id){
     if(g.srhy){P.srHy=1;P.col='#2489a8';P.srDi='#a8f0ff';P.srHn=SRP.hyN+(g.srH3||0);P.srHk=SRP.hyK*(1+.3*(g.srHv||0))}
     if(g.srvn){P.srVn=1;P.col='#7d45b8';P.srDi='#b8ff5a';P.srEy='#b8ff5a';P.srPk=SRP.vnP*(1+.3*(g.srVp||0));P.srLc=SRP.vnC*Math.pow(.85,g.srVq||0)}}
   s4Apply(id,P,g);
+  if(id==='darksaber')dsApply(P,g);
   if(id==='bomber')bmApply(P,g);
   if(id==='berserker'){P.bkA=BKP.bm*(1+.12*(g.bkHv||0));P.bkG=.02*(g.bkFr||0);P.len+=8*(g.bkLh||0)*(P.sk||1);P.bkMi=.2*(g.bkMi||0);
     if(g.bkpact){P.bkMs=BKP.pM+.2*(g.bkSc||0);P.bkA*=1+.15*(g.bkSc||0);P.bkFe=5*(g.bkFe||0);P.hp=P.max*BKP.pS}
@@ -6749,7 +6850,7 @@ function adSim(){
     // Madness: a panicked fighter runs away with its weapon and every cooldown frozen, like a stun that still lets it move
     if(f.wlFearU>s.t){if(!f.pnc){f.pnc=1;if(!(f.stn>0)&&!(f.frz>0))f.lockA=f.ang}f.stn=Math.max(f.stn||0,.2)}
     else if(f.pnc){f.pnc=0;f.stV=null;if(f.stn>0&&f.stn<=.25)f.stn=0}
-    if(f.stn>0){if(!f.stT)f.stV=[f.vx,f.vy];f.stn-=h;if(!f.pnc){f.vx=f.vy=0}f.rt=0;f.rm=1;if(f.d.ramp){f.dmg=1;f.sm=1}if(f.d.nck)f.nv=1;
+    if(f.stn>0){if(!f.stT)f.stV=[f.vx,f.vy];f.stn-=h;if(f.dsCkU>s.t)f.stV=[f.vx,f.vy];else if(!f.pnc){f.vx=f.vy=0}f.rt=0;f.rm=1;if(f.d.ramp){f.dmg=1;f.sm=1}if(f.d.nck)f.nv=1;
       // ability timers pause: each tick puts them back to where they were when the stun began
       if(!f.stT){f.stT={};for(const k of STUNK)if(typeof f[k]==='number')f.stT[k]=f[k]}else for(const k in f.stT)f[k]=f.stT[k]}
     else if(f.stT){f.stT=null;f.stnE=s.t;if(f.stV){f.vx=f.stV[0];f.vy=f.stV[1];f.stV=null}}
