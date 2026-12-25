@@ -24,6 +24,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 | `sword_test.js` | Adventure win-rate sim: `BALL=<ball> RUNS=<n> node sword_test.js adv <perk+perk> ...` (also `probe`, `base` modes). |
 | `regress.js` | Deterministic 1v1 regression run; diff the output before and after a change. |
 | `crash.js` | Draw-loop crash test for one ball and perk (edit ids inside). |
+| `sniper_test.js` | Sniper Adventure builds, Jester morphing into Sniper, and stacked fights with `draw()`. Expect `failures 0`. |
 | `roster.js` | Prints balls not yet in `ADROSTER`. |
 | `rival_test.js` | Rival Duel / Street Fighter route: `BALL=sf RUNS=12 node rival_test.js <perk+perk>`. |
 | `ak6.js` | Akuma and World Warrior vs an epic + 8 points build (`ONLY=`, `RUNS=`, `WINS=`). |

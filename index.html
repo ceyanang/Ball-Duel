@@ -519,7 +519,7 @@ const ALL=[
 {id:'bow',name:'Bow',col:'#a06cf0',spin:2.2,len:24,spd:210,w:'bow',bow:1,nm:1,fcd:.5,grow:'Fires arrow volleys on a timer. Every hit adds an arrow to future volleys. Its bow can parry, and enemy weapons can knock arrows out of the air.',up:f=>{f.volley+=1},st:f=>'Arrows per volley: '+f.volley+'\nNext volley: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'shuriken',name:'Shuriken',col:'#f0883e',spin:3.4,len:68,spd:215,w:'shuriken',thr:1,fcd:.6,grow:'Throws a shuriken that bounces around the arena on a timer. Every hit adds a bounce. Its held shuriken can parry.',up:f=>{f.bn+=1},st:f=>'Bounces: '+f.bn+'\nNext throw: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'hammer',name:'Hammer',col:'#25b5c2',spin:2.267,len:74,spd:205,w:'hammer',hram:1,grow:'A heavy hammer that swings slowly. Every hit raises its damage and swing speed ceiling, then it builds back up toward it.',up:f=>{f.dmgMax+=1;f.dmg=1;f.rm=1;f.rt=0},st:f=>'Damage/Rotation: '+f.dmg.toFixed(1)+'\nMax: '+fm(f.dmgMax)},
-{id:'sniper',name:'Sniper',col:'#a1887f',spin:2.4,len:70,spd:200,w:'rifle',nm:1,sn:1,fcd:.74,dmg0:15,grow:'Fires a powerful shot on a timer in whatever direction it is aimed. Every hit makes the next shot hit a little harder. Its rifle can parry.',up:f=>{f.dmg+=1},st:f=>'Damage: '+fm(f.dmg)+'\nNext shot: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
+{id:'sniper',name:'Sniper',col:'#a1887f',spin:2.4,len:70,spd:200,w:'rifle',nm:1,sn:1,fcd:.74,dmg0:15,grow:'Fires a powerful shot on a timer in whatever direction it is aimed. Every hit makes the next shot hit a little harder. Its rifle can parry.',up:f=>{f.dmg+=1},st:f=>'Damage: '+fm(f.dmg*(f.snK||1))+'\nNext shot: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'shinobi',name:'Shinobi',col:'#56607a',spin:3,len:16,spd:230,w:'scroll',tan:1,kb:1.2,dmg0:6,grow:'Steady damage with its scroll. Every hit spawns clones that fight on their own, and every other hit adds one more clone to each spawn.',up:f=>{f.dmg=6;f.sm=1;f.rt=0;const n=Math.floor(f.cn);f.cq++;if(f.cq%2===0)f.cn+=1;for(let i=0;i<n;i++)spawnClone(f)},st:f=>'Clones per hit: '+Math.floor(f.cn)+'\nClones: '+sim.C.filter(c=>c.o===f).length},
 {id:'kunoichi',name:'Kunoichi',col:'#ff6fae',spin:3.2,len:40,spd:225,w:'kunai',kn:1,nm:1,fcd:0.6,dmg0:2,grow:'Throws three kunai in a spread on a timer. Sometimes she dodges, taking only a sliver of the hit as she vanishes in sakura petals to the far side of the arena, and her next throw comes at once and hits twice as hard. Every kunai hit sharpens her kunai and makes her dodge more often.',up:f=>{f.dg=Math.min(KDM,(f.dg===undefined?KD0:f.dg)+KDI);f.kdmg=(f.kdmg||2)+KDS},st:f=>'Dodge: '+Math.round(100*(f.dg===undefined?KD0:f.dg))+'%\nKunai: 3 × '+fm(f.kdmg||2)+(f.cv?' (×'+KCV+' counter!)':'')+'\nNext throw: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'bomber',name:'Bomber',col:'#e8553a',spin:2.6,len:60,spd:205,w:'dynamite',nm:1,bmb:1,fcd:.95,grow:'Throws dynamite on a timer that explodes on contact with a wall or enemy. Every hit makes future explosions bigger.',up:f=>{f.dmg+=1;f.rad+=1},st:f=>'Damage: '+fm(f.dmg)+'\nRadius: '+fm(f.rad)+'\nNext throw: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
@@ -1295,7 +1295,7 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
   if(big)sim.T.push({x:Math.max(70,Math.min(W-70,b.x)),y:Math.max(60,b.y-b.r-24),v:Math.round(dmg*10)/10,l:1.2,l0:1.2,sz:42+Math.min(34,dmg*2.5),c:a.jgldT>0?'#ffd34d':big,oc:a.jgldT>0?'#3a2a00':tone(big,-.65)});
   else if(dmg>=.05)sim.T.push({x:b.x+(Math.random()-.5)*20,y:b.y-b.r-4,v:Math.round(dmg*10)/10,l:.7,...(a.jgldT>0?{c:'#ffd34d',oc:'#3a2a00',sz:30}:{})});
   sim.hs=Math.max(sim.hs,Math.min(.06,a.hcd*.35));
-  if(a.d.id==='unarmed')punch();else if(a.d.id==='hammer'||a.d.id==='sniper')sfx('heavy');else if(a.d.sam)sfx('slash');else if(a.d.fpu||a.d.fpl)sfx('saber');else if(a.d.id==='sword'&&AB_SW)swordHit();else sfx('hit');
+  if(a.d.id==='unarmed')punch();else if(a.d.id==='hammer'||a.d.id==='sniper'&&!a.snAr)sfx('heavy');else if(a.d.sam)sfx('slash');else if(a.d.fpu||a.d.fpl)sfx('saber');else if(a.d.id==='sword'&&AB_SW)swordHit();else sfx('hit');
   if(a.thor&&a.thP>0)boltStrike(b.x,b.y);
   if(!nu&&a.d.wk&&!b.dead)scytheHit(a,b);
   if(!nu&&!arAbs){if(!(a.thP>.5))a.d.up(a);if(a.jt)jesterHit(a);if(a.dlJg&&!a.dead)dlJudge(a,b)}
@@ -1387,7 +1387,7 @@ function fkDraw(f){
   }
   ctx.restore()}
 
-const STUNK=['ft','ab','gc','lgt','p6c','p6t','mc','rcd','hc','javT','sumT','batT','bhT','ssT','fanT','focT','axT','jT'],PINK=.25,PINM=5,HOMR=1.1,SATK=1.6,FOCI=5,DKV=1500;
+const STUNK=['ft','snGT','ab','gc','lgt','p6c','p6t','mc','rcd','hc','javT','sumT','batT','bhT','ssT','fanT','focT','axT','jT'],PINK=.25,PINM=5,HOMR=1.1,SATK=1.6,FOCI=5,DKV=1500;
 function adFoc(b){b.foc=0;b.focT=FOCI*(b.focK||1);spark(b.x,b.y,'#ffffff',14);sim.T.push({x:b.x,y:b.y-b.r-30,v:'FOCUS!',l:.8,c:'#ffffff',oc:'#000'});return b.focR||.2}
 // Shinku Hadouken drawn as pixel art: the beam is painted at 1/PXS resolution on its own canvas, then blown up with no smoothing
 let PXB=null;
@@ -1449,7 +1449,7 @@ function mine(f,x,y){
   else{spark(x,y,g.c,4+i*3);sim.T.push({x:Math.max(60,Math.min(W-60,x)),y:Math.max(40,y),v:g.n+' +'+fm(g.d),l:.9,l0:.9,sz:26,c:g.c,oc:'#2a1a0a'})}
 }
 const JKEEP=new Set(['x','y','vx','vy','hp','max','ang','dir','team','cd','fl','pc','jt','jn','jT','jc']);
-const JDYN=['dlJ','dlJn','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
+const JDYN=['snG','snGT','snHot','dlJ','dlJn','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
 function morph(f,d,n){
   const fr=mk(d,f.x,f.y,f.team);sfx('jester',.7);
   for(const k of JDYN)delete f[k];
@@ -1562,10 +1562,60 @@ function scallyPick(f,x){
   else{sim.TU.push({o:f,x:x.x,y:x.y,l:2+.25*(f.sh||0)+(f.xrew||0)*1.5,ft:.6,ang:Math.random()*6.283});sim.T.push({x:x.x,y:x.y-18,v:'CANNON!',l:.9})}
   sfx('coin');
 }
-function fireB(f){
+function fireB(f,k){
   const c=Math.cos(f.ang),sn=Math.sin(f.ang),d=f.r+f.len;
-  sim.B.push({x:f.x+c*d,y:f.y+sn*d,vx:c*1600,vy:sn*1600,o:f,a:f.ang,l:1.2});
-  spark(f.x+c*d,f.y+sn*d,'#fff3b0',8);f.ft=f.fcd;sfx('snipe');
+  sim.B.push({x:f.x+c*d,y:f.y+sn*d,vx:c*1600,vy:sn*1600,o:f,a:f.ang,l:1.2,mu:(f.snK||1)*(k||1),cr:f.snCr,ar:f.snAr});
+  spark(f.x+c*d,f.y+sn*d,'#fff3b0',f.snAr?3:8);f.ft=f.fcd;sfx('snipe',f.snAr?.45:1);
+}
+/* ---------- Sniper, Adventure builds ---------- */
+// arK/arR Assault Rifle damage and fire rate, lsK Laser Sight extra timer speed and lsW beam half width,
+// crT Cripple stun and crD its damage bonus, sgC Spy Gear cooldown, sgV grapple speed, sgH aim time in the corner
+const SNP={arK:.2,arR:5,lsK:.6,lsW:6,crT:3,crD:1.25,sgC:8,sgV:1300,sgH:.2,sgK:1};
+// the aiming beam: from the muzzle to the first wall
+function snBeam(f){
+  const c=Math.cos(f.ang),n=Math.sin(f.ang),d=f.r+f.len,x=f.x+c*d,y=f.y+n*d;let t=1e9;
+  if(c>0)t=Math.min(t,(W-x)/c);else if(c<0)t=Math.min(t,-x/c);
+  if(n>0)t=Math.min(t,(W-y)/n);else if(n<0)t=Math.min(t,-y/n);
+  t=Math.max(0,t);return[{x,y},{x:x+c*t,y:y+n*t}]}
+function snPrey(f){const q=sim.F.filter(t=>t.team!==f.team&&!t.dead);return q[Math.random()*q.length|0]}
+function snCripple(f,t){
+  if(t.dead||t.stn>0)return;
+  if(!(t.frz>0))t.lockA=t.ang;
+  t.stn=f.snCrT;t.rt=0;t.rm=1;
+  spark(t.x,t.y,'#ffe14d',14);sfx('thunder',.6);
+  sim.T.push({x:Math.max(80,Math.min(W-80,t.x)),y:Math.min(W-24,t.y+t.r+30),v:'CRIPPLED!',l:1,l0:1,sz:32,c:'#ffe14d',oc:'#3a2a00'});
+}
+// Spy Gear: ph 0 reels him to a corner, ph 1 holds there, aims and fires, then he pushes off toward the middle
+function snSpy(f,h){
+  const g=f.snG,off=f.stn>0||f.frz>0||f.grb||f.lsx||f.sj>0,v0=f.d.spd*SP*f.sm;
+  const go=()=>{const a=Math.atan2(W/2-f.y,W/2-f.x)+(Math.random()-.5)*.9;f.vx=Math.cos(a)*v0;f.vy=Math.sin(a)*v0;f.snG=null;f.snGT=f.snGC};
+  if(!g){
+    if(off)return;f.snGT=(f.snGT===undefined?f.snGC*.6:f.snGT)-h;if(f.snGT>0)return;
+    const m=f.r+3,cs=[[m,m],[W-m,m],[m,W-m],[W-m,W-m]].filter(q=>Math.hypot(q[0]-f.x,q[1]-f.y)>180),q=cs[Math.random()*cs.length|0],e=snPrey(f);if(!q||!e)return;
+    f.snG={x:q[0],y:q[1],hx:q[0]<W/2?4:W-4,hy:q[1]<W/2?4:W-4,ph:0,t:0,n:f.snGN,e};sfx('grab');return}
+  if(off){go();if(f.stV){f.stV=[f.vx,f.vy]}if(f.stn>0||f.frz>0)f.vx=f.vy=0;return}
+  g.t+=h;if(g.e.dead)g.e=snPrey(f);if(!g.e){go();return}
+  const df=Math.atan2(g.e.y-f.y,g.e.x-f.x)-f.ang;f.ang+=Math.atan2(Math.sin(df),Math.cos(df))*Math.min(1,h*14);
+  if(g.ph===0){
+    const dx=g.x-f.x,dy=g.y-f.y,d=Math.hypot(dx,dy);
+    if(d<16||g.t>.9){g.ph=1;g.t=0;f.vx=f.vy=0;return}
+    const v=Math.min(SNP.sgV,d/h);f.vx=dx/d*v;f.vy=dy/d*v;f.ft=Math.max(f.ft,.05);
+  }else{
+    f.vx=f.vy=0;f.ft=Math.max(f.ft,.05);if(g.t<SNP.sgH)return;
+    f.ang=Math.atan2(g.e.y-f.y,g.e.x-f.x);fireB(f,f.snGK*(g.sh?.5:1));g.sh=1;g.t=SNP.sgH*.3;if(--g.n<=0)go();
+  }
+}
+// the red dashed aiming beam and the grapple rope, drawn under the rifle
+function snDraw(f){
+  if(f.snLs){const[a,b]=snBeam(f),hot=f.snHot;ctx.save();ctx.lineCap='butt';
+    ctx.strokeStyle='#ff2d3d';ctx.globalAlpha=hot?.28:.12;ctx.lineWidth=2*f.snLsW;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    ctx.globalAlpha=hot?1:.7;ctx.lineWidth=hot?4:3;ctx.setLineDash([14,10]);ctx.lineDashOffset=-sim.t*(hot?160:50);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#ff2d3d';ctx.beginPath();ctx.arc(b.x,b.y,hot?7:5,0,6.283);ctx.fill();ctx.restore()}
+  const g=f.snG;
+  if(g){const a=Math.atan2(g.hy-f.y,g.hx-f.x);ctx.save();ctx.lineCap='round';
+    for(const[w,c]of[[6,'#15181f'],[2.5,'#8d97a6']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(g.hx,g.hy);ctx.stroke()}
+    ctx.translate(g.hx,g.hy);ctx.rotate(a);ctx.strokeStyle='#c4ccd8';ctx.lineWidth=5;for(const k of[-1,1]){ctx.beginPath();ctx.moveTo(-4,0);ctx.quadraticCurveTo(2,k*15,-16,k*17);ctx.stroke()}
+    ctx.restore()}
 }
 // Delinquent's punches: little purple impact bursts popping all over the target
 function punchFx(b){sim.X.push({x:b.x+(Math.random()-.5)*b.r*1.4,y:b.y+(Math.random()-.5)*b.r*1.4,a:Math.random()*6.283,l:.2,pi:1,s:.6+Math.random()*.6})}
@@ -2664,6 +2714,8 @@ function arrows(h,sd){
   s.H=s.H.filter(p=>!p.dead);
   for(const f of s.F)if(f.d.sn){
     f.ft-=h;
+    if(f.snLs){const[a,b]=snBeam(f);f.snHot=!(f.stn>0)&&!(f.frz>0)&&tg(f).some(t=>dSeg(t.x,t.y,a,b)<t.r+f.snLsW);if(f.snHot)f.ft-=h*f.snLsK}
+    if(f.snSp)snSpy(f,h);
     const e=foe(f);
     if(f.ft<=0&&!e.dead){
       let df=Math.atan2(e.y-f.y,e.x-f.x)-f.ang;df=Math.atan2(Math.sin(df),Math.cos(df));
@@ -2675,9 +2727,9 @@ function arrows(h,sd){
     if(p.x<-60||p.x>W+60||p.y<-60||p.y>W+60||p.l<=0){p.dead=1;continue}
     const c=Math.cos(p.a),sn=Math.sin(p.a),K=sk(p.o),tail={x:p.x-c*50*K,y:p.y-sn*50*K},tip={x:p.x,y:p.y};
     const shB=shieldTry(p,tail,tip,12);
-    if(shB){reflectP(p,shB,p.o.dmg);p.a+=Math.PI;continue}
+    if(shB){reflectP(p,shB,p.o.dmg*(p.mu||1));p.a+=Math.PI;continue}
     const t=tg(p.o).find(t=>dSeg(t.x,t.y,tail,tip)<t.r+10*(K-1));
-    if(t){p.dead=1;const cs=p.o.cd;hit(p.o,t,sd,p.tur?1:0,1,p.fx,p.rf?'#6fe3ff':'#ff5a4d');if(p.tur)p.o.cd=cs}
+    if(t){p.dead=1;const cs=p.o.cd;hit(p.o,t,sd,p.tur?1:0,(p.mu||1)*(p.cr&&!p.rf&&t.stn>0?p.o.snKk||1:1),p.fx,p.rf?'#6fe3ff':p.ar?undefined:'#ff5a4d');if(p.tur)p.o.cd=cs;if(!p.rf){if(p.o.snAd)p.o.ft-=p.o.fcd*p.o.snAd;if(p.cr&&!(p.o.stn>0||p.o.frz>0))snCripple(p.o,t)}}
   }
   s.B=s.B.filter(p=>!p.dead);
   for(const f of s.F)if(f.d.thr){
@@ -3295,7 +3347,9 @@ function drawW(f){
     ctx.fillStyle='#4e321a';ctx.beginPath();ctx.ellipse(b0-1,0,3.5,6.5,0,0,6.283);ctx.fill();
   }
   else if(d.w==='scroll'){ctx.save();ctx.translate(e,0);ctx.rotate(Math.PI/2);ln('#6b5a3c',22,-38,38);ln('#efe3c2',17,-38,38);ln('#b03a2e',17,-38,-30);ln('#b03a2e',17,30,38);ln('#b03a2e',17,-3,3);ctx.restore()}
-  else if(d.w==='rifle'){ln('#8a6b3f',13,r0+2,r0+26);ln('#3b4350',7,r0+10,e);ln('#1f2937',9,r0+22,r0+46);ln('#9aa3b0',5,e-6,e)}
+  else if(d.w==='rifle'){ln('#8a6b3f',13,r0+2,r0+26);ln('#3b4350',7,r0+10,e);ln('#1f2937',9,r0+22,r0+46);ln('#9aa3b0',5,e-6,e);
+    if(f.snAr){P([[r0+27,3],[r0+39,3],[r0+44,24],[r0+33,26]],'#1f2937');ln('#3b4350',11,r0+48,e-14)}
+    if(f.snLs){ctx.fillStyle='#ff2d3d';ctx.beginPath();ctx.arc(r0+47,-8,4,0,6.283);ctx.fill()}}
   else if(d.w==='hand'&&f.sumD>0){ln(tone(d.col,-.35),13,r0,e-22);ctx.fillStyle='#f2c14e';ctx.strokeStyle='#7a5a12';ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(e-8,0,22,30,0,0,6.283);ctx.fill();ctx.stroke();
     for(let i=0;i<4;i++){const y=-21+i*14;ctx.beginPath();ctx.ellipse(e+18,y,13,5.5,0,0,6.283);ctx.fill();ctx.stroke()}
@@ -3449,7 +3503,7 @@ function draw(){
   ctx.globalAlpha=1;
   s.anyGold=s.F.some(f=>f.jgldT>0);
   for(const f of s.F)f.bk=1;
-  for(const f of s.F)if(!f.dead){ctx.filter='none';if(f.pgPrint)pgBack(f);ctx.filter=f.pgPrint?pgFilt(f):'none';adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
+  for(const f of s.F)if(!f.dead){ctx.filter='none';if(f.pgPrint)pgBack(f);ctx.filter=f.pgPrint?pgFilt(f):'none';adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
     if(f.chl>0&&!(f.frz>0))chlFx(f);if(f.frz>0)frzFx(f);if(f.frz>0){ctx.globalAlpha=.5;ctx.fillStyle='#d6f3ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r+3,0,6.283);ctx.fill()}ctx.restore()}}
   ctx.filter='none';
   for(const f of[...s.C,...s.F])if(!f.dead){ctx.filter=f.pgPrint?pgFilt(f):'none';adGO(f.o||f);if(isRetro(f))pxBall(f);else drawBall(f);if(f.bus)busBar(f);if(f.thor&&!(f.thP>0))thBar(f);
@@ -3578,8 +3632,8 @@ function draw(){
   }
   ctx.lineCap='round';
   for(const p of s.B){adGO(p.o);
-    const c=Math.cos(p.a),sn=Math.sin(p.a),K=sk(p.o);ctx.save();ctx.translate(p.x,p.y);ctx.scale(K,K);ctx.translate(-p.x,-p.y);
-    ctx.globalAlpha=.45;ctx.strokeStyle=p.o.col;ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(p.x-c*50,p.y-sn*50);ctx.lineTo(p.x,p.y);ctx.stroke();
+    const c=Math.cos(p.a),sn=Math.sin(p.a),K=sk(p.o)*(p.ar?.55:1);ctx.save();ctx.translate(p.x,p.y);ctx.scale(K,K);ctx.translate(-p.x,-p.y);
+    ctx.globalAlpha=.45;ctx.strokeStyle=p.cr&&!p.rf?'#ffe14d':p.o.col;ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(p.x-c*50,p.y-sn*50);ctx.lineTo(p.x,p.y);ctx.stroke();
     ctx.globalAlpha=1;ctx.strokeStyle='#fff3b0';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(p.x-c*50,p.y-sn*50);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();
   }
   ctx.lineCap='round';
@@ -3997,7 +4051,7 @@ const SHOP=[{n:1,c:40},{n:5,c:175},{n:12,c:380},{n:1,c:50,e:1},{n:5,c:220,e:1},
 const adCoins=()=>AD.admin?'∞':String(AD.coins);
 const adDia=()=>AD.admin?'∞':String(AD.dia);
 // balls you can unlock with diamonds
-const DSHOP=[{id:'luchador',c:2},{id:'nunchuck',c:2},{id:'samurai',c:2},{id:'vampire',c:5},{id:'sf',c:10},{id:'jester',c:10},{id:'hammer',c:5},{id:'scallywag',c:15},{id:'roadrager',c:10},{id:'wizard',c:10},{id:'sorcerer',c:15},{id:'photographer',c:10},{id:'warlock',c:12},{id:'druid',c:10},{id:'spaceknight',c:12},{id:'delinquent',c:12}];
+const DSHOP=[{id:'luchador',c:2},{id:'nunchuck',c:2},{id:'samurai',c:2},{id:'vampire',c:5},{id:'sf',c:10},{id:'jester',c:10},{id:'hammer',c:5},{id:'scallywag',c:15},{id:'roadrager',c:10},{id:'wizard',c:10},{id:'sorcerer',c:15},{id:'photographer',c:10},{id:'warlock',c:12},{id:'druid',c:10},{id:'spaceknight',c:12},{id:'delinquent',c:12},{id:'sniper',c:5}];
 const adHas=id=>!DSHOP.some(x=>x.id===id)||AD.unl.includes(id);
 function adUnlock(it){if(adHas(it.id))return;if(!AD.admin){if(AD.dia<it.c)return;AD.dia-=it.c}AD.unl.push(it.id);adSave();renderAdv()}
 function adBuy(it){if(!AD.admin){if(AD.coins<it.c)return;AD.coins-=it.c}if(it.k==='dia')AD.dia+=it.n;else if(it.k)AD.inv[it.k]+=it.n;else if(it.e)AD.err+=it.n;else AD.rr+=it.n;adSave();renderAdv()}
@@ -4317,6 +4371,23 @@ const ADP=[
   {id:'dlfh',r:'r',b:'delinquent',n:'Heavy Finger',t:'Star Finger: the finger hits 25% harder.',sum:n=>'Star Finger: the finger hits '+25*n+'% harder.',a:p=>{p.dlFh=(p.dlFh||0)+1;p.bp+=.12},ok:p=>p.dlsf&&(p.dlFh||0)<3},
   {id:'dlfd',r:'r',b:'delinquent',n:'Double Poke',t:'Star Finger: a second finger follows right behind the first.',sum:n=>'Star Finger: '+n+' extra finger'+(n>1?'s':'')+' follow'+(n>1?'':'s')+' the first.',a:p=>{p.dlFd=(p.dlFd||0)+1;p.bp+=.12},ok:p=>p.dlsf&&(p.dlFd||0)<1},
   {id:'dlsb',r:'r',b:'delinquent',n:'Cool Down',t:'Star Player: you heal 4% of your max HP every time a time stop ends.',sum:n=>'Star Player: you heal '+4*n+'% of your max HP every time a time stop ends.',a:p=>{p.dlSb=(p.dlSb||0)+1;p.bp+=.12},ok:p=>p.dlsp&&(p.dlSb||0)<3},
+  // SNIPER: four epic loadouts (pick one), plus perks that sharpen them
+  {id:'snar',r:'e',core:1,b:'sniper',n:'Assault Rifle',t:'You swap to an assault rifle. Every bullet deals 80% less damage, but you shoot 5 times faster.',a:p=>{p.snar=1;p.bp+=.25}},
+  {id:'snls',r:'e',core:1,b:'sniper',n:'Laser Sight',t:'Your rifle gains a red dashed aiming beam. While an enemy is inside the beam, your shot timer runs 60% faster.',a:p=>{p.snls=1;p.bp+=.25}},
+  {id:'sncr',r:'e',core:1,b:'sniper',n:'Cripple Shot',t:'Your shots hit 25% harder and stun the enemy for 3 seconds. Hitting an enemy that is already stunned does not add more time.',a:p=>{p.sncr=1;p.bp+=.25}},
+  {id:'snsp',r:'e',core:1,b:'sniper',n:'Spy Gear',t:'Every 8 seconds you grapple to a corner, then fire a shot straight at where a random enemy is standing.',a:p=>{p.snsp=1;p.bp+=.25}},
+  {id:'snhp',r:'c',b:'sniper',n:'Hollow Points',t:'Your shots hit 12% harder.',sum:n=>'Your shots hit '+12*n+'% harder.',a:p=>{p.snHp=(p.snHp||0)+1;p.bp+=.12},ok:p=>(p.snHp||0)<4},
+  {id:'snqb',r:'c',b:'sniper',n:'Quick Bolt',t:'You shoot 8% sooner.',sum:n=>'You shoot '+Math.round((1-Math.pow(.92,n))*100)+'% sooner.',a:p=>{p.snQb=(p.snQb||0)+1;p.bp+=.12},ok:p=>(p.snQb||0)<4},
+  {id:'snad',r:'r',b:'sniper',n:'Hot Streak',t:'Landing a shot makes your next shot come 30% sooner.',sum:n=>'Landing a shot makes your next shot come '+30*n+'% sooner.',a:p=>{p.snAd=(p.snAd||0)+1;p.bp+=.12},ok:p=>(p.snAd||0)<2},
+  {id:'snam',r:'r',b:'sniper',n:'Full Metal Jacket',t:'Assault Rifle: bullets hit 20% harder.',sum:n=>'Assault Rifle: bullets hit '+20*n+'% harder.',a:p=>{p.snAm=(p.snAm||0)+1;p.bp+=.12},ok:p=>p.core==='snar'&&(p.snAm||0)<3},
+  {id:'snmg',r:'r',b:'sniper',n:'Drum Magazine',t:'Assault Rifle: you shoot 12% sooner.',sum:n=>'Assault Rifle: you shoot '+Math.round((1-Math.pow(.88,n))*100)+'% sooner.',a:p=>{p.snMg=(p.snMg||0)+1;p.bp+=.12},ok:p=>p.core==='snar'&&(p.snMg||0)<3},
+  {id:'snst',r:'r',b:'sniper',n:'Steady Aim',t:'Laser Sight: your shot timer speeds up 35% more inside the beam.',sum:n=>'Laser Sight: your shot timer speeds up '+35*n+'% more inside the beam.',a:p=>{p.snSt=(p.snSt||0)+1;p.bp+=.12},ok:p=>p.core==='snls'&&(p.snSt||0)<3},
+  {id:'snwb',r:'r',b:'sniper',n:'Wide Beam',t:'Laser Sight: your aiming beam is twice as wide.',sum:n=>'Laser Sight: your aiming beam is '+(1+n)+' times as wide.',a:p=>{p.snWb=(p.snWb||0)+1;p.bp+=.12},ok:p=>p.core==='snls'&&(p.snWb||0)<2},
+  {id:'snkc',r:'r',b:'sniper',n:'Kneecapper',t:'Cripple Shot: the stun lasts 1 second longer.',sum:n=>'Cripple Shot: the stun lasts '+n+' second'+(n>1?'s':'')+' longer.',a:p=>{p.snKc=(p.snKc||0)+1;p.bp+=.12},ok:p=>p.core==='sncr'&&(p.snKc||0)<2},
+  {id:'snkk',r:'r',b:'sniper',n:'Finish Them',t:'Cripple Shot: your shots hit stunned enemies 50% harder.',sum:n=>'Cripple Shot: your shots hit stunned enemies '+50*n+'% harder.',a:p=>{p.snKk=(p.snKk||0)+1;p.bp+=.12},ok:p=>p.core==='sncr'&&(p.snKk||0)<3},
+  {id:'snfw',r:'r',b:'sniper',n:'Fast Winch',t:'Spy Gear: you grapple 10% sooner.',sum:n=>'Spy Gear: you grapple '+Math.round((1-Math.pow(.9,n))*100)+'% sooner.',a:p=>{p.snFw=(p.snFw||0)+1;p.bp+=.12},ok:p=>p.core==='snsp'&&(p.snFw||0)<3},
+  {id:'snas',r:'r',b:'sniper',n:'Licence to Kill',t:'Spy Gear: your corner shots hit 20% harder.',sum:n=>'Spy Gear: your corner shots hit '+20*n+'% harder.',a:p=>{p.snAs=(p.snAs||0)+1;p.bp+=.12},ok:p=>p.core==='snsp'&&(p.snAs||0)<3},
+  {id:'sndt',r:'r',b:'sniper',n:'Double Tap',t:'Spy Gear: you fire a second shot from the corner at half damage.',a:p=>{p.snDt=1;p.bp+=.12},ok:p=>p.core==='snsp'&&!p.snDt},
   // PHOTOGRAPHER: four epic styles (pick one), plus perks that sharpen them
   {id:'pvid',r:'e',core:1,b:'photographer',n:'Videographer',t:'You trade your camera for a video camera. You no longer snap photos: any enemy inside your frame takes damage every moment it stays there, and every 1.3 seconds of footage makes your filming hit harder.',a:p=>{p.pvid=1;p.bp+=.25}},
   {id:'pprt',r:'e',core:1,b:'photographer',n:'Photo Print',t:'Every photo prints a black and white, half size copy of your subject that fights for you, with all their perks and full scaling but only 1 HP. Fresh prints cannot be hurt for 2 seconds while they develop. Up to 3 prints at once, and they vanish if you fall.',a:p=>{p.pprt=1;p.bp+=.25}},
@@ -4534,7 +4605,7 @@ let _sfsh=null;const adSFs=x=>{if(x.b!=='sf'||x.core)return false;if(!_sfsh){_sf
 const adPM=(x,id)=>x.b===id||(id==='roadrager'&&adSFs(x));
 for(const id of['akuma','denjin']){const x=ADP.find(y=>y.id===id);x.sum=()=>x.t}
 const adPts=()=>Object.entries(AD.p.taken).reduce((t,[id,n])=>id==='nobl'?t:(id==='akuma'||id==='denjin')?t+12:t+COST[ADP.find(x=>x.id===id).r]*n,0);
-const ADROSTER=['sword','bow','unarmed','spear','boomerang','dagger','luchador','nunchuck','vampire','sf','jester','samurai','hammer','scallywag','scythe','roadrager','wizard','sorcerer','photographer','warlock','druid','spaceknight','delinquent'];
+const ADROSTER=['sword','bow','unarmed','spear','boomerang','dagger','luchador','nunchuck','vampire','sf','jester','samurai','hammer','scallywag','scythe','roadrager','wizard','sorcerer','photographer','warlock','druid','spaceknight','delinquent','sniper'];
 function adOppPerks(budget,epic,start,bid){
   const o=start||adFresh(),list=[],wt={c:5,r:3.5,e:2},own=ADROSTER.includes(bid),spinless=bid&&!ALL.find(r=>r.id===bid).spin;let left=budget,guard=0;
   // enemies of a ball that has an Adventure build go for a build-defining perk first (when epics are allowed and the budget covers it), then roll the rest
@@ -4737,6 +4808,9 @@ function adStat(f){const L=[];
   if(f.jav)L.push('Javelin: '+Math.max(0,f.javT).toFixed(1)+'s');
   if(f.whirl)L.push('Whirlwind: '+fm(f.spin/f.whCap*1.6)+'× spin');
   if(f.mace)L.push('Mace size: '+fm(f.maceR));
+  if(f.snLs)L.push('Laser Sight: '+(f.snHot?'ON TARGET':'searching'));
+  if(f.snCr)L.push('Cripple Shot: '+fm(f.snCrT)+'s stun');
+  if(f.snSp)L.push('Spy Gear: '+(f.snG?'GRAPPLING':Math.max(0,f.snGT===undefined?f.snGC*.6:f.snGT).toFixed(1)+'s'));
   if(f.stn>0)L.push('STUNNED');
   if(f.bh)L.push('Blackhole: '+Math.max(0,f.bhT).toFixed(1)+'s');
   if(f.sstep)L.push(f.ssr?'BACKSTAB READY':'Shadow Step: '+Math.max(0,f.ssT).toFixed(1)+'s');
@@ -4785,6 +4859,12 @@ function adBallApply(P,g,id){
     if(g.dcmn){P.drMn=1;P.col='#6f7a30';P.drRend=1+.25*(g.druRe||0);P.drBcd=Math.pow(.8,g.druPs||0)}
     if(g.dcwf){P.drWf=1;P.col='#c2501a';P.drKin=1+.3*(g.druKi||0);P.drScN=2*(g.druSe||0);P.drScR=g.druSe||0;P.drScL=g.druSe||0}
     if(g.dcsh){P.drSh=1;P.col='#2a8a5a';P.drHw=1+.3*(g.druHw||0);P.drGv=g.druGr||0}}
+  if(id==='sniper'){P.snK=1+.12*(g.snHp||0);P.fcd*=Math.pow(.92,g.snQb||0);P.snAd=.3*(g.snAd||0);
+    if(g.snar){P.snAr=1;P.snK*=SNP.arK*(1+.2*(g.snAm||0));P.fcd*=Math.pow(.88,g.snMg||0)/SNP.arR;P.kb*=.3;P.hcd*=.2}
+    if(g.snls){P.snLs=1;P.snLsK=SNP.lsK+.35*(g.snSt||0);P.snLsW=SNP.lsW*(1+(g.snWb||0))}
+    if(g.sncr){P.snCr=1;P.snK*=SNP.crD;P.snCrT=SNP.crT+(g.snKc||0);P.snKk=1+.5*(g.snKk||0)}
+    if(g.snsp){P.snSp=1;P.snGC=SNP.sgC*Math.pow(.9,g.snFw||0);P.snGK=SNP.sgK*(1+.2*(g.snAs||0));P.snGN=1+(g.snDt||0)}
+    P.ft=P.fcd*.5}
   if(id==='photographer'){P.pgV=g.pvid?1:0;P.pgP=g.pprt?1:0;P.pgM=g.pmod?1:0;P.pgA=g.paf?1:0;
     P.pgFT=1+.12*(g.pgFs||0);P.pgSz=20*(g.pgWd||0);P.pgStX=.25*(g.pgBf||0);P.pgDm=1+.15*(g.pgDk||0);P.pgSp=1+.12*(g.pgDl||0);P.pgDr=1-.3*(g.pgFl||0);
     P.pgVk=1+.25*(g.pv4k||0);P.pgVg=g.pvLt?.6:1;P.ppN=g.ppDe||0;P.ppHp=8*(g.ppLm||0);P.ppDm=1+.25*(g.ppGl||0);P.pmK=.15*(g.pmPs||0);P.pmV=.15*(g.pmSp||0);P.paT=.35*(g.paEy||0)}
@@ -4994,7 +5074,7 @@ function renderAdv(){
     {const sv=adRunLoad();if(sv){const cb=adEl('button','mbtn main'),cx=adRow(null,'▶ Continue run',ALL.find(r=>r.id===sv.ball).name+' · '+sv.wins+' win'+(sv.wins===1?'':'s')+' · '+sv.score+' points');cb.append(cx.r);cb.style.marginBottom='10px';cb.onclick=()=>adRunResume(sv);B.append(cb)}}
     {const sb=adEl('button','mbtn half'),x=adRow(null,'🛒 Shop','🪙 '+adCoins()+' coins · 💎 '+adDia()+' · 🎲 '+AD.rr+' perk · 🔄 '+AD.err+' opponent rerolls');sb.append(x.r);sb.onclick=adOpenShop;sb.style.marginBottom='10px';B.append(sb)}
     {const rb=adEl('button','mbtn half'),x=adRow(null,'🏺 Relics',AD.relics.filter(y=>!y.bk).length+' ready · '+AD.relics.filter(y=>y.bk).length+' broken · ✨ '+AD.dust+' dust');rb.append(x.r);rb.onclick=()=>{AD.phase='relics';renderAdv()};rb.style.marginBottom='10px';B.append(rb)}
-    const ids=['sword','bow','unarmed','spear','boomerang','dagger','luchador','nunchuck','vampire','sf','jester','samurai','hammer','scallywag','scythe','roadrager','wizard','sorcerer','photographer','warlock','druid','spaceknight','delinquent'];if(!ids.includes(AD.sel))AD.sel='sword';
+    const ids=['sword','bow','unarmed','spear','boomerang','dagger','luchador','nunchuck','vampire','sf','jester','samurai','hammer','scallywag','scythe','roadrager','wizard','sorcerer','photographer','warlock','druid','spaceknight','delinquent','sniper'];if(!ids.includes(AD.sel))AD.sel='sword';
     const d=ALL.find(r=>r.id===AD.sel),own=adHas(d.id),it=DSHOP.find(x=>x.id===d.id);
     // detail card (same layout as the Fight screen's) with the Adventure start button
     const dt=adEl('div','detail'),dic=adEl('span','ic');dic.append(icon(d,56));const body=adEl('div');body.style.minWidth='0';
