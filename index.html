@@ -1462,7 +1462,7 @@ function mine(f,x,y){
   sfx('gem'+i);
   if(i===4){for(const c of['#ff4d4d','#ffb02e','#ffe14d','#4dff88','#4db2ff','#b14dff'])spark(x,y,c,6);sim.hs=Math.max(sim.hs,.08);
     sim.T.push({x:W/2,y:Math.max(70,Math.min(W-70,y)),v:'RAINBOW +'+fm(gd)+'!',l:1.6,l0:1.6,sz:56,c:'#ff5ad1',oc:'#3a0030'})}
-  else{spark(x,y,g.c,4+i*3);sim.T.push({x:Math.max(60,Math.min(W-60,x)),y:Math.max(40,y),v:g.n+' +'+fm(gd),l:.9,l0:.9,sz:26,c:g.c,oc:'#2a1a0a'})}
+  else{spark(x,y,g.c,4+i*3);sim.T.push({x:Math.max(115,Math.min(W-115,x)),y:Math.max(40,Math.min(W-16,y)),v:g.n+' +'+fm(gd),l:.9,l0:.9,sz:26,c:g.c,oc:'#2a1a0a'})}
   if(lode.big)mnBig(f,x,y,i);
 }
 /* ---------- Miner, Adventure builds ---------- */
@@ -1478,7 +1478,7 @@ function mnRoll(f,i){
 }
 function mnBig(f,x,y,i){mnSpill(x,y,12,0);if(i<4)mnSay(f,'MOTHERLODE!','#7fe8ff','#0a2a3a')}
 // a shout above the ball (below it near the ceiling), so it never covers his HP or runs off the edge
-function mnSay(f,v,c,oc){const up=f.y-f.r-30>46;sim.T.push({x:Math.max(160,Math.min(W-160,f.x)),y:up?f.y-f.r-30:f.y+f.r+58,v,l:.9,l0:.9,sz:26,c,oc})}
+function mnSay(f,v,c,oc){const up=f.y-f.r-30>46;sim.T.push({x:Math.max(165,Math.min(W-165,f.x)),y:up?f.y-f.r-30:f.y+f.r+58,v,l:.9,l0:.9,sz:24,c,oc})}
 // loose gems that pop out and fade (looks only, at most 36 at once)
 function mnSpill(x,y,n,a){const L=sim.GSP=sim.GSP||[];for(let i=0;i<n;i++){const q=a+i*2.4,v=90+(i*53)%150;L.push({x,y,vx:Math.cos(q)*v,vy:Math.sin(q)*v-60,i:(i*3+n)%5,l:.8+(i%4)*.12,q})}if(L.length>36)L.splice(0,L.length-36)}
 // every wall dig: Cave-In shakes rocks loose, Runaway Cart sends a cart when one is ready
