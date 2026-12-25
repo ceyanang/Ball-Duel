@@ -1465,6 +1465,8 @@ function mine(f,x,y){
 }
 const JKEEP=new Set(['x','y','vx','vy','hp','max','ang','dir','team','cd','fl','pc','jt','jn','jT','jc']);
 const JDYN=['bdI','bdL','bdN','bdK','bdS','bdC','bdM','palSmN','palSoak','snG','snGT','snHot','dlJ','dlJn','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
+// hit counters some fighters keep outside mk(): a form must start from zero, or replayed hits stack on the last visit
+JDYN.push('tsh','kdmg','dg','wzH');
 function morph(f,d,n){
   const fr=mk(d,f.x,f.y,f.team);sfx('jester',.7);
   for(const k of JDYN)delete f[k];
@@ -1472,7 +1474,7 @@ function morph(f,d,n){
   REPLAY=true;
   try{for(let i=0;i<n;i++)d.up(f)}finally{REPLAY=false}
   if(d.cmb){f.axB=1+.5*n;f.axN=0;f.axT=0;f.dmg=f.axB}
-  if(f.sk&&f.sk!==1){f.r=RB*f.sk;f.len*=f.sk}if(f.stealA)f.steal=(f.steal||0)+f.stealA;if(f.spinK){f.spin*=f.spinK;f.fcd/=f.spinK}
+  if(f.sk&&f.sk!==1){f.r=RB*f.sk;f.len*=f.sk}if(f.stealA)f.steal=(f.steal||0)+f.stealA;if(f.thornA)f.refl=(f.refl||0)+f.thornA;if(f.spinK){f.spin*=f.spinK;f.fcd/=f.spinK}
 }
 // Kunoichi dodge: sakura blur, blink to the spot furthest from her enemy, kunai ready again
 function kunoBlink(f){
@@ -1493,7 +1495,10 @@ function adJPool(a){if(a.jls){const q=R.filter(r=>JLS.includes(r.id)&&r!==a.d);r
 // Joker of Crime: every 4th transformation is a Bomber that throws one bomb, then the form ends
 function adJPick(a){a.jtc=(a.jtc||0)+1;if(a.joc&&!a.jls&&a.jtc%2===0){a.jbomb=1+(a.demo||0);a.jbl=1;sim.T.push({x:a.x,y:a.y-a.r-46,v:'JOKER OF CRIME! 💣',l:1.1,l0:1.1,sz:32,c:'#b44bd6',oc:'#1a0024'});return ALL.find(r=>r.id==='bomber')}a.jbomb=0;a.jbl=0;const pool=adJPool(a);return pool[Math.random()*pool.length|0]}
 function adEncore(f){const d=adJPick(f);morph(f,d,Math.round(f.jn));f.jT=3+(f.jTX||0)*.5;f.jinv=JIV;if(f.onMorph)f.onMorph(f,d);sim.T.push({x:f.x,y:f.y-f.r-18,v:'ENCORE! → '+d.name,l:.9,c:'#ffd34d'})}
+// Adventure: forms are raw roster fighters, so Bloodrush, Warpath and Swell are counted here instead of in adWrap
+function adJGrow(a){if(a.d.wr)return;if(a.bsk)a.bskN=(a.bskN||0)+1;if(a.growA)adResize(a,a.r+a.growA)}
 function jesterHit(a){
+  adJGrow(a);
   if(a.jT>0&&a.wtj){a.jn+=a.jsc||JSC;const d=adJPick(a);morph(a,d,Math.round(a.jn));a.jT=5+(a.jTX||0);a.jinv=Math.max(a.jinv||0,JIV*.5);if(a.onMorph)a.onMorph(a,d);sim.T.push({x:a.x,y:a.y-a.r-18,v:'WTJ?! → '+d.name,l:.7,c:'#ff5ea8'});return}
   if(a.jT>0){
     // transformed: every hit counts as one and a half, so every other hit scales the form twice (Miner form is a flat +1 per hit instead)
@@ -5136,10 +5141,10 @@ function adPick(x){const p=AD.p;
   p.taken[x.id]=(p.taken[x.id]||0)+1;adFateStart(p);if(x.id==='nobl')adNobGift()}
 // size: f.sk is r/RB; weapon length is kept in sync as the ball grows
 function adResize(f,r){f.len/=f.sk||1;f.r=Math.max(RB*.6,Math.min(RB*ADT.maxK,r));f.sk=f.r/RB;f.len*=f.sk}
-function adWrap(base,grow,sgrow,over){return{...base,...(over||{}),
+function adWrap(base,grow,sgrow,over){return{...base,...(over||{}),wr:1,
   up:f=>{const k0=f.sk||1,rt0=f.rt;f.len/=k0;base.up(f);f.len*=k0;if(grow)adResize(f,f.r+grow);if(sgrow)f.dmg+=sgrow;
     if(f.uiron)f.dmgMax+=f.uiron;if(f.cmbT){f.axN=(f.axN||0)+1;f.axT=f.cmbT}if(f.spdst)adSpd(f);if(f.keep)f.rt=rt0*f.keep;if(f.pin)f.wb=0;if(f.cmbX&&f.axT>0)f.axT+=f.cmbX;if(f.sats)f.axN=0;if(f.nosf){const gn=2+(f.nosfG||0);f.max+=gn;f.hp+=gn*(1+(f.nosfH||0))}if(f.bsk)f.bskN=(f.bskN||0)+1;if(f.rch)f.len+=f.rch*(f.sk||1);if(f.whirl)f.spin=Math.min(f.whCap,f.spin*(1+f.whirl));if(f.bdg)f.bd=(f.bd||1)+f.bdg;if(f.mace)f.maceR+=f.maceG},
-  pr:f=>{if(base.pr)base.pr(f);if(f.defl)f.volley+=f.defl;if(f.phx){f.len+=f.phx*(f.sk||1);f.dmg+=(f.phD||.2)}}}}
+  pr:f=>{if(base.pr)base.pr(f);if(f.defl)f.volley+=f.defl;if(f.prh&&f.hp>0)f.hp=Math.min(f.max,f.hp+f.prh);if(f.phx){f.len+=f.phx*(f.sk||1);f.dmg+=(f.phD||.2)}}}}
 // Speedster: fixed at half of the maximum damage (never below 1) and the matching speed
 function adSpd(f){f.dmg=Math.max(1,f.dmgMax*(f.spdK||.5));f.sm=1+(f.dmg-1)*(f.d.smk||.3)}
 // Sumo Wrestling: a timed lunge along the hand's direction (like Rapier or the Rasengan); the open palm slaps once per lunge
@@ -5225,7 +5230,7 @@ function adApply(f,st){
   if(st.crit){f.crit=st.crit;f.critM=st.critM}
   if(st.wind)f.wind=1;
   if(st.hpk&&st.hpk!==1){f.max=Math.round(f.max*st.hpk);f.hp=f.max}if(st.exe)f.exe=st.exe;if(st.rally)f.rally=st.rally;if(st.bsk)f.bsk=st.bsk;
-  if(st.tk&&st.tk!==1)f.tk=st.tk;if(st.dr)f.dr=st.dr;if(st.mv&&st.mv!==1)f.mvk=st.mv;if(st.regen)f.regen=st.regen;if(st.thorn)f.refl=(f.refl||0)+st.thorn;if(st.adr)f.adr=st.adr;if(st.opn)f.opn=st.opn;if(st.lst)f.lst=st.lst}
+  if(st.tk&&st.tk!==1)f.tk=st.tk;if(st.dr)f.dr=st.dr;if(st.mv&&st.mv!==1)f.mvk=st.mv;if(st.regen)f.regen=st.regen;if(st.thorn){f.refl=(f.refl||0)+st.thorn;f.thornA=st.thorn}if(st.adr)f.adr=st.adr;if(st.opn)f.opn=st.opn;if(st.lst)f.lst=st.lst}
 // the wrapped def for a ball with a perk set g: per-hit growth plus unarmed / Street Fighter rule changes
 function adDefFor(d,g){const id=d.id,over=id==='unarmed'?{rk:d.rk*(g.rkm||1),...(g.cmbT?{sfc:1}:{}),...(g.spdst?{ramp:0}:{})}:id==='sf'&&(g.sats||g.akuma)?{sfc:0}:id==='nunchuck'&&g.movie?{sfc:1}:null;
   return adWrap(d,g.grow,id==='sword'||id==='protagonist'||id==='vampire'?g.sgrow:0,over)}
@@ -5290,7 +5295,7 @@ function adBallApply(P,g,id){
   if(id==='luchador'){P.dmg+=g.lpunch||0;P.slm+=g.lslm||0;P.gcK=g.lgc||1;if(g.sumo){P.sumo=1;P.sumT=SUMI*.6;P.sumD=0;P.sumK=(g.sumK||.5)+EPX.sm;P.sumI=g.sumI||1}if(g.dzK)P.dzK=g.dzK;if(g.daze&&EPX.dz)P.dzK=(P.dzK||0)+EPX.dz;P.slK=g.lslk||1;P.slmG=g.lgain||0;if(g.pile)P.pile=1;
     if(g.daze||g.crowd)P.onSlam=(o,t,D)=>{if(g.daze&&!t.dead){t.slw=2.5+(g.dzX||0);t.slwK=.5;spark(t.x,t.y,'#ffe14d',14);sim.T.push({x:t.x,y:t.y-t.r-22,v:'DAZED!',l:.8,c:'#ffe14d'})}
       if(g.crowd){o.hp=Math.min(o.max,o.hp+D*(.25+(g.crH||0)));o.dmg+=.5+(g.crP||0);sim.T.push({x:o.x,y:o.y-o.r-22,v:'CROWD GOES WILD!',l:.9,c:'#7dff8a'})}}}
-  if(id==='roadrager'){P.hdK=g.hdK||1;P.shK=g.shK||1;P.hcK=g.hcK||1;P.abK=g.abK||1;P.cmbX=g.cmbX||0;
+  if(id==='roadrager'){P.uiron=g.uiron||0;P.hdK=g.hdK||1;P.shK=g.shK||1;P.hcK=g.hcK||1;P.abK=g.abK||1;P.cmbX=g.cmbX||0;
     if(g.shin){P.shin=1;P.fpD=.7*(1+(g.shD||0));P.shinW=1+(g.shW2||0)}
     if(g.hw){P.hwOn=1;P.hwC=Math.max(1.8,HW.cd-(g.hwQ||0)*.9);P.hwK=HW.dk+(g.hwK||0)}
     if(g.rush){P.rush=1;P.rushK=1.3+(g.rushS||0)*.25;P.rscK=g.rscK||1}}
@@ -5312,7 +5317,7 @@ function adBallApply(P,g,id){
     if(g.bstk){P.bstk=g.bstk;P.bcap=g.bcap||3;P.bldT=g.bldT||3}
     if(g.sstep){P.sstep=1;P.ssT=2;P.ssCd=g.ssCd||1;P.ssK=g.ssK||2}
     if(g.fan){P.fan=1;P.fanT=2;P.fanN=g.fanN||5;P.fanK=g.fanK||1}}
-  if(id==='jester'){if(g.jsc)P.jsc=g.jsc;P.jTX=g.jTX||0;P.jinvX=g.jinvX||0;if(g.joc){P.joc=1;P.demo=g.demo||0}if(g.encore)P.encore=1;if(g.wtj)P.wtj=1;if(g.bbank)P.bbank=1;
+  if(id==='jester'){P.growA=g.grow||0;if(g.jsc)P.jsc=g.jsc;P.jTX=g.jTX||0;P.jinvX=g.jinvX||0;if(g.joc){P.joc=1;P.demo=g.demo||0}if(g.encore)P.encore=1;if(g.wtj)P.wtj=1;if(g.bbank)P.bbank=1;
     if(g.ovat||g.show||g.prank||g.gamb)P.onMorph=(a,d)=>{const e=foe(a);
       if(g.ovat){a.hp=Math.min(a.max,a.hp+g.ovat);sim.T.push({x:a.x,y:a.y-a.r-34,v:'+'+g.ovat+' HP',l:.7,c:'#7dff8a'})}
       if(g.show){sim.W.push({x:a.x,y:a.y,r:140,v:0,l:.3,c:'#ff5ea8',disc:1});for(const t of tg(a))if(!t.dead&&Math.hypot(t.x-a.x,t.y-a.y)<140+t.r)hit(a,t,1,1,1,g.show,'#ff5ea8');sfx('boom',.6)}
@@ -5325,7 +5330,7 @@ function adBallApply(P,g,id){
     if(g.elas){P.elas=g.elasK||.35;P.dmg*=EPX.el;if(g.sling)P.dmg*=1.25}
     if(g.mace){P.mace=1;P.maceR=16+(g.mcR||0);P.maceG=1.5+(g.mcG||0)}}
   if(id==='sword'||id==='protagonist')P.dmg+=g.sdmg;else if(id==='bow'){P.volley+=g.arrows;P.fcd*=1-Math.min(.5,g.reload/100);P.ft=P.fcd*.5}
-  if(id==='sword'||id==='protagonist'||id==='bow'){P.defl=g.defl;if(g.split)P.split=g.split;if(g.rico)P.rico=g.rico;if(g.trick)P.trick=1;if(g.splK)P.splK=g.splK;if(g.arK)P.arK=g.arK;if(g.homK)P.homK=g.homK;if(g.pierce)P.pierce=1;if(g.hom)P.hom=1;if(g.swing)P.spin*=g.swing;if(g.ksh){P.ksh=1;P.ksz=KSH+(g.kshW||0);if(g.kshR)P.ksr=KSR+g.kshR;P.fkOn=1;P.fkC=Math.max(2.5,FKT.c-(g.fkQ||0)*1.2);P.fkM=FKT.dm+(g.fkM||0);P.fkS=FKT.st+(g.fkS||0);P.fkA=Math.min(.9,FKT.arm+(g.fkA||0))}if(g.icyN)P.icyN=g.proto?3:g.icyN;if(g.icyD)P.icyD=g.icyD;if(g.ishat)P.ishat=1;if(g.cbl)P.cbl=g.cbl;if(g.proto){P.proto=1;P.len+=8*(P.sk||1)}if(g.pa)P.pa=1;if(g.ffm)P.ff=1;if(g.tm)P.tm=g.tm;if(g.pfin)P.pfin=1;if(g.cvp)P.cvp=g.cvp;if(g.icyF)P.icyF=g.icyF;if(g.icy)P.icy=1}
+  if(id==='sword'||id==='protagonist'||id==='bow'){P.defl=g.defl;if(g.prh)P.prh=g.prh;if(g.split)P.split=g.split;if(g.rico)P.rico=g.rico;if(g.trick)P.trick=1;if(g.splK)P.splK=g.splK;if(g.arK)P.arK=g.arK;if(g.homK)P.homK=g.homK;if(g.pierce)P.pierce=1;if(g.hom)P.hom=1;if(g.swing)P.spin*=g.swing;if(g.ksh){P.ksh=1;P.ksz=KSH+(g.kshW||0);if(g.kshR)P.ksr=KSR+g.kshR;P.fkOn=1;P.fkC=Math.max(2.5,FKT.c-(g.fkQ||0)*1.2);P.fkM=FKT.dm+(g.fkM||0);P.fkS=FKT.st+(g.fkS||0);P.fkA=Math.min(.9,FKT.arm+(g.fkA||0))}if(g.icyN)P.icyN=g.proto?3:g.icyN;if(g.icyD)P.icyD=g.icyD;if(g.ishat)P.ishat=1;if(g.cbl)P.cbl=g.cbl;if(g.proto){P.proto=1;P.len+=8*(P.sk||1)}if(g.pa)P.pa=1;if(g.ffm)P.ff=1;if(g.tm)P.tm=g.tm;if(g.pfin)P.pfin=1;if(g.cvp)P.cvp=g.cvp;if(g.icyF)P.icyF=g.icyF;if(g.icy)P.icy=1}
   P.adx=adStat}
 function adSim(){
   AD.done=false;$('again').hidden=true;$('back').textContent='Forfeit run';
