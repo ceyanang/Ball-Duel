@@ -1402,7 +1402,7 @@ function fkDraw(f){
   }
   ctx.restore()}
 
-const STUNK=['ft','snGT','ab','gc','lgt','p6c','p6t','mc','rcd','hc','javT','sumT','batT','bhT','ssT','fanT','focT','axT','jT'],PINK=.25,PINM=5,HOMR=1.1,SATK=1.6,FOCI=5,DKV=1500;
+const STUNK=['ft','snGT','mnCtC','ab','gc','lgt','p6c','p6t','mc','rcd','hc','javT','sumT','batT','bhT','ssT','fanT','focT','axT','jT'],PINK=.25,PINM=5,HOMR=1.1,SATK=1.6,FOCI=5,DKV=1500;
 function adFoc(b){b.foc=0;b.focT=FOCI*(b.focK||1);spark(b.x,b.y,'#ffffff',14);sim.T.push({x:b.x,y:b.y-b.r-30,v:'FOCUS!',l:.8,c:'#ffffff',oc:'#000'});return b.focR||.2}
 // Shinku Hadouken drawn as pixel art: the beam is painted at 1/PXS resolution on its own canvas, then blown up with no smoothing
 let PXB=null;
@@ -1456,15 +1456,111 @@ let REPLAY=false;
 const GEMS=[{n:'Copper',p:49,d:.15,c:'#d9824a'},{n:'Silver',p:30,d:.375,c:'#c9d3de'},{n:'Gold',p:15,d:.75,c:'#ffcf3a'},{n:'Diamond',p:5,d:1.5,c:'#7fe8ff'},{n:'Rainbow',p:1,d:15,c:'#ff5ad1'}];
 function mine(f,x,y){
   let r=Math.random()*100,i=0;for(;i<GEMS.length-1;i++){if(r<GEMS[i].p)break;r-=GEMS[i].p}
-  const g=GEMS[i];f.dmg+=g.d;f.gmN=f.gmN||[0,0,0,0,0];f.gmN[i]++;
+  const lode=mnRoll(f,i);i=lode.i;
+  const g=GEMS[i],gd=g.d*(f.mnK||1);f.dmg+=gd;f.gmN=f.gmN||[0,0,0,0,0];f.gmN[i]++;
   x=x===undefined?f.x:x;y=y===undefined?f.y-f.r-20:y;
   sfx('gem'+i);
   if(i===4){for(const c of['#ff4d4d','#ffb02e','#ffe14d','#4dff88','#4db2ff','#b14dff'])spark(x,y,c,6);sim.hs=Math.max(sim.hs,.08);
-    sim.T.push({x:W/2,y:Math.max(70,Math.min(W-70,y)),v:'RAINBOW +15!',l:1.6,l0:1.6,sz:56,c:'#ff5ad1',oc:'#3a0030'})}
-  else{spark(x,y,g.c,4+i*3);sim.T.push({x:Math.max(60,Math.min(W-60,x)),y:Math.max(40,y),v:g.n+' +'+fm(g.d),l:.9,l0:.9,sz:26,c:g.c,oc:'#2a1a0a'})}
+    sim.T.push({x:W/2,y:Math.max(70,Math.min(W-70,y)),v:'RAINBOW +'+fm(gd)+'!',l:1.6,l0:1.6,sz:56,c:'#ff5ad1',oc:'#3a0030'})}
+  else{spark(x,y,g.c,4+i*3);sim.T.push({x:Math.max(60,Math.min(W-60,x)),y:Math.max(40,y),v:g.n+' +'+fm(gd),l:.9,l0:.9,sz:26,c:g.c,oc:'#2a1a0a'})}
+  if(lode.big)mnBig(f,x,y,i);
+}
+/* ---------- Miner, Adventure builds ---------- */
+// ldN gems per big find and ldR its Rainbow chance; cvN rocks per wall dig, cvT warning time, cvR blast radius, cvD share of his damage;
+// ctC cart cooldown, ctV speed, ctD share of his damage, ctP shove speed
+const MNP={ldN:6,ldR:.1,cvN:2,cvT:.8,cvR:58,cvD:1,ctC:4,ctV:760,ctD:2,ctP:900};
+// the perks that bend a gem roll: Motherlode's guaranteed find and Copper Sifter. No perk = no extra random numbers.
+function mnRoll(f,i){
+  if(f.mnGd&&i===0&&Math.random()<f.mnGd)i=2;
+  if(!f.mnLd)return{i};
+  f.mnG=(f.mnG||0)+1;if(f.mnG<f.mnLd)return{i};
+  f.mnG=0;return{i:Math.max(i,Math.random()<f.mnRb?4:3),big:1};
+}
+function mnBig(f,x,y,i){mnSpill(x,y,12,0);if(i<4)sim.T.push({x:Math.max(130,Math.min(W-130,x)),y:Math.max(76,Math.min(W-30,y-34)),v:'MOTHERLODE!',l:1.1,l0:1.1,sz:36,c:'#7fe8ff',oc:'#0a2a3a'})}
+// loose gems that pop out and fade (looks only, at most 36 at once)
+function mnSpill(x,y,n,a){const L=sim.GSP=sim.GSP||[];for(let i=0;i<n;i++){const q=a+i*2.4,v=90+(i*53)%150;L.push({x,y,vx:Math.cos(q)*v,vy:Math.sin(q)*v-60,i:(i*3+n)%5,l:.8+(i%4)*.12,q})}if(L.length>36)L.splice(0,L.length-36)}
+// every wall dig: Cave-In shakes rocks loose, Runaway Cart sends a cart when one is ready
+function mnDig(f,x,y){
+  const s=sim,e=foe(f);if(!e||e===f||e.dead)return;
+  if(f.mnCv){const L=s.RKS=s.RKS||[],T=MNP.cvT,m=46,cl=v=>Math.max(m,Math.min(W-m,v)),hold=e.stn>0||e.frz>0||e.grb?0:1;
+    for(let i=0;i<f.mnCv;i++){let rx=cl(e.x+e.vx*T*hold),ry=cl(e.y+e.vy*T*hold);if(i){const a=Math.random()*6.283,d=95+Math.random()*50;rx=cl(rx+Math.cos(a)*d);ry=cl(ry+Math.sin(a)*d)}
+      L.push({o:f,x:rx,y:ry,t:T+i*.12,T:T+i*.12,q:i*2.1+s.t})}
+    if(L.length>24)L.splice(0,L.length-24);sfx('slam',.25)}
+  if(f.mnCt&&!(f.mnCtC>0)){const L=s.CRT=s.CRT||[],v=MNP.ctV*(f.mnCtF||1),d=Math.hypot(e.x-x,e.y-y),hold=e.stn>0||e.frz>0||e.grb?0:Math.min(.5,d/v)*.8;
+    const a=Math.atan2(e.y+e.vy*hold-y,e.x+e.vx*hold-x);f.mnCtC=f.mnCtM;
+    L.push({o:f,x,y,x0:x,y0:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,z:f.mnCtZ||1,mu:f.mnCtD});if(L.length>6)L.shift();sfx('charge');
+    s.T.push({x:Math.max(110,Math.min(W-110,x)),y:Math.max(50,Math.min(W-30,y-54)),v:'RUNAWAY CART!',l:.9,l0:.9,sz:28,c:'#ffcf3a',oc:'#3a2200'})}
+}
+// a perk hit: no gem for it, and it does not use up his pickaxe swing
+function mnHit(o,t,sd,mu,fx,big){const cd=o.cd,bk=o.bk,h0=t.hp;o.bk=1;hit(o,t,sd,1,mu,fx,big);o.cd=cd;o.bk=bk;return t.hp<h0}
+function mnStep(s,h,sd){
+  for(const f of s.F)if(f.mnCtC>0&&!(f.stn>0)&&!(f.frz>0))f.mnCtC-=h;
+  if(s.RKS&&s.RKS.length){for(const p of s.RKS){if(p.o.dead){p.dead=1;continue}p.t-=h;if(p.t>0)continue;p.dead=1;
+      const R=MNP.cvR*sk(p.o);s.W.push({x:p.x,y:p.y,r:R,v:0,l:.25,c:'#c9a26b',disc:1});wzFx(p.x,p.y,'#a58a6a',8);wzFx(p.x,p.y,'#6b5844',5);sfx('slam',.45);
+      for(const t of tg(p.o)){if(t.dead||Math.hypot(t.x-p.x,t.y-p.y)>=R+t.r*.7)continue;
+        if(mnHit(p.o,t,sd,MNP.cvD)&&p.o.mnCs&&!t.dead&&!(t.stn>0)&&!t.o){if(!(t.frz>0))t.lockA=t.ang;t.stn=p.o.mnCs;t.rt=0;t.rm=1}}}
+    s.RKS=s.RKS.filter(p=>!p.dead)}
+  if(s.CRT&&s.CRT.length){for(const p of s.CRT){if(p.o.dead){p.dead=1;continue}
+      p.t+=h;p.x+=p.vx*h;p.y+=p.vy*h;const v=Math.hypot(p.vx,p.vy)||1,c=p.vx/v,n=p.vy/v,K=p.z*sk(p.o),tip={x:p.x+c*34*K,y:p.y+n*34*K};
+      const sh=shieldTry(p,{x:p.x-c*34*K,y:p.y-n*34*K},tip,20*K);
+      if(sh){reflectP(p,sh,p.o.dmg*(p.mu||1));p.x0=p.x;p.y0=p.y;p.t=0;continue}
+      const t=tg(p.o).find(t=>!t.dead&&Math.hypot(t.x-p.x,t.y-p.y)<t.r+30*K),wl=p.t>.12&&(tip.x<6||tip.x>W-6||tip.y<6||tip.y>W-6);
+      if(!t&&!wl)continue;p.dead=1;
+      if(t){const ok=mnHit(p.o,t,sd,p.mu,p.fx,p.rf?'#6fe3ff':'#ffcf3a');s.hs=Math.max(s.hs,.05);
+        if(ok&&!t.dead&&!t.grb&&!(t.sj>0)&&!(t.lgs>0)&&t.fk!==1&&!(t.stn>0)&&!(t.frz>0)&&t.p6s!==2&&t.hw!==1&&!t.snG){t.vx=c*MNP.ctP;t.vy=n*MNP.ctP}}
+      sfx('clank');sfx('coin');mnSpill(p.x,p.y,14,s.t);wzFx(p.x,p.y,'#ffcf3a',8);wzFx(p.x,p.y,'#8d6e4f',6)}
+    s.CRT=s.CRT.filter(p=>!p.dead)}
+  if(s.GSP&&s.GSP.length){for(const g of s.GSP){g.x+=g.vx*h;g.y+=g.vy*h;g.vy+=420*h;g.l-=h}s.GSP=s.GSP.filter(g=>g.l>0)}
+}
+function mnGem(x,y,r,i,q,al){
+  ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.rotate(Math.sin(q)*.5);
+  ctx.beginPath();ctx.moveTo(-r*.6,-r*.7);ctx.lineTo(r*.6,-r*.7);ctx.lineTo(r,-r*.1);ctx.lineTo(0,r);ctx.lineTo(-r,-r*.1);ctx.closePath();
+  ctx.fillStyle=i===4?'hsl('+Math.round((q*90)%360)+',95%,68%)':GEMS[i].c;ctx.fill();ctx.strokeStyle='rgba(40,20,10,.75)';ctx.lineWidth=1.6;ctx.lineJoin='round';ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-r*.45,-r*.45);ctx.lineTo(r*.1,-r*.45);ctx.lineTo(-r*.35,r*.05);ctx.closePath();ctx.fillStyle='rgba(255,255,255,.65)';ctx.fill();ctx.restore();
+}
+// under the balls: rock shadows with a closing warning ring, and the rails the cart lays for itself
+function mnUnder(s){
+  if(s.over)return;
+  for(const p of s.RKS||[]){if(p.o.dead)continue;const u=1-p.t/p.T,R=MNP.cvR*sk(p.o);ctx.save();ctx.translate(p.x,p.y);
+    ctx.fillStyle='rgba(20,10,5,'+(.18+.32*u).toFixed(2)+')';ctx.beginPath();ctx.arc(0,0,R*(.35+.65*u),0,6.283);ctx.fill();
+    ctx.strokeStyle='#ff5a32';ctx.globalAlpha=.55+.4*u;ctx.lineWidth=4;ctx.setLineDash([12,9]);ctx.lineDashOffset=-s.t*60;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.restore()}
+  for(const p of s.CRT||[]){if(p.o.dead)continue;const K=p.z*sk(p.o),a=Math.atan2(p.vy,p.vx),d=Math.hypot(p.x-p.x0,p.y-p.y0);
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);if(Math.cos(a)<0)ctx.scale(1,-1);ctx.scale(K,K);const b=-Math.min(d/K,260),e=70;ctx.lineCap='round';
+    ctx.strokeStyle='#7a5230';ctx.lineWidth=6;const o=((d/K)%24);ctx.beginPath();for(let x=e-o;x>b;x-=24){ctx.moveTo(x,29);ctx.lineTo(x-5,36)}ctx.stroke();
+    ctx.strokeStyle='#5b6472';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(b,28);ctx.lineTo(e,28);ctx.stroke();ctx.strokeStyle='#d5dce6';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b,27);ctx.lineTo(e,27);ctx.stroke();ctx.restore()}
+}
+function mnCart(p,T){
+  const K=p.z*sk(p.o),a=Math.atan2(p.vy,p.vx);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);if(Math.cos(a)<0)ctx.scale(1,-1);ctx.scale(K,K);
+  // gems bouncing out of the back
+  for(let i=0;i<6;i++){const u=(p.t*2.6+i/6)%1;if(u>p.t*2.6)continue;mnGem(-26-u*95,-26-Math.sin(u*3.1)*26+u*50,7,(i*2+1)%5,p.t*9+i,1-u)}
+  ctx.translate(0,-Math.abs(Math.sin(T*19))*4);ctx.rotate(Math.sin(T*23)*.1);
+  // the heap
+  for(let i=0;i<9;i++)mnGem(-24+(i%5)*12+(i>4?6:0),-21-(i>4?9:0)-(i%5===2?3:0),9,[2,3,0,4,1,2,4,3,2][i],i*1.7+T*2,1);
+  // tub, rim, bands
+  ctx.lineJoin='round';ctx.strokeStyle='#2b2018';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-36,-18);ctx.lineTo(36,-18);ctx.lineTo(27,14);ctx.lineTo(-27,14);ctx.closePath();ctx.fillStyle='#8a5f3a';ctx.fill();ctx.stroke();
+  ctx.fillStyle='#6b4527';ctx.beginPath();ctx.moveTo(-31.5,-2);ctx.lineTo(31.5,-2);ctx.lineTo(27,14);ctx.lineTo(-27,14);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#8f9aa8';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-37,-18);ctx.lineTo(37,-18);ctx.moveTo(-18,-16);ctx.lineTo(-14,13);ctx.moveTo(18,-16);ctx.lineTo(14,13);ctx.stroke();
+  // wheels
+  for(const x of[-16,16]){ctx.save();ctx.translate(x,18);ctx.rotate(p.t*26);ctx.beginPath();ctx.arc(0,0,9.5,0,6.283);ctx.fillStyle='#3b4350';ctx.fill();ctx.strokeStyle='#15181f';ctx.lineWidth=2.5;ctx.stroke();ctx.strokeStyle='#c4ccd8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(7,0);ctx.moveTo(0,-7);ctx.lineTo(0,7);ctx.stroke();ctx.restore()}
+  // two sparkles
+  ctx.fillStyle='#ffffff';for(let i=0;i<2;i++){const u=Math.abs(Math.sin(T*7+i*2)),z=9*u;if(z<1)continue;ctx.save();ctx.translate(i?17:-13,i?-31:-35);ctx.beginPath();ctx.moveTo(0,-z);ctx.quadraticCurveTo(0,0,z,0);ctx.quadraticCurveTo(0,0,0,z);ctx.quadraticCurveTo(0,0,-z,0);ctx.quadraticCurveTo(0,0,0,-z);ctx.fill();ctx.restore()}
+  ctx.restore();
+}
+// over the balls: falling rocks, the cart, loose gems, and the glow that says the next gem is a big one
+function mnOver(s){
+  for(const g of s.GSP||[])mnGem(g.x,g.y,8,g.i,g.q+g.l*8,Math.min(1,g.l*2.5)*(s.over?Math.max(0,1-s.ko*1.5):1));
+  if(s.over)return;
+  for(const f of s.F)if(!f.dead&&f.mnLd&&(f.mnG||0)===f.mnLd-1){const p=.5+.5*Math.sin(s.t*7);ctx.save();ctx.strokeStyle='#7fe8ff';ctx.globalAlpha=.35+.4*p;ctx.lineWidth=4;ctx.beginPath();ctx.arc(f.x,f.y,f.r+6+3*p,0,6.283);ctx.stroke();ctx.restore();mnGem(f.x,f.y-f.r-16-4*p,11,3,s.t*3,1)}
+  for(const p of s.CRT||[])if(!p.o.dead)mnCart(p,s.t);
+  for(const p of s.RKS||[]){if(p.o.dead||p.t>.36)continue;const u=1-p.t/.36,R=MNP.cvR*sk(p.o)*.8;ctx.save();ctx.translate(p.x,p.y-(1-u*u)*380);ctx.rotate(p.q+u*1.6);ctx.lineJoin='round';
+    ctx.beginPath();for(let i=0;i<9;i++){const a=i*.698,r=R*(.84+.16*Math.sin(i*2.3+p.q));i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();
+    ctx.fillStyle='#8f7a62';ctx.fill();ctx.strokeStyle='#3d3024';ctx.lineWidth=4;ctx.stroke();
+    ctx.fillStyle='rgba(255,240,215,.28)';ctx.beginPath();ctx.ellipse(-R*.28,-R*.32,R*.34,R*.2,-.6,0,6.283);ctx.fill();
+    ctx.strokeStyle='#5c4a38';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(R*.1,-R*.5);ctx.lineTo(R*.3,-R*.05);ctx.lineTo(R*.05,R*.25);ctx.lineTo(R*.3,R*.55);ctx.stroke();ctx.restore()}
 }
 const JKEEP=new Set(['x','y','vx','vy','hp','max','ang','dir','team','cd','fl','pc','jt','jn','jT','jc']);
 const JDYN=['bdI','bdL','bdN','bdK','bdS','bdC','bdM','palSmN','palSoak','snG','snGT','snHot','dlJ','dlJn','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
+JDYN.push('gmN','mnG','mnCtC');
 function morph(f,d,n){
   const fr=mk(d,f.x,f.y,f.team);sfx('jester',.7);
   for(const k of JDYN)delete f[k];
@@ -2894,9 +2990,10 @@ function arrows(h,sd){
     else{if(!(f.stn>0))f.tsc-=h;if(f.tsc<=0&&!e.dead&&!s.ts&&!s.fly&&!(f.stn>0)){s.ts=TSD+(f.twX||0);s.tso=f;s.tsq=0;s.tsgX=null;s.sfDone=0;sfx('tstop');s.T.push({x:W/2,y:Math.max(60,Math.min(W-60,f.y-f.r-30)),v:f.tw||f.dlSp?'ZA WARUDO!':'TIME STOP!',l:1.2,l0:1.2,sz:44,c:f.tw?'#ffd34d':'#b98cff',oc:f.tw?'#3a2a00':'#1a0d3a'})}}
   }
   for(const f of s.F)if(f.d.mi&&!f.dead){
-    f.mc=(f.mc||0)-h;const sg=seg(f);
-    if(sg&&f.mc<=0){const t=sg[1];if(t.x<4||t.x>W-4||t.y<4||t.y>W-4){f.mc=MWC;sfx('heavy',.6);if(f.jt)f.dmg+=1;else mine(f,Math.max(8,Math.min(W-8,t.x)),Math.max(8,Math.min(W-8,t.y)))}}
+    if(f.stT||f.frz>0)continue;f.mc=(f.mc||0)-h;const sg=seg(f);
+    if(sg&&f.mc<=0){const t=sg[1];if(t.x<4||t.x>W-4||t.y<4||t.y>W-4){f.mc=MWC*(f.mnWq||1);sfx('heavy',.6);const mx=Math.max(8,Math.min(W-8,t.x)),my=Math.max(8,Math.min(W-8,t.y));if(f.jt)f.dmg+=1;else{mine(f,mx,my);if(f.mnCv||f.mnCt)mnDig(f,mx,my)}}}
   }
+  mnStep(s,h,sd);
   for(const f of s.F)if(f.d.rap){
     // Rapier: on a timer it dashes along wherever its blade points (no aiming), like the Rasengan: the blade locks forward,
     // the speed holds for the whole dash, and the blade stays still a moment after; it is immune mid-dash and dash hits land five times as hard
@@ -3829,7 +3926,7 @@ function draw(){
   ctx.globalAlpha=1;
   s.anyGold=s.F.some(f=>f.jgldT>0);
   for(const f of s.F)f.bk=1;
-  bdSpkDraw(s);
+  bdSpkDraw(s);mnUnder(s);
   for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
     if(f.chl>0&&!(f.frz>0))chlFx(f);if(f.frz>0)frzFx(f);if(f.frz>0){ctx.globalAlpha=.5;ctx.fillStyle='#d6f3ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r+3,0,6.283);ctx.fill()}ctx.restore()}}
   tint('none');
@@ -3895,7 +3992,7 @@ function draw(){
     let g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,20);g.addColorStop(0,'rgba(255,150,230,.9)');g.addColorStop(1,'rgba(199,125,255,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,20,0,6.283);ctx.fill();
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.x,p.y,5,0,6.283);ctx.fill();
     const a=sim.t*14+p.ph*2;ctx.fillStyle='#7ad7ff';ctx.beginPath();ctx.arc(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,2.4,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-Math.cos(a)*12,p.y-Math.sin(a)*12,2,0,6.283);ctx.fill();ctx.restore()}
-  warDraw(s);palDraw(s);bardDraw(s);
+  warDraw(s);palDraw(s);bardDraw(s);mnOver(s);
   for(const p of s.BM){adGO(p.o);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(1.4*sk(p.o),1.4*sk(p.o));drawBoom();ctx.restore()}
   for(const p of s.D){adGO(p.o);if(p.fb){fbDraw(p,s.t);continue}if(p.cb){ctx.fillStyle='#23262e';ctx.beginPath();ctx.arc(p.x,p.y,12,0,6.283);ctx.fill();ctx.fillStyle='#5b6070';ctx.beginPath();ctx.arc(p.x-3,p.y-3,4,0,6.283);ctx.fill();continue}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(sk(p.o),sk(p.o));ctx.fillStyle=p.pink?'#ff5ea8':'#d63a2a';ctx.fillRect(-16,-7,32,14);ctx.fillStyle='#f4d03f';ctx.fillRect(-3,-7,6,14);ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(24,-6);ctx.stroke();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(24,-6,4,0,6.283);ctx.fill();ctx.restore()}
   tint('none');
@@ -4382,6 +4479,7 @@ const adCoins=()=>AD.admin?'∞':String(AD.coins);
 const adDia=()=>AD.admin?'∞':String(AD.dia);
 // balls you can unlock with diamonds
 const DSHOP=[{id:'luchador',c:2},{id:'nunchuck',c:2},{id:'samurai',c:2},{id:'vampire',c:5},{id:'sf',c:10},{id:'jester',c:10},{id:'hammer',c:5},{id:'scallywag',c:15},{id:'roadrager',c:10},{id:'wizard',c:10},{id:'sorcerer',c:15},{id:'photographer',c:10},{id:'warlock',c:12},{id:'druid',c:10},{id:'spaceknight',c:12},{id:'delinquent',c:12},{id:'sniper',c:5},{id:'paladin',c:12},{id:'bard',c:12}];
+DSHOP.push({id:'miner',c:5});
 const adHas=id=>!DSHOP.some(x=>x.id===id)||AD.unl.includes(id);
 function adUnlock(it){if(adHas(it.id))return;if(!AD.admin){if(AD.dia<it.c)return;AD.dia-=it.c}AD.unl.push(it.id);adSave();renderAdv()}
 function adBuy(it){if(!AD.admin){if(AD.coins<it.c)return;AD.coins-=it.c}if(it.k==='dia')AD.dia+=it.n;else if(it.k)AD.inv[it.k]+=it.n;else if(it.e)AD.err+=it.n;else AD.rr+=it.n;adSave();renderAdv()}
@@ -4759,6 +4857,19 @@ const ADP=[
   {id:'snfw',r:'r',b:'sniper',n:'Fast Winch',t:'Spy Gear: you grapple 10% sooner.',sum:n=>'Spy Gear: you grapple '+Math.round((1-Math.pow(.9,n))*100)+'% sooner.',a:p=>{p.snFw=(p.snFw||0)+1;p.bp+=.12},ok:p=>p.core==='snsp'&&(p.snFw||0)<3},
   {id:'snas',r:'r',b:'sniper',n:'Licence to Kill',t:'Spy Gear: your corner shots hit 20% harder.',sum:n=>'Spy Gear: your corner shots hit '+20*n+'% harder.',a:p=>{p.snAs=(p.snAs||0)+1;p.bp+=.12},ok:p=>p.core==='snsp'&&(p.snAs||0)<3},
   {id:'sndt',r:'r',b:'sniper',n:'Double Tap',t:'Spy Gear: you fire a second shot from the corner at half damage.',a:p=>{p.snDt=1;p.bp+=.12},ok:p=>p.core==='snsp'&&!p.snDt},
+  // MINER: three epic digs (pick one), plus perks that sharpen them
+  {id:'mnld',r:'e',core:1,b:'miner',n:'Motherlode',t:'Every 6th gem you dig is a Diamond or a Rainbow. A blue glow means it is next.',a:p=>{p.mnld=1;p.bp+=.25}},
+  {id:'mncv',r:'e',core:1,b:'miner',n:'Cave-In',t:'Digging a wall drops 2 rocks near the enemy. Each deals your full damage. Red rings show where they land.',a:p=>{p.mncv=1;p.bp+=.25}},
+  {id:'mnct',r:'e',core:1,b:'miner',n:'Runaway Cart',t:'Digging a wall sends a cart full of gems at the enemy: double damage and a big shove. Ready every 4 seconds.',a:p=>{p.mnct=1;p.bp+=.25}},
+  {id:'mnkg',r:'c',b:'miner',n:'Polished Gems',t:'Gems add 10% more damage.',sum:n=>'Gems add '+10*n+'% more damage.',a:p=>{p.mnKg=(p.mnKg||0)+1;p.bp+=.12},ok:p=>(p.mnKg||0)<4},
+  {id:'mnwq',r:'c',b:'miner',n:'Strong Arms',t:'You can dig a wall again 15% sooner.',sum:n=>'You can dig a wall again '+Math.round((1-Math.pow(.85,n))*100)+'% sooner.',a:p=>{p.mnWq=(p.mnWq||0)+1;p.bp+=.12},ok:p=>(p.mnWq||0)<4},
+  {id:'mngd',r:'c',b:'miner',n:'Copper Sifter',t:'10% of the Copper you dig turns into Gold.',sum:n=>10*n+'% of the Copper you dig turns into Gold.',a:p=>{p.mnGd=(p.mnGd||0)+1;p.bp+=.12},ok:p=>(p.mnGd||0)<4},
+  {id:'mnfr',r:'r',b:'miner',n:'Rich Seam',t:'Motherlode: the big find comes every 5th gem instead of every 6th.',a:p=>{p.mnFr=1;p.bp+=.12},ok:p=>p.core==='mnld'&&!p.mnFr},
+  {id:'mnrb',r:'r',b:'miner',n:'Rainbow Hunter',t:'Motherlode: your big find is a Rainbow 5% more often.',sum:n=>'Motherlode: your big find is a Rainbow '+5*n+'% more often.',a:p=>{p.mnRb=(p.mnRb||0)+1;p.bp+=.12},ok:p=>p.core==='mnld'&&(p.mnRb||0)<3},
+  {id:'mncr',r:'r',b:'miner',n:'Loose Ceiling',t:'Cave-In: one more rock falls.',sum:n=>'Cave-In: '+n+' more rock'+(n>1?'s fall.':' falls.'),a:p=>{p.mnCr=(p.mnCr||0)+1;p.bp+=.12},ok:p=>p.core==='mncv'&&(p.mnCr||0)<2},
+  {id:'mncs',r:'r',b:'miner',n:'Bonk',t:'Cave-In: rocks stun for 0.3 seconds.',sum:n=>'Cave-In: rocks stun for '+fm(.3*n)+' seconds.',a:p=>{p.mnCs=(p.mnCs||0)+1;p.bp+=.12},ok:p=>p.core==='mncv'&&(p.mnCs||0)<2},
+  {id:'mncl',r:'r',b:'miner',n:'Bigger Load',t:'Runaway Cart: the cart is 10% bigger and hits 25% harder.',sum:n=>'Runaway Cart: the cart is '+10*n+'% bigger and hits '+25*n+'% harder.',a:p=>{p.mnCl=(p.mnCl||0)+1;p.bp+=.12},ok:p=>p.core==='mnct'&&(p.mnCl||0)<3},
+  {id:'mncf',r:'r',b:'miner',n:'Greased Rails',t:'Runaway Cart: rolls 15% faster and is ready 15% sooner.',sum:n=>'Runaway Cart: rolls '+15*n+'% faster and is ready '+Math.round((1-Math.pow(.85,n))*100)+'% sooner.',a:p=>{p.mnCf=(p.mnCf||0)+1;p.bp+=.12},ok:p=>p.core==='mnct'&&(p.mnCf||0)<3},
   // PHOTOGRAPHER: four epic styles (pick one), plus perks that sharpen them
   {id:'pvid',r:'e',core:1,b:'photographer',n:'Videographer',t:'You trade your camera for a video camera. You no longer snap photos: any enemy inside your frame takes damage every moment it stays there, and every 1.3 seconds of footage makes your filming hit harder.',a:p=>{p.pvid=1;p.bp+=.25}},
   {id:'pprt',r:'e',core:1,b:'photographer',n:'Photo Print',t:'Every photo prints a black and white, half size copy of your subject that fights for you, with all their perks and full scaling but only 1 HP. Fresh prints cannot be hurt for 2 seconds while they develop. Up to 3 prints at once, and they vanish if you fall.',a:p=>{p.pprt=1;p.bp+=.25}},
@@ -4993,6 +5104,7 @@ const adPM=(x,id)=>x.b===id||(id==='roadrager'&&adSFs(x));
 for(const id of['akuma','denjin']){const x=ADP.find(y=>y.id===id);x.sum=()=>x.t}
 const adPts=()=>Object.entries(AD.p.taken).reduce((t,[id,n])=>id==='nobl'?t:(id==='akuma'||id==='denjin')?t+12:t+COST[ADP.find(x=>x.id===id).r]*n,0);
 const ADROSTER=['sword','bow','unarmed','spear','boomerang','dagger','luchador','nunchuck','vampire','sf','jester','samurai','hammer','scallywag','scythe','roadrager','wizard','sorcerer','photographer','warlock','druid','spaceknight','delinquent','sniper','paladin','bard'];
+ADROSTER.push('miner');
 function adOppPerks(budget,epic,start,bid){
   const o=start||adFresh(),list=[],wt={c:5,r:3.5,e:2},own=ADROSTER.includes(bid),spinless=bid&&!ALL.find(r=>r.id===bid).spin;let left=budget,guard=0;
   // enemies of a ball that has an Adventure build go for a build-defining perk first (when epics are allowed and the budget covers it), then roll the rest
@@ -5206,6 +5318,9 @@ function adStat(f){const L=[];
   if(f.snLs)L.push('Laser Sight: '+(f.snHot?'ON TARGET':'searching'));
   if(f.snCr)L.push('Cripple Shot: '+fm(f.snCrT)+'s stun');
   if(f.snSp)L.push('Spy Gear: '+(f.snG?'GRAPPLING':Math.max(0,f.snGT===undefined?f.snGC*.6:f.snGT).toFixed(1)+'s'));
+  if(f.mnLd)L.push('Motherlode: '+(f.mnLd-(f.mnG||0)<2?'NEXT GEM!':'in '+(f.mnLd-(f.mnG||0))+' gems'));
+  if(f.mnCv)L.push('Cave-In: '+f.mnCv+' rocks per wall dig');
+  if(f.mnCt)L.push('Runaway Cart: '+(f.mnCtC>0?f.mnCtC.toFixed(1)+'s':'READY, needs a wall'));
   if(f.stn>0)L.push('STUNNED');
   if(f.bh)L.push('Blackhole: '+Math.max(0,f.bhT).toFixed(1)+'s');
   if(f.sstep)L.push(f.ssr?'BACKSTAB READY':'Shadow Step: '+Math.max(0,f.ssT).toFixed(1)+'s');
@@ -5271,6 +5386,10 @@ function adBallApply(P,g,id){
     if(g.sncr){P.snCr=1;P.snK*=SNP.crD;P.snCrT=SNP.crT+(g.snKc||0);P.snKk=1+.5*(g.snKk||0)}
     if(g.snsp){P.snSp=1;P.snGC=SNP.sgC*Math.pow(.9,g.snFw||0);P.snGK=SNP.sgK*(1+.2*(g.snAs||0));P.snGN=1+(g.snDt||0)}
     P.ft=P.fcd*.5}
+  if(id==='miner'){P.mnK=1+.1*(g.mnKg||0);P.mnWq=Math.pow(.85,g.mnWq||0);P.mnGd=.1*(g.mnGd||0);
+    if(g.mnld){P.mnLd=MNP.ldN-(g.mnFr||0);P.mnRb=MNP.ldR+.05*(g.mnRb||0)}
+    if(g.mncv){P.mnCv=MNP.cvN+(g.mnCr||0);P.mnCs=.3*(g.mnCs||0)}
+    if(g.mnct){P.mnCt=1;P.mnCtM=MNP.ctC*Math.pow(.85,g.mnCf||0);P.mnCtF=1+.15*(g.mnCf||0);P.mnCtZ=1+.1*(g.mnCl||0);P.mnCtD=MNP.ctD*(1+.25*(g.mnCl||0))}}
   if(id==='photographer'){P.pgV=g.pvid?1:0;P.pgP=g.pprt?1:0;P.pgM=g.pmod?1:0;P.pgA=g.paf?1:0;
     P.pgFT=1+.12*(g.pgFs||0);P.pgSz=20*(g.pgWd||0);P.pgStX=.25*(g.pgBf||0);P.pgDm=1+.15*(g.pgDk||0);P.pgSp=1+.12*(g.pgDl||0);P.pgDr=1-.3*(g.pgFl||0);
     P.pgVk=1+.25*(g.pv4k||0);P.pgVg=g.pvLt?.6:1;P.ppN=g.ppDe||0;P.ppHp=8*(g.ppLm||0);P.ppDm=1+.25*(g.ppGl||0);P.pmK=.15*(g.pmPs||0);P.pmV=.15*(g.pmSp||0);P.paT=.35*(g.paEy||0)}
