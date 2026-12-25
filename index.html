@@ -4845,13 +4845,7 @@ for(const w of s.W){if(w.px){const p=1-w.l/.3,e=1-Math.pow(1-p,3),R=w.r*(.2+.8*e
   koBreak(s);
   ctx.globalAlpha=1;
   ctx.textAlign='center';
-  for(const t of s.T){
-    const age=t.l0?t.l0-t.l:1,pop=t.sz?1+Math.max(0,.18-age)*3:1;
-    ctx.globalAlpha=Math.min(1,t.l*2);
-    ctx.font='bold '+Math.round(txSz(t.sz||18)*pop)+'px system-ui,sans-serif';
-    ctx.lineWidth=t.sz?Math.max(4,t.sz/7):4;ctx.lineJoin='round';ctx.strokeStyle=t.sz?(t.oc||'#0a2a5e'):'#000';
-    ctx.strokeText(t.v,t.x,t.y);ctx.fillStyle=t.c||'#fff';ctx.fillText(t.v,t.x,t.y);
-  }
+  popDraw(s);
   ctx.globalAlpha=1;
   (s.ALL||s.F).forEach((f,i)=>{
     const p=Math.max(0,f.hp/f.max);
@@ -4878,12 +4872,68 @@ for(const w of s.W){if(w.px){const p=1-w.l/.3,e=1-Math.pow(1-p,3),R=w.r*(.2+.8*e
   koText(s);
   $('sd').textContent=s.sd&&s.t>40&&!s.over?'Sudden death: damage is rising and both fighters are draining':'';
 }
+/* ---------- floating texts (sim.T): draw only, the fight never reads any of this ---------- */
+// Call-outs (words and huge numbers) are drawn 25% smaller, stay off living balls and off each other, and only the newest POPN show.
+// Small numbers keep their size and place. Everything is clamped inside the part of the arena the camera shows.
+let CAM=[1,0,0];const POPN=3,POPW=110;
+function popMeas(t){ // width of the text at 1px font size, measured once
+  if(t.mw)return;ctx.font='bold 40px system-ui,sans-serif';t.mw=(+(ctx.measureText(t.v)||{}).width||String(t.v).length*24)/40;
+  const wd=/[A-Za-z]{3}/.test(t.v),z=t.sz||18;t.big=z>=42||(wd&&z>=24);t.co=t.big||(wd&&t.mw*18>=POPW)}
+const popFs=t=>Math.min((W-24)/t.mw,t.big?Math.max(txSz(18),txSz(t.sz)*.75):txSz(t.sz||18));
+const popBalls=s=>[...s.F,...s.C].filter(f=>!f.dead);
+// how deep a ball (body, HP number, a little air and room for a hat) sits in a text box, q seconds from now if it keeps flying and bouncing
+function popPen(f,x,y,hw,hh,q){
+  const m=v=>{const a=f.r,b=W-f.r;return v<a?Math.min(b,2*a-v):v>b?Math.max(a,2*b-v):v};
+  const fy=m(f.y+(f.vy||0)*q),R=f.r+(y<fy?20:10),dx=Math.max(0,Math.abs(m(f.x+(f.vx||0)*q)-x)-hw),dy=Math.max(0,Math.abs(fy-y)-hh);return Math.max(0,R-Math.hypot(dx,dy))/R}
+// the free place closest to (x0,y0): above, below or beside each ball, or anywhere on a coarse grid
+function popSpot(s,t,x0,y0,hw,hh,from){
+  const B=popBalls(s),X=v=>Math.max(hw+8,Math.min(W-hw-8,v)),Y=v=>Math.max(hh+8,Math.min(W-hh-8,v)),L=[[x0,y0]];
+  for(const d of[24,48,72])L.push([x0,y0-d],[x0,y0+d]);
+  for(const f of B){const a=f.r+16+hh,b=f.r+16+hw;L.push([f.x,f.y-a-10],[f.x,f.y+a],[f.x-b,f.y],[f.x+b,f.y])}
+  for(let i=0;i<5;i++)for(let j=0;j<9;j++)L.push([W*i/4,W*j/8]);
+  const O=s.T.filter(o=>o!==t&&o.co&&!o.cut&&o.px!==undefined);let best=null,bs=1e9;const ph=TXK>1; // the skip, sound and speed buttons sit on the top corners
+  for(const c of L){const x=X(c[0]),y=Y(c[1]);let v=Math.hypot(x-x0,y-y0)*.0022;if(y-hh<(ph?58:36)&&(x-hw<(ph?200:135)||x+hw>(ph?500:530)))v+=.4;
+    for(const o of O)if(Math.abs(o.px-x)<o.hw+hw+4&&Math.abs(o.py-y)<o.hh+hh+4)v+=2;
+    for(const f of B){for(const[q,g]of[[0,3],[.12,2],[.25,1.5],[.4,1],[.55,.7]])v+=g*popPen(f,x,y,hw,hh,q);if(from)v+=popPen(f,(x+x0)/2,(y+y0)/2,hw,hh,.06)}
+    if(v<bs){bs=v;best=[x,y]}}
+  return best}
+function popDraw(s){
+  const T=s.T,[z,ox,oy]=CAM;let n=0;
+  for(let i=T.length-1;i>=0;i--){const t=T[i];popMeas(t);
+    t.sub=i>0&&String(t.v)[0]==='('&&T[i-1].l===t.l&&T[i-1].l0===t.l0?T[i-1]:null; // the second line of a combo text sticks to the first
+    if(t.co&&!t.sub&&!t.cut&&++n>POPN)t.cut=1}
+  ctx.save();ctx.setTransform(k,0,0,k,0,0);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  for(let i=0;i<T.length;i++){const t=T[i],fs=popFs(t),age=t.l0?t.l0-t.l:1,pop=t.sz?1+Math.max(0,.18-age)*(t.big?1.2:3):1,lw=t.sz?Math.max(4,fs/7):4;
+    if(t.cut||t.sub&&t.sub.cut)continue;
+    let x=t.x,y=t.y,al=Math.min(1,t.l*2);
+    if(t.sub&&t.sub.px!==undefined){x=t.sub.px;y=t.sub.py+t.sub.hh-fs*.5-2;al*=t.sub.pa}
+    else if(t.co){
+      const nx=T[i+1],two=nx&&nx.sub===t?popFs(nx)+4:0,hw=Math.max(t.mw*fs,two?nx.mw*popFs(nx):0)/2+lw/2,hh=fs*.42+lw/2+two/2,dt=t.pl===undefined?0:Math.max(0,t.pl-t.l);t.pl=t.l;t.hw=hw;t.hh=hh;
+      if(t.px===undefined){const c=popSpot(s,t,x,y,hw,hh);t.px=t.gx=c[0];t.py=t.gy=c[1];t.pr=.2;t.pa=1}
+      else{t.pr-=dt;
+        if(t.pr<=0&&t.l>.2&&popBalls(s).some(f=>popPen(f,t.gx,t.gy,hw,hh,0)>.1||popPen(f,t.gx,t.gy,hw,hh,.12)>.1)){const c=popSpot(s,t,t.px,t.py,hw,hh,1);t.gx=c[0];t.gy=c[1];t.pr=.25}
+        const e=1-Math.exp(-dt*12);t.px+=(t.gx-t.px)*e;t.py+=(t.gy-t.py)*e;
+        // no room anywhere: let the ball and its number show through
+        const pen=popBalls(s).some(f=>popPen(f,t.px,t.py,hw,hh,0)>.25)?.35:1;t.pa+=(pen-t.pa)*(1-Math.exp(-dt*20))}
+      const q=s.over&&s.kq;if(q&&q.t>q.d&&t.py+hh>q.ky-100&&t.py-hh<q.ky+70)al*=Math.max(0,1-(q.t-q.d)/.15);
+      x=t.px;y=t.py-two/2;al*=t.pa}
+    const f=fs*pop*z,hw=t.mw*f/2+lw/2+4,hh=f*.42+lw/2+3;
+    x=Math.max(hw,Math.min(W-hw,x*z+ox));y=Math.max(hh,Math.min(W-hh,y*z+oy));
+    ctx.globalAlpha=al;ctx.font='bold '+Math.round(f)+'px system-ui,sans-serif';ctx.lineWidth=lw;ctx.strokeStyle=t.sz?(t.oc||'#0a2a5e'):'#000';
+    ctx.strokeText(t.v,x,y);ctx.fillStyle=t.c||'#fff';ctx.fillText(t.v,x,y)}
+  ctx.restore()}
+// baseline of the K.O. text: lower half when the winner is up high, upper half otherwise, off the shattering loser and off the strip the winner card uses
+function koSpot(s,q){const w=s.win,up=!!w&&w.y<=W/2,B=s.F.filter(f=>!f.dead);let by=132,bs=1e9;
+  const pen=(f,y,m)=>{const dx=Math.max(0,Math.abs(f.x-W/2)-190),R=f.r+m,dy=Math.max(0,y-100-f.y,f.y-y-70);return Math.max(0,R-Math.hypot(dx,dy))};
+  for(let y=up?372:132;y<=(up?512:300);y+=12){let v=0;for(const f of B)v+=8*pen(f,y,16);for(const f of q.L)v+=3*pen(f,y,20);
+    v+=w?Math.max(0,up?y+70-(W-120):120-(y-100)):(y-132)*.05;if(v<bs){bs=v;by=y}}
+  q.ky=by;q.d=q.L.some(f=>pen(f,by,40)>0)?.4:.1}
 /* ---------- knockout show and camera: lives in loop() and draw() only, step() never waits for it ---------- */
 const KOF=.2,KOS=.35,CALM=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion:reduce)'):null,calm=()=>!!(CALM&&CALM.matches===true);
 // loop asks this for every tick after a knockout: true means the picture stays frozen (the freeze, then slow motion that speeds back up)
 function koHold(s,h){
   if(!s.kq){const L=s.F.filter(f=>f.dead).map(f=>({x:f.x,y:f.y,r:f.r,c:f.col,px:isRetro(f)})),n=L.length||1;
-    s.kq={t:0,a:0,L,d:L.some(q=>q.y<240)?.4:.1,x:L.length?L.reduce((m,q)=>m+q.x,0)/n:W/2,y:L.length?L.reduce((m,q)=>m+q.y,0)/n:W/2};s.IM=[]}
+    s.kq={t:0,a:0,L,d:.1,ky:132,x:L.length?L.reduce((m,q)=>m+q.x,0)/n:W/2,y:L.length?L.reduce((m,q)=>m+q.y,0)/n:W/2};koSpot(s,s.kq);s.IM=[]}
   const q=s.kq;q.t+=h;if(calm())return false;
   if(q.t<=KOF)return true;
   if(s.ko<KOS){q.a+=.3+.7*(s.ko/KOS)*(s.ko/KOS);if(q.a<1)return true;q.a-=1}
@@ -4893,10 +4943,10 @@ function camera(s,rx,ry){
   const q=s.over&&s.kq,cm=calm(),sh=cm?0:Math.min(12,Math.max(q?Math.max(0,.4-s.ko)*30:0,(s.shk||0)*2));let z=1;
   if(q&&!cm){const e=Math.min(1,q.t/.25),o=Math.max(0,Math.min(1,(1.1-s.ko)/.6));z=1+.12*(1-(1-e)*(1-e))*o*o*(3-2*o)}
   z=Math.max(z,1+sh/W);const lo=W*(1-z),cl=v=>Math.max(lo,Math.min(0,v));
-  ctx.setTransform(k*z,0,0,k*z,k*cl((q?q.x:W/2)*(1-z)+rx*sh),k*cl((q?q.y:W/2)*(1-z)+ry*sh))}
+  CAM=[z,cl((q?q.x:W/2)*(1-z)+rx*sh),cl((q?q.y:W/2)*(1-z)+ry*sh)];ctx.setTransform(k*z,0,0,k*z,k*CAM[1],k*CAM[2])}
 function koWash(s){const q=s.over&&s.kq;if(!q)return;const al=Math.min(1,q.t/.08)*Math.max(0,Math.min(1,(.95-s.ko)/.5));if(al<=0)return;
   const g=ctx.createRadialGradient(q.x,q.y,40,q.x,q.y,460);g.addColorStop(0,'rgba(16,10,38,.12)');g.addColorStop(1,'rgba(16,10,38,.72)');ctx.save();ctx.globalAlpha=al;ctx.fillStyle=g;ctx.fillRect(0,0,W,W);ctx.restore()}
-// (K.O. text waits q.d seconds so it never covers a loser breaking apart near the top)
+// (K.O. text waits q.d seconds so it never covers a loser breaking apart behind it)
 // during the freeze the loser is a white silhouette with cracks running through it; the shell plates fly out of it when time moves again
 function koBreak(s){const q=s.over&&s.kq;if(!q||s.ko>.02||calm())return;const u=Math.min(1,q.t/KOF);
   for(const f of q.L){imStar(f.x,f.y,f.r*(1.5+.9*u),.3,16,'#ffffff',f.px?'#ffd34d':f.c,f.px);
@@ -4909,8 +4959,8 @@ function koText(s){const q=s.over&&s.kq;if(!q||q.t<q.d||s.ko>=1.4)return;
   const fd=Math.min(1,(1.4-s.ko)/.2),w=s.win,u=calm()?1:Math.min(1,(q.t-q.d)/.16),e=1-(1-u)*(1-u),col=w?(s.teams?TEAMS[w.team].c:w.col):'#ffd34d',nm=w?(s.teams?TEAMS[w.team].n+' team':w.jt?'Jester':w.d.name)+' wins!':'Everyone is down';
   ctx.save();ctx.setTransform(k,0,0,k,0,0);ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';ctx.globalAlpha=Math.min(1,u*2)*fd;
   const line=(v,sz,o,y,sc)=>{ctx.save();ctx.translate(W/2,y);ctx.rotate(-.045);ctx.scale(sc,sc);ctx.font='900 '+sz+'px system-ui,sans-serif';for(const[wd,c]of[[o*2.1,'#14102e'],[o,col]]){ctx.lineWidth=wd;ctx.strokeStyle=c;ctx.strokeText(v,0,0,540)}ctx.fillStyle='#ffffff';ctx.fillText(v,0,0,540);ctx.restore()};
-  line(w?'K.O.!':'DRAW!',116,13,132,1+1.5*(1-e));
-  const v=Math.min(1,Math.max(0,(q.t-q.d-.2)/.15));if(v>0||calm()){ctx.globalAlpha=(calm()?1:v)*fd;line(nm,36,6,184,1)}
+  line(w?'K.O.!':'DRAW!',116,13,q.ky,1+1.5*(1-e));
+  const v=Math.min(1,Math.max(0,(q.t-q.d-.2)/.15));if(v>0||calm()){ctx.globalAlpha=(calm()?1:v)*fd;line(nm,36,6,q.ky+52,1)}
   ctx.restore()}
 let last=0,acc=0;
 function loop(t){
