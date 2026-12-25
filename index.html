@@ -403,6 +403,7 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
 #skip::before{content:"";position:absolute;inset:-8px -10px -10px -8px}
 #skip:hover,#skip:focus-visible,#skip.on{opacity:1}
 #wcard{position:absolute;left:12px;right:12px;bottom:24px;z-index:4;display:flex;align-items:center;gap:8px 14px;padding:12px 14px;background:var(--pop);color:var(--onpop);border:4px solid var(--edge);border-radius:18px;box-shadow:0 5px 0 var(--edge),inset 0 7px 0 var(--wc,var(--edge))}
+#wcard.up{top:12px;bottom:auto}
 #wcard #res{flex:1;min-width:0;margin:4px 0 0;padding:0;max-width:none;background:none;border:0;border-radius:0;box-shadow:none;font-size:1.05rem;line-height:1.25;text-align:left}
 #wnote{display:block;font-family:var(--body,inherit);font-size:.82rem;font-weight:700;text-transform:none;letter-spacing:0;margin-top:3px}
 #wnote:empty{display:none}
@@ -4156,7 +4157,7 @@ function flCard(){
     else{t='See the podium';fn=()=>$('back').onclick();ms=au?3000:0}
   }
   g.hidden=!w&&(AD.live||tour);g.textContent=t;g.onclick=fn;$('wnote').textContent=note;
-  g.classList.toggle('auto',ms>0);g.style.setProperty('--ad',ms+'ms');$('wcard').style.setProperty('--wc',$('res').style.borderColor||'var(--edge)');$('wcard').hidden=false;
+  g.classList.toggle('auto',ms>0);g.style.setProperty('--ad',ms+'ms');$('wcard').style.setProperty('--wc',$('res').style.borderColor||'var(--edge)');$('wcard').classList.toggle('up',!!(sim&&sim.win&&sim.win.y>W/2));$('wcard').hidden=false;
   if(ms)flLater(ms,fn);
 }
 // random fights: "Another one!" keeps the number of fighters, "Surprise me" is always a duel
