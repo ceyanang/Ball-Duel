@@ -907,7 +907,7 @@ $('musOn').onchange=()=>{
   else setTrack(!$('pick').hidden||!$('menu').hidden||!$('adv').hidden?'select':(sim&&!sim.over?BATTLE_TRACKS[Math.random()*BATTLE_TRACKS.length|0]:null));
 };
 
-let lastB=0,lastA=0;
+let lastB=0,lastA=0,lastP=0;
 function noise(dur){
   const n=Math.max(1,Math.round(AC.sampleRate*dur)),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
@@ -985,7 +985,7 @@ function sfx(t,v,p){
     else if(t==='dash'){burst(.25,.3*m,n,'bandpass',1500);blip('sawtooth',300,1500,.18,.1*m,n)}
     else if(t==='combo'){blip('square',660,1320,.12,.08*m,n);blip('triangle',990,1980,.14,.1*m,n+.04)}
     // Bard: p is a list of MIDI notes. A plucked note (or a light strum), and the big ringing Power Chord
-    else if(t==='pluck'){p.forEach((q,i)=>{const z=mf(q),t0=n+i*.03,g=(p.length>1?.17:.34)*m;blip('triangle',z,z*.998,.6,g,t0);blip('sine',z*2,z*2,.25,g*.35,t0);blip('sawtooth',z,z*.995,.09,g*.2,t0)})}
+    else if(t==='pluck'){if(n-lastP<.07)return;lastP=n;p.forEach((q,i)=>{const z=mf(q),t0=n+i*.03,g=(p.length>1?.17:.34)*m;blip('triangle',z,z*.998,.6,g,t0);blip('sine',z*2,z*2,.25,g*.35,t0);blip('sawtooth',z,z*.995,.09,g*.2,t0)})}
     else if(t==='chord'){const g=.8/p.length*m;p.forEach((q,i)=>{const z=mf(q),t0=n+i*.022;blip('triangle',z,z*.998,1.1,g,t0);blip('sawtooth',z,z*.996,.55,g*.25,t0)});burst(.12,.12*m,n,'lowpass',1400)}
     else if(t==='saber'){blip('sawtooth',260,110,.14,.22*m,n);blip('square',1400,600,.06,.07*m,n);burst(.07,.2*m,n,'highpass',3000)}
   }catch(e){}
@@ -1771,12 +1771,12 @@ function scTick(s,f,h,sd){
   }
 }
 /* ---------- Bard: sound waves that speed up with every hit, played as real songs ---------- */
-// k: gap multiplier per hit, min: shortest gap, R: reach past his own edge, v: ring speed, push: shove. c* = Power Chord
-const BDX={k:.94,min:.4,R:142,v:760,push:120,cR:1.35,cM:2,cPush:620};
-const bdGap=f=>Math.max(BDX.min,f.fcd*Math.pow(BDX.k,f.bdN||0));
+// k: gap multiplier per hit (no cap), hot: the gap where his rings reach full colour, R: reach past his own edge, v: ring speed, push: shove. c* = Power Chord
+const BDX={k:.94,hot:.4,R:142,v:760,push:120,cR:1.35,cM:2,cPush:620};
+const bdGap=f=>f.fcd*Math.pow(BDX.k,f.bdN||0);
 const bdChord=f=>(f.bdN||0)%4===3;
-// 0 at the start, 1 at top speed
-const bdHeat=f=>{const g=bdGap(f);return f.fcd>BDX.min?Math.min(1,(f.fcd-g)/(f.fcd-BDX.min)):1};
+// 0 at the start, 1 once he is really shredding (only for the look of the rings)
+const bdHeat=f=>f.fcd>BDX.hot?Math.min(1,(f.fcd-bdGap(f))/(f.fcd-BDX.hot)):1;
 // Chord progressions, written in C major / A minor. One is picked per fight and loops.
 const BDS=[
   {n:'Anthem',c:'C G Am F'},
@@ -1810,7 +1810,8 @@ function bardStep(s,h,sd){
     if(f.bdK>0)f.bdK-=h;
     if(s.over||f.stn>0||f.frz>0)continue;
     f.ft-=h;if(f.ft>0)continue;
-    const big=bdChord(f);f.ft=bdGap(f);f.bdK=.3;
+    // only one Power Chord in the air at a time, and shorter hit freezes the faster he plays
+    const big=bdChord(f)&&!s.BW.some(p=>p.big&&p.o===f);f.ft=bdGap(f);f.bdK=.3;f.hcd=Math.min(.45,f.ft*.6);
     s.BW.push({o:f,x:f.x,y:f.y,r:f.r,R:f.r+BDX.R*sk(f)*(big?BDX.cR:1),big,q:bdHeat(f),a:Math.random()*6.283,hit:new Set(),g:0});
     sfx('pluck',1,big?bdVoice(bdCh(f)).slice(0,4):[bdNext(f)]);
   }
