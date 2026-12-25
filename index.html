@@ -1292,10 +1292,10 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
     kunoBlink(b);b.cv=1;return}
   if((a.d.fpl||a.skDk)&&a.pb>0){fx=(5+a.force/2)*(a.skDm||1);big=a.skDk?'#b36bff':'#ff2d3d'}
   if(a.d.cmb&&a.axN>0)big='#ff8a3d';
-  if(a.avN>0||a.crnr||b.crnr){const q=duoK(a,b,nu);if(!a.d.sam)sd*=q;else if(fx!==undefined)fx*=q;else mu=(mu||1)*q}
+  if(a.avla||a.oact||a.crnr||b.crnr){const q=duoK(a,b,nu);if(!a.d.sam)sd*=q;else if(fx!==undefined)fx*=q;else mu=(mu||1)*q}
   const ck=a.crit||a.pfin||a.icyD||a.ishat||a.adr||a.wb||a.sats||a.exe||a.bsk||a.opn||a.dzK||a.ssr||a.bhs>0||a.jgldT>0||a.palVn?adK(a,b):1,base0=ck*(fx!==undefined?fx:a.dmg*(mu||1))*(a.d.rap&&a.lgs>0?5:1)*(a.udm||(a.o&&a.o.udm)||1)*(a.bspT>0?2:1)*(a.bk||1)*(a.busD||1)*wkM(a)*exM(a,b),full=(a.d.sfc&&a.axN>0?Math.max(a.dmgMax/2,base0+a.axN*(a.cmbK||1)):base0)*sd,sn=a.d.sam?(a.bus?1:Math.max(1,Math.round(full))):0,dmg=a.d.sam&&!a.bus?sd:full,dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy)||1,kb=160*a.kb;
   let hd=(b.wlFearU>sim.t&&a.skFr?1+a.skFr:1)*(b.tk||1)*(b.vln>0?b.vlk:1)*(a.wlHexU>sim.t?1-WLP.hk-(a.wlHexX||0):1)*(b.wlWardU>sim.t?1-WLP.wardK:1)*(b.palGdU>sim.t?1-PLP.gK:1)*(b.pgSpU>sim.t?1+(b.pgSpK||0):1)*(b.foc?adFoc(b):1)*(b.fk===1?1-(b.fkA||FKT.arm):1)*(b.lst&&b.hp<b.max*.4?1-b.lst:1)*(b.dr?dmg*(1-b.dr):dmg);let arAbs=0;if(b.maB>0){arAbs=1;const ab=Math.min(b.maB,hd);b.maB-=ab;hd-=ab;b.maT=0;wzFx(b.x,b.y,'#9fd8ff',6);if(b.maB<=0)wizBreak(b,a)}b.hp-=palGuards(b)?palShare(b,hd):hd;if(b.fk===1){spark(b.x,b.y,'#ffe98a',6);sfx('clank',.5)}b.fl=.12;a.cd=a.pf&&!(a.thP>0)?a.hcd*8:a.hcd;if(a.bus)busFill(a,3);if(a.d.dl)for(let i=0;i<3;i++)punchFx(b);
-  if(a.wspl&&!nu&&hd>0){b.wsO=a;b.wsT=sim.t;b.wsD=hd*Math.max(1,sn)}
+  if(a.wspl&&!nu&&hd>0)duoMark(a,b,hd*Math.max(1,sn));
   if(a.d.sam)slashFx(b);
   for(let i=1;i<sn;i++)(a.sq=a.sq||[]).push({t:.1*i,b,d:sd});
   if(b.fk!==1){b.vx+=dx/m*kb;b.vy+=dy/m*kb}
@@ -1322,14 +1322,19 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
   if((a.d.cmb||a.d.sfc)&&a.axN>=2)comboPop(a,dmg);
 }
 // ---- Wall Splat (rare) and the Duo epics. Each duo needs both of its ingredients; the flags are set in duoApply for both sides ----
-const WSP={win:.5,cd:.8},DUO={hp:.55,avK:.12,avN:3};
+const WSP={win:.5,cd:.8},DUO={hp:.65,avK:.15,avN:3,grp:.2};
 function duoApply(f,st){if(st.wspl)f.wspl=st.wspl;if(st.thorn)f.reflA=st.thorn;for(const k of['blbr','oact','crnr','avla'])if(st[k])f[k]=1}
-// Avalanche spends its charges on the next real hit; Cornered covers the 40-55% HP band (below 40% the normal perks already work)
-function duoK(a,b,nu){let q=1;if(a.avN>0&&!nu){q+=DUO.avK*a.avN;a.avN=0}
+// Avalanche spends its charges on the next real hit, Opening Act counts opening hits. For both, hits within DUO.grp seconds are one hit (arrow volleys).
+// Cornered covers the HP band from 40% up to DUO.hp (below 40% the normal perks already work)
+function duoK(a,b,nu){let q=1;
+  if(a.avla&&!nu){if(a.avN>0&&!(a.avU>sim.t)){a.avK=1+DUO.avK*a.avN;a.avU=sim.t+DUO.grp;a.avN=0}if(a.avU>sim.t)q=a.avK}
+  if(a.oact){if(a.opU>sim.t)a.opC--;else a.opU=sim.t+DUO.grp}
   const band=f=>f.crnr&&f.hp>=f.max*.4&&f.hp<f.max*DUO.hp;
   if(a.adr&&band(a))q*=1+a.adr;if(b.lst&&band(b))q*=1-b.lst;return q}
 function duoBriar(f){if(f.hp<=0||f.dead)return;const h=Math.min(f.refl,f.max-f.hp);if(h<=0)return;f.hp+=h;f.brH=(f.brH||0)+h;
   if(!(f.brU>sim.t)){f.brU=sim.t+.3;sim.T.push({x:f.x+f.r*.8,y:f.y-f.r-12,v:'+'+fm(h),l:.6,c:'#ff5a7a'})}}
+// remember the hit for Wall Splat; hits less than half a second apart add up, so quick small hitters get something too
+function duoMark(a,b,d){b.wsD=(b.wsO===a&&sim.t-b.wsT<=WSP.win?b.wsD:0)+d;b.wsO=a;b.wsT=sim.t}
 // a ball touched a wall: bank an Avalanche charge, and splat it if a Wall Splat hit is fresh
 function duoBounce(f,s){
   if(f.avla&&(f.avN||0)<DUO.avN)f.avN=(f.avN||0)+1;
@@ -5021,12 +5026,12 @@ const ADP=[
   {id:'lstand',r:'e',n:'Last stand',t:'Below 40% HP, take 45% less damage.',a:p=>{p.lst=.45},ok:p=>!p.lst,sum:()=>'Below 40% HP, takes 45% less damage.'}
 ];
 ADP.push(
-  {id:'wspl',r:'r',n:'Wall splat',t:'Enemies that hit a wall within half a second of your hit take 30% of that hit again (once every 0.8 seconds).',a:p=>{p.wspl=(p.wspl||0)+.3},ok:p=>(p.wspl||0)<.55,sum:n=>'Enemies that hit a wall within half a second of its hit take '+30*n+'% of that hit again.'},
+  {id:'wspl',r:'r',n:'Wall splat',t:'Enemies that hit a wall within half a second of your hit take 30% of that hit again (once every 0.8 seconds). Quick hits in a row add up.',a:p=>{p.wspl=(p.wspl||0)+.3},ok:p=>(p.wspl||0)<.55,sum:n=>'Enemies that hit a wall within half a second of its hit take '+30*n+'% of that hit again.'},
   // duo epics: only offered while you hold both ingredients (read from the stats, because opponents have no taken list)
   {id:'dbriar',r:'e',duo:1,n:'Blood Briar',t:'Thorns + lifesteal: the damage your thorns deal also heals you for the same amount.',a:p=>{p.blbr=1},ok:p=>p.thorn>0&&p.steal>0&&!p.blbr,sum:()=>'Duo of Thorns and lifesteal: the damage its thorns deal also heals it.'},
-  {id:'dopen',r:'e',duo:1,n:'Opening Act',t:'Opening salvo + crit chance: your first 3 hits always crit, on top of their double damage.',a:p=>{p.oact=1},ok:p=>p.opn>0&&p.crit>0&&!p.oact,sum:()=>'Duo of Opening salvo and crit chance: its first 3 hits always crit.'},
-  {id:'dcorn',r:'e',duo:1,n:'Cornered',t:'Adrenaline + Last stand: both work below 55% HP instead of 40%.',a:p=>{p.crnr=1},ok:p=>p.adr>0&&p.lst>0&&!p.crnr,sum:()=>'Duo of Adrenaline and Last stand: both work below 55% HP.'},
-  {id:'daval',r:'e',duo:1,n:'Avalanche',t:'Size + move speed: every wall you bounce off adds 12% damage to your next hit (up to 3 bounces).',a:p=>{p.avla=1},ok:p=>p.size>0&&p.mv>1&&!p.avla,sum:()=>'Duo of size and move speed: every wall bounce adds 12% damage to its next hit (up to 3).'});
+  {id:'dopen',r:'e',duo:1,n:'Opening Act',t:'Opening salvo + crit chance: your first 4 hits deal double damage AND always crit. Hits that land together count as one.',a:p=>{p.oact=1;p.opn=4},ok:p=>p.opn>0&&p.crit>0&&!p.oact,sum:()=>'Duo of Opening salvo and crit chance: its first 4 hits deal double damage and always crit.'},
+  {id:'dcorn',r:'e',duo:1,n:'Cornered',t:'Adrenaline + Last stand: both work below 65% HP instead of 40%.',a:p=>{p.crnr=1},ok:p=>p.adr>0&&p.lst>0&&!p.crnr,sum:()=>'Duo of Adrenaline and Last stand: both work below 65% HP.'},
+  {id:'daval',r:'e',duo:1,n:'Avalanche',t:'Size + move speed: every wall you bounce off adds 15% damage to your next hit (up to 3 bounces). Hits that land together count as one.',a:p=>{p.avla=1},ok:p=>p.size>0&&p.mv>1&&!p.avla,sum:()=>'Duo of size and move speed: every wall bounce adds 15% damage to its next hit (up to 3).'});
 const adPt=(x,p)=>typeof x.t==='function'?x.t(p):x.t;
 const adBase=()=>HP0+ADT.hero+(AD.ball==='bow'?ADT.heroBow:AD.ball==='unarmed'?ADT.heroUa:AD.ball==='luchador'?ADT.heroLu:AD.ball==='sf'?ADT.heroSf:AD.ball==='spear'?ADT.heroSp:AD.ball==='nunchuck'?ADT.heroNk:AD.ball==='dagger'?ADT.heroDg:AD.ball==='jester'?ADT.heroJs:0);
 // perk max-HP bonuses only count for 65% (Fortify's % is untouched)
