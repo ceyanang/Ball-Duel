@@ -2485,8 +2485,8 @@ function drDraw(s){
 // off: seconds an echo stays gone after a parry, tR how close his centre and the echo centre must be (in ball radii) to touch,
 // pR/pD/pK/pC: paradox radius, base damage, damage per landed hit, cooldown (pC0 at the start of a fight), cap: samples kept (11s)
 const DVX={lag:180,n2:4,n3:10,mu:.6,cd:.6,off:3,tR:1.8,pR:110,pD:4,pK:.5,pC:6,pC0:3,fl:.45,cap:1320};
-// Adventure: bm all his damage, pe* Paradox Engine cooldown, radius and steering (radians a second), rw* Rewind HP line, steps back and strength of the paradox he leaves, gd/gdK Groundhog Day steps an echo jumps back and strength of the repeat
-const DVP={bm:1.1,peC:.5,peR:1.3,peT:5,rwH:.3,rwN:720,rwK:4,gd:40,gdK:.5};
+// Adventure: bm all his damage (not with Groundhog Day), pe* Paradox Engine cooldown, radius and steering (radians a second), rw* Rewind HP line, steps back, times per fight and strength of the paradox he leaves, gd/gdK Groundhog Day steps an echo jumps back and strength of the repeat
+const DVP={bm:1.1,peC:.5,peR:1.3,peT:5,rwH:.3,rwN:720,rwT:2,rwK:2,gd:40,gdK:.5};
 const dvMax=f=>1+((f.dvH||0)>=DVX.n2?1:0)+((f.dvH||0)>=DVX.n3?1:0);
 const dvPow=f=>(DVX.pD+DVX.pK*(f.dvH||0))*(f.dvPm||1);
 // sample n of his recorded path: x, y, angle, HP (null once it is too old or not recorded yet)
@@ -5793,7 +5793,7 @@ const ADP=[
 // DEJA VU: three ways to abuse time (pick one), plus perks that sharpen them
 ADP.push(
   {id:'dvpe',r:'e',core:1,b:'dejavu',n:'Paradox Engine',t:'Your paradox recharges twice as fast, blasts 30% wider and waits for a victim: when an enemy is close to an echo, you steer into it.',a:p=>{p.dvpe=1;p.bp+=.25}},
-  {id:'dvrw',r:'e',core:1,b:'dejavu',n:'Rewind',t:'Once per fight, below 30% HP, you jump back to where you were 6 seconds ago with the HP you had then. The spot you left blows up as a paradox 4 times as strong.',a:p=>{p.dvrw=1;p.bp+=.25}},
+  {id:'dvrw',r:'e',core:1,b:'dejavu',n:'Rewind',t:'Twice per fight, below 30% HP, you jump back to where you were 6 seconds ago with the HP you had then. The spot you left blows up as a double strength paradox.',a:p=>{p.dvrw=1;p.bp+=.25}},
   {id:'dvgd',r:'e',core:1,b:'dejavu',n:'Groundhog Day',t:'When an echo hits, it jumps back a moment and lives that swing once more. The repeat hits half as hard, but counts as a hit of your own, so you grow from it.',a:p=>{p.dvgd=1;p.bp+=.25}},
   {id:'dvhh',r:'c',b:'dejavu',n:'Honed Hand',t:'Your blade starts with 0.6 more damage. Your echoes swing the same blade.',sum:n=>'Your blade starts with '+fm(.6*n)+' more damage.',a:p=>{p.dvHh=(p.dvHh||0)+1;p.bp+=.12},ok:p=>(p.dvHh||0)<4},
   {id:'dvvm',r:'c',b:'dejavu',n:'Vivid Memory',t:'Your echoes hit for 8% more of your damage (60% to start with).',sum:n=>'Your echoes hit for '+(60+8*n)+'% of your damage.',a:p=>{p.dvVm=(p.dvVm||0)+1;p.bp+=.12},ok:p=>(p.dvVm||0)<4},
@@ -5801,7 +5801,7 @@ ADP.push(
   {id:'dvun',r:'r',b:'dejavu',n:'Fixed Point',t:'A parry only costs you an echo for 1 second instead of 3.',a:p=>{p.dvUn=1;p.bp+=.12},ok:p=>!p.dvUn},
   {id:'dvch',r:'r',b:'dejavu',n:'Chain Reaction',t:'Paradox Engine: every paradox also sets off all your other echoes, at half damage.',a:p=>{p.dvCh=1;p.bp+=.12},ok:p=>p.core==='dvpe'&&!p.dvCh},
   {id:'dvcm',r:'r',b:'dejavu',n:'Critical Mass',t:'Paradox Engine: your paradoxes hit 25% harder.',sum:n=>'Paradox Engine: your paradoxes hit '+25*n+'% harder.',a:p=>{p.dvCm=(p.dvCm||0)+1;p.bp+=.12},ok:p=>p.core==='dvpe'&&(p.dvCm||0)<3},
-  {id:'dvsl',r:'r',b:'dejavu',n:'Second Loop',t:'Rewind: you can rewind one more time per fight.',a:p=>{p.dvSl=1;p.bp+=.12},ok:p=>p.core==='dvrw'&&!p.dvSl},
+  {id:'dvsl',r:'r',b:'dejavu',n:'One More Loop',t:'Rewind: you can rewind one more time per fight.',a:p=>{p.dvSl=1;p.bp+=.12},ok:p=>p.core==='dvrw'&&!p.dvSl},
   {id:'dvlm',r:'r',b:'dejavu',n:'Long Memory',t:'Rewind: you go 2 seconds further back, and the paradox you leave behind hits 30% harder.',sum:n=>'Rewind: you go '+2*n+' seconds further back, and the paradox you leave behind hits '+30*n+'% harder.',a:p=>{p.dvLm=(p.dvLm||0)+1;p.bp+=.12},ok:p=>p.core==='dvrw'&&(p.dvLm||0)<2},
   {id:'dvsr',r:'r',b:'dejavu',n:'Stuck Record',t:'Groundhog Day: when the repeat hits too, the echo lives that swing one more time.',sum:n=>'Groundhog Day: a swing can repeat '+(1+n)+' times, as long as each repeat hits.',a:p=>{p.dvSr=(p.dvSr||0)+1;p.bp+=.12},ok:p=>p.core==='dvgd'&&(p.dvSr||0)<2},
   {id:'dvwe',r:'r',b:'dejavu',n:'Practice Makes Perfect',t:'Groundhog Day: repeated swings hit 30% harder.',sum:n=>'Groundhog Day: repeated swings hit '+30*n+'% harder.',a:p=>{p.dvWe=(p.dvWe||0)+1;p.bp+=.12},ok:p=>p.core==='dvgd'&&(p.dvWe||0)<3}
@@ -6167,8 +6167,8 @@ function adBallApply(P,g,id){
     P.ft=P.fcd*.5}
   if(id==='dejavu'){P.udm=(P.udm||1)*DVP.bm;P.dmg+=.6*(g.dvHh||0);P.dvMu=.08*(g.dvVm||0);P.dvPc=Math.pow(.88,g.dvSp||0);if(g.dvUn)P.dvOf=1/3;
     if(g.dvpe){P.dvPe=1;P.col='#f2c79a';P.dvPc*=DVP.peC;P.dvPr=DVP.peR;P.dvPm=1+.25*(g.dvCm||0);P.dvCh=g.dvCh||0}
-    if(g.dvrw){P.col='#b9c6f8';P.dvRw=1+(g.dvSl||0);P.dvRs=2*(g.dvLm||0);P.dvRm=DVP.rwK*(1+.3*(g.dvLm||0))}
-    if(g.dvgd){P.col='#a9e6bd';P.dvGd=1+(g.dvSr||0);P.dvGk=DVP.gdK*(1+.3*(g.dvWe||0))}}
+    if(g.dvrw){P.col='#b9c6f8';P.dvRw=DVP.rwT+(g.dvSl||0);P.dvRs=2*(g.dvLm||0);P.dvRm=DVP.rwK*(1+.3*(g.dvLm||0))}
+    if(g.dvgd){P.col='#a9e6bd';P.udm/=DVP.bm;P.dvGd=1+(g.dvSr||0);P.dvGk=DVP.gdK*(1+.3*(g.dvWe||0))}}
   if(id==='serpent'){P.dmg*=SRP.bm*(1+.12*(g.srSs||0));P.srG=SRP.bm*(1+.12*(g.srSs||0));P.srX0=2*(g.srLt||0);P.srCx=2*(g.srLt||0);if(g.srQs)P.mvk=(P.mvk||1)*(1+.06*g.srQs);P.srBe=g.srBe||0;P.srTh=1.5*(g.srTh||0);
     if(g.srco){P.srCo=1;P.col='#b5652b';P.srDi='#ffd9a0';P.srCk=SRP.coK*(1+.35*(g.srTg||0));P.srSf=.15*(g.srSf||0);P.srOr=SRP.coO;P.srTr=SRP.coT;P.srX0+=SRP.coN;P.srCx+=SRP.coN}
     if(g.srhy){P.srHy=1;P.col='#2489a8';P.srDi='#a8f0ff';P.srHn=SRP.hyN+(g.srH3||0);P.srHk=SRP.hyK*(1+.3*(g.srHv||0))}
