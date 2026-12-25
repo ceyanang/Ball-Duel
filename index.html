@@ -1971,8 +1971,8 @@ function bdCap(f){if(f.bdHm){bdHair(f);return}const H=f.bdHat||['#b23a5e','#5e17
 /* ---------- Serpent: the body behind the head is the weapon ---------- */
 // gap segment spacing, R touch radius, n0 starting segments, cap the most it can grow to, min it never drops below,
 // cut seconds between two cuts, pop damage of a blow to the head that knocks pop2 segments off, apL apple life, apN most apples per Serpent,
-// g damage per hit, tr turn speed and or how wide it circles (it slithers around its enemy instead of flying straight)
-const SRX={gap:25,R:15,n0:12,cap:20,min:8,cut:5,pop:8,pop2:2,apL:5,apN:8,g:.8,tr:2.6,or:200};
+// g damage per hit, tr turn speed and or how wide it circles, lw how much wider around a long blade (it slithers around its enemy instead of flying straight)
+const SRX={gap:25,R:15,n0:12,cap:20,min:8,cut:5,pop:8,pop2:2,apL:5,apN:8,g:.6,tr:2.6,or:200,lw:1};
 const srLen=f=>f.srN===undefined?SRX.n0+(f.srX0||0):f.srN;
 function srGrow(f,n){f.srN=Math.min(SRX.cap+(f.srCx||0),srLen(f)+n)}
 // lays the segments along the trail the head left behind
@@ -2007,7 +2007,7 @@ function srPop(f){
 function srSteer(f,h){
   const e=foe(f);if(!e||e===f||e.dead||f.stn>0||f.frz>0||f.grb||f.lsx||f.sj>0||f.fp||f.srLg>0)return;
   const dx=e.x-f.x,dy=e.y-f.y,d=Math.hypot(dx,dy)||1,v=Math.hypot(f.vx,f.vy);if(v<40)return;
-  const a=Math.atan2(f.vy,f.vx),R=(f.srOr||SRX.or)+f.r-RB,side=f.vx*dy-f.vy*dx>0?1:-1,k=Math.max(-1,Math.min(1,(d-R)/130));
+  const a=Math.atan2(f.vy,f.vx),R=(f.srOr||SRX.or)+f.r-RB+(f.srCo||e.d.nm||!e.d.w?0:(e.len||0)*SRX.lw),side=f.vx*dy-f.vy*dx>0?1:-1,k=Math.max(-1,Math.min(1,(d-R)/130));
   let q=Math.atan2(dy,dx)-side*1.571*(1-k*.85)-a;q=Math.atan2(Math.sin(q),Math.cos(q));
   const m=(f.srTr||SRX.tr)*h,t=a+Math.max(-m,Math.min(m,q));f.vx=Math.cos(t)*v;f.vy=Math.sin(t)*v;
 }
@@ -2096,8 +2096,8 @@ function srFace(f){
 }
 /* ---------- Serpent, Adventure builds ---------- */
 // bm his damage in Adventure; Constrictor: coK extra damage per full wrap, coO how tight he circles, coT turn speed, coN extra segments, coP squeeze speed, coS slow;
-// Hydra: hyN heads, hyK their damage, hyL their life, hyC seconds until one grows by itself; Venom: vnP poison a second as a share of his damage, vnT poison time, vnC strike timer, vnV strike speed, vnB bite damage
-const SRP={bm:1,coK:1,coO:165,coT:3.4,coN:5,coP:80,coS:.55,hyN:2,hyK:.6,hyL:8,hyC:6,hyV:330,vnP:.45,vnT:4,vnC:4,vnV:1000,vnB:1.5};
+// Hydra: hyN heads, hyK their damage, hyL their life, hyC seconds until one grows by itself; Venom: vnP poison a second as a share of his damage, vnT poison time, vnC strike timer, vnV strike speed, vnB bite damage next to a body hit
+const SRP={bm:1,coK:.75,coO:165,coT:3.4,coN:5,coP:80,coS:.55,hyN:2,hyK:.5,hyL:8,hyC:6,hyV:330,vnP:.12,vnT:4,vnC:6,vnV:1000,vnB:1};
 function srPoison(f,t){if(t.dead)return;t.bldD=Math.max(t.bld>0?t.bldD||0:0,f.dmg*f.srPk);t.bld=SRP.vnT;t.srPs=sim.t+SRP.vnT;t.slw=Math.max(t.slw||0,1.5);t.slwK=.7}
 function srEpic(f,s,h,sd){
   const out=f.stn>0||f.frz>0||f.grb||f.lsx||f.sj>0;
@@ -2132,7 +2132,7 @@ function srHeads(s,h,sd){
 }
 function srHeadsDraw(s){
   for(const p of s.HY||[]){const f=p.o;if(f.dead)continue;const z=Math.min(1,p.t*4,p.l*2),N=p.P.length;ctx.save();tint(f.pgPrint?pgFilt(f):'none');adGO(f);
-    const pts=p.P.map((c,i)=>({x:c.x,y:c.y,r:(2+10*Math.pow((i+1)/N,.6))*z}));
+    const pts=[];p.P.forEach((c,i)=>{const r=(2+10*Math.pow((i+1)/N,.6))*z,b=p.P[i-1];if(b)pts.push({x:(b.x+c.x)/2,y:(b.y+c.y)/2,r:r-.3});pts.push({x:c.x,y:c.y,r})});
     ctx.fillStyle=tone(f.col,-.62);srTube(pts,2.5,0,0);ctx.fillStyle=tone(f.col,.12);srTube(pts,0,0,0);
     ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.scale(z,z);ctx.lineCap='round';
     if(Math.sin(p.t*9)>0){ctx.strokeStyle='#ff3b5c';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(27,0);ctx.moveTo(27,0);ctx.lineTo(32,-4);ctx.moveTo(27,0);ctx.lineTo(32,4);ctx.stroke()}
@@ -4930,7 +4930,7 @@ const ADP=[
   // SERPENT: three epic builds (pick one), plus perks for all of them
   {id:'srco',r:'e',core:1,b:'serpent',n:'Constrictor',t:'You start 5 segments longer, circle tighter, and your coils close in on enemies. The more of an enemy you surround, the harder your body hits, and it is slowed.',a:p=>{p.srco=1;p.bp+=.25}},
   {id:'srhy',r:'e',core:1,b:'serpent',n:'Hydra',t:'Lost pieces of your tail grow a head and hunt the enemy for 8 seconds, up to 2 at once. Every 6 seconds without one, a new head grows by itself.',a:p=>{p.srhy=1;p.bp+=.25}},
-  {id:'srvn',r:'e',core:1,b:'serpent',n:'Venom',t:'Every 4 seconds you strike fangs first. The bite hits 50% harder, slows and poisons for 4 seconds. Body hits keep the poison going.',a:p=>{p.srvn=1;p.bp+=.25}},
+  {id:'srvn',r:'e',core:1,b:'serpent',n:'Venom',t:'Every 6 seconds you strike straight at the enemy, fangs first. The bite slows and poisons for 4 seconds, and body hits keep the poison going.',a:p=>{p.srvn=1;p.bp+=.25}},
   {id:'srss',r:'c',b:'serpent',n:'Sharp Scales',t:'Your body hits 12% harder.',sum:n=>'Your body hits '+12*n+'% harder.',a:p=>{p.srSs=(p.srSs||0)+1;p.bp+=.12},ok:p=>(p.srSs||0)<4},
   {id:'srlt',r:'c',b:'serpent',n:'Long Tail',t:'You start 2 segments longer and can grow 2 segments longer.',sum:n=>'You start '+2*n+' segments longer and can grow '+2*n+' segments longer.',a:p=>{p.srLt=(p.srLt||0)+1;p.bp+=.1},ok:p=>(p.srLt||0)<3},
   {id:'srqs',r:'c',b:'serpent',n:'Quick Slither',t:'You move 6% faster.',sum:n=>'You move '+6*n+'% faster.',a:p=>{p.srQs=(p.srQs||0)+1;p.bp+=.08},ok:p=>(p.srQs||0)<3},
