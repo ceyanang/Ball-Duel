@@ -2717,7 +2717,7 @@ function explode(p,sd){
 // Hot Potato: hpT fuse, hpD damage, hpP added per pass, hpF fuse lost per pass, hpS the share he takes himself
 // Human Cannonball: hcV launch power, hcD ram damage, hcC seconds between rams
 // Chain Letter: clN bomblets, clK damage, clR blast size, clM most alive at once, clV speed, clL fuse, clA seconds before they can hit, clH turn rate
-const BMP={hpT:2.5,hpD:2,hpP:.3,hpF:.3,hpS:.5,hcV:1.6,hcD:2,hcC:.35,clN:3,clK:.45,clR:.5,clM:12,clV:400,clL:.85,clA:.16,clH:4.5};
+const BMP={hpT:2.5,hpD:4,hpP:.3,hpF:.3,hpS:.5,hcV:1.6,hcD:2,hcC:1,clN:3,clK:.45,clR:.5,clM:12,clV:400,clL:.85,clA:.16,clH:4.5};
 function bmApply(P,g){
   P.bmK=1+.12*(g.bmBp||0);P.fcd*=Math.pow(.93,g.bmSw||0);P.bmR=1+.08*(g.bmBb||0);
   if(g.bmhp){P.bmHp=1;P.col='#c98f4e';P.bmFu=BMP.hpT+.5*(g.bmLf||0);P.bmPs=BMP.hpP+.15*(g.bmIn||0)}
@@ -2738,7 +2738,7 @@ function bmBump(s,a,b,sd){
   for(const q of s.BP||[])if((q.h===a||q.h===b)&&s.t-q.u>.2){const f=q.h,e=f===a?b:a;q.h=e;q.x=f.x;q.y=f.y;q.u=s.t;q.n++;q.t=Math.max(Math.min(q.t,.15),q.t-BMP.hpF);sfx('swing',.8);bmTxt(e,'PASS!','#ffd34d',24)}
   for(const[x,y]of[[a,b],[b,a]])if(x.bmHc&&x.bs>0&&!x.dead&&!(s.t<x.bmRu)&&!(x.stn>0||x.frz>0)){
     x.bmRu=s.t+BMP.hcC;if(shieldBlock(x,y,sd))continue;
-    const cd=x.cd;hit(x,y,sd,0,BMP.hcD*x.bmK,undefined,'#ffd34d');x.cd=cd;
+    const cd=x.cd;hit(x,y,sd,1,BMP.hcD*x.bmK,undefined,'#ffd34d');x.cd=cd;
     s.W.push({x:(x.x+y.x)/2,y:(x.y+y.y)/2,r:x.r*1.5,v:0,l:.25,c:'#ffd34d',disc:1});wzFx((x.x+y.x)/2,(x.y+y.y)/2,'#fff3b0',10);sfx('slam',.7)}}
 function bmStep(s,h,sd){
   for(const f of s.F)if(f.bmHe&&f.bmHe<1){if(f.bmT0===undefined)f.bmT0=f.tk||1;f.tk=f.bmT0*(f.bs>0?f.bmHe:1)}
@@ -2748,7 +2748,7 @@ function bmStep(s,h,sd){
     const t0=q.t;q.t-=h;if(q.t>0){if(q.t<1.5&&Math.floor(t0*4)!==Math.floor(q.t*4))sfx('fuse',.45);continue}
     q.x=-1;const m=bmHeat(q);
     if(b.team===o.team){if(!(b.jinv>0||b.pgInv>s.t)){const d=o.dmg*o.bmK*m*BMP.hpS*(o.udm||1)*sd*(1-(b.dr||0));b.hp-=d;b.fl=.12;bmTxt(b,Math.round(d*10)/10,'#ff5a4d',40)}}
-    else{const cd=o.cd;hit(o,b,sd,1,o.bmK*m,undefined,'#ff8a1f');o.cd=cd}
+    else{const cd=o.cd;hit(o,b,sd,0,o.bmK*m,undefined,'#ff8a1f');o.cd=cd}
     for(const[k,c]of[[1,'#e8480f'],[.72,'#ff9f43'],[.42,'#fff3b0']])s.W.push({x:b.x,y:b.y,r:(b.r+58+8*Math.min(6,q.n))*k,v:0,l:.18+.12*k,c,disc:1});
     wzFx(b.x,b.y,'#ffd34d',16);wzFx(b.x,b.y,'#ff8a1f',16);wzFx(b.x,b.y,'#ffffff',8);sfx('boom',.8);s.hs=Math.max(s.hs,.07)}
   s.BP=s.BP.filter(q=>q.x!==-1)}
@@ -4844,8 +4844,8 @@ const ADP=[
   {id:'bdss',r:'r',b:'bard',n:'Spell Savant',t:'Lore: your borrowed spells are 40% stronger, healing included.',sum:n=>'Lore: your borrowed spells are '+40*n+'% stronger, healing included.',a:p=>{p.bdSs=(p.bdSs||0)+1;p.bp+=.12},ok:p=>p.core==='bdlo'&&(p.bdSs||0)<3},
   {id:'bdfs',r:'r',b:'bard',n:'Fire and Storm',t:'Lore: you throw 1 more flame and your lightning bounces 2 more times.',sum:n=>'Lore: you throw '+n+' more flame'+(n>1?'s':'')+' and your lightning bounces '+2*n+' more times.',a:p=>{p.bdFs=(p.bdFs||0)+1;p.bp+=.12},ok:p=>p.core==='bdlo'&&(p.bdFs||0)<2},
   // BOMBER: three epic builds (pick one), plus perks that sharpen them. Numbers live in BMP
-  {id:'bmhp',r:'e',core:1,b:'bomber',n:'Hot Potato',t:'Direct hits stick dynamite on the enemy: 2.5 second fuse, double damage. Every bump passes it (+30% damage, 0.3s less fuse). You take half if it blows on you.',a:p=>{p.bmhp=1;p.bp+=.25}},
-  {id:'bmhc',r:'e',core:1,b:'bomber',n:'Human Cannonball',t:'Your own blasts launch you 60% harder, and ramming an enemy while you fly deals double your damage.',a:p=>{p.bmhc=1;p.bp+=.25}},
+  {id:'bmhp',r:'e',core:1,b:'bomber',n:'Hot Potato',t:'Direct hits stick dynamite on the enemy: 2.5 second fuse, 4x your damage. Every bump passes it (+30% damage, 0.3s less fuse). You take half if it blows on you.',a:p=>{p.bmhp=1;p.bp+=.25}},
+  {id:'bmhc',r:'e',core:1,b:'bomber',n:'Human Cannonball',t:'Your own blasts launch you 60% harder. Ramming an enemy while you fly deals double your damage (once a second).',a:p=>{p.bmhc=1;p.bp+=.25}},
   {id:'bmcl',r:'e',core:1,b:'bomber',n:'Chain Letter',t:'Your blasts spit out 3 bomblets: 45% damage, half the blast size. They do not grow your damage and never split again.',a:p=>{p.bmcl=1;p.bp+=.25}},
   {id:'bmbp',r:'c',b:'bomber',n:'Black Powder',t:'Your hits deal 12% more damage.',sum:n=>'Your hits deal '+12*n+'% more damage.',a:p=>{p.bmBp=(p.bmBp||0)+1;p.bp+=.12},ok:p=>(p.bmBp||0)<4},
   {id:'bmsw',r:'c',b:'bomber',n:'Short Wick',t:'You throw 7% sooner.',sum:n=>'You throw '+Math.round((1-Math.pow(.93,n))*100)+'% sooner.',a:p=>{p.bmSw=(p.bmSw||0)+1;p.bp+=.12},ok:p=>(p.bmSw||0)<4},

@@ -26,6 +26,10 @@ jobs:
         run: |
           out=$(node tests/relic_unit.js); echo "$out"
           echo "$out" | grep -q '^failures 0$'
+      - name: Bomber builds (expect failures 0)
+        run: |
+          out=$(node tests/bomber_test.js); echo "$out"
+          echo "$out" | grep -q '^failures 0$'
       - name: Sniper builds (expect failures 0)
         run: |
           out=$(node tests/sniper_test.js); echo "$out"
