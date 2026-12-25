@@ -5483,7 +5483,7 @@ function renderAdv(){
     {const sv=adRunLoad();if(sv){const cb=adEl('button','mbtn main'),cx=adRow(null,'▶ Continue run',ALL.find(r=>r.id===sv.ball).name+' · '+sv.wins+' win'+(sv.wins===1?'':'s')+' · '+sv.score+' points');cb.append(cx.r);cb.style.marginBottom='10px';cb.onclick=()=>adRunResume(sv);B.append(cb)}}
     {const sb=adEl('button','mbtn half'),x=adRow(null,'🛒 Shop','🪙 '+adCoins()+' coins · 💎 '+adDia()+' · 🎲 '+AD.rr+' perk · 🔄 '+AD.err+' opponent rerolls');sb.append(x.r);sb.onclick=adOpenShop;sb.style.marginBottom='10px';B.append(sb)}
     {const rb=adEl('button','mbtn half'),x=adRow(null,'🏺 Relics',AD.relics.filter(y=>!y.bk).length+' ready · '+AD.relics.filter(y=>y.bk).length+' broken · ✨ '+AD.dust+' dust');rb.append(x.r);rb.onclick=()=>{AD.phase='relics';renderAdv()};rb.style.marginBottom='10px';B.append(rb)}
-    const ids=['sword','bow','unarmed','spear','boomerang','dagger','luchador','nunchuck','vampire','sf','jester','samurai','hammer','scallywag','scythe','roadrager','wizard','sorcerer','photographer','warlock','druid','spaceknight','delinquent','sniper','paladin','bard'];if(!ids.includes(AD.sel))AD.sel='sword';
+    const ids=ADROSTER.slice();if(!ids.includes(AD.sel))AD.sel='sword';
     const d=ALL.find(r=>r.id===AD.sel),own=adHas(d.id),it=DSHOP.find(x=>x.id===d.id);
     // detail card (same layout as the Fight screen's) with the Adventure start button
     const dt=adEl('div','detail'),dic=adEl('span','ic');dic.append(icon(d,56));const body=adEl('div');body.style.minWidth='0';
