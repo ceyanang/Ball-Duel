@@ -77,6 +77,6 @@ Universal perks: 24 (Power, Vitality, Big boned, Tough skin, Fleet foot, Regener
 
 ## 8. Where things are in this repo
 - `index.html`: the game (source of truth).
-- `docs/DESIGN_NOTES.md`: this file. Other `docs/*_NOTES.md` cover the relic system, Sniper, Delinquent, Space Knight, Photographer, Paladin, Bard and Warlock/Sorcerer/Druid.
+- `docs/DESIGN_NOTES.md`: this file. Other `docs/*_NOTES.md` cover the relic system, Sniper, Miner, Delinquent, Space Knight, Photographer, Paladin, Bard and Warlock/Sorcerer/Druid.
 - `tests/`: the headless harness and test scripts (see `tests/README.md`).
 - `CLAUDE.md`: working rules for Claude Code sessions.
