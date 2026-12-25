@@ -25,6 +25,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 | `sword_test.js` | Adventure win-rate sim: `BALL=<ball> RUNS=<n> node sword_test.js adv <perk+perk> ...` (also `probe`, `base` modes). |
 | `regress.js` | Deterministic 1v1 regression run; diff the output before and after a change. |
 | `crash.js` | Draw-loop crash test for one ball and perk (edit ids inside). |
+| `duo_test.js` | Wall Splat and the four Duo epics: each effect fires for both sides, gates need both ingredients, stacked fights with `draw()`. Expect `failures 0`. |
 | `bard_test.js` | Bard: the four Adventure colleges, songs staying on their chords, Jester morphing into Bard, and stacked fights with `draw()`. Expect `failures 0`. |
 | `sniper_test.js` | Sniper Adventure builds, Jester morphing into Sniper, and stacked fights with `draw()`. Expect `failures 0`. |
 | `tint.js` | Lag guard: golden Jester forms and photo prints recolor through `tint()`, never a live `ctx.filter`. Expect `tint ok` (Playwright). |

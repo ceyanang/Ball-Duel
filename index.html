@@ -301,6 +301,7 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
 .tag{border:2px solid var(--edge);color:var(--ink);background:var(--panel);font-size:.78rem}
 .tag.hot{border-color:#e8590c;color:#c2410c}.tag.pay{border-color:#15803d;color:#15803d}
 .tag.hero{border-color:var(--edge);background:var(--pop);color:var(--onpop)}
+.tag.duo{border-color:#5b1a86;background:linear-gradient(90deg,#7c2fb0,#c2257a);color:#fff}
 .advbar{border-radius:16px;box-shadow:0 4px 0 var(--edge)}
 /* fight screen */
 .hud{gap:16px;margin-bottom:12px}
@@ -1291,8 +1292,10 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
     kunoBlink(b);b.cv=1;return}
   if((a.d.fpl||a.skDk)&&a.pb>0){fx=(5+a.force/2)*(a.skDm||1);big=a.skDk?'#b36bff':'#ff2d3d'}
   if(a.d.cmb&&a.axN>0)big='#ff8a3d';
+  if(a.avN>0||a.crnr||b.crnr){const q=duoK(a,b,nu);if(!a.d.sam)sd*=q;else if(fx!==undefined)fx*=q;else mu=(mu||1)*q}
   const ck=a.crit||a.pfin||a.icyD||a.ishat||a.adr||a.wb||a.sats||a.exe||a.bsk||a.opn||a.dzK||a.ssr||a.bhs>0||a.jgldT>0||a.palVn?adK(a,b):1,base0=ck*(fx!==undefined?fx:a.dmg*(mu||1))*(a.d.rap&&a.lgs>0?5:1)*(a.udm||(a.o&&a.o.udm)||1)*(a.bspT>0?2:1)*(a.bk||1)*(a.busD||1)*wkM(a)*exM(a,b),full=(a.d.sfc&&a.axN>0?Math.max(a.dmgMax/2,base0+a.axN*(a.cmbK||1)):base0)*sd,sn=a.d.sam?(a.bus?1:Math.max(1,Math.round(full))):0,dmg=a.d.sam&&!a.bus?sd:full,dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy)||1,kb=160*a.kb;
   let hd=(b.wlFearU>sim.t&&a.skFr?1+a.skFr:1)*(b.tk||1)*(b.vln>0?b.vlk:1)*(a.wlHexU>sim.t?1-WLP.hk-(a.wlHexX||0):1)*(b.wlWardU>sim.t?1-WLP.wardK:1)*(b.palGdU>sim.t?1-PLP.gK:1)*(b.pgSpU>sim.t?1+(b.pgSpK||0):1)*(b.foc?adFoc(b):1)*(b.fk===1?1-(b.fkA||FKT.arm):1)*(b.lst&&b.hp<b.max*.4?1-b.lst:1)*(b.dr?dmg*(1-b.dr):dmg);let arAbs=0;if(b.maB>0){arAbs=1;const ab=Math.min(b.maB,hd);b.maB-=ab;hd-=ab;b.maT=0;wzFx(b.x,b.y,'#9fd8ff',6);if(b.maB<=0)wizBreak(b,a)}b.hp-=palGuards(b)?palShare(b,hd):hd;if(b.fk===1){spark(b.x,b.y,'#ffe98a',6);sfx('clank',.5)}b.fl=.12;a.cd=a.pf&&!(a.thP>0)?a.hcd*8:a.hcd;if(a.bus)busFill(a,3);if(a.d.dl)for(let i=0;i<3;i++)punchFx(b);
+  if(a.wspl&&!nu&&hd>0){b.wsO=a;b.wsT=sim.t;b.wsD=hd*Math.max(1,sn)}
   if(a.d.sam)slashFx(b);
   for(let i=1;i<sn;i++)(a.sq=a.sq||[]).push({t:.1*i,b,d:sd});
   if(b.fk!==1){b.vx+=dx/m*kb;b.vy+=dy/m*kb}
@@ -1306,6 +1309,7 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
     if(b.chl>=(a.icyN||ICYN)){if(!(b.stn>0)&&!(b.frz>0))b.lockA=b.ang;b.chl=0;b.frz=ICYF+(a.icyF||0);b.slw=b.frz;b.slwK=.001;b.vx=b.vy=0;sim.T.push({x:Math.max(70,Math.min(W-70,b.x)),y:Math.max(50,b.y-b.r-30),v:'FROZEN!',l:1,l0:1,sz:40,c:'#bfe9ff',oc:'#0a2a3a'});sfx('freeze')}
     else{b.slw=ICYT;b.slwK=1-ICYS*b.chl;sfx('chill',.4+.15*b.chl)}}
   if(b.refl){a.hp-=b.refl;a.fl=.12}
+  if(b.blbr&&b.refl)duoBriar(b);
   spark(b.x-dx/m*b.r*.6,b.y-dy/m*b.r*.6,b.col,9);
   if(big)sim.T.push({x:Math.max(70,Math.min(W-70,b.x)),y:Math.max(60,b.y-b.r-24),v:Math.round(dmg*10)/10,l:1.2,l0:1.2,sz:42+Math.min(34,dmg*2.5),c:a.jgldT>0?'#ffd34d':big,oc:a.jgldT>0?'#3a2a00':tone(big,-.65)});
   else if(dmg>=.05)sim.T.push({x:b.x+(Math.random()-.5)*20,y:b.y-b.r-4,v:Math.round(dmg*10)/10,l:.7,...(a.jgldT>0?{c:'#ffd34d',oc:'#3a2a00',sz:30}:{})});
@@ -1317,6 +1321,47 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
   if(!nu&&a.rep&&Math.random()<.45+(a.rCh||0)){sim.TU.push({o:a,x:b.x,y:b.y,l:4.5+(a.rcL||0),ft:.6,ang:Math.random()*6.283});spikeBurst(b.x,b.y+b.r);sim.T.push({x:b.x,y:b.y-b.r-18,v:'CANNON!',l:.9})}
   if((a.d.cmb||a.d.sfc)&&a.axN>=2)comboPop(a,dmg);
 }
+// ---- Wall Splat (rare) and the Duo epics. Each duo needs both of its ingredients; the flags are set in duoApply for both sides ----
+const WSP={win:.5,cd:.8},DUO={hp:.55,avK:.12,avN:3};
+function duoApply(f,st){if(st.wspl)f.wspl=st.wspl;if(st.thorn)f.reflA=st.thorn;for(const k of['blbr','oact','crnr','avla'])if(st[k])f[k]=1}
+// Avalanche spends its charges on the next real hit; Cornered covers the 40-55% HP band (below 40% the normal perks already work)
+function duoK(a,b,nu){let q=1;if(a.avN>0&&!nu){q+=DUO.avK*a.avN;a.avN=0}
+  const band=f=>f.crnr&&f.hp>=f.max*.4&&f.hp<f.max*DUO.hp;
+  if(a.adr&&band(a))q*=1+a.adr;if(b.lst&&band(b))q*=1-b.lst;return q}
+function duoBriar(f){if(f.hp<=0||f.dead)return;const h=Math.min(f.refl,f.max-f.hp);if(h<=0)return;f.hp+=h;f.brH=(f.brH||0)+h;
+  if(!(f.brU>sim.t)){f.brU=sim.t+.3;sim.T.push({x:f.x+f.r*.8,y:f.y-f.r-12,v:'+'+fm(h),l:.6,c:'#ff5a7a'})}}
+// a ball touched a wall: bank an Avalanche charge, and splat it if a Wall Splat hit is fresh
+function duoBounce(f,s){
+  if(f.avla&&(f.avN||0)<DUO.avN)f.avN=(f.avN||0)+1;
+  const o=f.wsO;if(!o)return;
+  if(s.t-f.wsT>WSP.win){f.wsO=null;return}
+  if(o.dead||f.dead||f.hp<=0||s.over||f.grb||f.lsx||f.jinv>0||f.pgInv>s.t||f.wsC>s.t||f.d.sp6&&f.p6s===2)return;
+  const d=f.wsD*o.wspl,r=f.r+1;f.wsO=null;f.wsC=s.t+WSP.cd;f.hp-=palGuards(f)?palShare(f,d):d;f.fl=.12;
+  const[x,y,n]=f.x<=r?[0,f.y,0]:f.x>=W-r?[W,f.y,Math.PI]:f.y<=r?[f.x,0,Math.PI/2]:[f.x,W,-Math.PI/2],big=Math.min(1,d/8);
+  s.WK=(s.WK||[]).concat({x,y,n,t:s.t,k:.6+.6*big}).slice(-6);
+  if(d<.5)return;
+  s.hs=Math.max(s.hs,.03+.03*big);sfx('heavy',.35+.5*big);
+  s.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,Math.min(W-30,f.y-f.r-20)),v:'SPLAT! '+Math.round(d*10)/10,l:.8,l0:.8,sz:24+16*big,c:'#ffb454',oc:'#3a1a00'})}
+// wall cracks (under the balls) and the Avalanche charge arcs; no randomness, so it never touches the fight
+function duoDraw(s){
+  if(s.WK)for(const q of s.WK){const p=(s.t-q.t)/1.6;if(p<0||p>=1)continue;const g=Math.min(1,(s.t-q.t)/.09),R=78*q.k*g,h=i=>{const v=Math.sin(i*12.9898+q.t*78.233)*43758.5453;return v-Math.floor(v)};
+    ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.n);ctx.lineCap='round';ctx.lineJoin='round';
+    const al=1-p*p,L=[];
+    for(let i=0;i<7;i++){const a=-1.35+i*.45+(h(i)-.5)*.3,m=R*(.55+.5*h(i+9)),P=[[0,0]];for(let j=1;j<=4;j++){const b=a+(h(i*5+j)-.5)*.7,z=P[j-1];P.push([Math.max(1,z[0]+Math.cos(b)*m/4),z[1]+Math.sin(b)*m/4])}
+      L.push(P);if(i%2)L.push([P[2],[P[2][0]+Math.cos(a+.8)*m*.3,P[2][1]+Math.sin(a+.8)*m*.3]])}
+    for(const[w,c,o,dx]of[[4.5,'#ffffff',.35,1.5],[3,'#1b2233',.9,0]]){ctx.globalAlpha=al*o;ctx.strokeStyle=c;ctx.lineWidth=w*q.k;ctx.beginPath();for(const P of L)P.forEach((z,i)=>i?ctx.lineTo(z[0]+dx,z[1]+dx):ctx.moveTo(z[0]+dx,z[1]+dx));ctx.stroke()}
+    ctx.globalAlpha=al*.85;ctx.fillStyle='#1b2233';ctx.beginPath();ctx.ellipse(0,0,7*q.k,17*q.k,0,-1.571,1.571);ctx.fill();
+    const u=(s.t-q.t)/.45;if(u<1){ctx.globalAlpha=(1-u)*.8;ctx.strokeStyle='#ffd9a0';ctx.lineWidth=7*(1-u)+1;ctx.beginPath();ctx.arc(0,0,(26+70*u)*q.k,-1.45,1.45);ctx.stroke();
+      ctx.fillStyle='#d8c3a5';for(let i=0;i<8;i++){const a=-1.3+i*.37,z=(20+95*u*(.5+.5*h(i+30)))*q.k;ctx.beginPath();ctx.arc(Math.cos(a)*z,Math.sin(a)*z,(2+3*h(i+40))*(1-u*.6),0,6.283);ctx.fill()}}
+    ctx.restore()}
+  for(const f of s.F)if(f.avN>0&&!f.dead){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.atan2(f.vy,f.vx)+Math.PI);ctx.lineCap='round';
+    for(let i=0;i<f.avN;i++){const r=f.r+7+i*8,w=.75-.12*i;ctx.globalAlpha=.85-.2*i;ctx.strokeStyle='#5aa9e6';ctx.lineWidth=6-i;ctx.beginPath();ctx.arc(0,0,r,-w,w);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5-.4*i;ctx.stroke()}ctx.restore()}}
+function duoStat(f,L){
+  if(f.wspl)L.push('Wall splat: +'+Math.round(f.wspl*100)+'% of the hit off a wall');
+  if(f.blbr)L.push('Blood Briar: healed '+fm(Math.round((f.brH||0)*10)/10));
+  if(f.oact)L.push('Opening Act: '+Math.max(0,Math.floor(f.opn)-(f.opC||0))+' sure crits left');
+  if(f.crnr)L.push('Cornered: '+(f.hp<f.max*DUO.hp?'ACTIVE':'below '+Math.round(DUO.hp*100)+'% HP'));
+  if(f.avla)L.push('Avalanche: '+(f.avN||0)+'/'+DUO.avN+' (+'+Math.round(DUO.avK*100*(f.avN||0))+'% next hit)')}
 // Adventure crits: a.crit is the chance, a.critM the multiplier
 function adK(a,b){return(a.palVn?1+PLP.vD*(a.palVd||1)*palMiss(a):1)*(a.crit?critK(a,b):1)*(a.adr&&a.hp<a.max*.4?1+a.adr:1)*(a.wb?1+(a.pinK||PINK)*a.wb:1)*(a.sats?1+(a.satK||SATK)*(1-Math.max(0,a.hp)/a.max):1)*(a.exe&&b.hp<b.max*.3?1+a.exe:1)*(a.bsk?1+Math.min(.6,a.bsk*(a.bskN||0)):1)*(a.opn&&(a.opC=(a.opC||0)+1)<=a.opn?2:1)*(a.dzK&&b.slwK===.5&&b.slw>0?1+a.dzK:1)*(a.ssr?adSS(a,b):1)*(a.icyD&&b.chl>0?1+a.icyD*b.chl:1)*(a.pfin?adFin(a,b):1)*(a.ishat&&b.frz>0?2:1)*(a.bhs>0?1.5:1)*(a.jgldT>0?2:1)}
 function adSS(a,b){a.ssr=0;sfx('backstab');sim.T.push({x:b.x,y:b.y-b.r-30,v:'BACKSTAB!',l:.8,c:'#b98cff',oc:'#1a0d3a'});return a.ssK||2}
@@ -1329,7 +1374,7 @@ function chlFx(f){const n=f.chl||0,t=(sim&&sim.t)||0;ctx.save();
 function frzFx(f){ctx.save();ctx.translate(f.x,f.y);ctx.globalAlpha=.9;ctx.fillStyle='#e8f8ff';ctx.strokeStyle='#4aa8e0';ctx.lineWidth=2;
   for(let i=0;i<9;i++){const a=i*.698+.2,r1=f.r-2,r2=f.r+14+(i%3)*7,w=.13;ctx.beginPath();ctx.moveTo(Math.cos(a-w)*r1,Math.sin(a-w)*r1);ctx.lineTo(Math.cos(a)*r2,Math.sin(a)*r2);ctx.lineTo(Math.cos(a+w)*r1,Math.sin(a+w)*r1);ctx.closePath();ctx.fill();ctx.stroke()}
   ctx.restore()}
-function critK(a,b){if(Math.random()>=a.crit)return 1;const M=a.critM||2;sfx('crit');critFx(a,b,M);
+function critK(a,b){if(!(a.oact&&(a.opC||0)<Math.floor(a.opn))&&Math.random()>=a.crit)return 1;const M=a.critM||2;sfx('crit');critFx(a,b,M);
   if(a.cbl&&!b.dead){b.bldD=Math.max(b.bld>0?b.bldD||0:0,a.cbl);b.bld=Math.max(b.bld||0,3)}
   if(a.cvp&&a.hp>0){a.hp=Math.min(a.max,a.hp+a.cvp);sim.T.push({x:a.x,y:a.y-a.r-30,v:'+'+Math.round(a.cvp*10)/10+' HP',l:.7,c:'#7dff8a'})}
   return M}
@@ -1465,6 +1510,7 @@ function mine(f,x,y){
 }
 const JKEEP=new Set(['x','y','vx','vy','hp','max','ang','dir','team','cd','fl','pc','jt','jn','jT','jc']);
 const JDYN=['bdI','bdL','bdN','bdK','bdS','bdC','bdM','palSmN','palSoak','snG','snGT','snHot','dlJ','dlJn','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
+JDYN.push('avN','wsO','wsT','wsD');
 function morph(f,d,n){
   const fr=mk(d,f.x,f.y,f.team);sfx('jester',.7);
   for(const k of JDYN)delete f[k];
@@ -1473,6 +1519,7 @@ function morph(f,d,n){
   try{for(let i=0;i<n;i++)d.up(f)}finally{REPLAY=false}
   if(d.cmb){f.axB=1+.5*n;f.axN=0;f.axT=0;f.dmg=f.axB}
   if(f.sk&&f.sk!==1){f.r=RB*f.sk;f.len*=f.sk}if(f.stealA)f.steal=(f.steal||0)+f.stealA;if(f.spinK){f.spin*=f.spinK;f.fcd/=f.spinK}
+  if(f.reflA)f.refl=(f.refl||0)+f.reflA;
 }
 // Kunoichi dodge: sakura blur, blink to the spot furthest from her enemy, kunai ready again
 function kunoBlink(f){
@@ -3351,6 +3398,7 @@ function step(h){
     if(f.y>W-r){f.y=W-r;f.vy=-Math.abs(f.vy);bounced=true}
     if(bounced&&f.crush&&f.d.hram){wallSpikes(CRR);sfx('heavy');for(const t of tg(f))if(!t.dead&&Math.min(t.x,W-t.x,t.y,W-t.y)<t.r+CRR){if(f.qs){t.slw=Math.max(t.slw||0,1.5+.5*(f.qs-1));t.slwK=.7}hit(f,t,1,1,1,(f.dmgMax||1)*.7*(1+(f.qK||0)),'#ffd34d')}}
     if(bounced){if(f.d.dr&&!f.o)drVine(f);if(f.d.sc&&f.scDrc&&!f.o)soBurn(f,f.x<=f.r+1?4:f.x>=W-f.r-1?W-4:f.x,f.y<=f.r+1?4:f.y>=W-f.r-1?W-4:f.y,sdOf(sim),1);sfx('bounce');const a=(Math.random()-.5)*.5,c=Math.cos(a),n=Math.sin(a);[f.vx,f.vy]=[f.vx*c-f.vy*n,f.vx*n+f.vy*c]}
+    if(bounced&&(f.avla||f.wsO))duoBounce(f,s);
     if(f.fp){
       if(bounced)wallPush(f);
       else{const spp=Math.hypot(f.vx,f.vy),bs=f.d.spd*SP*f.sm;if(spp-bs<.08*(f.fp.v0-bs))f.fp=null}
@@ -3822,6 +3870,7 @@ function draw(){
   const sh=s.over?Math.max(0,.4-s.ko)*30*k:0;
   ctx.setTransform(k,0,0,k,(Math.random()-.5)*sh,(Math.random()-.5)*sh);
   drawArena(s.arena,cs);
+  duoDraw(s);
   const[A,B]=s.F;
   const ghost=g=>{ctx.globalAlpha=Math.max(0,g.l/.22)*.35;ctx.fillStyle=g.c;ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,6.283);ctx.fill()};
   for(const g of s.G)if(!g.px)ghost(g);
@@ -4044,7 +4093,7 @@ function finish(){
   }
 }
 /* ---------- adventure ---------- */
-const adFresh=()=>({hpk:1,exe:0,rally:0,bsk:0,cmbT:0,cmbK:0,dr:0,mv:1,regen:0,thorn:0,adr:0,hp:0,dmg:1,spd:1,size:0,grow:0,steal:0,bigS:0,crit:0,critM:2,wind:0,sdmg:0,sgrow:0,arrows:0,reload:0,defl:0,bp:0,core:null,taken:{}});
+const adFresh=()=>({wspl:0,hpk:1,exe:0,rally:0,bsk:0,cmbT:0,cmbK:0,dr:0,mv:1,regen:0,thorn:0,adr:0,hp:0,dmg:1,spd:1,size:0,grow:0,steal:0,bigS:0,crit:0,critM:2,wind:0,sdmg:0,sgrow:0,arrows:0,reload:0,defl:0,bp:0,core:null,taken:{}});
 // epic balance knobs (Adventure build-defining perks)
 const EPX={dl:0.7,hr:2,hm:1.2,dk:{daze:1.3,sumo:1.3,elas:1.7,cmd:1.8,dbl:0.8,wlen:0.8,rep:0.85},gi:1.5,gr:0.05,gm:1.15,gd:1,pr:1.3,prg:0.3,db:0.4,tw:0.2,gs:0.6,sh:0.1,wl:1.25,wf:0.3,th:4.5,dz:0.7,sm:0.45,br:1.7,bl:2.4,el:1.4,nb:1,kdm:0.55,cdm:0.8,tag:1,tK:1.8,tCd:4,tR:3};
 function adProto(p){const F0=adFresh(),o={...p};for(const k in p){const v=p[k];if(typeof v!=='number'||k==='bp'||k==='icyN'||k==='rp')continue;if(v===1&&!F0[k])continue;const f0=typeof F0[k]==='number'?F0[k]:(k==='swing'||k==='focK')?1:0;o[k]=f0+(v-f0)*EPX.pr}o.sgrow=(o.sgrow||0)+EPX.prg;return o}
@@ -4971,6 +5020,13 @@ const ADP=[
   {id:'unst',r:'e',n:'Unstoppable',t:'+20% max HP and take 10% less damage, but move 5% slower.',a:p=>{p.hpk*=1.2;p.dr+=.1;p.mv*=.95;p.unst=1},ok:p=>!p.unst&&p.mv>.8,sum:()=>'+20% max HP, takes 10% less damage, moves 5% slower.'},
   {id:'lstand',r:'e',n:'Last stand',t:'Below 40% HP, take 45% less damage.',a:p=>{p.lst=.45},ok:p=>!p.lst,sum:()=>'Below 40% HP, takes 45% less damage.'}
 ];
+ADP.push(
+  {id:'wspl',r:'r',n:'Wall splat',t:'Enemies that hit a wall within half a second of your hit take 30% of that hit again (once every 0.8 seconds).',a:p=>{p.wspl=(p.wspl||0)+.3},ok:p=>(p.wspl||0)<.55,sum:n=>'Enemies that hit a wall within half a second of its hit take '+30*n+'% of that hit again.'},
+  // duo epics: only offered while you hold both ingredients (read from the stats, because opponents have no taken list)
+  {id:'dbriar',r:'e',duo:1,n:'Blood Briar',t:'Thorns + lifesteal: the damage your thorns deal also heals you for the same amount.',a:p=>{p.blbr=1},ok:p=>p.thorn>0&&p.steal>0&&!p.blbr,sum:()=>'Duo of Thorns and lifesteal: the damage its thorns deal also heals it.'},
+  {id:'dopen',r:'e',duo:1,n:'Opening Act',t:'Opening salvo + crit chance: your first 3 hits always crit, on top of their double damage.',a:p=>{p.oact=1},ok:p=>p.opn>0&&p.crit>0&&!p.oact,sum:()=>'Duo of Opening salvo and crit chance: its first 3 hits always crit.'},
+  {id:'dcorn',r:'e',duo:1,n:'Cornered',t:'Adrenaline + Last stand: both work below 55% HP instead of 40%.',a:p=>{p.crnr=1},ok:p=>p.adr>0&&p.lst>0&&!p.crnr,sum:()=>'Duo of Adrenaline and Last stand: both work below 55% HP.'},
+  {id:'daval',r:'e',duo:1,n:'Avalanche',t:'Size + move speed: every wall you bounce off adds 12% damage to your next hit (up to 3 bounces).',a:p=>{p.avla=1},ok:p=>p.size>0&&p.mv>1&&!p.avla,sum:()=>'Duo of size and move speed: every wall bounce adds 12% damage to its next hit (up to 3).'});
 const adPt=(x,p)=>typeof x.t==='function'?x.t(p):x.t;
 const adBase=()=>HP0+ADT.hero+(AD.ball==='bow'?ADT.heroBow:AD.ball==='unarmed'?ADT.heroUa:AD.ball==='luchador'?ADT.heroLu:AD.ball==='sf'?ADT.heroSf:AD.ball==='spear'?ADT.heroSp:AD.ball==='nunchuck'?ADT.heroNk:AD.ball==='dagger'?ADT.heroDg:AD.ball==='jester'?ADT.heroJs:0);
 // perk max-HP bonuses only count for 65% (Fortify's % is untouched)
@@ -5167,7 +5223,8 @@ function adStat(f){const L=[];
   if(f.pfin)L.push('Finisher in '+(6-(f.pfc||0))+' hits');
   if(f.wind)L.push('Second wind: '+(f.wu?'used':'ready'));
   if(f.bigT>0)L.push('Growth spurt: '+f.bigT.toFixed(1)+'s');
-  if(f.adr)L.push('Adrenaline: '+(f.hp<f.max*.4?'ACTIVE +':'+')+Math.round(f.adr*100)+'% below 40% HP');
+  duoStat(f,L);
+  if(f.adr)L.push('Adrenaline: '+(f.hp<f.max*(f.crnr?DUO.hp:.4)?'ACTIVE +':'+')+Math.round(f.adr*100)+'% below '+(f.crnr?DUO.hp*100:40)+'% HP');
   if(f.ksh&&!f.khand)L.push('Shield: '+(f.kc>0?f.kc.toFixed(1)+'s':'ready'));
   if(f.fkOn)L.push('Focus Attack: '+(f.fk===1?'BRACING':f.fk===2?'LUNGING':f.fkT>0?f.fkT.toFixed(1)+'s':'ready'));
   if(f.khand)L.push('Parrying hand: '+(f.kc>0?f.kc.toFixed(1)+'s':'ready'));
@@ -5217,6 +5274,7 @@ function adStat(f){const L=[];
   if(f.slw>0&&f.slwK===.5)L.push('Dazed '+f.slw.toFixed(1)+'s');
   return L.length?'\n'+L.join('\n'):''}
 function adApply(f,st){
+  duoApply(f,st);
   adResize(f,f.r+(st.size||0));
   if(Math.abs(st.dmg-1)>.001)f.udm=st.dmg;
   if(st.spd>1.001){f.spin*=st.spd;f.fcd/=st.spd;f.ft/=st.spd;f.spinK=st.spd}
@@ -5539,7 +5597,8 @@ function renderAdv(){
       const eff=bx?adEff(bx,o.emp,AD.p):0,cap=bx&&eff<o.emp;
       const txt=o.mys?'Worth '+o.mysV+' points. Unknown until you pick it.':bx?(eff?(bx.sum?bx.sum(eff):adPt(bx,AD.p)+' ×'+eff)+' Counts as '+eff+' '+RAR[bx.r].n.toLowerCase()+' stacks'+(cap?' (MAX: '+bx.n+' caps at '+eff+' for you, so this only gives '+eff+' of '+o.emp+')':'')+(have?' (you have '+have+' → '+(have+eff)+(bx.sum?': '+bx.sum(have+eff).replace(/\.$/,''):'')+')':''):'Maxed out: nothing more can be added for you.')+'.':adPt(o,AD.p);
       const x=adRow(null,o.mys?'??? Mystery fortune':bx?'Empowered '+o.n+' ×'+(eff||o.emp)+(cap&&eff?' (MAX '+eff+')':''):o.n,txt);b.style.borderLeft='8px solid '+Rr.c;
-      const tg=adEl('div'),lv=adEl('span','tag',Rr.n+' · '+COST[o.r]+' pt'+(COST[o.r]>1?'s':'')+(o.core?' · build-defining':''));lv.style.borderColor=Rr.c;lv.style.color=Rr.c;tg.append(lv);{const ci=adCapInfo(o,AD.p);if(ci&&ci.cap>1)tg.append(adEl('span','tag',ci.have?'Owned '+ci.have+' of '+ci.cap:'Max '+ci.cap))}if(AD.p.proto&&!o.mys&&!bx&&o.id!=='proto'&&o.id!=='knight'){const sp=x.t.querySelector('span');if(sp&&adBoost(sp))tg.append(adEl('span','tag hero','★ Protagonist +'+Math.round((EPX.pr-1)*100)+'%'))}x.t.append(tg);b.append(x.r);
+      const tg=adEl('div'),lv=adEl('span','tag',Rr.n+' · '+COST[o.r]+' pt'+(COST[o.r]>1?'s':'')+(o.core?' · build-defining':''));lv.style.borderColor=Rr.c;lv.style.color=Rr.c;tg.append(lv);{const ci=adCapInfo(o,AD.p);if(ci&&ci.cap>1)tg.append(adEl('span','tag',ci.have?'Owned '+ci.have+' of '+ci.cap:'Max '+ci.cap))}if(AD.p.proto&&!o.mys&&!bx&&o.id!=='proto'&&o.id!=='knight'&&!o.duo){const sp=x.t.querySelector('span');if(sp&&adBoost(sp))tg.append(adEl('span','tag hero','★ Protagonist +'+Math.round((EPX.pr-1)*100)+'%'))}x.t.append(tg);b.append(x.r);
+      if(o.duo)tg.append(adEl('span','tag duo','DUO'));
       if(bx&&!eff)b.disabled=true;
       b.onclick=()=>{adPick(o);AD.first=false;AD.run.last=0;AD.phase='cards';AD.cards=adCards();adRunSave();renderAdv()};g.append(b)}
     B.append(g);
