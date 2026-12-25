@@ -14,6 +14,6 @@ Hook: he plays real songs while he fights. Frequency is only his attack rate; pi
 
 Code: the Bard block (`BDX` constants, `bardStep`, `bardDraw`) sits just before the Druid block. Jester: in his pool automatically through `R`; `bdN`, `bdK`, `bdS`, `bdC` and `bdM` are in `JDYN`.
 
-Balance: 51% and 54% average in two runs over all 37 other balls (24 fights each per run), so about 53%. Reach is by far the most sensitive knob: `R` 120 gave 27%, 142 gave 51%, 150 gave 60%. Best matchups are Shield and Shinobi, worst are Rapier and Spear.
+Balance: 62.8% average over all 37 other balls (24 fights each) with `fcd` 1.5, buffed from 1.6 (about 53%) because the owner felt he struggled. The starting gap is extremely sensitive: `fcd` 1.4 gave 71%, 1.25 gave 81%, 1.1 gave 91%. Reach is just as sensitive (measured at `fcd` 1.6): `R` 120 gave 27%, 142 gave 51%, 150 gave 60%. Best matchups are Shield and Shinobi, worst are Scythe, Rapier and Spear.
 
 Idea for Adventure: songs as build-defining epics (war song, lullaby, healing ballad).
