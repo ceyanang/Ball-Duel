@@ -37,6 +37,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 | `relic_crash.js` | Every relic on every Adventure ball plus every set, with `draw()`. Expect `errs 0` (about 6-9% unfinished is normal). Slow: runs more than 5 minutes. |
 | `runsim.js` | Full-run bot with a fixed relic loadout: `BALL=sword RUNS=60 RELICS=rrrr node runsim.js`. |
 | `campaign.js` | Multi-run campaign with the real relic economy: `CAMP=24 RUNS=10 node campaign.js` (`NOREL=1` for the baseline). |
+| `fightflow.js` | Browser click-through of skip to KO, winner card, random fights, tournament autoplay, Adventure auto-advance, forfeit confirm and Run it back (Playwright). `VP=desk` or `VP=phone` runs one size, about 1 to 2 minutes each. Expect `failures 0`. |
 | `shots.js`, `flow.js` | Playwright screenshots and click-through of the relic screens (write to `/tmp`). |
 
 ## Screenshot / draw check (Playwright)
