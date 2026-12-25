@@ -20,10 +20,14 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 |---|---|
 | `compat2.js` | Opponents never get two core epics; gated perks only appear with their core. |
 | `allperk.js` | 25 Adventure fights with perks, calling `step` and `draw`. |
+| `paladin.js` | Paladin oath rules (King share, Intervene, madness, pillars) and crash runs with `draw()`. Expect `failures 0`. |
 | `blue_count.js` | Design check: each core epic needs at least 2 supporting rares. Akuma, World Warrior and wizard spells are exempt. |
 | `sword_test.js` | Adventure win-rate sim: `BALL=<ball> RUNS=<n> node sword_test.js adv <perk+perk> ...` (also `probe`, `base` modes). |
 | `regress.js` | Deterministic 1v1 regression run; diff the output before and after a change. |
 | `crash.js` | Draw-loop crash test for one ball and perk (edit ids inside). |
+| `sniper_test.js` | Sniper Adventure builds, Jester morphing into Sniper, and stacked fights with `draw()`. Expect `failures 0`. |
+| `tint.js` | Lag guard: golden Jester forms and photo prints recolor through `tint()`, never a live `ctx.filter`. Expect `tint ok` (Playwright). |
+| `picker.js` | Lag guard: tapping a ball card does not redraw every other card, and no card loses its picture. Expect `picker ok` (Playwright). |
 | `roster.js` | Prints balls not yet in `ADROSTER`. |
 | `rival_test.js` | Rival Duel / Street Fighter route: `BALL=sf RUNS=12 node rival_test.js <perk+perk>`. |
 | `ak6.js` | Akuma and World Warrior vs an epic + 8 points build (`ONLY=`, `RUNS=`, `WINS=`). |
