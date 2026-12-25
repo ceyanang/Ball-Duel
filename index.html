@@ -265,7 +265,7 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
 .row{gap:12px;margin-top:16px}
 .cvw{position:relative;max-width:600px}
 #cv{max-width:none!important;margin-left:0!important;margin-right:0!important}
-#spd{position:absolute;top:8px;right:8px;z-index:3;min-height:30px;min-width:54px;padding:3px 9px;border-width:2px;border-radius:10px;font-family:var(--disp);font-size:.72rem;background:color-mix(in srgb,var(--pop) 55%,transparent);color:var(--onpop);box-shadow:none;opacity:.6;backdrop-filter:blur(2px)}
+#spd{position:absolute;top:8px;right:8px;z-index:3;min-height:30px;min-width:54px;padding:3px 9px;border-width:2px;border-radius:10px;font-family:var(--disp);font-size:.72rem;background:color-mix(in srgb,var(--pop) 55%,transparent);color:var(--onpop);box-shadow:none;opacity:.6}
 #spd::before{content:"";position:absolute;inset:-8px -8px -10px -10px}
 #spd:hover,#spd:focus-visible{opacity:1}
 @media (min-width:700px){.cvw{max-width:760px;margin-left:auto;margin-right:auto}}
@@ -299,6 +299,17 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
 .rules{border-radius:16px;box-shadow:0 4px 0 var(--edge)}
 .rules h3{color:var(--ink);font-family:var(--disp);font-size:.8rem}
 .tchip{border-width:3px}
+/* mute button, and a fight layout that holds still */
+#mut{position:absolute;top:8px;left:84px;z-index:3;display:grid;place-items:center;width:36px;min-height:30px;height:30px;padding:0;border-width:2px;border-radius:10px;background:color-mix(in srgb,var(--pop) 55%,transparent);color:var(--onpop);box-shadow:none;opacity:.6}
+#mut::before{content:"";position:absolute;inset:-8px -6px -8px -8px}
+#mut:hover,#mut:focus-visible{opacity:1}
+#mut svg{display:block}
+.stats{box-sizing:border-box}
+.hud .hp{min-width:0}
+.hud .hp>div:first-child{align-items:center;gap:6px}
+.hud .nm{min-width:0;height:34px}
+.hud .nm>span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.15}
+@media (max-width:600px){.st{font-size:.84rem}.stats:not(.many) .st{min-height:6.9em}}
 /* tags */
 .tag{border:2px solid var(--edge);color:var(--ink);background:var(--panel);font-size:.78rem}
 .tag.hot{border-color:#e8590c;color:#c2410c}.tag.pay{border-color:#15803d;color:#15803d}
@@ -898,6 +909,7 @@ function playStep(k,s,t){
   }
 }
 function setTrack(k){
+  MUS.want=k;
   if(k&&!$('musOn').checked)k=null;
   if(!AC&&k)loadSnd();
   if(!AC||MUS.tr===k)return;
@@ -907,7 +919,7 @@ function setTrack(k){
   MUS.tr=k;MUS.g=null;
   if(!k)return;
   try{
-    if(AC.state==='suspended')AC.resume();
+    if(AC.state==='suspended'&&!document.hidden)AC.resume();
     MUS.g=AC.createGain();MUS.g.gain.value=TRK[k].vol;MUS.g.connect(AC.destination);
     MUS.step=0;MUS.next=AC.currentTime+.08;
     MUS.timer=setInterval(()=>{
@@ -926,6 +938,30 @@ $('musOn').onchange=()=>{
   if(!$('musOn').checked)setTrack(null);
   else setTrack(!$('pick').hidden||!$('menu').hidden||!$('adv').hidden?'select':(sim&&!sim.over?BATTLE_TRACKS[Math.random()*BATTLE_TRACKS.length|0]:null));
 };
+
+/* ---------- sound manners: remembered toggles, mute button, silence in a hidden tab ---------- */
+const SNK='bd_snd_v1',MUT=document.createElement('button');
+let sndWas=null; // what the mute button switched off, so the next tap brings back exactly that
+function sndSave(){
+  const s=$('sfxOn').checked,m=$('musOn').checked,on=s||m,lb=on?'Mute sound':'Unmute sound';
+  if(on)sndWas=null;
+  try{localStorage.setItem(SNK,JSON.stringify({s,m,w:sndWas}))}catch(e){}
+  MUT.title=lb;MUT.setAttribute('aria-label',lb);
+  MUT.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>'+(on?'<path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>')+'</svg>';
+}
+function sndMute(){
+  const s=$('sfxOn'),m=$('musOn'),want=MUS.want;
+  if(s.checked||m.checked){const w={s:s.checked,m:m.checked};s.checked=m.checked=false;sndWas=w;setTrack(null);MUS.want=want}
+  else{const w=sndWas||{s:true,m:true};s.checked=!!w.s;m.checked=!!w.m;loadSnd();if(m.checked&&want)setTrack(want)}
+  sndSave();
+}
+try{const o=JSON.parse(localStorage.getItem(SNK)||'null');if(o){$('sfxOn').checked=!!o.s;$('musOn').checked=!!o.m;sndWas=o.w||null}}catch(e){}
+MUT.id='mut';MUT.className='btn';MUT.type='button';MUT.onclick=sndMute;$('cv').parentNode.appendChild(MUT);sndSave();
+for(const i of['sfxOn','musOn'])$(i).addEventListener('change',sndSave);
+document.addEventListener('visibilitychange',()=>{
+  if(!AC)return;
+  try{const p=document.hidden?AC.suspend():AC.state!=='running'&&AC.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+});
 
 let lastB=0,lastA=0,lastP=0;
 function noise(dur){
@@ -1056,6 +1092,14 @@ function buildHud(){
     const d=document.createElement('div');d.className='st';d.id='st'+i;st.appendChild(d);
   });
   if(n!==2){sc.hidden=true;hud.appendChild(sc)}
+  statLock();
+}
+// the stats row may grow during a fight but never shrinks back, and a rematch starts at the height it reached
+let statKey='',statH=0;
+const STRO=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>{const h=$('stats').offsetHeight;if(h>statH){statH=h;$('stats').style.minHeight=h+'px'}}):null;
+function statLock(reset){
+  const key=sim.ALL.map(f=>f.d.id).join();
+  if(reset||key!==statKey){statKey=key;statH=0;$('stats').style.minHeight='';if(STRO){STRO.disconnect();STRO.observe($('stats'))}}
 }
 function newSim(a,b){return newSimN([a,b],[0,1])}
 function newSimN(defs,teams){const n=defs.length,pos=n===2?[[140,300],[460,300]]:defs.map((_,i)=>{const t=-Math.PI+i*6.283/n;return[300+Math.cos(t)*190,300+Math.sin(t)*190]});
@@ -3622,22 +3666,39 @@ function arenaImg(key){
   if(ARC[key])return ARC[key];const c=document.createElement('canvas');c.width=c.height=W*AR;const x=c.getContext('2d');x.scale(AR,AR);
   let seed=0;for(const ch of key)seed=seed*31+ch.charCodeAt(0);ARENAS[key](x,arRng(seed%2147483646+1));return ARC[key]=c;
 }
-function drawArena(key,cs){
+// the painted arena shrunk to the canvas size once, so each frame is a plain copy instead of a resample
+const ARF={k:'',w:0,c:null};
+function arenaFit(key){
+  if(ARF.k===key&&ARF.w===cv.width)return ARF.c;
+  const c=ARF.c||(ARF.c=document.createElement('canvas'));c.width=c.height=ARF.w=cv.width;ARF.k=key;
+  c.getContext('2d').drawImage(arenaImg(key),0,0,c.width,c.width);return c;
+}
+function drawArena(key){
   if(!key||key==='classic'||!ARENAS[key]){
-    ctx.fillStyle=cs.getPropertyValue('--arena');ctx.fillRect(0,0,W,W);
-    ctx.strokeStyle=cs.getPropertyValue('--grid');ctx.lineWidth=1;
+    if(!ARCOL){const cs=getComputedStyle(document.documentElement);ARCOL=[cs.getPropertyValue('--arena'),cs.getPropertyValue('--grid')]}
+    ctx.fillStyle=ARCOL[0];ctx.fillRect(0,0,W,W);
+    ctx.strokeStyle=ARCOL[1];ctx.lineWidth=1;
     for(let i=50;i<W;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,W);ctx.moveTo(0,i);ctx.lineTo(W,i);ctx.stroke()}
     return;
   }
-  ctx.drawImage(arenaImg(key),0,0,W,W);
+  ctx.drawImage(arenaFit(key),0,0,W,W);
   if(ARENA_ANIM[key])ARENA_ANIM[key](performance.now()/1000);
 }
 function pickArena(isFinal){const t=tRules(),v=t?t.arena:$('arenaSel').value;if(isFinal)return'golden';if(v==='random')return ARENA_KEYS[Math.random()*ARENA_KEYS.length|0];return v}
 function fit(){
-  const d=window.devicePixelRatio||1,w=cv.clientWidth||600;
+  const d=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth||600; // above 2 the extra pixels cost far more than they show
   cv.width=cv.height=Math.round(w*d);k=cv.width/W;
+  fitKey=w+'@'+d;TXK=Math.min(1.5,Math.max(1,13*W/(18*w))); // a normal popup is at least 13 CSS px
+  ARCOL=null;
 }
-addEventListener('resize',()=>{if(sim){fit();draw()}});
+let fitKey='',TXK=1,ARCOL=null;
+const TXMX=34; // popups are only enlarged up to this size; bigger ones keep their own size
+const txSz=z=>Math.max(z,Math.min(z*TXK,TXMX));
+// phones fire resize when the address bar slides, so only a real size change rebuilds the canvas
+addEventListener('resize',()=>{if(sim&&fitKey!==(cv.clientWidth||600)+'@'+Math.min(2,window.devicePixelRatio||1)){statLock(1);fit();draw()}});
+// the classic arena keeps its colors until the next fit(), so a theme change has to run it
+{const re=()=>{if(sim){fit();draw()}};matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',re);
+ if(typeof MutationObserver!=='undefined')new MutationObserver(re).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}
 function star(r,c){
   ctx.beginPath();
   for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.42:r;ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q)}
@@ -3993,11 +4054,11 @@ function drawBall(f){
   hpPut(f);
 }
 function draw(){
-  const s=sim,cs=getComputedStyle(document.documentElement);
+  const s=sim;
   const hop=koHop(s);
   if(hop)for(const f of s.F)if(!f.dead&&!f.d.nck)f.y-=hop;
   camera(s,Math.random()-.5,Math.random()-.5);
-  drawArena(s.arena,cs);koWash(s);
+  drawArena(s.arena);koWash(s);
   const[A,B]=s.F;
   const ghost=g=>{ctx.globalAlpha=Math.max(0,g.l/.22)*.35;ctx.fillStyle=g.c;ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,6.283);ctx.fill()};
   for(const g of s.G)if(!g.px)ghost(g);
@@ -4168,7 +4229,7 @@ for(const w of s.W){if(w.px){const p=1-w.l/.3,e=1-Math.pow(1-p,3),R=w.r*(.2+.8*e
   for(const t of s.T){
     const age=t.l0?t.l0-t.l:1,pop=t.sz?1+Math.max(0,.18-age)*3:1;
     ctx.globalAlpha=Math.min(1,t.l*2);
-    ctx.font='bold '+Math.round((t.sz||18)*pop)+'px system-ui,sans-serif';
+    ctx.font='bold '+Math.round(txSz(t.sz||18)*pop)+'px system-ui,sans-serif';
     ctx.lineWidth=t.sz?Math.max(4,t.sz/7):4;ctx.lineJoin='round';ctx.strokeStyle=t.sz?(t.oc||'#0a2a5e'):'#000';
     ctx.strokeText(t.v,t.x,t.y);ctx.fillStyle=t.c||'#fff';ctx.fillText(t.v,t.x,t.y);
   }
