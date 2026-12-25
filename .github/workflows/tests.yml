@@ -62,3 +62,7 @@ jobs:
         run: |
           out=$(node tests/deadperk.js | tail -5); echo "$out"
           echo "$out" | grep -q '^failures 0$'
+      - name: Fourth subclasses (expect failures 0)
+        run: |
+          out=$(node tests/sub4_test.js); echo "$out"
+          echo "$out" | grep -q '^failures 0$'

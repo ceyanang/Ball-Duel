@@ -3,7 +3,7 @@
 Bomber is in `ADROSTER` (the picker reads it), `DSHOP` (5 diamonds), Jester's pool and `RATE`. All numbers live in the `BMP` knob object, right after `explode`. Outside Adventure he is unchanged (`regress.js` output is identical).
 
 ## Epics (pick one)
-- **Hot Potato** (`bmhp`): a direct hit still explodes, and also sticks dynamite to the enemy (`sim.BP`, one per Bomber). 2.5 s fuse (`hpT`), 4x damage (`hpD`). Every bump between enemies passes it (`bmBump`): +30% damage (`hpP`), 0.3 s less fuse (`hpF`). Blowing on an enemy counts as a hit and grows him. Blowing on his own side deals half (`hpS`). At 2x damage with no growth it won only about 55%, because he ends up holding it about half the time.
+- **Hot Potato** (`bmhp`): a direct hit still explodes, and also sticks dynamite to the enemy (`sim.BP`, one per Bomber). 2.5 s fuse (`hpT`), 5.5x damage (`hpD`). Every bump between enemies passes it (`bmBump`): +30% damage (`hpP`), 0.3 s less fuse (`hpF`). Blowing on an enemy counts as a hit and grows him. Blowing on his own side deals half (`hpS`). At 2x damage with no growth it won only about 55%, because he ends up holding it about half the time.
 - **Human Cannonball** (`bmhc`): his own blasts launch him 60% harder (`hcV`). Ramming while `f.bs>0` deals 2x damage (`hcD`), once a second (`hcC`), and does not grow him. With growth and a 0.35 s gap it won about 94%.
 - **Chain Letter** (`bmcl`): every blast mails out 3 bomblets (`clN`) at 45% damage (`clK`) and half radius (`clR`). They never grow him, launch him or split, and at most 12 per Bomber are alive (`clM`). They live in `sim.D` with `bl:1` and are moved by `bmLet`.
 

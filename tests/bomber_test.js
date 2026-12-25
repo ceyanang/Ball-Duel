@@ -11,9 +11,9 @@ const lob=(a,x,y,vx,vy)=>{sim.D.push({x,y,vx,vy,o:a,rot:0})};
 {ok('Bomber is in every Adventure list',ADROSTER.includes('bomber')&&DSHOP.some(x=>x.id==='bomber')&&!!RATE.bomber);
  for(const c of ADP.filter(x=>x.b==='bomber'&&x.core)){const p=adFresh();p.core=c.id;ok(c.n+' has 2 supporting rares',ADP.filter(x=>x.b==='bomber'&&x.r==='r'&&x.ok(p)).length>=2)}}
 {const[a,e]=mk(['bmhp']);put(a,100,300,e,400,300);lob(a,340,300,520,0);step(H);const q=(sim.BP||[])[0];ok('a direct hit sticks the potato to the enemy',q&&q.h===e&&near(q.t0,2.5));
- const hp=e.hp,dm=a.dmg;let n=0;while(sim.BP.length&&n++<400){put(a,100,300,e,400,300);step(H)}ok('it blows after 2.5s for 4x damage and grows him',near(n*H,2.5,.03)&&near(hp-e.hp,4*dm,.01)&&a.dmg===dm+1)}
-{const[a,e]=mk(['bmhp','bmin']);put(a,100,300,e,400,300);bmStick(a,e);const q=sim.BP[0];sim.t+=1;put(a,300,300,e,400,300);a.vx=200;const hp0=a.hp;step(H);ok('a bump passes it, 0.3s less fuse, 45% more damage with Interest',q.h===a&&q.n===1&&near(q.t,2.2-H,.02)&&near(bmHeat(q),4*1.45));
- q.t=.001;const hp=a.hp;put(a,100,300,e,400,300);step(H);ok('the Bomber takes half when it blows on him',near(hp-a.hp,a.dmg*4*1.45*.5,.01))}
+ const hp=e.hp,dm=a.dmg;let n=0;while(sim.BP.length&&n++<400){put(a,100,300,e,400,300);step(H)}ok('it blows after 2.5s for 5.5x damage and grows him',near(n*H,2.5,.03)&&near(hp-e.hp,5.5*dm,.01)&&a.dmg===dm+1)}
+{const[a,e]=mk(['bmhp','bmin']);put(a,100,300,e,400,300);bmStick(a,e);const q=sim.BP[0];sim.t+=1;put(a,300,300,e,400,300);a.vx=200;const hp0=a.hp;step(H);ok('a bump passes it, 0.3s less fuse, 45% more damage with Interest',q.h===a&&q.n===1&&near(q.t,2.2-H,.02)&&near(bmHeat(q),5.5*1.45));
+ q.t=.001;const hp=a.hp;put(a,100,300,e,400,300);step(H);ok('the Bomber takes 35% when it blows on him',near(hp-a.hp,a.dmg*5.5*1.45*.35,.01))}
 {const[a]=mk(['bmhp','bmlf']);ok('Long Fuse adds half a second',near(a.bmFu,3))}
 {const kick=p=>{const[a,e]=mk(p);put(a,300,300,e,60,60);explode({x:260,y:300,o:a},1);return a};const v0=kick([]).vx,b=kick(['bmhc','bmab']);ok('Cannonball launches 60% harder',near(b.vx/v0,1.6));ok('Afterburner flies longer',near(b.bs,.85))}
 {const[a,e]=mk(['bmhc','bmch']);put(a,300,300,e,400,300);a.vx=300;a.bs=.6;const d0=a.dmg,hp=e.hp;step(H);ok('ramming while flying deals double damage',near(hp-e.hp,2*d0,.01)&&a.dmg===d0);ok('Crash Helmet only works while flying',near(a.tk,.7));a.bs=0;step(H);ok('and wears off after',near(a.tk,1));

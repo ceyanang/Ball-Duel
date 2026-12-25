@@ -6,7 +6,7 @@ His damage is recomputed every step by `bkDmg` (1 at full HP, 15 at 50 HP missin
 
 ## Epics (pick one)
 - **Blood Pact** (`bkpact`): starts at 70% HP (`pS`), missing HP counts 1.5x (`pM`). At 65% and 1.4x it won 67% (48 fights). Look: blood-red rim that beats like a heart, faster as he gets hurt.
-- **Deathless Rage** (`bkrage`): the first killing blow leaves him at 1 HP and unkillable for 3 s (`rT`). 3 hits in that time (`rN`) heal 30% of max HP when it ends (`rH`). Stuns and freezes pause the countdown. Second Wind, if he has it, fires first. In a No heals arena he stays at 1 HP. Look: flames, a countdown ring and one pip per hit owed.
+- **Deathless Rage** (`bkrage`): the first killing blow leaves him at 1 HP and unkillable for 3.5 s (`rT`) while hitting 25% harder (`rD`). 3 hits in that time (`rN`) heal 40% of max HP when it ends (`rH`). Stuns and freezes pause the countdown. Second Wind, if he has it, fires first. In a No heals arena he stays at 1 HP. Look: flames, a countdown ring and one pip per hit owed.
 - **Rampage** (`bkquake`): from 1.6x speed (`qT`, 6 hits) every hit and every wall bounce sends a shockwave (`bkWave`) that hits each enemy once for 30% of his damage (`qK`), at most one every 0.3 s (`qI`), 8 on the field. At 1.5x and 40% it won 85%.
 
 `bkTick` runs at the very end of `step`, right before the fallen are counted, so bleeding, spikes and storms cannot slip past the Rage. Photo prints and Bard copies never copy the Rage (`PGSKIP`).

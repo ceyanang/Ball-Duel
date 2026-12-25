@@ -1,0 +1,11 @@
+// Fourth subclasses (Basilisk, Borrowed Time, Crystal Garden, Minefield, Club Toss): each effect really happens, Jester resets the state,
+// and stacked team fights with draw() stay clean. Expect failures 0.
+const vm=require('vm');const h=require('./harness.js');const ctx=h.makeContext(9);
+console.log(vm.runInContext(`(function(){MUTE=true;globalThis.getComputedStyle=()=>({getPropertyValue:()=>""});let bad=0;const L=[];const ok=(n,c)=>{L.push((c?'ok   ':'FAIL ')+n);if(!c)bad++};
+const D=id=>ALL.find(r=>r.id===id),mk=(b,ids)=>{AD.ball=b;AD.wins=6;AD.relics=[];AD.p=adFresh();for(const i of ids)adPick(ADP.find(x=>x.id===i));AD.card=adCards()[0];sim=adSim();return sim.F.find(f=>!f.team)};
+const C={serpent:['srba','srbg','srbx',f=>sim.F.some(e=>e.srStU>sim.t)],dejavu:['dvbt','dvbf','dvbg',f=>f.dvDb>2],miner:['mncy','mncn','mncx',f=>(sim.SHD||[]).length],bomber:['bmmf','bmmn','bmmh',f=>(sim.MNE||[]).length>3],berserker:['bktoss','bktq','bkth',f=>(sim.CLB||[]).some(q=>q.bk)]};
+for(const b in C){const[c,x,y,see]=C[b];let hit=0,err='';for(let g=0;g<6;g++)try{const f=mk(b,[c,x,x,y,y]);let k=0;while(!sim.over&&k++<9000){step(H);if(see(f))hit=1;if(k%9===0){draw();for(const q of sim.F)q.adx&&q.adx(q)}for(const q of sim.F)if(!isFinite(q.x+q.y+q.hp))throw new Error('NaN')}}catch(e){err=String(e.stack).slice(0,300)}ok(c+' does its thing '+err,hit&&!err);
+  ok(c+' has two rares',ADP.filter(q=>q.ok&&q.b===b&&String(q.ok).includes("'"+c+"'")).length===2)}
+{let err='';try{sim=newSimN(['serpent','dejavu','miner','bomber','berserker','shield'].map(D),[0,0,0,1,1,1]);const ids=['srba','dvbt','mncy','bmmf','bktoss'];ids.forEach((c,i)=>{const p=adFresh();p[c]=1;s4Apply(sim.F[i].d.id,sim.F[i],p)});let k=0;while(!sim.over&&k++<12000){step(H);if(k%9===0)draw()}}catch(e){err=String(e.stack).slice(0,300)}ok('three on three with a shield '+err,!err)}
+{sim=newSim(D('jester'),D('sword'));const j=sim.F[0];let left=0;for(const b in C){morph(j,D(b),5);Object.assign(j,{srGz:1,srRm:1,dvDb:9,dvLp:5,dvHn:3,bmMc:1,bkCt:1});morph(j,D('jester'),0);for(const k of['srGz','srRm','dvDb','dvLp','dvHn','bmMc','bkCt'])if(j[k]!==undefined)left++}ok('Jester drops the state',!left)}
+L.push('failures '+bad);return L.join('\\n')})()`,ctx));

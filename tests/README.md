@@ -27,6 +27,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 | `sword_test.js` | Adventure win-rate sim: `BALL=<ball> RUNS=<n> node sword_test.js adv <perk+perk> ...` (also `probe`, `base` modes). |
 | `regress.js` | Deterministic 1v1 regression run; diff the output before and after a change. |
 | `crash.js` | Draw-loop crash test for one ball and perk (edit ids inside). |
+| `sub4_test.js` | The fourth subclasses of Serpent, Deja Vu, Miner, Bomber and Berserker: effects, rares, Jester, team fights with `draw()`. Expect `failures 0`. |
 | `duo_test.js` | Wall Splat and the four Duo epics: each effect fires for both sides, gates need both ingredients, stacked fights with `draw()`. Expect `failures 0`. |
 | `bard_test.js` | Bard: the four Adventure colleges, songs staying on their chords, Jester morphing into Bard, and stacked fights with `draw()`. Expect `failures 0`. |
 | `bomber_test.js` | Bomber Adventure builds, Jester morphing into Bomber, and stacked and team fights with `draw()`. Expect `failures 0`. |

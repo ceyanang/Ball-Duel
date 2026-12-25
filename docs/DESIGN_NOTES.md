@@ -70,6 +70,7 @@ Votes and rejected ideas: `docs/SWARM_VOTES.md`. Per-ball numbers: `SERPENT_NOTE
 - **Reload rule**: `AD.lv` marks a live Adventure fight. First reload brings back the same opponent, the second counts as a loss (no Nemesis, same as a forfeit).
 - **Grudge Ledger**: `lg*`, one localStorage object per pair of balls, Fight mode 1v1 only.
 - **Boss look**: Phase Two cracks and flame crown are draw only. `adBossTidy` sorts boss chips and folds the rest into "+N more".
+- **Fourth subclasses** (`S4`, `s4*`, all in one block): Basilisk `srba`, Borrowed Time `dvbt`, Crystal Garden `mncy`, Minefield `bmmf`, Club Toss `bktoss`. All numbers are in `S4`. `s4Debt` must run before the fallen are counted. Stone damage is the `srStU` factor in `hit`.
 - **`tests/regress.js`** pairs balls by roster size, so a new ball changes every line. Compare with `SKIP=<new ball ids>`.
 
 ## 6. Conventions, pitfalls and decisions
