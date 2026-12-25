@@ -572,7 +572,7 @@ const ALL=[
 {id:'dejavu',name:'Deja Vu',col:'#9fe3ee',spin:2.6,len:45,spd:210,w:'dvhand',dv:1,dmg0:3,grow:'A short clock-hand blade, and his past self is still swinging. An echo repeats everything he did 1.5 seconds ago, and its blade hits for 60% damage. When he touches an echo while his clock is full, the two collide in a Paradox blast. Every hit adds 0.4 damage and makes paradoxes stronger. A second echo joins after 4 hits, a third after 10. Echoes cannot parry, and every time he is parried his oldest echo vanishes for 3 seconds.',up:f=>{f.dmg+=.4;f.dvH=(f.dvH||0)+1},pr:f=>dvLose(f),st:f=>'Damage: '+fm(f.dmg)+'\nEchoes: '+(f.dvE||[]).filter(e=>e.on).length+'/'+dvMax(f)+'\nParadox: '+(f.dvP===undefined||f.dvP>0?(f.dvP===undefined?DVX.pC0:f.dvP).toFixed(1)+'s':'READY')+' ('+fm(dvPow(f))+' dmg)'},
 {id:'serpent',name:'Serpent',col:'#3fae49',spin:0,len:0,spd:215,w:null,sr:1,kb:.6,dmg0:4,grow:'No weapon, just a long body that trails behind its head. Anyone who touches the body gets hurt. Every hit makes it longer and stronger. But a blade that crosses the body chops the end off, and a heavy blow to the head knocks some loose. The lost pieces lie around as apples: the Serpent eats them to grow back, its enemy eats them to heal.',up:f=>{f.dmg+=SRX.g*(f.srG||1);srGrow(f,1)},st:f=>'Damage: '+fm(f.dmg)+'\nLength: '+srLen(f)+' segments'},
 {id:'sorcerer',name:'Sorcerer',sp:1,col:'#d2552b',spin:6,len:58,spd:210,w:'sorc',sc:1,hcd:.08,dmg0:1.8,kb:.5,grow:'A dragon circles it. On a timer it casts whatever fits the range at that moment: 3 flames in a spread when far, a thunderous shockwave that shoves the enemy back at mid range, or a super fast green flame blade that stays out for 3.5 seconds up close. Every hit makes all of it hit harder.',up:f=>{f.dmg+=.03},st:f=>'Range: '+['Close, flame blade','Mid, shockwave','Long, flames'][f.scM||0]+'\nNext attack: '+(f.scB>0?'blade out '+f.scB.toFixed(1)+'s':Math.max(0,f.scT||0).toFixed(1)+'s')+'\nDamage: '+fm(f.dmg)},
-{id:'wizard',name:'Wizard',sp:1,col:'#4b3fbf',spin:2.4,len:70,spd:205,w:'staff',nm:1,wz:1,fcd:1.9,dmg0:3,bb:1,grow:'Fires lightning on a timer that bounces off walls and passes through enemies. Every hit adds a bounce and 0.2 damage. Its staff can parry.',up:f=>{f.bb+=1;f.dmg+=.2;f.wzH=(f.wzH||0)+1},st:f=>'Bounces: '+f.bb+'\nDamage: '+fm(f.dmg)+'\nNext bolt: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
+{id:'wizard',name:'Wizard',sp:1,col:'#4b3fbf',spin:2.4,len:70,spd:205,w:'staff',nm:1,wz:1,fcd:1.9,dmg0:3,bb:1,grow:'Fires lightning on a timer that bounces off walls and passes through enemies. Every hit adds a bounce, and giant bolt hits also add 0.2 damage. Every 4th cast is a Wild Magic surge, picked at random: three bolts aimed at the enemy, one giant slow bolt that bounces around, or swapping places with the enemy and zapping them. A swirl around him means the next cast is wild. Its staff can parry.',up:f=>{f.bb+=1;f.dmg+=.2;f.wzH=(f.wzH||0)+1},st:f=>'Bounces: '+f.bb+'\nDamage: '+fm(f.dmg)+'\nNext bolt: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')+'\nWild Magic: '+(wzWild(f)?'NEXT CAST':'in '+(WZX.n-(f.wzN||0)%WZX.n)+' casts')},
 {id:'spaceknight',name:'Space Knight',sp:1,col:'#4fc16a',spin:2.494,len:88,spd:210,w:'saber',fpu:1,fcd:2.6,dmg0:2,krm:9.067,grow:'A lightsaber that always hits for the same damage and spins faster the longer it goes without a hit. Every saber hit builds Force. On a timer it pushes nearby enemies across the arena, harder the closer they are. Pushed enemies take damage on wall impacts, more the faster they were moving, and a stronger Force means a longer, harder push.',up:f=>{f.force+=1;f.rt=0},st:f=>'Force: '+f.force.toFixed(1)+'\nNext push: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'darksaber',name:'Dark Saber',sp:1,col:'#202028',dk:1,spin:2.494,len:88,spd:210,w:'dsaber',fpl:1,fcd:2,dmg0:1,krm:9.067,grow:'A red lightsaber that always hits for the same damage and spins faster the longer it goes without a hit. Every saber hit builds Force. On a timer it pulls nearby enemies toward it without damage. Each hit widens and strengthens the pull, and its saber hits harder right after each pull.',up:f=>{f.force+=1;f.rt=0},st:f=>'Force: '+f.force.toFixed(1)+'\nNext pull: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')+'\nSaber damage: '+(f.pb>0?fm(5+f.force/2):'1')},
 {id:'paladin',name:'Paladin',sp:1,col:'#f0c93b',spin:2.267,len:74,spd:205,w:'dhammer',hram:1,pal:1,steal:.25,grow:'A divine hammer that starts slow and speeds up the longer it swings without a hit. Every hit raises its damage and swing speed ceiling, slower than a hammer. It heals for part of its damage, and the hammer detonates on impact, bigger the more it has built up.',up:f=>{f.dmgMax+=.6;f.dmg=1;f.rm=1;f.rt=0},st:f=>'Damage/Rotation: '+f.dmg.toFixed(1)+'\nMax: '+fm(f.dmgMax)+'\nBlast radius: '+Math.round(110+10*(f.dmg-1))},
@@ -1737,6 +1737,7 @@ JDYN.push('srP','srS','srN','srH','srC','srPt','srLt','srLg','srHt');
 JDYN.push('avN','wsO','wsT','wsD');
 JDYN.push('bsL','bmRu','bmT0');
 JDYN.push('bkCd','bkPw','bkPh','bkR','bkRh');
+JDYN.push('wzN');
 function morph(f,d,n){
   const fr=mk(d,f.x,f.y,f.team);sfx('jester',.7);
   for(const k of JDYN)delete f[k];
@@ -2837,6 +2838,7 @@ function skDeflect(s,f,rng){
   for(const p of s.WL||[])flip(p,0);
   for(const p of s.SF||[])flip(p,0);
   for(const p of s.MM||[])flip(p,0);
+  for(const p of s.WO||[])flip(p,0);
   if(n){s.T.push({x:Math.max(60,Math.min(W-60,f.x)),y:Math.max(40,f.y-f.r-24),v:'DEFLECT!',l:.8,c:'#58b8ff',oc:'#0a2a44'});sfx('parry',.7)}
 }
 function skTick(s,h,sd){
@@ -3290,8 +3292,8 @@ function wizStep(s,h,sd){
     p.x+=Math.cos(p.a)*p.v*h;p.y+=Math.sin(p.a)*p.v*h;p.tr.push({x:p.x,y:p.y});if(p.tr.length>14)p.tr.shift();if(Math.random()<.7)wzFx(p.x,p.y,['#ffffff','#ff7ad9','#7ad7ff','#c77dff'][Math.floor(Math.random()*4)],1);
     if(Math.hypot(t.x-p.x,t.y-p.y)<t.r+7){p.dead=1;hit(o,t,sd,1,1,p.fx,'#c77dff');wzFx(p.x,p.y,'#ffffff',10);wzFx(p.x,p.y,'#ff7ad9',10);wzFx(p.x,p.y,'#7ad7ff',8);s.W.push({x:p.x,y:p.y,r:46,v:0,l:.25,c:'#ff7ad9',disc:1});if(p.sl&&!t.dead)t.slw=Math.max(t.slw||0,1.5)}}
   s.MM=s.MM.filter(p=>!p.dead)}
-function bolt(f,sd,mu,nu){
-  let x=Math.max(0,Math.min(W,f.x+Math.cos(f.ang)*(f.r+f.len))),y=Math.max(0,Math.min(W,f.y+Math.sin(f.ang)*(f.r+f.len))),dx=Math.cos(f.ang),dy=Math.sin(f.ang);
+function bolt(f,sd,mu,nu,aim){
+  let x=Math.max(0,Math.min(W,f.x+Math.cos(f.ang)*(f.r+f.len))),y=Math.max(0,Math.min(W,f.y+Math.sin(f.ang)*(f.r+f.len))),dx=Math.cos(aim===undefined?f.ang:aim),dy=Math.sin(aim===undefined?f.ang:aim);
   const pts=[{x,y}],done=new Set();
   sfx('zap');
   for(let i=0;i<=f.bb;i++){
@@ -3309,6 +3311,53 @@ function bolt(f,sd,mu,nu){
   }
   sim.L.push({pts,l:.4,c:tone(f.col,.4)});
 }
+// Wild Magic: every 4th timed cast of a Wizard is a random surge. f.wzN counts his casts (in JDYN, so a Jester form starts at zero).
+// tri: aimed bolts, spread sa. orb: damage od x his bolt damage per touch, radius or, speed ov, life ol, one touch per oc seconds. sw: damage of the bolt after a swap. ad: surge damage in Adventure
+const WZX={n:4,sa:.16,td:1,od:1.5,or:36,ov:210,ol:4.5,oc:.7,sw:1.25,ad:.5};
+const wzWild=f=>(f.wzN||0)%WZX.n===WZX.n-1;
+// free to be moved: nothing is holding, stunning, launching or protecting this ball
+function wzFree(v){const s=sim;return!v.dead&&v.hp>0&&!(v.stn>0||v.frz>0||v.grb||v.lsx||v.jinv>0||v.pgInv>s.t||v.sj>0||v.lgs>0||v.snG||v.hw===1||v.fk===1||v.fp||v.p6s>0||v.rc>0||v.hc>0||v.uc>0||v.bs>0||v.srLg>0||v.thP>0||v.wlFearU>s.t||s.ts>0||s.fly)}
+const wzAim=(f,e)=>Math.atan2(e.y-f.y-Math.sin(f.ang)*(f.r+f.len),e.x-f.x-Math.cos(f.ang)*(f.r+f.len));
+function wzCast(f,sd){
+  const s=sim,wild=wzWild(f),e=foe(f);f.wzN=(f.wzN||0)+1;
+  if(!wild||!e||e.dead){bolt(f,sd);return}
+  f.dmg*=f.wzAd||1;
+  const L0=s.L.length,pool=['tri','orb'];if(wzFree(f)&&wzFree(e))pool.push('swap');
+  const k=pool[Math.random()*pool.length|0];
+  if(k==='tri'){const a=wzAim(f,e);for(const d of[0,-1,1])if(!e.dead)bolt(f,sd,WZX.td,0,a+d*WZX.sa);mnSay(f,'TRIPLE BOLT!','#ffe14d','#2a1a5e')}
+  else if(k==='orb'){const a=Math.atan2(e.y-f.y,e.x-f.x),W0=s.WO=s.WO||[];
+    W0.push({o:f,x:f.x,y:f.y,vx:Math.cos(a)*WZX.ov,vy:Math.sin(a)*WZX.ov,r:WZX.or*sk(f),l:WZX.ol,fx:f.dmg*WZX.od,q:f.wzN,hit:new Map()});if(W0.length>4)W0.shift();
+    sfx('fuse',.6);sfx('zap',.8);mnSay(f,'GIANT BOLT!','#7ad7ff','#12264a')}
+  else{const x=f.x,y=f.y,put=(v,x,y)=>{v.x=Math.max(v.r,Math.min(W-v.r,x));v.y=Math.max(v.r,Math.min(W-v.r,y))};
+    put(f,e.x,e.y);put(e,x,y);for(const v of[f,e]){s.W.push({x:v.x,y:v.y,r:v.r+34,v:0,l:.3,c:'#ff7ad9',disc:1});wzFx(v.x,v.y,v===f?'#c77dff':'#ff7ad9',12)}
+    sfx('blink');bolt(f,sd,WZX.sw,0,wzAim(f,e));mnSay(f,'SWITCHEROO!','#ff9ae2','#3a0f4a')}
+  for(let i=L0;i<s.L.length;i++)s.L[i].c=['#ffe14d','#ff7ad9','#7ad7ff'][(i-L0)%3];
+}
+// the giant slow bolt drifts through the arena, passes through enemies and bounces off walls
+function wzOrbs(s,h,sd){
+  if(!s.WO||!s.WO.length)return;
+  for(const p of s.WO){p.l-=h;p.x+=p.vx*h;p.y+=p.vy*h;const o=p.o;
+    if(p.l<=0||o.dead){p.dead=1;continue}
+    if(p.x<p.r){p.x=p.r;p.vx=Math.abs(p.vx)}else if(p.x>W-p.r){p.x=W-p.r;p.vx=-Math.abs(p.vx)}
+    if(p.y<p.r){p.y=p.r;p.vy=Math.abs(p.vy)}else if(p.y>W-p.r){p.y=W-p.r;p.vy=-Math.abs(p.vy)}
+    const pe=shieldTry(p,{x:p.x,y:p.y},{x:p.x,y:p.y},p.r);if(pe){reflectP(p,pe,p.fx);p.hit.clear();continue}
+    for(const t of tg(o)){if(t.dead||s.t<(p.hit.get(t)||0)||Math.hypot(t.x-p.x,t.y-p.y)>t.r+p.r)continue;p.hit.set(t,s.t+WZX.oc);hit(o,t,sd,p.rf?1:0,1,p.fx,p.rf?'#6fe3ff':undefined);sfx('zap',.4)}}
+  s.WO=s.WO.filter(p=>!p.dead);
+}
+// swirl around a Wizard whose next cast is wild (vector, no randomness)
+function wzSwirl(f){
+  if(!wzWild(f))return;
+  const t=sim.t,K=f.r/RB,C=['#ff7ad9','#7ad7ff','#ffe14d'];ctx.save();ctx.translate(f.x,f.y);ctx.lineCap='round';
+  for(let i=0;i<3;i++){const a0=t*4.2+i*2.0944;
+    for(const[w,c]of[[8,'rgba(42,26,94,.55)'],[4.5,C[i]]]){ctx.strokeStyle=c;for(let j=0;j<9;j++){const u=j/9,v=(j+1)/9,a=a0-u*1.75,b=a0-v*1.75,ra=f.r+(20-13*u)*K,rb=f.r+(20-13*v)*K;ctx.globalAlpha=(1-u)*.95;ctx.lineWidth=w*K*(1-u*.7);ctx.beginPath();ctx.moveTo(Math.cos(a)*ra,Math.sin(a)*ra);ctx.lineTo(Math.cos(b)*rb,Math.sin(b)*rb);ctx.stroke()}}
+    ctx.globalAlpha=1;const x=Math.cos(a0)*(f.r+20*K),y=Math.sin(a0)*(f.r+20*K),z=(7+1.5*Math.sin(t*9+i*2))*K;
+    ctx.fillStyle='#ffffff';ctx.strokeStyle='#2a1a5e';ctx.lineWidth=2*K;ctx.beginPath();for(let k=0;k<8;k++){const b=t*3+k*.7854,q=k%2?z*.38:z;ctx.lineTo(x+Math.cos(b)*q,y+Math.sin(b)*q)}ctx.closePath();ctx.stroke();ctx.fill()}
+  ctx.restore()}
+function wzOrbDraw(s){for(const p of s.WO||[]){adGO(p.o);const t=s.t,al=Math.min(1,p.l*2.5),r=p.r*(1+.04*Math.sin(t*13));ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=al;ctx.lineCap='round';ctx.lineJoin='round';
+    const a=Math.atan2(p.vy,p.vx);for(let i=3;i>0;i--){ctx.globalAlpha=al*.13*(4-i);ctx.fillStyle='#7a5cff';ctx.beginPath();ctx.arc(-Math.cos(a)*i*r*.42,-Math.sin(a)*i*r*.42,r*(1-.17*i),0,6.283);ctx.fill()}
+    ctx.globalAlpha=al;const g=ctx.createRadialGradient(0,0,2,0,0,r);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(160,215,255,.8)');g.addColorStop(.8,'rgba(105,80,235,.6)');g.addColorStop(1,'rgba(75,63,191,.35)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.fill();ctx.strokeStyle=p.rf?'#6fe3ff':'#4b3fbf';ctx.lineWidth=3;ctx.stroke();
+    const fr=Math.floor(t*14);for(const[w,c]of[[5,'rgba(75,63,191,.7)'],[2.2,'#ffffff']]){ctx.strokeStyle=c;ctx.lineWidth=w;for(let k=0;k<5;k++){const b=k*1.257+t*1.5;ctx.beginPath();ctx.moveTo(0,0);for(let j=1;j<=4;j++){const n=((fr*37+k*61+j*83)%100)/100-.5,q=b+n*.55;ctx.lineTo(Math.cos(q)*r*j*.27,Math.sin(q)*r*j*.27)}ctx.stroke()}}
+    ctx.restore()}}
 const FBM=62;
 function explode(p,sd){
   const o=p.o,R=(p.rr||100+15*(o.rad-1))*sk(o)*(o.bmR||1);
@@ -3566,13 +3615,14 @@ function arrows(h,sd){
     f.wo=o;
   }
   wizStep(s,h,sd);
+  wzOrbs(s,h,sd);
   warStep(s,h,sd);
   bardStep(s,h,sd);
   dvStep(s,h,sd);
   srStep(s,h,sd);
   for(const f of s.F)if(f.d.wz){
     f.ft-=h;
-    if(f.ft<=0){const d0=f.dmg;f.dmg*=(f.wzDm||1)*(f.sgOn?2:1);f.sgOn=0;bolt(f,sd);f.dmg=d0;f.ft=f.fcd*(f.wzC||1);
+    if(f.ft<=0){const d0=f.dmg;f.dmg*=(f.wzDm||1)*(f.sgOn?2:1);f.sgOn=0;wzCast(f,sd);f.dmg=d0;f.ft=f.fcd*(f.wzC||1);
       if(f.weave)for(const k of['mmT','fbT','tpT'])if(f[k]!==undefined)f[k]-=.6}
   }
   for(const f of s.F)if(f.d.bmb){
@@ -4681,7 +4731,7 @@ function draw(){
   bdSpkDraw(s);mnUnder(s);dvDraw(s);srDraw(s);if(s.BKW)bkWaves(s);
   for(const f of s.F)if(f.bmHc&&f.bs>0&&!f.dead)bmTrail(s,f);
   if(s.ph2W)ph2Back(s);
-  for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
+  for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wz)wzSwirl(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
     if(f.chl>0&&!(f.frz>0))chlFx(f);if(f.frz>0)frzFx(f);if(f.frz>0){ctx.globalAlpha=.5;ctx.fillStyle='#d6f3ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r+3,0,6.283);ctx.fill()}ctx.restore()}}
   tint('none');
   for(const f of[...s.C,...s.F])if(!f.dead){tint(f.pgPrint?pgFilt(f):'none');adGO(f.o||f);if(isRetro(f))pxBall(f);else drawBall(f);if(f.bus)busBar(f);if(f.thor&&!(f.thP>0))thBar(f);
@@ -4742,6 +4792,7 @@ function draw(){
     ctx.restore();
   }
   flDraw(s);
+  wzOrbDraw(s);
   for(const p of s.MM||[]){ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';const pal=['#ff7ad9','#c77dff','#7ad7ff'];
     for(let i=1;i<p.tr.length;i++){const q=i/p.tr.length,a=p.tr[i-1],b=p.tr[i];ctx.globalAlpha=q*.8;ctx.strokeStyle=pal[(i+p.ph)%3];ctx.lineWidth=2+q*6;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
     let g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,20);g.addColorStop(0,'rgba(255,150,230,.9)');g.addColorStop(1,'rgba(199,125,255,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,20,0,6.283);ctx.fill();
@@ -6391,7 +6442,7 @@ function adBallApply(P,g,id){
     P.scCw=.75*(g.scTwp||0);P.sccc=Math.pow(.82,g.scFf||0);P.sccf=Math.pow(.85,g.scQb||0);P.scEr=g.scVf||0;P.scEb=g.scSe||0;P.scEd=g.scDb||0;
     if(g.sdiv)P.col='#f1d98a';if(g.sstm)P.col='#3f8fe6';if(g.sclk)P.col='#a9843a';
     if(g.sstm)P.len*=1.15}
-  if(id==='wizard'){P.wzS=1;P.wzDm=1+(g.wzD||0)*.15;P.wzC=Math.pow(.92,g.wzC||0);P.bb+=g.wzB||0;P.spD=1+(g.spD||0)*.15;P.spC=Math.pow(.88,g.spC||0);P.surge=g.wzsg?1:0;P.weave=g.wzwv?1:0;
+  if(id==='wizard'){P.wzS=1;P.wzAd=WZX.ad;P.wzDm=1+(g.wzD||0)*.15;P.wzC=Math.pow(.92,g.wzC||0);P.bb+=g.wzB||0;P.spD=1+(g.spD||0)*.15;P.spC=Math.pow(.88,g.spC||0);P.surge=g.wzsg?1:0;P.weave=g.wzwv?1:0;
     if(g.msl){P.msl=1;P.mmN=3+2*(g.mmVol||0);P.mmP=1+.3*(g.mmPow||0);P.mmSl=g.mmSlow?1:0}
     if(g.fbl){P.fbl=1;P.fbR=1+.2*(g.fbRad||0);P.fbP=1+.3*(g.fbPow||0);P.fbB=g.fbBurn?1:0}
     if(g.arm){P.arm=1;P.maM=9+6*(g.arHard||0);P.maB=P.maM;P.arQ=Math.pow(.75,g.arQuick||0);P.arTh=g.arThorn?1:0}
