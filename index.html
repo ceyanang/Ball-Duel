@@ -2039,34 +2039,54 @@ function drDraw(s){
 // off: seconds an echo stays gone after a parry, tR how close his centre and the echo centre must be (in ball radii) to touch,
 // pR/pD/pK/pC: paradox radius, base damage, damage per landed hit, cooldown (pC0 at the start of a fight), cap: samples kept (11s)
 const DVX={lag:180,n2:4,n3:10,mu:.6,cd:.6,off:3,tR:1.8,pR:110,pD:4,pK:.5,pC:6,pC0:3,fl:.45,cap:1320};
+// Adventure: pe* Paradox Engine cooldown, radius and steering (radians a second), rw* Rewind HP line and steps back, gd Groundhog Day steps an echo jumps back
+const DVP={peC:.5,peR:1.3,peT:5,rwH:.3,rwN:600,gd:40};
 const dvMax=f=>1+((f.dvH||0)>=DVX.n2?1:0)+((f.dvH||0)>=DVX.n3?1:0);
-const dvPow=f=>DVX.pD+DVX.pK*(f.dvH||0);
+const dvPow=f=>(DVX.pD+DVX.pK*(f.dvH||0))*(f.dvPm||1);
 // sample n of his recorded path: x, y, angle, HP (null once it is too old or not recorded yet)
 function dvAt(f,n){const B=f.dvB;if(!B||n<0||n>=B.n||n<B.n-DVX.cap)return null;const i=(n%DVX.cap)*4,d=B.d;return[d[i],d[i+1],d[i+2],d[i+3]]}
 // a parry costs him the oldest echo that is still out
-function dvLose(f){const E=f.dvE||[];for(let k=E.length-1;k>=0;k--){const e=E[k];if(!e.on||e.off>0)continue;e.off=DVX.off;e.on=0;if(sim.P.length<300)wzFx(e.x,e.y,'#9fe3ee',8);sfx('ting');return}}
+function dvLose(f){const E=f.dvE||[];for(let k=E.length-1;k>=0;k--){const e=E[k];if(!e.on||e.off>0)continue;e.off=DVX.off*(f.dvOf||1);e.on=0;e.j=e.lw=0;if(sim.P.length<300)wzFx(e.x,e.y,'#9fe3ee',8);sfx('ting');return}}
 // an echo strikes: hit() runs as if he stood where the echo stands, his own swing timer untouched
 function dvStrike(f,e,t,mu,nu,sd,fx,big){const x=f.x,y=f.y,cd=f.cd;f.x=e.x;f.y=e.y;hit(f,t,sd,nu,mu,fx,big);f.x=x;f.y=y;f.cd=cd}
-function dvParadox(f,e,sd){
-  const R=DVX.pR*sk(f),s=sim,kb=f.kb;
+function dvParadox(f,e,sd,mu=1){
+  const R=DVX.pR*(f.dvPr||1)*sk(f),s=sim,kb=f.kb;
   s.DVP=(s.DVP||[]).filter(q=>s.t-q.t<DVX.fl);s.DVP.push({x:e.x,y:e.y,r:R,t:s.t});
   s.T.push({x:Math.max(80,Math.min(W-80,e.x)),y:Math.max(40,Math.min(W-20,e.y-R*.5)),v:'PARADOX!',l:.9,l0:.9,sz:28,c:'#ffd98a',oc:'#3a2200'});
   if(s.P.length<300)wzFx(e.x,e.y,'#ffd98a',16);sfx('boom',.7);sfx('blink',.6);
-  f.kb=kb*2.5;for(const t of tg(f))if(Math.hypot(t.x-e.x,t.y-e.y)<R+t.r)dvStrike(f,e,t,1,1,sd,dvPow(f),'#ffb84d');f.kb=kb;
+  f.kb=kb*2.5;for(const t of tg(f))if(Math.hypot(t.x-e.x,t.y-e.y)<R+t.r)dvStrike(f,e,t,1,1,sd,dvPow(f)*mu,'#ffb84d');f.kb=kb;
+}
+// Rewind: back to an old spot with the HP he had there, and the spot he leaves blows up
+function dvRewind(f,sd){
+  const q=dvAt(f,Math.max(0,f.dvB.n-DVX.cap+1,f.dvB.n-1-DVP.rwN-(f.dvRs||0)*120)),s=sim;if(!q)return;
+  f.dvRw--;if(f.grb){const o=f.grb.o;delete f.grb;o.lsx=0;o.gc=LGC}f.sj=0;
+  s.G.push({x:f.x,y:f.y,r:f.r,c:f.col,l:.22});dvParadox(f,{x:f.x,y:f.y},sd,f.dvRm||1);
+  f.x=q[0];f.y=q[1];f.hp=Math.max(f.hp,q[3]);f.ang=q[2];f.fl=0;
+  s.W.push({x:f.x,y:f.y,r:f.r+70,v:-230,l:.3,c:'#eafcff'});sfx('blackhole');
+  s.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,f.y-f.r-26),v:'REWIND!',l:1.2,l0:1.2,sz:36,c:'#d8f7ff',oc:'#0d2b36'});
+}
+// Paradox Engine: turn toward the first point where he can meet one of his echoes (their path is already known)
+function dvSteer(f,h){
+  const v=Math.hypot(f.vx,f.vy)*h;if(f.grb||f.sj>0||v<.5)return;let best=null,bt=1e9;
+  f.dvE.forEach((e,k)=>{if(!e.on)return;for(let u=6;u<DVX.lag&&u<bt;u+=12){const q=dvAt(f,f.dvB.n-1-DVX.lag*(k+1)+u);if(q&&Math.hypot(q[0]-f.x,q[1]-f.y)<=v*u+f.r){bt=u;best=q}}});
+  if(!best)return;const a=Math.atan2(f.vy,f.vx),d=wnr(Math.atan2(best[1]-f.y,best[0]-f.x)-a),r=Math.max(-DVP.peT*h,Math.min(DVP.peT*h,d)),c=Math.cos(r),n=Math.sin(r);
+  [f.vx,f.vy]=[f.vx*c-f.vy*n,f.vx*n+f.vy*c];
 }
 function dvStep(s,h,sd){
   for(const f of s.F){
-    if(!f.d.dv||f.dead||f.hp<=0)continue;
+    if(!f.d.dv||f.dead)continue;
+    if(f.dvRw>0&&!f.pgPrint&&f.dvB&&f.hp<=f.max*DVP.rwH)dvRewind(f,sd);if(f.hp<=0)continue;
     const B=f.dvB||(f.dvB={n:0,d:new Float32Array(DVX.cap*4)}),E=f.dvE||(f.dvE=[]);
     // stunned or frozen: his whole timeline waits with him
     if(f.stn>0||f.frz>0)continue;
     B.d.set([f.x,f.y,f.ang,f.hp],(B.n%DVX.cap)*4);B.n++;
-    while(E.length<dvMax(f))E.push({x:f.x,y:f.y,a:f.ang,on:0,off:0,m:new WeakMap()});
+    while(E.length<dvMax(f))E.push({x:f.x,y:f.y,a:f.ang,on:0,off:0,j:0,lw:0,ll:0,m:new WeakMap()});
     f.dvP=(f.dvP===undefined?DVX.pC0:f.dvP)-h;
-    const T=tg(f),L=f.r+f.len;
+    const T=tg(f),L=f.r+f.len;if(f.dvPe&&f.dvP<=0)dvSteer(f,h);
     E.forEach((e,k)=>{
       if(e.off>0){e.off-=h;return}
-      const q=dvAt(f,B.n-1-DVX.lag*(k+1));if(!q){e.on=0;return}
+      if(e.lw>0)e.lw--;else if(e.j>0)e.j--;
+      const q=dvAt(f,B.n-1-DVX.lag*(k+1)-e.j);if(!q){e.on=0;return}
       if(!e.on&&k){sfx('charge');if(s.P.length<300)wzFx(q[0],q[1],'#9fe3ee',8)}
       [e.x,e.y,e.a]=q;e.on=1;
       const c=Math.cos(e.a),n=Math.sin(e.a),a={x:e.x+c*f.r,y:e.y+n*f.r},b={x:e.x+c*L,y:e.y+n*L};
@@ -2074,9 +2094,11 @@ function dvStep(s,h,sd){
         if(t.dead||t.hp<=0||e.m.get(t)>s.t||dSeg(t.x,t.y,a,b)>=t.r+12*sk(f))continue;
         e.m.set(t,s.t+DVX.cd);
         const g=t.d.shd&&seg(t);if(g&&segX(a,b,g[0],g[1])){sfx('clank',.5);wzFx(b.x,b.y,'#ffffff',5);continue}
-        dvStrike(f,e,t,DVX.mu,1,sd);
+        const rp=e.lw>0;dvStrike(f,e,t,(DVX.mu+(f.dvMu||0))*(rp?f.dvGk||1:1),rp?0:1,sd);
+        // Groundhog Day: jump back a moment and swing again (the repeat counts as a hit of his own)
+        if(f.dvGd){if(!rp)e.ll=f.dvGd;if(e.ll>0){e.ll--;e.j+=DVP.gd;e.lw=DVP.gd+20;e.m.set(t,s.t+.1);sfx('charge')}else e.lw=0}
       }
-      if(f.dvP<=0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*DVX.tR){f.dvP=DVX.pC;dvParadox(f,e,sd)}
+      if(f.dvP<=0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*DVX.tR){f.dvP=DVX.pC*(f.dvPc||1);dvParadox(f,e,sd);if(f.dvCh)for(const o of E)if(o!==e&&o.on)dvParadox(f,o,sd,.5)}
     });
   }
 }
@@ -2086,7 +2108,7 @@ function dvHand(a,e){ctx.lineJoin='round';
   for(const[c,w]of[['#12303c',9],['#eafcff',4]]){ctx.strokeStyle=c;ctx.lineWidth=w;dvHandPath(a,e);ctx.stroke()}
   const m=a+(e-a)*.42;ctx.fillStyle='#eafcff';ctx.beginPath();ctx.moveTo(m+8,-3);ctx.quadraticCurveTo(m+15,-10,e,0);ctx.quadraticCurveTo(m+15,10,m+8,3);ctx.closePath();ctx.fill();ctx.fillRect(a,-3,m-8-a,6)}
 // clock face on the rim of the ball: the twelve ticks light up as the paradox recharges, all gold when it is ready
-function dvFace(f){const r=f.r,p=f.nt||f.dvP===undefined?0:Math.max(0,Math.min(1,1-f.dvP/DVX.pC)),rdy=p>=1;ctx.save();ctx.lineCap='round';
+function dvFace(f){const r=f.r,p=f.nt||f.dvP===undefined?0:Math.max(0,Math.min(1,1-f.dvP/(DVX.pC*(f.dvPc||1)))),rdy=p>=1;ctx.save();ctx.lineCap='round';
   for(let i=0;i<12;i++){const a=i*.5236-1.5708,on=i<Math.floor(p*12+1e-6),big=i%3===0,c=Math.cos(a),n=Math.sin(a);
     ctx.globalAlpha=(on?.95:.32)*(tintF===BDBLU?BDGA:1);ctx.strokeStyle=rdy?'#e08a00':'#12505f';ctx.lineWidth=(big?5:3)*sk(f);
     ctx.beginPath();ctx.moveTo(f.x+c*r*(big?.74:.8),f.y+n*r*(big?.74:.8));ctx.lineTo(f.x+c*r*.88,f.y+n*r*.88);ctx.stroke()}
@@ -2111,10 +2133,10 @@ function dvDraw(s){
       const d=Math.hypot(e.x-f.x,e.y-f.y);if(d<nd){nd=d;near=e}
       ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.a);ctx.scale(K,K);
       const A=[.95,.65,.42][k]*fd*G,R0=f.r/K,R1=(f.r+f.len)/K;
-      for(const[c,w,al]of[['#0d2b36',6,.45],[rdy?'#ffc561':'#8feaff',3,1]]){ctx.globalAlpha=A*al;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,R0-1.5,0,6.283);ctx.stroke();dvHandPath(R0,R1);ctx.stroke()}
+      for(const[c,w,al]of[['#0d2b36',6,.45],[e.lw>0?'#8dffb0':rdy?'#ffc561':'#8feaff',3,1]]){ctx.globalAlpha=A*al;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,R0-1.5,0,6.283);ctx.stroke();dvHandPath(R0,R1);ctx.stroke()}
       ctx.restore()}
     // paradox ready and he is closing in on an echo: show exactly how far the blast will reach
-    if(rdy&&near&&nd<260*K){const p=.5+.5*Math.sin(s.t*14),a=Math.min(1,(260*K-nd)/(90*K));ctx.globalAlpha=(.45+.4*p)*a*fd*G;ctx.strokeStyle='#ff9f1a';ctx.lineWidth=4;ctx.setLineDash([14,10]);ctx.lineDashOffset=-s.t*40;ctx.beginPath();ctx.arc(near.x,near.y,DVX.pR*K,0,6.283);ctx.stroke();ctx.setLineDash([]);
+    if(rdy&&near&&nd<260*K){const p=.5+.5*Math.sin(s.t*14),a=Math.min(1,(260*K-nd)/(90*K));ctx.globalAlpha=(.45+.4*p)*a*fd*G;ctx.strokeStyle='#ff9f1a';ctx.lineWidth=4;ctx.setLineDash([14,10]);ctx.lineDashOffset=-s.t*40;ctx.beginPath();ctx.arc(near.x,near.y,DVX.pR*(f.dvPr||1)*K,0,6.283);ctx.stroke();ctx.setLineDash([]);
       ctx.globalAlpha=.1*a*fd*G;ctx.fillStyle='#ff9f1a';ctx.fill()}
     ctx.restore();
   }
@@ -4475,6 +4497,7 @@ const adCoins=()=>AD.admin?'∞':String(AD.coins);
 const adDia=()=>AD.admin?'∞':String(AD.dia);
 // balls you can unlock with diamonds
 const DSHOP=[{id:'luchador',c:2},{id:'nunchuck',c:2},{id:'samurai',c:2},{id:'vampire',c:5},{id:'sf',c:10},{id:'jester',c:10},{id:'hammer',c:5},{id:'scallywag',c:15},{id:'roadrager',c:10},{id:'wizard',c:10},{id:'sorcerer',c:15},{id:'photographer',c:10},{id:'warlock',c:12},{id:'druid',c:10},{id:'spaceknight',c:12},{id:'delinquent',c:12},{id:'sniper',c:5},{id:'paladin',c:12},{id:'bard',c:12}];
+DSHOP.push({id:'dejavu',c:10});
 const adHas=id=>!DSHOP.some(x=>x.id===id)||AD.unl.includes(id);
 function adUnlock(it){if(adHas(it.id))return;if(!AD.admin){if(AD.dia<it.c)return;AD.dia-=it.c}AD.unl.push(it.id);adSave();renderAdv()}
 function adBuy(it){if(!AD.admin){if(AD.coins<it.c)return;AD.coins-=it.c}if(it.k==='dia')AD.dia+=it.n;else if(it.k)AD.inv[it.k]+=it.n;else if(it.e)AD.err+=it.n;else AD.rr+=it.n;adSave();renderAdv()}
@@ -5064,6 +5087,22 @@ const ADP=[
   {id:'unst',r:'e',n:'Unstoppable',t:'+20% max HP and take 10% less damage, but move 5% slower.',a:p=>{p.hpk*=1.2;p.dr+=.1;p.mv*=.95;p.unst=1},ok:p=>!p.unst&&p.mv>.8,sum:()=>'+20% max HP, takes 10% less damage, moves 5% slower.'},
   {id:'lstand',r:'e',n:'Last stand',t:'Below 40% HP, take 45% less damage.',a:p=>{p.lst=.45},ok:p=>!p.lst,sum:()=>'Below 40% HP, takes 45% less damage.'}
 ];
+// DEJA VU: three ways to abuse time (pick one), plus perks that sharpen them
+ADP.push(
+  {id:'dvpe',r:'e',core:1,b:'dejavu',n:'Paradox Engine',t:'Once your paradox is ready you steer into your own echo on purpose. It recharges twice as fast and the blast is 30% wider.',a:p=>{p.dvpe=1;p.bp+=.25}},
+  {id:'dvrw',r:'e',core:1,b:'dejavu',n:'Rewind',t:'Once per fight, when you drop below 30% HP, you jump back to where you were 5 seconds ago with the HP you had then. A paradox goes off where you left.',a:p=>{p.dvrw=1;p.bp+=.25}},
+  {id:'dvgd',r:'e',core:1,b:'dejavu',n:'Groundhog Day',t:'When an echo hits, it jumps back a moment and lives that swing once more. If the repeat hits, it counts as a hit of your own, so you grow from it.',a:p=>{p.dvgd=1;p.bp+=.25}},
+  {id:'dvhh',r:'c',b:'dejavu',n:'Honed Hand',t:'Your blade starts with 0.6 more damage. Your echoes swing the same blade.',sum:n=>'Your blade starts with '+fm(.6*n)+' more damage.',a:p=>{p.dvHh=(p.dvHh||0)+1;p.bp+=.12},ok:p=>(p.dvHh||0)<4},
+  {id:'dvvm',r:'c',b:'dejavu',n:'Vivid Memory',t:'Your echoes hit for 8% more of your damage (60% to start with).',sum:n=>'Your echoes hit for '+(60+8*n)+'% of your damage.',a:p=>{p.dvVm=(p.dvVm||0)+1;p.bp+=.12},ok:p=>(p.dvVm||0)<4},
+  {id:'dvsp',r:'c',b:'dejavu',n:'Wound Spring',t:'Your paradox recharges 12% sooner.',sum:n=>'Your paradox recharges '+Math.round((1-Math.pow(.88,n))*100)+'% sooner.',a:p=>{p.dvSp=(p.dvSp||0)+1;p.bp+=.12},ok:p=>(p.dvSp||0)<3},
+  {id:'dvun',r:'r',b:'dejavu',n:'Fixed Point',t:'A parry only costs you an echo for 1 second instead of 3.',a:p=>{p.dvUn=1;p.bp+=.12},ok:p=>!p.dvUn},
+  {id:'dvch',r:'r',b:'dejavu',n:'Chain Reaction',t:'Paradox Engine: every paradox also sets off all your other echoes, at half damage.',a:p=>{p.dvCh=1;p.bp+=.12},ok:p=>p.core==='dvpe'&&!p.dvCh},
+  {id:'dvcm',r:'r',b:'dejavu',n:'Critical Mass',t:'Paradox Engine: your paradoxes hit 25% harder.',sum:n=>'Paradox Engine: your paradoxes hit '+25*n+'% harder.',a:p=>{p.dvCm=(p.dvCm||0)+1;p.bp+=.12},ok:p=>p.core==='dvpe'&&(p.dvCm||0)<3},
+  {id:'dvsl',r:'r',b:'dejavu',n:'Second Loop',t:'Rewind: you can rewind one more time per fight.',a:p=>{p.dvSl=1;p.bp+=.12},ok:p=>p.core==='dvrw'&&!p.dvSl},
+  {id:'dvlm',r:'r',b:'dejavu',n:'Long Memory',t:'Rewind: you go 2 seconds further back, and the paradox you leave behind hits twice as hard.',sum:n=>'Rewind: you go '+2*n+' seconds further back, and the paradox you leave behind hits '+(1+n)+' times as hard.',a:p=>{p.dvLm=(p.dvLm||0)+1;p.bp+=.12},ok:p=>p.core==='dvrw'&&(p.dvLm||0)<2},
+  {id:'dvsr',r:'r',b:'dejavu',n:'Stuck Record',t:'Groundhog Day: when the repeat hits too, the echo lives that swing one more time.',sum:n=>'Groundhog Day: a swing can repeat '+(1+n)+' times, as long as each repeat hits.',a:p=>{p.dvSr=(p.dvSr||0)+1;p.bp+=.12},ok:p=>p.core==='dvgd'&&(p.dvSr||0)<2},
+  {id:'dvwe',r:'r',b:'dejavu',n:'Practice Makes Perfect',t:'Groundhog Day: repeated swings hit 30% harder.',sum:n=>'Groundhog Day: repeated swings hit '+30*n+'% harder.',a:p=>{p.dvWe=(p.dvWe||0)+1;p.bp+=.12},ok:p=>p.core==='dvgd'&&(p.dvWe||0)<3}
+);
 const adPt=(x,p)=>typeof x.t==='function'?x.t(p):x.t;
 const adBase=()=>HP0+ADT.hero+(AD.ball==='bow'?ADT.heroBow:AD.ball==='unarmed'?ADT.heroUa:AD.ball==='luchador'?ADT.heroLu:AD.ball==='sf'?ADT.heroSf:AD.ball==='spear'?ADT.heroSp:AD.ball==='nunchuck'?ADT.heroNk:AD.ball==='dagger'?ADT.heroDg:AD.ball==='jester'?ADT.heroJs:0);
 // perk max-HP bonuses only count for 65% (Fortify's % is untouched)
@@ -5086,6 +5125,7 @@ const adPM=(x,id)=>x.b===id||(id==='roadrager'&&adSFs(x));
 for(const id of['akuma','denjin']){const x=ADP.find(y=>y.id===id);x.sum=()=>x.t}
 const adPts=()=>Object.entries(AD.p.taken).reduce((t,[id,n])=>id==='nobl'?t:(id==='akuma'||id==='denjin')?t+12:t+COST[ADP.find(x=>x.id===id).r]*n,0);
 const ADROSTER=['sword','bow','unarmed','spear','boomerang','dagger','luchador','nunchuck','vampire','sf','jester','samurai','hammer','scallywag','scythe','roadrager','wizard','sorcerer','photographer','warlock','druid','spaceknight','delinquent','sniper','paladin','bard'];
+ADROSTER.push('dejavu');
 function adOppPerks(budget,epic,start,bid){
   const o=start||adFresh(),list=[],wt={c:5,r:3.5,e:2},own=ADROSTER.includes(bid),spinless=bid&&!ALL.find(r=>r.id===bid).spin;let left=budget,guard=0;
   // enemies of a ball that has an Adventure build go for a build-defining perk first (when epics are allowed and the budget covers it), then roll the rest
@@ -5298,6 +5338,7 @@ function adStat(f){const L=[];
   if(f.bdLo)L.push('Next spell: '+BDSP[(f.bdL||0)%3][0]);
   if(f.snLs)L.push('Laser Sight: '+(f.snHot?'ON TARGET':'searching'));
   if(f.snCr)L.push('Cripple Shot: '+fm(f.snCrT)+'s stun');
+  if(f.dvRw!==undefined&&f.d.dv)L.push('Rewind: '+(f.dvRw>0?(f.dvRw>1?f.dvRw+' ready':'ready'):'used'));
   if(f.snSp)L.push('Spy Gear: '+(f.snG?'GRAPPLING':Math.max(0,f.snGT===undefined?f.snGC*.6:f.snGT).toFixed(1)+'s'));
   if(f.stn>0)L.push('STUNNED');
   if(f.bh)L.push('Blackhole: '+Math.max(0,f.bhT).toFixed(1)+'s');
@@ -5358,6 +5399,10 @@ function adBallApply(P,g,id){
     if(g.bdsw){P.bdSw=BDP.swD*(1+.35*(g.bdFl||0));P.col='#4a6fd0';P.d=Object.assign({},P.d,{w:'rapier',rap:1,lg0:1e9,nm:0});P.lgt=1e9;P.len=116*(1+.15*(g.bdLb||0))*sk(P);P.spin=2.6*(P.spinK||1)}
     if(g.bdlo){P.bdLo=1;P.col='#6a4fc0';P.bdHat=['#3b4fc4','#1a2566','#7f92ff'];P.bdSk=1+.4*(g.bdSs||0);P.bdFl=g.bdFs||0;P.bb=3+2*(g.bdFs||0)}
     P.ft=P.fcd*.5}
+  if(id==='dejavu'){P.dmg+=.6*(g.dvHh||0);P.dvMu=.08*(g.dvVm||0);P.dvPc=Math.pow(.88,g.dvSp||0);if(g.dvUn)P.dvOf=1/3;
+    if(g.dvpe){P.dvPe=1;P.col='#f2c79a';P.dvPc*=DVP.peC;P.dvPr=DVP.peR;P.dvPm=1+.25*(g.dvCm||0);P.dvCh=g.dvCh||0}
+    if(g.dvrw){P.col='#b9c6f8';P.dvRw=1+(g.dvSl||0);P.dvRs=2*(g.dvLm||0);P.dvRm=1+(g.dvLm||0)}
+    if(g.dvgd){P.col='#a9e6bd';P.dvGd=1+(g.dvSr||0);P.dvGk=1+.3*(g.dvWe||0)}}
   if(id==='sniper'){P.snK=1+.12*(g.snHp||0);P.fcd*=Math.pow(.92,g.snQb||0);P.snAd=.3*(g.snAd||0);
     if(g.snar){P.snAr=1;P.snK*=SNP.arK*(1+.2*(g.snAm||0));P.fcd*=Math.pow(.88,g.snMg||0)/SNP.arR;P.kb*=.3;P.hcd*=.2}
     if(g.snls){P.snLs=1;P.snLsK=SNP.lsK+.35*(g.snSt||0);P.snLsW=SNP.lsW*(1+(g.snWb||0))}
