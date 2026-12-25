@@ -554,7 +554,7 @@ const ALL=[
 {id:'thorn',name:'Thorn',col:'#5fbf4a',spin:1.2,len:0,spd:200,w:null,body:1,thorns:1,grow:'A spiked body that hits harder and reflects more damage back over time.',up:f=>{f.dmg+=.5;f.refl+=.25},st:f=>'Damage: '+fm(f.dmg)+' · Reflect: '+fm(f.refl)},
 {id:'unarmed',name:'Unarmed',col:'#e0607e',spin:0,len:0,spd:230,w:null,body:1,ramp:1,rk:1.4,kb:1.2,grow:'Punches with its whole body. Each hit raises its damage and speed ceiling, then it builds back up toward that ceiling.',up:f=>{f.dmgMax+=.85;f.dmg=1;f.sm=1;f.rt=0},st:f=>'Damage/Speed: '+f.dmg.toFixed(1)+'\nMax: '+fm(f.dmgMax)},
 {id:'bow',name:'Bow',col:'#a06cf0',spin:2.2,len:24,spd:210,w:'bow',bow:1,nm:1,fcd:.5,grow:'Fires arrow volleys on a timer. Every hit adds an arrow to future volleys. Its bow can parry, and enemy weapons can knock arrows out of the air.',up:f=>{f.volley+=1},st:f=>'Arrows per volley: '+f.volley+'\nNext volley: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
-{id:'shuriken',name:'Shuriken',col:'#f0883e',spin:3.4,len:68,spd:215,w:'shuriken',thr:1,fcd:.6,grow:'Throws a shuriken that bounces around the arena on a timer. Every hit adds a bounce. Its held shuriken can parry.',up:f=>{f.bn+=1},st:f=>'Bounces: '+f.bn+'\nNext throw: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
+{id:'shuriken',name:'Shuriken',col:'#f0883e',spin:3.4,len:68,spd:215,w:'shuriken',thr:1,fcd:.6,grow:'Throws a shuriken that bounces around the arena on a timer. Every hit adds a bounce. Its held shuriken can parry.',up:f=>{f.bn+=f.suBn||1},st:f=>'Bounces: '+Math.floor(f.bn+.001)+'\nNext throw: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'hammer',name:'Hammer',col:'#25b5c2',spin:2.267,len:74,spd:205,w:'hammer',hram:1,grow:'A heavy hammer that swings slowly. Every hit raises its damage and swing speed ceiling, then it builds back up toward it.',up:f=>{f.dmgMax+=1;f.dmg=1;f.rm=1;f.rt=0},st:f=>'Damage/Rotation: '+f.dmg.toFixed(1)+'\nMax: '+fm(f.dmgMax)},
 {id:'sniper',name:'Sniper',col:'#a1887f',spin:2.4,len:70,spd:200,w:'rifle',nm:1,sn:1,fcd:.74,dmg0:15,grow:'Fires a powerful shot on a timer in whatever direction it is aimed. Every hit makes the next shot hit a little harder. Its rifle can parry.',up:f=>{f.dmg+=1},st:f=>'Damage: '+fm(f.dmg*(f.snK||1))+'\nNext shot: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'shinobi',name:'Shinobi',col:'#56607a',spin:3,len:16,spd:230,w:'scroll',tan:1,kb:1.2,dmg0:6,grow:'Steady damage with its scroll. Every hit spawns clones that fight on their own, and every other hit adds one more clone to each spawn.',up:f=>{f.dmg=6;f.sm=1;f.rt=0;const n=Math.floor(f.cn);f.cq++;if(f.cq%2===0)f.cn+=1;for(let i=0;i<n;i++)spawnClone(f)},st:f=>'Clones per hit: '+Math.floor(f.cn)+'\nClones: '+sim.C.filter(c=>c.o===f).length},
@@ -2074,6 +2074,90 @@ function dsOver(s){
   for(const q of s.DM||[]){if(q.o.dead||q.t>0||q.t<-.3)continue;const m=dsMoonAt(q),d=m.x>W/2?-1:1,k=1+q.t/.3;ctx.save();ctx.lineCap='round';
     for(const[w,c,al]of[[34,'#38e05a',.3],[18,'#6dff86',.8],[7,'#ffffff',1]]){ctx.globalAlpha=al*Math.min(1,k*2);ctx.strokeStyle=c;ctx.lineWidth=w*k;ctx.beginPath();ctx.moveTo(m.x+11*d,m.y-11);ctx.lineTo(q.x,q.y);ctx.stroke()}
     ctx.globalAlpha=k;ctx.fillStyle='#eaffee';ctx.beginPath();ctx.arc(q.x,q.y,q.R*.5*k,0,6.283);ctx.fill();ctx.restore()}
+}
+/* ---------- Shuriken, Adventure builds ---------- */
+// ic* Shuriken of Ice: burst damage share, burst radius, stacks to freeze, freeze time, slow per stack, stack lifetime;
+// ca* Caltrops: bounce growth, poke damage share, seconds between pokes of one caltrop, seconds between any two pokes on one enemy, most on the floor;
+// fu* Fuuma Shuriken: damage, radius, speed, seconds between hits on one enemy; wi* Wind Style: damage per bounce, most bounces counted, turn toward the enemy, speed per bounce
+const SUP={bm:1,icD:.25,icR:62,icN:10,icF:.5,icS:.05,icT:3,caB:1/3,caD:1.2,caC:1,caG:.25,caM:30,fuD:3,fuR:44,fuV:330,fuC:.9,wiD:.25,wiN:5,wiT:.45,wiV:.07};
+JDYN.push('suN','suCh','suChT','suPk');
+function suApply(P,g){
+  P.dmg*=SUP.bm*(1+.12*(g.suSd||0));P.fcd*=Math.pow(.93,g.suQk||0);P.bn+=g.suBo||0;P.suSz=1+.25*(g.suBg||0);if(g.suTr)P.suTr=1;
+  if(g.suice){P.suIc=SUP.icD*(1+1.5*(g.suFb||0));P.suIr=SUP.icR*(1+.35*(g.suWd||0));P.suIn=SUP.icN-4*(g.suBl||0);P.suIt=SUP.icF+.25*(g.suBl||0);P.col='#7fd4f5'}
+  if(g.suca){P.suBn=SUP.caB;P.suCa=SUP.caD*(1+.5*(g.suSh||0));P.suHf=1+(g.suHf||0);P.suPo=g.suPo||0;P.suTa=.3*(g.suTa||0);if(g.suTg)P.suTg=1;P.col='#a8763e'}
+  if(g.sufu){P.suFu=SUP.fuD+2*(g.suHv||0);P.suFr=SUP.fuR*(1+.3*(g.suGi||0));P.suFv=SUP.fuV*(1+.4*(g.suDw||0));P.col='#c2414f'}
+  if(g.suwi){P.suWi=SUP.wiD+.18*(g.suRz||0);P.suWn=SUP.wiN+3*(g.suJs||0);P.suWt=SUP.wiT;P.col='#5fbf96'}}
+function suStat(f,L){
+  if(f.suIc)L.push('Ice burst: '+fm(f.dmg*f.suIc)+' damage, freezes at '+f.suIn+' Frost');
+  if(f.suCa)L.push('Caltrops: '+(sim.CLT||[]).filter(q=>q.o===f).length+' / '+SUP.caM+', '+fm(f.dmg*f.suCa)+' damage');
+  if(f.suFu)L.push('Fuuma Shuriken: '+fm(f.suFu)+' damage');
+  if(f.suWi)L.push('Wind: +'+Math.round(f.suWi*100)+'% per bounce, up to +'+Math.round(f.suWi*f.suWn*100)+'%');
+  if(f.suCh>0)L.push('Frost: '+f.suCh)}
+// Triple Star: every 4th throw is a fan of three
+function suThrow(s,f,d){if(!f.suTr)return;f.suN=(f.suN||0)+1;if(f.suN%4)return;
+  for(const q of[-.3,.3]){const a=f.ang+q;s.S.push({x:f.x+Math.cos(a)*d,y:f.y+Math.sin(a)*d,vx:Math.cos(a)*520,vy:Math.sin(a)*520,o:f,b:Math.floor(f.bn+.001),rot:0})}}
+// Shuriken of Ice: a small burst wherever the shuriken lands or bounces; each burst that catches the enemy adds one Frost
+function suBurst(s,o,x,y,sd){const R=o.suIr*sk(o);s.W.push({x,y,r:R,v:0,l:.22,c:'#a9e6ff',disc:1});wzFx(x,y,'#dff6ff',5);
+  for(const t of tg(o))if(!t.dead&&Math.hypot(t.x-x,t.y-y)<R+t.r&&mnHit(o,t,sd,1,o.dmg*o.suIc))suFrost(s,o,t)}
+function suFrost(s,o,t){
+  if(t.dead||t.o||t.frz>0||t.grb||t.sj>0||t.lgs>0||t.jinv>0||t.pgInv>s.t||t.p6s===2)return;
+  t.suCh=(t.suCh||0)+1;t.suChT=SUP.icT;
+  if(t.suCh<o.suIn){const k=1-SUP.icS*t.suCh;t.slwK=t.slw>0?Math.min(t.slwK||1,k):k;t.slw=Math.max(t.slw||0,1.5);sfx('chill',.35);return}
+  if(!(t.stn>0))t.lockA=t.ang;t.suCh=0;t.frz=o.suIt;t.slw=Math.max(t.slw||0,o.suIt);t.slwK=.001;t.vx=t.vy=0;sfx('freeze',.7);
+  s.T.push({x:Math.max(80,Math.min(W-80,t.x)),y:Math.max(50,t.y-t.r-30),v:'FROZEN!',l:.7,l0:.7,sz:32,c:'#bfe9ff',oc:'#0a2a3a'})}
+// one wall bounce (the shuriken flies on)
+function suBounce(s,p,sd){const o=p.o;if(p.rf)return;
+  if(o.suIc)suBurst(s,o,p.x,p.y,sd);
+  if(o.suWi){p.w=(p.w||0)+1;if(p.w<=o.suWn){p.mu=1+o.suWi*p.w;p.vx*=1+SUP.wiV;p.vy*=1+SUP.wiV}
+    const e=foe(o);if(e&&e!==o&&!e.dead){const v=Math.hypot(p.vx,p.vy),a=Math.atan2(p.vy,p.vx);let q=Math.atan2(e.y-p.y,e.x-p.x)-a;q=Math.atan2(Math.sin(q),Math.cos(q))*o.suWt;p.vx=Math.cos(a+q)*v;p.vy=Math.sin(a+q)*v}
+    wzFx(p.x,p.y,'#c9ffe6',4)}}
+// out of bounces: the shuriken is spent on the wall
+function suSpent(s,p,sd){const o=p.o;if(p.rf||o.dead)return;
+  if(o.suIc)suBurst(s,o,p.x,p.y,sd);
+  if(o.suCa){const L=s.CLT=s.CLT||[],cl=v=>Math.max(22,Math.min(W-22,v)),a0=Math.atan2(p.vy,p.vx);
+    for(let i=0;i<o.suHf;i++){const a=a0+(Math.random()-.5)*1.4,d=30+Math.random()*130;o.suTn=(o.suTn||0)+1;
+      const mine=L.filter(q=>q.o===o);if(mine.length>=SUP.caM)L.splice(L.indexOf(mine[0]),1);
+      L.push({o,x0:p.x,y0:p.y,x:cl(p.x+Math.cos(a)*d),y:cl(p.y+Math.sin(a)*d),a:a*3,t:0,c:0,tag:o.suTg&&o.suTn%5===0?1:0})}
+    sfx('ting',.5)}}
+function suPoke(s,q,t,sd){const o=q.o;
+  if(q.tag){q.x9=1;const R=80*sk(o);for(const[k,c]of[[1,'#e8480f'],[.7,'#ff9f43'],[.4,'#fff3b0']])s.W.push({x:q.x,y:q.y,r:R*k,v:0,l:.16+.1*k,c,disc:1});wzFx(q.x,q.y,'#ffd34d',10);sfx('boom',.5);
+    for(const v of tg(o))if(!v.dead&&Math.hypot(v.x-q.x,v.y-q.y)<R+v.r)mnHit(o,v,sd,1,o.dmg*o.suCa*4,'#ff8a1f');return}
+  if(!mnHit(o,t,sd,1,o.dmg*o.suCa)||t.dead||t.o)return;wzFx(q.x,q.y,'#d9dee8',4);
+  if(o.suPo){t.bldD=Math.max(t.bld>0?t.bldD||0:0,o.suPo);t.bld=Math.max(t.bld||0,2)}
+  if(o.suTa&&!(t.frz>0)){const k=1-o.suTa;t.slwK=t.slw>0?Math.min(t.slwK||1,k):k;t.slw=Math.max(t.slw||0,1)}}
+function suStep(s,h,sd){
+  for(const f of s.F){if(f.suCh>0&&!(f.frz>0)){f.suChT-=h;if(f.suChT<=0){f.suCh--;f.suChT=SUP.icT}}
+    if(f.suFu&&!f.suFd&&!f.dead){f.suFd=1;const e=foe(f),a=Math.atan2(e.y-f.y,e.x-f.x)+.7*f.dir;(s.FUM=s.FUM||[]).push({o:f,x:f.x,y:f.y,vx:Math.cos(a),vy:Math.sin(a),rot:0,h:new Map()});sfx('shuriken',1);mnSay(f,'FUUMA SHURIKEN!','#ff8f9a','#2a070c')}}
+  if(s.CLT&&s.CLT.length){for(const q of s.CLT){if(q.o.dead){q.x9=1;continue}q.t+=h;q.c-=h;if(q.t<.35||q.c>0||q.o.stn>0||q.o.frz>0)continue;
+      const t=tg(q.o).find(t=>!t.dead&&!(t.suPk>s.t)&&Math.hypot(t.x-q.x,t.y-q.y)<t.r+9*sk(q.o));if(t){q.c=SUP.caC;t.suPk=s.t+SUP.caG;suPoke(s,q,t,sd)}}
+    s.CLT=s.CLT.filter(q=>!q.x9)}
+  if(s.FUM&&s.FUM.length){for(const q of s.FUM){const o=q.o;if(o.dead)continue;const R=o.suFr*sk(o),v=o.suFv;q.x+=q.vx*v*h;q.y+=q.vy*v*h;q.rot+=11*h;
+      let b=0;if(q.x<R){q.x=R;q.vx=Math.abs(q.vx);b=1}if(q.x>W-R){q.x=W-R;q.vx=-Math.abs(q.vx);b=1}if(q.y<R){q.y=R;q.vy=Math.abs(q.vy);b=1}if(q.y>W-R){q.y=W-R;q.vy=-Math.abs(q.vy);b=1}if(b)sfx('ting',.6);
+      if(o.stn>0||o.frz>0)continue;
+      for(const t of tg(o)){if(t.dead||q.h.get(t)>s.t||Math.hypot(t.x-q.x,t.y-q.y)>=R*.92+t.r)continue;q.h.set(t,s.t+SUP.fuC);if(shieldTry({o},{x:q.x-1,y:q.y},{x:q.x,y:q.y},R*.7)===t){spark(q.x,q.y,'#6fe3ff',10);sfx('parry',.7);continue}
+        if(mnHit(o,t,sd,1,o.suFu,'#ff6b7a'))wzFx((q.x+t.x)/2,(q.y+t.y)/2,'#ffd0d5',8)}}
+    s.FUM=s.FUM.filter(q=>!q.o.dead)}
+}
+// caltrops lie on the floor, under the balls
+function suUnder(s){if(s.over)return;
+  for(const q of s.CLT||[]){if(q.o.dead)continue;const u=Math.min(1,q.t/.35),e=1-(1-u)*(1-u),K=sk(q.o)*(q.c>.85?1.25:1);ctx.save();ctx.translate(q.x0+(q.x-q.x0)*e,q.y0+(q.y-q.y0)*e-Math.sin(u*3.1416)*26);
+    ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(0,9,12,4,0,0,6.283);ctx.fill();ctx.scale(K,K);ctx.rotate(q.a+(1-e)*9);ctx.lineJoin='round';
+    ctx.beginPath();for(let i=0;i<4;i++){const a=i*1.5708;ctx.lineTo(Math.cos(a)*15,Math.sin(a)*15);ctx.lineTo(Math.cos(a+.785)*4.6,Math.sin(a+.785)*4.6)}ctx.closePath();ctx.strokeStyle='#1c212b';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle=q.o.suPo?'#9fcf6a':q.o.suTa?'#8d7a66':'#c3cad6';ctx.fill();
+    ctx.beginPath();ctx.arc(0,0,3.2,0,6.283);ctx.fillStyle='#59626f';ctx.fill();
+    if(q.tag){ctx.rotate(-q.a-(1-e)*9);ctx.fillStyle='#f6ecd0';ctx.strokeStyle='#5a2a14';ctx.lineWidth=2;ctx.beginPath();ctx.rect(-6,-2,12,20);ctx.fill();ctx.stroke();ctx.strokeStyle='#d0342c';ctx.beginPath();ctx.arc(0,5,2.6,0,6.283);ctx.moveTo(-3,11);ctx.lineTo(3,11);ctx.moveTo(-3,14.5);ctx.lineTo(3,14.5);ctx.stroke()}
+    ctx.restore()}}
+// frost glow and wind swirl around a flying shuriken
+function suTrail(p){const o=p.o;if(p.rf||!o.suIc&&!(o.suWi&&p.w))return;const v=Math.hypot(p.vx,p.vy)||1,K=sk(o)*(o.suSz||1);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.scale(K,K);ctx.lineCap='round';
+  if(o.suIc){ctx.globalAlpha=.35;ctx.fillStyle='#c9f1ff';ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(-58,0);ctx.lineTo(0,19);ctx.fill();ctx.beginPath();ctx.arc(0,0,25,0,6.283);ctx.fill()}
+  else{const n=Math.min(p.w,o.suWn);ctx.strokeStyle='#2f9e74';ctx.lineWidth=2+n*.5;ctx.globalAlpha=.8;for(let i=0;i<3;i++){const y=(i-1)*13;ctx.beginPath();ctx.moveTo(-14,y);ctx.quadraticCurveTo(-32,y+Math.sin(p.rot+i*2)*9,-34-n*9,y*.6);ctx.stroke()}ctx.beginPath();ctx.arc(0,0,25,p.rot,p.rot+2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,25,p.rot+3.14,p.rot+5.14);ctx.stroke()}
+  ctx.restore()}
+function suOver(s){if(s.over)return;
+  for(const f of s.F)if(!f.dead&&f.suCh>0&&!(f.frz>0))chlFx({x:f.x,y:f.y,r:f.r,chl:Math.ceil(f.suCh/2)});
+  // the Fuuma Shuriken: four long folding blades around an open ring
+  for(const q of s.FUM||[]){const o=q.o;if(o.dead)continue;const R=o.suFr*sk(o);ctx.save();ctx.translate(q.x,q.y);ctx.globalAlpha=.16;ctx.fillStyle=o.col;ctx.beginPath();ctx.arc(0,0,R*1.08,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.rotate(q.rot);ctx.scale(R/44,R/44);ctx.lineJoin='round';
+    for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*1.5708);ctx.beginPath();ctx.moveTo(7,-11);ctx.quadraticCurveTo(30,-17,47,3);ctx.quadraticCurveTo(28,-1,9,9);ctx.closePath();ctx.fillStyle='#4a5366';ctx.fill();ctx.strokeStyle='#161a23';ctx.lineWidth=3;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(12,-10);ctx.quadraticCurveTo(31,-14,45,2);ctx.quadraticCurveTo(30,-8,12,-5);ctx.closePath();ctx.fillStyle='#dfe5ee';ctx.fill();ctx.restore()}
+    ctx.beginPath();ctx.arc(0,0,10,0,6.283);ctx.strokeStyle='#161a23';ctx.lineWidth=9;ctx.stroke();ctx.strokeStyle=o.col;ctx.lineWidth=4.5;ctx.stroke();ctx.restore()}
 }
 /* ---------- Sniper, Adventure builds ---------- */
 // arK/arR Assault Rifle damage and fire rate, lsK Laser Sight extra timer speed, lsS spin speed while on target and lsW beam half width,
@@ -3821,7 +3905,7 @@ function arrows(h,sd){
     if(f.stT||f.frz>0)continue;f.mc=(f.mc||0)-h;const sg=seg(f);
     if(sg&&f.mc<=0){const t=sg[1];if(t.x<4||t.x>W-4||t.y<4||t.y>W-4){f.mc=MWC*(f.mnWq||1);sfx('heavy',.6);const mx=Math.max(8,Math.min(W-8,t.x)),my=Math.max(8,Math.min(W-8,t.y));if(f.jt)f.dmg+=1;else{mine(f,mx,my);if(f.mnCv||f.mnCt)mnDig(f,mx,my);if(f.mnCy)s4Crystal(f,mx,my)}}}
   }
-  mnStep(s,h,sd);s4Step(s,h,sd);dsStep(s,h,sd);
+  mnStep(s,h,sd);s4Step(s,h,sd);dsStep(s,h,sd);suStep(s,h,sd);
   for(const f of s.F)if(f.d.rap){
     // Rapier: on a timer it dashes along wherever its blade points (no aiming), like the Rasengan: the blade locks forward,
     // the speed holds for the whole dash, and the blade stays still a moment after; it is immune mid-dash and dash hits land five times as hard
@@ -3958,7 +4042,7 @@ function arrows(h,sd){
       let df=Math.atan2(e.y-f.y,e.x-f.x)-f.ang;df=Math.atan2(Math.sin(df),Math.cos(df));
       {
         const d=f.r+f.len-26;
-        s.S.push({x:f.x+Math.cos(f.ang)*d,y:f.y+Math.sin(f.ang)*d,vx:Math.cos(f.ang)*520,vy:Math.sin(f.ang)*520,o:f,b:f.bn,rot:0});
+        s.S.push({x:f.x+Math.cos(f.ang)*d,y:f.y+Math.sin(f.ang)*d,vx:Math.cos(f.ang)*520,vy:Math.sin(f.ang)*520,o:f,b:Math.floor(f.bn+.001),rot:0});suThrow(s,f,d);
         f.ft=f.fcd;sfx('shuriken');
       }
     }
@@ -4088,11 +4172,11 @@ function arrows(h,sd){
     if(p.x>W-18){p.x=W-18;p.vx=-Math.abs(p.vx);bn=true}
     if(p.y<18){p.y=18;p.vy=Math.abs(p.vy);bn=true}
     if(p.y>W-18){p.y=W-18;p.vy=-Math.abs(p.vy);bn=true}
-    if(bn){if(p.b<=0){p.dead=1;continue}p.b--;sfx('ting')}
+    if(bn){if(p.b<=0){p.dead=1;suSpent(s,p,sd);continue}p.b--;sfx('ting');suBounce(s,p,sd)}
     const shS=shieldTry(p,{x:p.x,y:p.y},{x:p.x,y:p.y},24);
     if(shS){reflectP(p,shS,p.o.dmg);continue}
     const e=foe(p.o);
-    const tg1=tg(p.o).find(t=>Math.hypot(t.x-p.x,t.y-p.y)<t.r+18*sk(p.o));if(tg1){p.dead=1;hit(p.o,tg1,sd,0,1,p.fx,p.rf?'#6fe3ff':undefined)}
+    const tg1=tg(p.o).find(t=>Math.hypot(t.x-p.x,t.y-p.y)<t.r+18*sk(p.o)*(p.o.suSz||1));if(tg1){p.dead=1;hit(p.o,tg1,sd,0,p.mu||1,p.fx,p.rf?'#6fe3ff':undefined);if(p.o.suIc&&!p.rf)suBurst(s,p.o,p.x,p.y,sd)}
   }
   s.S=s.S.filter(p=>!p.dead);
   for(const ar of s.A){
@@ -4890,7 +4974,7 @@ function draw(){
   s.anyGold=s.F.some(f=>f.jgldT>0);
   for(const f of s.F)f.bk=1;
   hpQ=[];glowN=0;glowAdd=/^(space|volcano|neon)$/.test(s.arena)||((!s.arena||s.arena==='classic')&&ARCOL&&ARCOL[0].trim()[1]<'8');
-  bdSpkDraw(s);mnUnder(s);s4Under(s);dsUnder(s);dvDraw(s);srDraw(s);if(s.BKW)bkWaves(s);
+  bdSpkDraw(s);mnUnder(s);s4Under(s);dsUnder(s);suUnder(s);dvDraw(s);srDraw(s);if(s.BKW)bkWaves(s);
   for(const f of s.F)if(f.bmHc&&f.bs>0&&!f.dead)bmTrail(s,f);
   if(s.ph2W)ph2Back(s);
   for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wz)wzSwirl(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=f.dblL||EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
@@ -4923,7 +5007,7 @@ function draw(){
     if(f.gold&&Math.random()<.35){ctx.strokeStyle='#fff6b0';ctx.lineWidth=2;ctx.beginPath();let x=q0.x,y=q0.y;ctx.moveTo(x,y);for(let k=0;k<4;k++){x+=(q1.x-q0.x)/4+(Math.random()-.5)*14;y+=(q1.y-q0.y)/4+(Math.random()-.5)*14;ctx.lineTo(x,y)}ctx.stroke()}
     ctx.beginPath();ctx.arc(q0.x,q0.y,5.5,0,6.283);ctx.fillStyle=f.gold?'#ffe98a':'#aeb6c2';ctx.fill()}
   }
-  for(const p of s.S){adGO(p.o);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(sk(p.o),sk(p.o));star(20,p.o.col);ctx.restore()}
+  for(const p of s.S){adGO(p.o);suTrail(p);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);{const k=sk(p.o)*(p.o.suSz||1);ctx.scale(k,k)}star(20,p.o.col);ctx.restore()}
   for(const q of s.LB){adGO(q.o);
     if(q.ex===undefined)continue;
     const al=Math.min(1,q.l/.25),K=sk(q.o)*(q.wk||1);
@@ -4960,7 +5044,7 @@ function draw(){
     let g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,20);g.addColorStop(0,'rgba(255,150,230,.9)');g.addColorStop(1,'rgba(199,125,255,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,20,0,6.283);ctx.fill();
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.x,p.y,5,0,6.283);ctx.fill();
     const a=sim.t*14+p.ph*2;ctx.fillStyle='#7ad7ff';ctx.beginPath();ctx.arc(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,2.4,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-Math.cos(a)*12,p.y-Math.sin(a)*12,2,0,6.283);ctx.fill();ctx.restore()}
-  warDraw(s);palDraw(s);bardDraw(s);mnOver(s);s4Over(s);dsOver(s);
+  warDraw(s);palDraw(s);bardDraw(s);mnOver(s);s4Over(s);dsOver(s);suOver(s);
   for(const p of s.BM){adGO(p.o);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(1.4*sk(p.o),1.4*sk(p.o));drawBoom();ctx.restore()}
   for(const p of s.D){adGO(p.o);if(p.bl){bmLetDraw(s,p);continue}if(p.fb){fbDraw(p,s.t);continue}if(p.cb){ctx.fillStyle='#23262e';ctx.beginPath();ctx.arc(p.x,p.y,12,0,6.283);ctx.fill();ctx.fillStyle='#5b6070';ctx.beginPath();ctx.arc(p.x-3,p.y-3,4,0,6.283);ctx.fill();continue}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(sk(p.o),sk(p.o));ctx.fillStyle=p.pink?'#ff5ea8':'#d63a2a';ctx.fillRect(-16,-7,32,14);ctx.fillStyle='#f4d03f';ctx.fillRect(-3,-7,6,14);ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(24,-6);ctx.stroke();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(24,-6,4,0,6.283);ctx.fill();ctx.restore()}
   tint('none');
@@ -5621,6 +5705,7 @@ DSHOP.push({id:'serpent',c:10});
 DSHOP.push({id:'bomber',c:5});
 DSHOP.push({id:'berserker',c:5});
 DSHOP.push({id:'darksaber',c:12});
+DSHOP.push({id:'shuriken',c:5});
 const adHas=id=>!DSHOP.some(x=>x.id===id)||AD.unl.includes(id);
 function adUnlock(it){if(adHas(it.id))return;if(!AD.admin){if(AD.dia<it.c)return;AD.dia-=it.c}AD.unl.push(it.id);adSave();renderAdv()}
 function adBuy(it){if(!AD.admin){if(AD.coins<it.c)return;AD.coins-=it.c}if(it.k==='dia')AD.dia+=it.n;else if(it.k)AD.inv[it.k]+=it.n;else if(it.e)AD.err+=it.n;else AD.rr+=it.n;adSave();renderAdv()}
@@ -5907,6 +5992,29 @@ const ADP=[
   {id:'druse',r:'r',b:'druid',n:'Scorched Earth',t:'Wildfire: floor fires are 20% wider, last 1.5 seconds longer, and you can leave 2 more.',sum:n=>'Wildfire: floor fires are '+20*n+'% wider, last '+fm(1.5*n)+' seconds longer, and you can leave '+2*n+' more.',a:p=>{p.druSe=(p.druSe||0)+1;p.bp+=.12},ok:p=>p.dcwf&&(p.druSe||0)<2},
   {id:'druhw',r:'r',b:'druid',n:'Heartwood',t:'Shepherd: saplings hit 30% harder.',sum:n=>'Shepherd: saplings hit '+30*n+'% harder.',a:p=>{p.druHw=(p.druHw||0)+1;p.bp+=.12},ok:p=>p.dcsh&&(p.druHw||0)<3},
   {id:'drugr',r:'r',b:'druid',n:'Grove',t:'Shepherd: you can have 1 more sapling at once, and they last 3 seconds longer.',sum:n=>'Shepherd: you can have '+n+' more sapling'+(n>1?'s':'')+' at once, and they last '+3*n+' seconds longer.',a:p=>{p.druGr=(p.druGr||0)+1;p.bp+=.12},ok:p=>p.dcsh&&(p.druGr||0)<2},
+  // SHURIKEN: four paths (pick one), plus perks that sharpen them
+  {id:'suice',r:'e',core:1,b:'shuriken',n:'Shuriken of Ice',t:'Your shurikens burst into ice whenever they hit or bounce: 25% of your damage and 1 Frost (5% slower each). At 10 Frost the enemy freezes for 0.5 seconds.',a:p=>{p.suice=1;p.bp+=.25}},
+  {id:'suca',r:'e',core:1,b:'shuriken',n:'Caltrops',t:'Your hits add only a third of a bounce, but shurikens that run out of bounces drop a caltrop that stays for the whole fight. It pokes enemies that touch it for 1.2x your damage (once a second).',a:p=>{p.suca=1;p.bp+=.25}},
+  {id:'sufu',r:'e',core:1,b:'shuriken',n:'Fuuma Shuriken',t:'You start every battle by throwing a giant shuriken that never stops bouncing. It deals 3 damage whenever an enemy runs into it.',a:p=>{p.sufu=1;p.bp+=.25}},
+  {id:'suwi',r:'e',core:1,b:'shuriken',n:'Wind Style',t:'Every wall bounce adds 25% damage to a shuriken (up to 5 bounces), speeds it up and curves it toward the enemy.',a:p=>{p.suwi=1;p.bp+=.25}},
+  {id:'susd',r:'c',b:'shuriken',n:'Honed Edges',t:'Your shurikens hit 12% harder.',sum:n=>'Your shurikens hit '+12*n+'% harder.',a:p=>{p.suSd=(p.suSd||0)+1;p.bp+=.12},ok:p=>(p.suSd||0)<4},
+  {id:'suqk',r:'c',b:'shuriken',n:'Quick Wrist',t:'You throw 7% sooner.',sum:n=>'You throw '+Math.round((1-Math.pow(.93,n))*100)+'% sooner.',a:p=>{p.suQk=(p.suQk||0)+1;p.bp+=.12},ok:p=>(p.suQk||0)<3},
+  {id:'subo',r:'c',b:'shuriken',n:'Extra Spin',t:'Your shurikens start with 1 extra bounce.',sum:n=>'Your shurikens start with '+n+' extra bounce'+(n>1?'s':'')+'.',a:p=>{p.suBo=(p.suBo||0)+1;p.bp+=.12},ok:p=>(p.suBo||0)<3},
+  {id:'subg',r:'r',b:'shuriken',n:'Big Star',t:'Your thrown shurikens are 25% bigger.',sum:n=>'Your thrown shurikens are '+25*n+'% bigger.',a:p=>{p.suBg=(p.suBg||0)+1;p.bp+=.12},ok:p=>(p.suBg||0)<2},
+  {id:'sutr',r:'r',b:'shuriken',n:'Triple Star',t:'Every 4th throw is a fan of 3 shurikens.',a:p=>{p.suTr=(p.suTr||0)+1;p.bp+=.12},ok:p=>(p.suTr||0)<1},
+  {id:'sufb',r:'r',b:'shuriken',n:'Biting Cold',t:'Shuriken of Ice: ice bursts hit 150% harder.',sum:n=>'Shuriken of Ice: ice bursts hit '+150*n+'% harder.',a:p=>{p.suFb=(p.suFb||0)+1;p.bp+=.12},ok:p=>p.core==='suice'&&(p.suFb||0)<2},
+  {id:'suwd',r:'r',b:'shuriken',n:'Snowstorm',t:'Shuriken of Ice: ice bursts are 35% wider.',sum:n=>'Shuriken of Ice: ice bursts are '+35*n+'% wider.',a:p=>{p.suWd=(p.suWd||0)+1;p.bp+=.12},ok:p=>p.core==='suice'&&(p.suWd||0)<2},
+  {id:'subl',r:'r',b:'shuriken',n:'Black Ice',t:'Shuriken of Ice: enemies freeze 4 Frost sooner and 0.25 seconds longer.',a:p=>{p.suBl=(p.suBl||0)+1;p.bp+=.12},ok:p=>p.core==='suice'&&(p.suBl||0)<1},
+  {id:'sush',r:'r',b:'shuriken',n:'Sharpened Spikes',t:'Caltrops: pokes hit 50% harder.',sum:n=>'Caltrops: pokes hit '+50*n+'% harder.',a:p=>{p.suSh=(p.suSh||0)+1;p.bp+=.12},ok:p=>p.core==='suca'&&(p.suSh||0)<3},
+  {id:'suhf',r:'r',b:'shuriken',n:'Fistful',t:'Caltrops: spent shurikens drop 1 more.',sum:n=>'Caltrops: spent shurikens drop '+n+' more.',a:p=>{p.suHf=(p.suHf||0)+1;p.bp+=.12},ok:p=>p.core==='suca'&&(p.suHf||0)<2},
+  {id:'supo',r:'r',b:'shuriken',n:'Poison Tips',t:'Caltrops: pokes poison for 1 damage a second for 2 seconds.',sum:n=>'Caltrops: pokes poison for '+n+' damage a second for 2 seconds.',a:p=>{p.suPo=(p.suPo||0)+1;p.bp+=.12},ok:p=>p.core==='suca'&&(p.suPo||0)<2},
+  {id:'suta',r:'r',b:'shuriken',n:'Sticky Tar',t:'Caltrops: pokes slow the enemy by 30% for 1 second.',sum:n=>'Caltrops: pokes slow the enemy by '+30*n+'% for 1 second.',a:p=>{p.suTa=(p.suTa||0)+1;p.bp+=.12},ok:p=>p.core==='suca'&&(p.suTa||0)<2},
+  {id:'sutg',r:'r',b:'shuriken',n:'Paper Bombs',t:'Caltrops: every 5th one carries a paper bomb. It explodes once for 4 times a poke.',a:p=>{p.suTg=(p.suTg||0)+1;p.bp+=.12},ok:p=>p.core==='suca'&&(p.suTg||0)<1},
+  {id:'suhv',r:'r',b:'shuriken',n:'Heavy Steel',t:'Fuuma Shuriken: it deals 2 more damage.',sum:n=>'Fuuma Shuriken: it deals '+2*n+' more damage.',a:p=>{p.suHv=(p.suHv||0)+1;p.bp+=.12},ok:p=>p.core==='sufu'&&(p.suHv||0)<2},
+  {id:'sugi',r:'r',b:'shuriken',n:'Giant Windmill',t:'Fuuma Shuriken: it is 30% bigger.',sum:n=>'Fuuma Shuriken: it is '+30*n+'% bigger.',a:p=>{p.suGi=(p.suGi||0)+1;p.bp+=.12},ok:p=>p.core==='sufu'&&(p.suGi||0)<2},
+  {id:'sudw',r:'r',b:'shuriken',n:'Demon Wind',t:'Fuuma Shuriken: it flies 40% faster.',sum:n=>'Fuuma Shuriken: it flies '+40*n+'% faster.',a:p=>{p.suDw=(p.suDw||0)+1;p.bp+=.12},ok:p=>p.core==='sufu'&&(p.suDw||0)<2},
+  {id:'surz',r:'r',b:'shuriken',n:'Razor Wind',t:'Wind Style: each bounce adds 18% more damage.',sum:n=>'Wind Style: each bounce adds '+18*n+'% more damage.',a:p=>{p.suRz=(p.suRz||0)+1;p.bp+=.12},ok:p=>p.core==='suwi'&&(p.suRz||0)<3},
+  {id:'sujs',r:'r',b:'shuriken',n:'Jet Stream',t:'Wind Style: 3 more bounces count.',sum:n=>'Wind Style: '+3*n+' more bounces count.',a:p=>{p.suJs=(p.suJs||0)+1;p.bp+=.12},ok:p=>p.core==='suwi'&&(p.suJs||0)<2},
   // DARK SABER: four paths (pick one), plus perks that sharpen the pull
   {id:'dspm',r:'e',core:1,b:'darksaber',n:'Phantom Menace',t:'Your saber grows a second blade on the other side. Both blades are equal: each hits for 75% damage, parries and builds Force.',a:p=>{p.dspm=1;p.bp+=.25}},
   {id:'dslt',r:'e',core:1,b:'darksaber',n:'Force Lightning',t:'When a pull ends without a saber hit, you blast a cone of lightning at the enemy for 55% of a pull hit.',a:p=>{p.dslt=1;p.bp+=.25}},
@@ -6354,6 +6462,7 @@ ADROSTER.push('serpent');
 ADROSTER.push('bomber');
 ADROSTER.push('berserker');
 ADROSTER.push('darksaber');
+ADROSTER.push('shuriken');
 function adOppPerks(budget,epic,start,bid){
   const o=start||adFresh(),list=[],wt={c:5,r:3.5,e:2},own=ADROSTER.includes(bid),spinless=bid&&!ALL.find(r=>r.id===bid).spin;let left=budget,guard=0;
   // enemies of a ball that has an Adventure build go for a build-defining perk first (when epics are allowed and the budget covers it), then roll the rest
@@ -6667,7 +6776,7 @@ function adStat(f){const L=[];
   if(f.mnLd)L.push('Motherlode: '+(f.mnLd-(f.mnG||0)<2?'NEXT GEM!':'in '+(f.mnLd-(f.mnG||0))+' gems'));
   if(f.mnCv)L.push('Cave-In: '+f.mnCv+' rocks per wall dig');
   if(f.mnCt)L.push('Runaway Cart: '+(f.mnCtC>0?f.mnCtC.toFixed(1)+'s':'READY, needs a wall'));
-  s4Stat(f,L);dsStat(f,L);if(f.d.bmb)bmStat(f,L);
+  s4Stat(f,L);dsStat(f,L);suStat(f,L);if(f.d.bmb)bmStat(f,L);
   if(f.stn>0)L.push('STUNNED');
   if(f.bh)L.push('Blackhole: '+Math.max(0,f.bhT).toFixed(1)+'s');
   if(f.sstep)L.push(f.ssr?'BACKSTAB READY':'Shadow Step: '+Math.max(0,f.ssT).toFixed(1)+'s');
@@ -6738,6 +6847,7 @@ function adBallApply(P,g,id){
     if(g.srvn){P.srVn=1;P.col='#7d45b8';P.srDi='#b8ff5a';P.srEy='#b8ff5a';P.srPk=SRP.vnP*(1+.3*(g.srVp||0));P.srLc=SRP.vnC*Math.pow(.85,g.srVq||0)}}
   s4Apply(id,P,g);
   if(id==='darksaber')dsApply(P,g);
+  if(id==='shuriken')suApply(P,g);
   if(id==='bomber')bmApply(P,g);
   if(id==='berserker'){P.bkA=BKP.bm*(1+.12*(g.bkHv||0));P.bkG=.02*(g.bkFr||0);P.len+=8*(g.bkLh||0)*(P.sk||1);P.bkMi=.2*(g.bkMi||0);
     if(g.bkpact){P.bkMs=BKP.pM+.2*(g.bkSc||0);P.bkA*=1+.15*(g.bkSc||0);P.bkFe=5*(g.bkFe||0);P.hp=P.max*BKP.pS}

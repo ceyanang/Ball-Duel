@@ -34,6 +34,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 | `sniper_test.js` | Sniper Adventure builds, Jester morphing into Sniper, and stacked fights with `draw()`. Expect `failures 0`. |
 | `miner_test.js` | Miner Adventure builds (gem counting, rocks, cart), Jester morphing into Miner, and stacked fights with `draw()`. Expect `failures 0`. |
 | `darksaber_test.js` | Dark Saber Adventure paths (second blade, lightning, choke, Death Moon), Jester morphing into him, and stacked and team fights with `draw()`. Expect `failures 0`. |
+| `shuriken_test.js` | Shuriken Adventure paths (ice bursts, caltrops, Fuuma Shuriken, Wind Style), Jester morphing into him, and stacked and team fights with `draw()`. Expect `failures 0`. |
 | `dejavu_test.js` | Deja Vu: echoes, parries and paradoxes, the three Adventure epics, Jester, prints and brawls with `draw()`. Expect `failures 0`. |
 | `berserker_test.js` | Berserker Adventure builds, Jester and photo prints dropping his state, stacked fights and brawls with `draw()`. Expect `failures 0`. |
 | `tint.js` | Lag guard: golden Jester forms and photo prints recolor through `tint()`, never a live `ctx.filter`. Expect `tint ok` (Playwright). |
