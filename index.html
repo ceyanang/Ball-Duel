@@ -421,6 +421,10 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
 #wcard #res{flex:1;min-width:0;margin:4px 0 0;padding:0;max-width:none;background:none;border:0;border-radius:0;box-shadow:none;font-size:1.05rem;line-height:1.25;text-align:left}
 #wnote{display:block;font-family:var(--body,inherit);font-size:.82rem;font-weight:700;text-transform:none;letter-spacing:0;margin-top:3px}
 #wnote:empty{display:none}
+/* head to head record: hangs under the VS on the select screen and takes no room of its own */
+.vs{position:relative}
+.vs[data-r]::after{content:attr(data-r);position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-size:.74rem;font-style:normal;line-height:1;color:var(--ink);text-shadow:none;-webkit-text-stroke:0;white-space:nowrap}
+.vs[data-r].lng::after{font-size:.58rem}
 #wgo{position:relative;overflow:hidden;flex:none;background:var(--ink);color:var(--bg);font-family:var(--disp);text-transform:uppercase;min-height:50px}
 #wgo.auto::after{content:"";position:absolute;left:0;bottom:0;height:6px;width:100%;background:var(--pop);transform-origin:0 0;animation:wgoT var(--ad,2s) linear both}
 @keyframes wgoT{from{transform:scaleX(0)}}
@@ -670,7 +674,7 @@ function renderPick(){
   $('addF').hidden=pick.length>=6;
   const msg=pickValid();$('go').disabled=!!msg;
   let note='';if(!msg&&teamOn()&&$('udOn').checked){const sz={};for(const t of slotTeams())sz[t]=(sz[t]||0)+1;const v=Object.values(sz);note=Math.max(...v)>Math.min(...v)?'Underdog boost: on for the smaller team':'Underdog boost: teams are even, so no boost'}
-  $('pickMsg').textContent=msg||note;
+  $('pickMsg').textContent=msg||note;lgVs();
   if(!insp)insp=pick[0];
   renderRoster();
 }
@@ -4946,7 +4950,7 @@ function flDisarm(){const b=$('back');if(b.dataset.arm){clearTimeout(+b.dataset.
 function flReset(){flClear();flDisarm();$('wcard').hidden=true;$('skip').hidden=false;$('skip').classList.remove('on');$('anoth').hidden=AD.live||TR.live}
 // top of every frame: the KO burst never runs faster than 2x, and a skip plays the real fight in 12 ms slices with the sound off
 function flPre(t){
-  if(sim.over){if(speed>2)last=t-Math.min(50,t-last)*2/speed;return}
+  if(sim.over){lgCount(sim);if(speed>2)last=t-Math.min(50,t-last)*2/speed;return}
   if(!sim.skip)return;
   const s=sim,m=MUTE,t0=performance.now();MUTE=true;
   try{while(!s.over&&performance.now()-t0<12)for(let i=0;i<12&&!s.over;i++){s.hs=0;step(H)}}finally{MUTE=m}
@@ -4965,10 +4969,38 @@ function flCard(){
     else if(q){t='Next match';note='Next: '+tDef(q.a).name+' vs '+tDef(q.b).name;fn=()=>$('tWatch').onclick();ms=au?2000:0}
     else{t='See the podium';fn=()=>$('back').onclick();ms=au?3000:0}
   }
+  if(!AD.live&&!tour)note=lgCount(sim);
   g.hidden=!w&&(AD.live||tour);g.textContent=t;g.onclick=fn;$('wnote').textContent=note;
   g.classList.toggle('auto',ms>0);g.style.setProperty('--ad',ms+'ms');$('wcard').style.setProperty('--wc',$('res').style.borderColor||'var(--edge)');$('wcard').classList.toggle('up',!!(sim&&sim.win&&sim.win.y>W/2));$('wcard').hidden=false;
   if(ms)flLater(ms,fn);
 }
+/* ---------- grudge ledger: who beat whom in Fight mode, kept on this device ---------- */
+// {'axe|sword':[axe wins, sword wins, streak]}, ids sorted, streak above 0 = first ball on a run, below 0 = second. Newest pair last.
+const LGK='bd_ledger',LGMAX=1000;
+let LG={},lgMem=false; // lgMem: this browser does not let us save, so the ledger lives until the page closes
+function lgLoad(){
+  if(lgMem)return LG;
+  try{const o=JSON.parse(localStorage.getItem(LGK)||'{}'),n={};
+    if(o&&typeof o==='object')for(const k in o){const e=o[k];if(!k.includes('|')||!Array.isArray(e)||![0,1].every(i=>Number.isSafeInteger(e[i])&&e[i]>=0)||!(e[0]+e[1]))continue;
+      const t=Number.isSafeInteger(e[2])?e[2]:0;n[k]=[e[0],e[1],t>e[0]||-t>e[1]?0:t]}
+    LG=n}catch(e){}
+  return LG}
+function lgSave(){const K=Object.keys(LG);for(let i=0;i<K.length-LGMAX;i++)delete LG[K[i]];try{localStorage.setItem(LGK,JSON.stringify(LG))}catch(e){lgMem=true}}
+// wins of a and b against each other, in that order
+function lgRec(a,b){const e=lgLoad()[[a,b].sort().join('|')]||[0,0,0];return a<b?[e[0],e[1]]:[e[1],e[0]]}
+// books a decided duel once and returns the line for the winner card. pick holds the fighters as chosen (Jester may finish as somebody else)
+function lgCount(s){
+  if(s.ldg!==undefined)return s.ldg;
+  s.ldg='';if(AD.live||TR.live||!s.win||s.ALL.length!==2||pick.length!==2||pick[0].id===pick[1].id)return'';
+  const w=s.ALL.indexOf(s.win);if(w<0)return'';
+  const A=pick[w],B=pick[1-w],k=[A.id,B.id].sort().join('|'),i=A.id<B.id?0:1,e=lgLoad()[k]||[0,0,0],old=i?-e[2]:e[2],run=old>0?old+1:1;
+  e[i]++;e[2]=i?-run:run;delete LG[k];LG[k]=e;lgSave();lgVs();
+  const x=e[i],y=e[1-i];
+  return s.ldg=x+y===1?'First blood: '+A.name+' 1, '+B.name+' 0':old<=-3?A.name+' stops '+B.name+' at '+-old+' in a row':run>=3?run+' in a row for '+A.name:lgText(pick[0],pick[1],w?y:x,w?x:y)}
+function lgText(a,b,x,y){return x===y?a.name+' and '+b.name+' are tied '+x+' to '+y:x>y?a.name+' leads '+b.name+' '+x+' to '+y:b.name+' leads '+a.name+' '+y+' to '+x}
+// select screen: small score under the VS once two different balls have met
+function lgVs(){const v=$('slots').querySelector('.vs');if(!v)return;const[a,b]=pick,[x,y]=a===b?[0,0]:lgRec(a.id,b.id),t=x+'–'+y;
+  if(x+y){v.dataset.r=t;v.title=lgText(a,b,x,y)}else{delete v.dataset.r;v.removeAttribute('title')}v.classList.toggle('lng',t.length>5)}
 // random fights: "Another one!" keeps the number of fighters, "Surprise me" is always a duel
 function flRandom(n){const L=R.slice();pick=Array.from({length:n},()=>L.splice(Math.random()*L.length|0,1)[0]);active=0;insp=pick[0];renderPick()}
 $('anoth').onclick=()=>{if(AD.live||TR.live)return;flRandom(pick.length);start()};
