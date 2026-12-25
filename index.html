@@ -1574,9 +1574,9 @@ function fireB(f,k){
   spark(f.x+c*d,f.y+sn*d,'#fff3b0',f.snAr?3:8);f.ft=f.fcd;sfx('snipe',f.snAr?.45:1);
 }
 /* ---------- Sniper, Adventure builds ---------- */
-// arK/arR Assault Rifle damage and fire rate, lsK Laser Sight extra timer speed and lsW beam half width,
+// arK/arR Assault Rifle damage and fire rate, lsK Laser Sight extra timer speed, lsS spin speed while on target and lsW beam half width,
 // crT Cripple stun and crD its damage bonus, sgC Spy Gear cooldown, sgV grapple speed, sgH aim time in the corner
-const SNP={arK:.1,arR:10,lsK:.6,lsW:6,crT:3,crD:1.25,sgC:8,sgV:1300,sgH:.2,sgK:1};
+const SNP={arK:.1,arR:10,lsK:.2,lsS:.6,lsW:6,crT:3,crD:1.25,sgC:8,sgV:1300,sgH:.2,sgK:1};
 // the aiming beam: from the muzzle to the first wall
 function snBeam(f){
   const c=Math.cos(f.ang),n=Math.sin(f.ang),d=f.r+f.len,x=f.x+c*d,y=f.y+n*d;let t=1e9;
@@ -2720,7 +2720,7 @@ function arrows(h,sd){
   s.H=s.H.filter(p=>!p.dead);
   for(const f of s.F)if(f.d.sn){
     f.ft-=h;
-    if(f.snLs){const[a,b]=snBeam(f);f.snHot=!(f.stn>0)&&!(f.frz>0)&&tg(f).some(t=>dSeg(t.x,t.y,a,b)<t.r+f.snLsW);if(f.snHot)f.ft-=h*f.snLsK}
+    if(f.snLs){const[a,b]=snBeam(f);f.snHot=!(f.stn>0)&&!(f.frz>0)&&tg(f).some(t=>dSeg(t.x,t.y,a,b)<t.r+f.snLsW);if(f.snHot)f.ft-=h*f.snLsK;f.sl=f.snHot?SNP.lsS:1}
     if(f.snSp)snSpy(f,h);
     const e=foe(f);
     if(f.ft<=0&&!e.dead){
@@ -4405,7 +4405,7 @@ const ADP=[
   {id:'dlsb',r:'r',b:'delinquent',n:'Cool Down',t:'Star Player: you heal 4% of your max HP every time a time stop ends.',sum:n=>'Star Player: you heal '+4*n+'% of your max HP every time a time stop ends.',a:p=>{p.dlSb=(p.dlSb||0)+1;p.bp+=.12},ok:p=>p.dlsp&&(p.dlSb||0)<3},
   // SNIPER: four epic loadouts (pick one), plus perks that sharpen them
   {id:'snar',r:'e',core:1,b:'sniper',n:'Assault Rifle',t:'You swap to an assault rifle. Every bullet deals 90% less damage, but you shoot 10 times faster.',a:p=>{p.snar=1;p.bp+=.25}},
-  {id:'snls',r:'e',core:1,b:'sniper',n:'Laser Sight',t:'Your rifle gains a red dashed aiming beam. While an enemy is inside the beam, your shot timer runs 60% faster.',a:p=>{p.snls=1;p.bp+=.25}},
+  {id:'snls',r:'e',core:1,b:'sniper',n:'Laser Sight',t:'Your rifle gains a red dashed aiming beam. While an enemy is inside the beam, your rifle turns 40% slower and your shot timer runs 20% faster.',a:p=>{p.snls=1;p.bp+=.25}},
   {id:'sncr',r:'e',core:1,b:'sniper',n:'Cripple Shot',t:'Your shots hit 25% harder and stun the enemy for 3 seconds. Hitting an enemy that is already stunned does not add more time.',a:p=>{p.sncr=1;p.bp+=.25}},
   {id:'snsp',r:'e',core:1,b:'sniper',n:'Spy Gear',t:'Every 8 seconds you grapple to a corner, then fire a shot straight at where a random enemy is standing.',a:p=>{p.snsp=1;p.bp+=.25}},
   {id:'snhp',r:'c',b:'sniper',n:'Hollow Points',t:'Your shots hit 12% harder.',sum:n=>'Your shots hit '+12*n+'% harder.',a:p=>{p.snHp=(p.snHp||0)+1;p.bp+=.12},ok:p=>(p.snHp||0)<4},

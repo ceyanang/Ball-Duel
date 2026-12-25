@@ -4,7 +4,7 @@ Sniper is in `ADROSTER`, the picker ids, `DSHOP` (5 diamonds), Jester's pool and
 
 ## Epics (pick one)
 - **Assault Rifle** (`snar`): bullets at 10% damage (`arK`), 10x fire rate (`arR`), by the owner's request. Each hit still grows his damage by the usual +1 (so +0.1 per bullet, landing about twice as often), which is where the build gets its edge. Low knockback, small popups, thin tracers, magazine on the rifle.
-- **Laser Sight** (`snls`): red dashed beam from the muzzle to the wall (`snBeam`). While an enemy touches it, the shot timer runs 1.6x as fast (`lsK` .6). It never aims for him.
+- **Laser Sight** (`snls`): red dashed beam from the muzzle to the wall (`snBeam`). While an enemy touches it, he turns at 60% speed (`lsS`, like Laser) and the shot timer runs 1.2x as fast (`lsK` .2). Laser-strength slowing (10% speed) locked on forever and won about 99%.
 - **Cripple Shot** (`sncr`): 3 s stun (`crT`), hits on a stunned enemy do not extend it, shots hit 25% harder (`crD`). The damage bonus was added because he misses so much that the stun alone (up about 20% of a fight) only reached about 65%.
 - **Spy Gear** (`snsp`): every 8 s (`sgC`) `snSpy` reels him to a random corner, holds 0.2 s, then fires at where a random enemy is standing. Stuns, freezes and grabs cancel it. At a 4 s cooldown it won 91%.
 
