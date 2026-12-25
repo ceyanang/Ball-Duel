@@ -55,6 +55,8 @@ button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 .bar{position:relative}
 .bar i{display:block;height:100%;width:100%}
 .bar i.cb{position:absolute;left:0;bottom:0;height:5px;width:0;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.bar i.nt{position:absolute;left:50%;top:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.75)}
+.bar.p2{box-shadow:0 0 0 2px #ff4d2e,0 0 12px #ff4d2e}
 .ic canvas{display:block}
 .nm{display:flex;align-items:center;gap:6px}
 .cat{grid-column:1/-1;margin:12px 0 0;font-size:1rem;color:var(--mute)}
@@ -4005,6 +4007,7 @@ function draw(){
   for(const f of s.F)f.bk=1;
   hpQ=[];glowN=0;glowAdd=/^(space|volcano|neon)$/.test(s.arena)||((!s.arena||s.arena==='classic')&&cs.getPropertyValue('--arena').trim()[1]<'8');
   bdSpkDraw(s);
+  if(s.ph2W)ph2Back(s);
   for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
     if(f.chl>0&&!(f.frz>0))chlFx(f);if(f.frz>0)frzFx(f);if(f.frz>0){ctx.globalAlpha=.5;ctx.fillStyle='#d6f3ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r+3,0,6.283);ctx.fill()}ctx.restore()}}
   tint('none');
@@ -4156,9 +4159,9 @@ function draw(){
   drawParts(s);
   if(s.vis)for(const v of s.vis)v();
 for(const w of s.W){if(w.px){const p=1-w.l/.3,e=1-Math.pow(1-p,3),R=w.r*(.2+.8*e),N=Math.max(24,Math.round(R*.9));ctx.globalAlpha=1-p*.6;for(let k=0;k<N;k++){const a=k*6.283/N;pxSq(w.x+Math.cos(a)*R,w.y+Math.sin(a)*R,w.c);pxSq(w.x+Math.cos(a)*(R-PXS),w.y+Math.sin(a)*(R-PXS),'#fff3b0')}ctx.globalAlpha=1;continue}if(w.disc){const p=1-w.l/.3,e=1-Math.pow(1-p,3),rr=w.r*(.2+.8*e);ctx.globalAlpha=.4;ctx.fillStyle=w.c;ctx.beginPath();ctx.arc(w.x,w.y,rr,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=4;ctx.strokeStyle=w.c;ctx.stroke();continue}const q=Math.max(0,w.l/.5);ctx.globalAlpha=Math.min(1,q);ctx.lineWidth=2+8*q;ctx.strokeStyle=w.c;ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,6.283);ctx.stroke()}
+  if(s.IM)imDraw(s.IM);
   hpFlush();
   if(s.CX)critDraw(s.CX);
-  if(s.IM)imDraw(s.IM);
   koBreak(s);
   ctx.globalAlpha=1;
   ctx.textAlign='center';
@@ -4247,7 +4250,7 @@ function finishRes(){
   if(AD.live){
     if(!w){r.textContent='Draw! Replaying the match…';flLater(1500,start);return}
     const won=adResolve(w);
-    r.textContent=won?'Victory! Match '+AD.wins+' cleared. +'+AD.pts+' points.'+(AD.gotDia?' +1 💎 diamond!':'')+(AD.gotRelic?' +1 relic: '+RDEF(AD.gotRelic).n+'!':''):'Defeated by '+AD.card.d.name+'. Your run ends after '+AD.wins+' win'+(AD.wins===1?'':'s')+'.';
+    r.textContent=won?'Victory! Match '+AD.wins+' cleared. +'+AD.pts+' points.'+(AD.gotDia?AD.gotNem?' Nemesis beaten: +2 💎 diamonds!':' +1 💎 diamond!':'')+(AD.gotRelic?' +1 relic: '+RDEF(AD.gotRelic).n+'!':''):'Defeated by '+AD.card.d.name+'. Your run ends after '+AD.wins+' win'+(AD.wins===1?'':'s')+'.';
     $('again').hidden=true;$('back').textContent=won?'Choose reward':'Run results';return}
   if(TR.live){
     const m=tCur();if(!m)return;
@@ -4317,6 +4320,7 @@ const ADK='bd_adv_v1';
 // shop wallet: a run's score turns into coins when the run ends; coins buy perk rerolls. Admin (code 999) has unlimited coins.
 AD.coins=0;AD.rr=0;AD.err=0;AD.admin=false;AD.gain=0;AD.dia=0;AD.unl=[];AD.inv={rev:0,head:0,luck:0,charm:0};AD.run={};
 try{const o=JSON.parse(localStorage.getItem(ADK)||'{}');AD.best=o.best|0;AD.bestScore=o.bestScore|0;AD.coins=o.coins|0;AD.rr=o.rr|0;AD.err=o.err|0;AD.admin=!!o.admin;AD.dia=o.dia|0;AD.unl=Array.isArray(o.unl)?o.unl:[];if(o.inv)for(const k in AD.inv)AD.inv[k]=o.inv[k]|0}catch(e){}
+AD.nem=null;try{const q=JSON.parse(localStorage.getItem(ADK)||'{}').nem;if(q&&R.some(r=>r.id===q.id))AD.nem={id:q.id,w:Math.max(0,q.w|0)}}catch(e){}
 /* ---------- relics ---------- */
 // four slots per ball: weapon, armor, helmet, trinket. Relics do nothing visually. Picked before a run, never during it.
 // v is the relic points of a relic (default by rarity); relic points are only a display total, opponents never copy them; run-structure effects (rerolls, score, start perks) use R, the run state
@@ -4635,7 +4639,7 @@ function adShopRepair(B){
   if(!L.length){B.append(adEl('p','sub','Nothing to repair yet.'));return}
   const g=adEl('div','menu');for(const x of L){const d=RDEF(x),c=RFIX[d.r],ok=AD.admin||AD.dia>=c,b=adEl('button','mbtn'),r=adRow(null,'Repair '+RSLOT[d.s].i+' '+d.n+(x.bk?' (broken)':''),(AD.admin?'Free (admin)':c+' 💎'+(ok?'':' · not enough diamonds'))+' · '+rLife(x));
     b.append(r.r);b.style.borderLeft='8px solid '+RAR[d.r].c;b.disabled=!ok;b.onclick=()=>adRepair(x);g.append(b)}B.append(g)}
-function adSave(){try{localStorage.setItem(ADK,JSON.stringify({best:AD.best,bestScore:AD.bestScore,coins:AD.coins,rr:AD.rr,err:AD.err,admin:AD.admin,dia:AD.dia,unl:AD.unl,inv:AD.inv,rel:AD.relics,load:AD.load,dust:AD.dust,rid:AD.rid}))}catch(e){}}
+function adSave(){try{localStorage.setItem(ADK,JSON.stringify({best:AD.best,bestScore:AD.bestScore,coins:AD.coins,rr:AD.rr,err:AD.err,admin:AD.admin,dia:AD.dia,unl:AD.unl,inv:AD.inv,rel:AD.relics,load:AD.load,dust:AD.dust,rid:AD.rid,nem:AD.nem}))}catch(e){}}
 const SHOP=[{n:1,c:40},{n:5,c:175},{n:12,c:380},{n:1,c:50,e:1},{n:5,c:220,e:1},
   {k:'rev',n:1,c:300,t:'Second chance',d:'When a run match is lost, revive once and keep your run going.'},
   {k:'head',n:1,c:90,t:'Head start',d:'Your next run starts with 2 random common perks.'},
@@ -4652,7 +4656,7 @@ function adBuy(it){if(!AD.admin){if(AD.coins<it.c)return;AD.coins-=it.c}if(it.k=
 function adEReroll(){if(AD.err<=0)return;AD.err--;adSave();AD.cards=adCards();renderAdv()}
 // difficulty tiers. Opponents copy a share of your upgrades: green none, yellow some, red most, the boss all of them
 const ADTIER={g:{n:'Easy',c:'#3fbf72',mult:1,loot:'Mostly common loot'},y:{n:'Medium',c:'#e8b923',mult:1.5,loot:'Rare loot chance'},r:{n:'Hard',c:'#e5484d',mult:2.25,loot:'Epic loot chance'}};
-const ADT={bossX:1.3,tx:{y:1,r:1.15},maxK:1.8,pace:2,teamP:.25,rate:{g:1.5,y:2,r:3},hero:40,heroBow:30,heroUa:25,heroLu:40,heroSf:40,heroSp:25,heroNk:40,heroDg:20,heroJs:40,pct:{g:.25,y:.5,r:.75},base:{g:[55,0],y:[85,0],r:[120,0]},gDmg:.8};
+const ADT={bossX:1.2,tx:{y:1,r:1.15},maxK:1.8,pace:2,teamP:.25,rate:{g:1.5,y:2,r:3},hero:40,heroBow:30,heroUa:25,heroLu:40,heroSf:40,heroSp:25,heroNk:40,heroDg:20,heroJs:40,pct:{g:.25,y:.5,r:.75},base:{g:[55,0],y:[85,0],r:[120,0]},gDmg:.8};
 const RAR={c:{n:'Common',c:'#9aa3b0'},r:{n:'Rare',c:'#4aa3ff'},e:{n:'Epic',c:'#a06cf0'},l:{n:'Legendary',c:'#ff8a1f'}};
 // empowered perks: a common or rare offered as an Epic (4 pts) or Legendary (8 pts), applied as that many points' worth of stacks
 // EMPP: chance an epic slot is an empowered perk; LEGP: chance per reward slot of a Legendary
@@ -5306,7 +5310,7 @@ const ADMUT=[
  {id:'chrono',n:'Chrono field',t:'You are 40% slower while inside its aura.',tick:(f,P,s,h)=>{if(Math.hypot(f.x-P.x,f.y-P.y)<f.r+P.r+130){if(!(P.slw>0))P.slwK=.6;P.slw=Math.max(P.slw||0,.15)}},vis:(f,s)=>{ctx.save();ctx.globalAlpha=.14;ctx.fillStyle='#7fb8ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r+130,0,6.283);ctx.fill();ctx.globalAlpha=.5;ctx.strokeStyle='#7fb8ff';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.stroke();ctx.restore()}},
  {id:'static',n:'Static',t:'Zaps you motionless for 0.45 seconds every 7 seconds.',tick:(f,P,s,h)=>{if(adCd(f,'mkZ',7,h)&&!(P.stn>0)&&!(P.frz>0)){P.lockA=P.ang;P.stn=.45;spark(P.x,P.y,'#ffe14d',14);s.T.push({x:Math.max(60,Math.min(W-60,P.x)),y:Math.max(40,P.y-P.r-18),v:'ZAP!',l:.6,c:'#ffe14d'});sfx('thunder',.7)}}},
  {id:'orbs',n:'Satellites',t:'Three orbs circle it and deal 3 damage when they touch you.',tick:(f,P,s,h)=>{P.mkO=(P.mkO||0)-h;if(P.mkO>0)return;for(let i=0;i<3;i++){const a=s.t*3+i*2.094,x=f.x+Math.cos(a)*(f.r+46),y=f.y+Math.sin(a)*(f.r+46);if(Math.hypot(x-P.x,y-P.y)<P.r+10){hit(f,P,1,1,1,3,'#ffd34d');P.mkO=.5;spark(x,y,'#ffd34d',8);break}}},vis:(f,s)=>{for(let i=0;i<3;i++){const a=s.t*3+i*2.094,x=f.x+Math.cos(a)*(f.r+46),y=f.y+Math.sin(a)*(f.r+46);ctx.save();ctx.fillStyle='#ffd34d';ctx.strokeStyle='#7a5a00';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,9,0,6.283);ctx.fill();ctx.stroke();ctx.restore()}}},
- {id:'copy',n:'Copycat',t:'Hits 4% harder for every perk point you have.',init:f=>{f.udm=(f.udm||1)*(1+.04*Math.max(1,adPts()))}}
+ {id:'copy',n:'Copycat',t:'Hits 2.5% harder for every perk point you have, up to 60%.',init:f=>{f.udm=(f.udm||1)*(1+Math.min(.6,.025*Math.max(1,adPts())))}}
 ];
 const ADCOND=[
  {id:'grav',n:'Gravity',t:'Everyone arcs, falls and bounces.',init:s=>{s.grav=true}},
@@ -5326,13 +5330,59 @@ function adCond(s,C){const ms=C.mut||[],cs=C.cond||[];if(!ms.length&&!cs.length)
     for(const x of cs)if(x.tick)x.tick(s,h)};
   for(const x of ms)if(x.vis)s.vis.push(()=>{for(const f of E)if(!f.dead&&f.hp>0)x.vis(f,s)});
   for(const x of cs)if(x.vis)s.vis.push(()=>x.vis(s))}
+// Phase Two: a boss changes gear once, the first time it drops below half HP. Bosses are the match 5, 10, 15... cards and the 2v2 underdog boss (Titan).
+// Rival duels and fated fights are not bosses and keep one phase.
+// lo is how much softer they start than the old flat damage (bosses: bossX 1.3 became 1.2), k multiplies it after the change, so a whole fight averages out where it was
+const PH2={at:.5,lo:1.2/1.3,k:1.17,inv:.6,rng:260,kb:700,c:'#ff4d2e'};
+const adPh2Is=C=>!!(C&&(C.boss||C.team==='duo'));
+// the banner takes the row (top, middle, bottom) that stays furthest from every living fighter over its first moments (straight flight, bouncing off the walls)
+function ph2Y(s){let b=300,bd=-1;for(const y of[95,300,505]){let d=1e9;for(const f of s.F)if(!f.dead)for(const u of[0,.35,.7]){let q=f.y+f.vy*u;if(q<f.r)q=2*f.r-q;if(q>W-f.r)q=2*(W-f.r)-q;d=Math.min(d,Math.abs(q-y))}if(d>bd){bd=d;b=y}}return b}
+function adPh2(s,C){if(!adPh2Is(C))return;const O=s.F[1],tk=s.tick;s.ph2O=O;
+  s.tick=h=>{tk(h);if(O.ph2||O.dead||s.over||!(O.hp>0)||O.hp>=O.max*PH2.at)return;
+    O.ph2=1;O.udm=(O.udm||1)*PH2.k;O.jinv=Math.max(O.jinv||0,PH2.inv);
+    for(const e of tg(O)){if(e.dead)continue;const dx=e.x-O.x,dy=e.y-O.y,d=Math.hypot(dx,dy)||1;if(d<PH2.rng+e.r){e.vx+=dx/d*PH2.kb;e.vy+=dy/d*PH2.kb}}
+    s.ph2W={t:s.t,x:O.x,y:O.y,r:O.r,by:ph2Y(s)};
+    s.hs=Math.max(s.hs,.12);sfx('frenzy');sfx('boom')};
+  (s.vis=s.vis||[]).push(()=>ph2Front(s,C))}
+// behind the fighters: a burning corona around a boss in its second phase
+function ph2Back(s){const f=s.ph2O;if(!f||!f.ph2||f.dead)return;const t=s.t,p=.5+.5*Math.sin(t*7),R=f.r+26+6*p,g=ctx.createRadialGradient(f.x,f.y,f.r*.85,f.x,f.y,R);
+  g.addColorStop(0,'rgba(255,211,77,.95)');g.addColorStop(.4,'rgba(255,77,46,.75)');g.addColorStop(1,'rgba(255,40,20,0)');
+  ctx.save();ctx.globalAlpha=.75+.25*p;ctx.fillStyle=g;ctx.beginPath();
+  for(let i=0;i<=72;i++){const a=i/72*6.283185,q=f.r+15+4*p+11*Math.sin(a*7+t*6)*Math.sin(a*5-t*4);i?ctx.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q):ctx.moveTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}
+  ctx.closePath();ctx.fill();ctx.restore()}
+// over the fighters: the pulsing rim, the shockwave and the name slam; also marks the 50% line on the boss health bar
+function ph2Front(s,C){const f=s.ph2O,q=s.ph2W;
+  if(!s.ph2N){s.ph2N=1;const b=$('hb1').parentNode,n=document.createElement('i');n.className='nt';b.appendChild(n);s.ph2B=b}
+  if(!q)return;if(s.ph2N===1){s.ph2N=2;s.ph2B.classList.add('p2')}
+  ctx.save();
+  if(!f.dead){const p=.5+.5*Math.sin(s.t*7);ctx.strokeStyle=PH2.c;ctx.lineWidth=4+2.5*p;ctx.globalAlpha=.65+.35*p;ctx.beginPath();ctx.arc(f.x,f.y,f.r+4,0,6.283);ctx.stroke()}
+  const age=s.t-q.t,ease=1-Math.pow(1-Math.min(1,age/.55),3);
+  if(age<.55){const fd=1-age/.55,R=q.r+(PH2.rng-q.r)*ease,g=ctx.createRadialGradient(q.x,q.y,R*.55,q.x,q.y,R);
+    g.addColorStop(0,'rgba(255,77,46,0)');g.addColorStop(1,'rgba(255,120,50,.55)');ctx.globalAlpha=fd;ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,R,0,6.283);ctx.fill();
+    ctx.strokeStyle=PH2.c;ctx.lineWidth=4+14*fd;ctx.stroke();ctx.strokeStyle='#fff3c4';ctx.lineWidth=1+4*fd;ctx.stroke();
+    ctx.globalAlpha=.16*fd;ctx.fillStyle='#3a0500';ctx.fillRect(0,0,W,W)}
+  if(age<1.3&&!s.over&&!(s.ts>0)&&!s.cs){const al=Math.min(1,(1.3-age)/.3),pop=1+2.2*Math.pow(1-Math.min(1,age/.16),2),bw=Math.min(1,age/.14);
+    ctx.globalAlpha=al*.7;ctx.fillStyle='#16060a';ctx.beginPath();const w=W*bw,x0=(W-w)/2,y=q.by;ctx.moveTo(x0,y-40);ctx.lineTo(x0+w,y-52);ctx.lineTo(x0+w,y+40);ctx.lineTo(x0,y+52);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=PH2.c;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x0,y-40);ctx.lineTo(x0+w,y-52);ctx.moveTo(x0+w,y+40);ctx.lineTo(x0,y+52);ctx.stroke();
+    ctx.globalAlpha=al;ctx.translate(W/2,y);ctx.rotate(-.02);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+    ctx.save();ctx.scale(pop,pop);ctx.font='italic 900 60px system-ui,sans-serif';ctx.strokeStyle='#000';ctx.lineWidth=10;ctx.strokeText('PHASE TWO!',0,-6);ctx.fillStyle='#ffd34d';ctx.fillText('PHASE TWO!',0,-6);ctx.restore();
+    ctx.font='bold 15px system-ui,sans-serif';ctx.fillStyle='#ffffff';ctx.fillText(C.d.name.toUpperCase()+' HITS '+Math.round((PH2.k-1)*100)+'% HARDER',0,32)}
+  ctx.restore()}
+// Nemesis: the ball that ended your last run waits at match 5 as one of the two bosses. Beating it pays one more diamond and clears it.
+// saved with the other Adventure progress as nem:{id,w}; w is how many matches that run had won
+function adNemSet(){AD.nem0=AD.nem;const c=AD.card;if(c&&sim&&sim.over&&sim.win&&sim.win.team!==0&&R.some(r=>r.id===c.d.id))AD.nem={id:c.d.id,w:AD.wins}}
+function adNemTop(all){const i=AD.nem?all.findIndex(r=>r.id===AD.nem.id):-1;if(i<0)return false;all.unshift(all.splice(i,1)[0]);return true}
+function adNemMark(c){c.nem=1;c.say='I ended your run at match '+(AD.nem.w+1)+'.'}
+function adNemBeat(){AD.gotNem=!!AD.card.nem;if(AD.gotNem)AD.nem=null;return AD.gotNem?1:0}
+function adNemNote(B){const d=AD.nem&&R.find(r=>r.id===AD.nem.id);if(d)B.append(adEl('p','sub','💀 Nemesis: '+d.name+' waits at match 5. Beat it for an extra 💎.'))}
+function adBossTags(c,tg){if(adPh2Is(c))tg.append(adEl('span','tag hot','⚡ Phase Two at half HP: +'+Math.round((PH2.k-1)*100)+'% damage'));if(c.nem)tg.append(adEl('span','tag pay','💀 Nemesis: +1 extra 💎'))}
 // the fight screen shows the active twists above the health bars
-function adCondBadge(){const el=$('cond'),C=AD.live&&AD.card,n=C?[...(C.rival?['⚔ Rival Duel']:[]),...(C.mut||[]).map(x=>'☠ '+x.n),...(C.cond||[]).map(x=>'⚠ '+x.n)]:[];el.hidden=!n.length;el.textContent=n.join('  ·  ')}
+function adCondBadge(){const el=$('cond'),C=AD.live&&AD.card,n=C?[...(C.nem?['💀 Nemesis']:[]),...(C.rival?['⚔ Rival Duel']:[]),...(C.mut||[]).map(x=>'☠ '+x.n),...(C.cond||[]).map(x=>'⚠ '+x.n)]:[];el.hidden=!n.length;el.textContent=n.join('  ·  ')}
 function adCards(){
   if(AD.p.fate)return[adFateCard()];
   const w=AD.wins,all=R.filter(r=>r.id!==AD.ball).sort(()=>Math.random()-.5),std=all.filter(r=>!r.sp);
   const mk=(d,tier,boss)=>({d,tier,boss:!!boss,m:adOpp(w,tier,boss,d.id),mult:boss?3:ADTIER[tier].mult});
-  if(w%5===4){const bc=[mk(all[0],'r',true),mk(all[1],'r',true)],e=bc[Math.random()<.5?0:1];e.mut=ADMUT.slice().sort(()=>Math.random()-.5).slice(0,2);e.cond=[ADCOND[Math.random()*ADCOND.length|0]];e.extra=3;bc.forEach(c=>adRampC(c,w));return bc}
+  if(w%5===4){const nm=w===4&&adNemTop(all),bc=[mk(all[0],'r',true),mk(all[1],'r',true)],e=bc[Math.random()<.5?0:1];e.mut=ADMUT.slice().sort(()=>Math.random()-.5).slice(0,2);e.cond=[ADCOND[Math.random()*ADCOND.length|0]];e.extra=3;if(nm)adNemMark(bc[0]);bc.forEach(c=>adRampC(c,w));return bc}
   const green=std[0],yellow=all.find(d=>d!==green),red=all.find(d=>d!==green&&d!==yellow);
   let rc=mk(red,'r');
   const riv=(AD.ball==='sf'||AD.ball==='roadrager')&&!(AD.ball==='sf'&&AD.p.noRR)&&!AD.rivalLast&&Math.random()<.45;
@@ -5342,7 +5392,7 @@ function adCards(){
       // 2v2: you and a random ally (75% of your points) against an underdog boss with all your points, Titan included
       const ally=all.find(d=>d!==green&&d!==yellow&&d!==red),am=adOppPerks(Math.floor(P*.75),true,null,ally.id);am.hp=Math.round(HP0+am.hp*HPS);
       const o=adFresh(),T=ADP.find(x=>x.id==='titan');T.a(o);const rest=adOppPerks(Math.max(0,P-4),true,o,red.id);rest.list.unshift(T);
-      rest.hp=Math.round((HP0+rest.hp*HPS)*(1+UDH));rest.dmg*=ADT.tx.r*(1+UDD);rest.budget=P;rest.ud=2;
+      rest.hp=Math.round((HP0+rest.hp*HPS)*(1+UDH));rest.dmg*=ADT.tx.r*(1+UDD)*PH2.lo;rest.budget=P;rest.ud=2;
       rc={d:red,tier:'r',boss:false,team:'duo',mate:{d:ally,m:am},m:rest,mult:ADTIER.r.mult}
     }else{
       // 1v2: two 50 HP fighters with 40% of your points each, rolled separately; half the time a mirror pair, half the time two different balls
@@ -5656,8 +5706,8 @@ function adSim(){
     if(f.tm&&f.hp>0){f.tmT=(f.tmT||0)+h;if(f.tmT>=4){f.tmT-=4;f.dmg+=f.tm;f.spin*=1.02;spark(f.x,f.y,'#ffd34d',6);s.T.push({x:f.x,y:f.y-f.r-26,v:'+TRAINING',l:.7,c:'#ffd34d',oc:'#3a2a00'})}}
     if(f.palLay&&!f.palLu&&f.hp>0&&f.hp<f.max*.3){f.palLu=1;f.hp=Math.min(f.max,f.hp+f.max*.2);sfx('heal');wzFx(f.x,f.y,'#ffe98a',20);s.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,f.y-f.r-30),v:'LAY ON HANDS!',l:1.1,l0:1.1,sz:34,c:'#ffe98a',oc:'#3a2a00'})}
     if(f.wind&&!f.wu&&f.hp<=0){f.wu=1;f.hp=f.max*.35;sfx('heal');spark(f.x,f.y,'#7dff8a',20);s.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,f.y-f.r-30),v:'SECOND WIND!',l:1.2,l0:1.2,sz:38,c:'#7dff8a',oc:'#0a2a10'})}}};
-  s.grav=false;s.sd=false;adCond(s,C);return s}
-function adLose(){AD.phase='over';adRunClear();if(AD.wins>AD.best)AD.best=AD.wins;if(AD.score>AD.bestScore)AD.bestScore=AD.score;AD.gain=AD.score;AD.coins+=AD.score;adRelicWear();adSave()}
+  s.grav=false;s.sd=false;adCond(s,C);adPh2(s,C);return s}
+function adLose(){AD.phase='over';adRunClear();if(AD.wins>AD.best)AD.best=AD.wins;if(AD.score>AD.bestScore)AD.bestScore=AD.score;AD.gain=AD.score;AD.coins+=AD.score;adRelicWear();adNemSet();adSave()}
 function adReroll(){if(((AD.run&&AD.run.frr)|0)>0)AD.run.frr--;else{if(AD.rr<=0)return;AD.rr--;adSave()}
   AD.perks=AD.first?adStartPerks(AD.ball,AD.p):adOffer();renderAdv()}
 function adShop(B){
@@ -5693,7 +5743,7 @@ function adOpenShop(){AD.from=AD.phase;AD.phase='shop';renderAdv()}
 function adResolve(w){
   if(AD.done)return AD.won;AD.done=true;AD.won=!!w&&w.team===0;
   AD.gotDia=false;AD.gotRelic=null;
-  if(AD.won){if(AD.card.fate)AD.p.fate=null;AD.wins++;if(AD.p.pat)AD.rr+=AD.p.pat;AD.pts=Math.round(10*AD.card.mult*(1+AD.wins*.1)*(AD.run&&AD.run.charm?1.5:1)*((AD.run&&AD.run.rsc)||1));AD.score+=AD.pts;if(AD.card.boss){AD.dia++;AD.gotDia=true;adBossDrop();adSave()}}else adLose();
+  if(AD.won){if(AD.card.fate)AD.p.fate=null;AD.wins++;if(AD.p.pat)AD.rr+=AD.p.pat;AD.pts=Math.round(10*AD.card.mult*(1+AD.wins*.1)*(AD.run&&AD.run.charm?1.5:1)*((AD.run&&AD.run.rsc)||1));AD.score+=AD.pts;if(AD.card.boss){AD.dia+=1+adNemBeat();AD.gotDia=true;adBossDrop();adSave()}}else adLose();
   return AD.won}
 function adBack(){
   cancelAnimationFrame(raf);if(sim&&!AD.done)adResolve(sim.over?sim.win:null);
@@ -5745,6 +5795,7 @@ function renderAdv(){
   if(ph==='select'){
     B.append(adEl('p','sub','One life. Pick a ball, then choose your opponents. Every win makes the next ones tougher.'));
     if(AD.best)B.append(adEl('p','sub','Best run: '+AD.best+' win'+(AD.best===1?'':'s')+' · Best score: '+AD.bestScore));
+    adNemNote(B);
     {const sv=adRunLoad();if(sv){const cb=adEl('button','mbtn main'),cx=adRow(null,'▶ Continue run',ALL.find(r=>r.id===sv.ball).name+' · '+sv.wins+' win'+(sv.wins===1?'':'s')+' · '+sv.score+' points');cb.append(cx.r);cb.style.marginBottom='10px';cb.onclick=()=>adRunResume(sv);B.append(cb)}}
     {const sb=adEl('button','mbtn half'),x=adRow(null,'🛒 Shop','🪙 '+adCoins()+' coins · 💎 '+adDia()+' · 🎲 '+AD.rr+' perk · 🔄 '+AD.err+' opponent rerolls');sb.append(x.r);sb.onclick=adOpenShop;sb.style.marginBottom='10px';B.append(sb)}
     {const rb=adEl('button','mbtn half'),x=adRow(null,'🏺 Relics',AD.relics.filter(y=>!y.bk).length+' ready · '+AD.relics.filter(y=>y.bk).length+' broken · ✨ '+AD.dust+' dust');rb.append(x.r);rb.onclick=()=>{AD.phase='relics';renderAdv()};rb.style.marginBottom='10px';B.append(rb)}
@@ -5777,6 +5828,7 @@ function renderAdv(){
     for(const c of AD.cards){
       const m=c.m,T=ADTIER[c.tier],b=adEl('button','mbtn'+(c.boss?' main':'')),x=adRow(c.d,(c.boss?(c.mut?'MUTANT BOSS · ':'BOSS · '):(c.fate?'FATE · ':'')+(c.rival?'RIVAL DUEL · ':'')+(c.mut?'MUTANT · ':''))+(c.team==='duo'?'2v2 · You + '+c.mate.d.name+' vs '+c.d.name:c.team==='pair'?'1v2 · '+(c.pair.d===c.d?c.d.name+' ×2':c.d.name+' + '+c.pair.d.name):c.d.name),'HP '+m.hp+' · '+m.budget+' perk pts'+(m.floor?' (yellow pace)':'')+(Math.abs(m.dmg-1)>.005?' · Damage ×'+fm(m.dmg):'')+(m.size>.05?' · Size +'+fm(m.size):''));
       b.style.borderLeft='8px solid '+T.c;
+      if(c.nem)x.t.querySelector('b').prepend('💀 NEMESIS · ');
       const tg=adEl('div'),lv=adEl('span','tag',T.n);lv.style.borderColor=T.c;lv.style.color=T.c;tg.append(lv);
       const cnt=new Map();for(const x of m.list)cnt.set(x,(cnt.get(x)||0)+1);
       const info=adEl('div','chipinfo');info.hidden=true;info.onclick=e=>e.stopPropagation();
@@ -5790,6 +5842,7 @@ function renderAdv(){
         for(const[x,n]of pc){const ch=adEl('span','tag chip','2nd: '+x.n+(n>1?' ×'+n:''));ch.style.borderColor=RAR[x.r].c;ch.style.color=RAR[x.r].c;const txt=x.n+(n>1?' ×'+n:'')+': '+(x.sum?x.sum(n):adPt(x,{}));ch.title=txt;ch.onclick=e=>{e.stopPropagation();const same=!info.hidden&&info.textContent===txt;info.textContent=txt;info.hidden=same};tg.append(ch)}}
       if(c.mut)for(const mx of c.mut){const ch=adEl('span','tag hot','☠ '+mx.n),mt=mx.n+': '+mx.t;ch.title=mt;ch.onclick=e=>{e.stopPropagation();const same=!info.hidden&&info.textContent===mt;info.textContent=mt;info.hidden=same};tg.append(ch)}
       for(const cx of c.cond||[]){const ch=adEl('span','tag hot','⚠ '+cx.n),ct=cx.n+': '+cx.t;ch.style.borderColor='#b45cff';ch.style.color='#b45cff';ch.title=ct;ch.onclick=e=>{e.stopPropagation();const same=!info.hidden&&info.textContent===ct;info.textContent=ct;info.hidden=same};tg.append(ch)}
+      adBossTags(c,tg);
       if(c.extra)tg.append(adEl('span','tag pay','+'+c.extra+' perk choice'+(c.extra>1?'s':'')));
       tg.append(adEl('span','tag pay',c.boss?'Epic loot guaranteed':T.loot));if(c.say)x.t.append(adEl('p','sub','“'+c.say+'”'));x.t.append(tg);x.t.append(info);
       b.append(x.r);b.onclick=()=>{AD.rivalLast=!!c.rival;AD.card=c;AD.live=true;$('adv').hidden=true;$('fight').hidden=false;start()};g.append(b)}
@@ -5813,9 +5866,9 @@ function renderAdv(){
     return}
   B.append(adBar());
   B.append(adEl('p','sub','Run over after '+AD.wins+' win'+(AD.wins===1?'':'s')+' with '+AD.score+' points (+'+AD.gain+' coins, now '+adCoins()+'). Best run: '+AD.best+' · Best score: '+AD.bestScore));
-  adRelicLog(B);
+  adRelicLog(B);adNemNote(B);
   if(AD.inv.rev>0&&!AD.run.revUsed){const rb=adEl('button','mbtn main'),rx=adRow(null,'💖 Second chance','Revive and keep this run going ('+AD.inv.rev+' left). Your coins for this run are paid out when it really ends.');rb.append(rx.r);rb.style.marginBottom='10px';
-    rb.onclick=()=>{loadSnd();sfx('heal');adWearUndo();AD.inv.rev--;AD.run.revUsed=1;AD.coins=Math.max(0,AD.coins-AD.gain);adSave();AD.phase='cards';AD.cards=adCards();adRunSave();renderAdv()};B.append(rb)}
+    rb.onclick=()=>{loadSnd();sfx('heal');adWearUndo();AD.nem=AD.nem0||null;AD.inv.rev--;AD.run.revUsed=1;AD.coins=Math.max(0,AD.coins-AD.gain);adSave();AD.phase='cards';AD.cards=adCards();adRunSave();renderAdv()};B.append(rb)}
   flRunBack(B);
   const b=adEl('button','mbtn'),x=adRow(null,'New run','Pick a ball and go again.');b.append(x.r);b.onclick=()=>{AD.phase='select';renderAdv()};B.append(b);
 }
