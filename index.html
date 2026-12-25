@@ -4924,7 +4924,7 @@ function finishRes(){
   r.textContent=w?(sim.teams?TEAMS[w.team].n+' team wins! '+sim.ALL.filter(f=>f.team===w.team&&f.hp>0).map(f=>f.d.name).join(' & ')+' still standing.':w.d.name+' wins with '+rh(w.hp)+' HP left.'):(sim.ALL.length>2?'Draw. Everyone went down together.':'Draw. Both fighters went down together.');
   r.style.borderColor=w?(sim.teams?TEAMS[w.team].c:w.col):'var(--ink)';
   if(AD.live){
-    if(!w){r.textContent='Draw! Replaying the match…';flLater(1500,start);return}
+    if(!w){adLive(0);r.textContent='Draw! Replaying the match…';flLater(1500,start);return}
     const won=adResolve(w);
     r.textContent=won?'Victory! Match '+AD.wins+' cleared. +'+AD.pts+' points.'+(AD.gotDia?AD.gotNem?' Nemesis beaten: +2 💎 diamonds!':' +1 💎 diamond!':'')+(AD.gotRelic?' +1 relic: '+RDEF(AD.gotRelic).n+'!':''):'Defeated by '+AD.card.d.name+'. Your run ends after '+AD.wins+' win'+(AD.wins===1?'':'s')+'.';
     $('again').hidden=true;$('back').textContent=won?'Choose reward':'Run results';return}
@@ -6549,7 +6549,7 @@ function adSim(){
     if(f.palLay&&!f.palLu&&f.hp>0&&f.hp<f.max*.3){f.palLu=1;f.hp=Math.min(f.max,f.hp+f.max*.2);sfx('heal');wzFx(f.x,f.y,'#ffe98a',20);s.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,f.y-f.r-30),v:'LAY ON HANDS!',l:1.1,l0:1.1,sz:34,c:'#ffe98a',oc:'#3a2a00'})}
     if(f.wind&&!f.wu&&f.hp<=0){f.wu=1;f.hp=f.max*.35;sfx('heal');spark(f.x,f.y,'#7dff8a',20);s.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,f.y-f.r-30),v:'SECOND WIND!',l:1.2,l0:1.2,sz:38,c:'#7dff8a',oc:'#0a2a10'})}}};
   s.grav=false;s.sd=false;adCond(s,C);adPh2(s,C);return s}
-function adLose(){AD.phase='over';adRunClear();if(AD.wins>AD.best)AD.best=AD.wins;if(AD.score>AD.bestScore)AD.bestScore=AD.score;AD.gain=AD.score;AD.coins+=AD.score;adRelicWear();adNemSet();adSave()}
+function adLose(){AD.phase='over';AD.left=0;adRunClear();if(AD.wins>AD.best)AD.best=AD.wins;if(AD.score>AD.bestScore)AD.bestScore=AD.score;AD.gain=AD.score;AD.coins+=AD.score;adRelicWear();adNemSet();adSave()}
 function adReroll(){if(((AD.run&&AD.run.frr)|0)>0)AD.run.frr--;else{if(AD.rr<=0)return;AD.rr--;adSave()}
   AD.perks=AD.first?adStartPerks(AD.ball,AD.p):adOffer();renderAdv()}
 function adShop(B){
@@ -6583,9 +6583,9 @@ function adCancelStart(){for(const k of['charm','head','luck'])if(AD.run&&AD.run
 function adOpenShop(){AD.from=AD.phase;AD.phase='shop';renderAdv()}
 // idempotent: the fight screen and the back button can both reach this
 function adResolve(w){
-  if(AD.done)return AD.won;AD.done=true;AD.won=!!w&&w.team===0;
+  if(AD.done)return AD.won;AD.done=true;AD.lv=null;AD.won=!!w&&w.team===0;
   AD.gotDia=false;AD.gotRelic=null;
-  if(AD.won){if(AD.card.fate)AD.p.fate=null;AD.wins++;if(AD.p.pat)AD.rr+=AD.p.pat;AD.pts=Math.round(10*AD.card.mult*(1+AD.wins*.1)*(AD.run&&AD.run.charm?1.5:1)*((AD.run&&AD.run.rsc)||1));AD.score+=AD.pts;if(AD.card.boss){AD.dia+=1+adNemBeat();AD.gotDia=true;adBossDrop();adSave()}}else adLose();
+  if(AD.won){if(AD.card.fate)AD.p.fate=null;AD.wins++;if(AD.p.pat)AD.rr+=AD.p.pat;AD.pts=Math.round(10*AD.card.mult*(1+AD.wins*.1)*(AD.run&&AD.run.charm?1.5:1)*((AD.run&&AD.run.rsc)||1));AD.score+=AD.pts;if(AD.card.boss){AD.dia+=1+adNemBeat();AD.gotDia=true;adBossDrop();adSave()}AD.phase='perk';adRunSave()}else adLose();
   return AD.won}
 function adBack(){
   cancelAnimationFrame(raf);if(sim&&!AD.done)adResolve(sim.over?sim.win:null);
@@ -6596,13 +6596,29 @@ function adBack(){
   renderAdv();setTrack('select')}
 const ADRK='bd_adv_run_v1';
 // saved run: written at the perk and card screens (the states that can be rebuilt on reload); cleared when the run ends
-function adRunSave(){try{if(!AD.ball||(AD.phase!=='perk'&&AD.phase!=='cards')){localStorage.removeItem(ADRK);return}localStorage.setItem(ADRK,JSON.stringify({v:1,ball:AD.ball,phase:AD.phase,wins:AD.wins,score:AD.score,first:!!AD.first,run:AD.run,p:AD.p,card:AD.card?{boss:!!AD.card.boss,tier:AD.card.tier||'g',extra:AD.card.extra||0}:null}))}catch(e){}}
+function adRunSave(){try{if(!AD.ball||(AD.phase!=='perk'&&AD.phase!=='cards')){localStorage.removeItem(ADRK);return}localStorage.setItem(ADRK,JSON.stringify({v:1,ball:AD.ball,phase:AD.phase,wins:AD.wins,score:AD.score,first:!!AD.first,run:AD.run,p:AD.p,card:AD.card?{boss:!!AD.card.boss,tier:AD.card.tier||'g',extra:AD.card.extra||0}:null,live:AD.lv?{...AD.lv,c:adCardOut(AD.card)}:null}))}catch(e){}}
+// No take-backs: a running fight is saved with the run as live:{n,on,c}. c is the opponent card, on means the fight was running, n counts how often it was left.
+// Leaving once (phones kill background tabs) brings back the same card, leaving the same fight again is a loss. Broken live data falls back to fresh opponent cards.
+function adLive(n){AD.lv={n,on:1};adRunSave()}
+function adFoeOut(o){return{d:o.d.id,m:{...o.m,list:o.m.list.map(x=>x.id)}}}
+function adFoeIn(o){const d=ALL.find(r=>r.id===o.d),m=adFresh(),q=o.m;if(!d||!(q.hp>0)||!(q.dmg>0))throw 0;
+  for(const k in q)if(m[k]===undefined?q[k]!==null:m[k]===null||typeof q[k]===typeof m[k]&&q[k]!==null)m[k]=q[k];
+  m.list=q.list.map(id=>ADP.find(x=>x.id===id)).filter(Boolean);return{d,m}}
+function adCardOut(c){const o={...c,...adFoeOut(c)};for(const k of['mate','pair'])if(c[k])o[k]=adFoeOut(c[k]);for(const k of['mut','cond'])if(c[k])o[k]=c[k].map(x=>x.id);return o}
+function adCardIn(o){const c={...o,...adFoeIn(o)};if(!ADTIER[c.tier]||!(c.mult>0))throw 0;c.boss=!!c.boss;if('extra'in c)c.extra=Math.max(0,Math.min(9,c.extra|0));if(typeof c.say!=='string')delete c.say;
+  if(c.team==='duo')c.mate=adFoeIn(o.mate);else if(c.team==='pair')c.pair=adFoeIn(o.pair);else delete c.team;
+  for(const[k,L]of[['mut',ADMUT],['cond',ADCOND]])if(c[k])c[k]=c[k].map(id=>L.find(x=>x.id===id)).filter(Boolean);return c}
+function adLiveLoad(o){try{const v=o.phase==='cards'&&o.live;return v?{n:v.n>0?1:0,on:v.on?1:0,card:adCardIn(v.c)}:null}catch(e){return null}}
+// the second leave counts as soon as Adventure is opened, so starting another run cannot dodge it
+function adLeft(){const o=adRunLoad(),v=o&&adLiveLoad(o);if(!v||!v.on||!v.n)return false;adRunResume(o);return true}
 function adRunClear(){try{localStorage.removeItem(ADRK)}catch(e){}}
 function adRunLoad(){try{const o=JSON.parse(localStorage.getItem(ADRK)||'null');if(!o||o.v!==1||!ALL.find(r=>r.id===o.ball))return null;return o}catch(e){return null}}
 // perk ids that were renamed because two balls shared them: old saved runs are moved over
 function adRunFix(p,b){const T=p.taken||{};for(const[ball,a,z]of[['scallywag','sspin','scspin'],['spear','spdmg','sptip']])if(b===ball&&T[a]){T[z]=(T[z]||0)+T[a];delete T[a]}}
 function adRunResume(o){AD.ball=o.ball;AD.sel=o.ball;AD.wins=o.wins|0;AD.score=o.score|0;AD.first=!!o.first;AD.run=o.run||{};AD.p=Object.assign(adFresh(),o.p||{});adRunFix(AD.p,o.ball);AD.live=false;
-  if(o.phase==='cards'){AD.phase='cards';AD.cards=adCards()}
+  const v=adLiveLoad(o);AD.lv=null;
+  if(v){AD.card=v.card;if(v.on&&v.n){AD.done=true;AD.won=false;adLose();AD.left=1}else{AD.phase='cards';AD.cards=[v.card];AD.lv={n:1,on:0};adRunSave()}}
+  else if(o.phase==='cards'){AD.phase='cards';AD.cards=adCards()}
   else{AD.phase='perk';AD.card=o.card&&ADODDS[o.card.boss?'boss':o.card.tier]?o.card:{boss:false,tier:'y',extra:0};AD.perks=AD.first?adStartPerks(o.ball,AD.p):adOffer()}
   renderAdv()}
 // every run starts with a free pick of one of three epics (it still counts toward your perk points)
@@ -6639,6 +6655,7 @@ function renderAdv(){
   flGuard();
   const B=$('advBody');B.replaceChildren();const ph=AD.phase;
   if(ph==='select'){
+    if(adLeft())return;
     B.append(adEl('p','sub','One life. Pick a ball, then choose your opponents. Every win makes the next ones tougher.'));
     if(AD.best)B.append(adEl('p','sub','Best run: '+AD.best+' win'+(AD.best===1?'':'s')+' · Best score: '+AD.bestScore));
     adNemNote(B);
@@ -6669,7 +6686,7 @@ function renderAdv(){
   if(ph==='perk'&&!AD.first){const fb=adEl('button','btn','🏳 Forfeit run');fb.style.marginBottom='8px';fb.onclick=()=>{if(fb.dataset.armed){AD.done=true;AD.won=false;AD.live=false;adLose();renderAdv()}else{fb.dataset.armed=1;fb.textContent='Tap again to end the run'}};B.append(fb)}
   if(ph==='cards'){
     B.append(adBar());
-    B.append(adEl('p','sub',adBossIntro(AD.cards)||'Match '+(AD.wins+1)+'. Pick an opponent: green is easiest, red is hardest. Red is a mutant and sometimes adds a match condition, and each of those pays an extra perk choice. Tap a perk to see what it does.'));
+    B.append(adEl('p','sub',AD.lv?'You left mid-fight. Same opponent, one more chance: leave again and it counts as a loss.':adBossIntro(AD.cards)||'Match '+(AD.wins+1)+'. Pick an opponent: green is easiest, red is hardest. Red is a mutant and sometimes adds a match condition, and each of those pays an extra perk choice. Tap a perk to see what it does.'));
     const g=adEl('div','menu');
     for(const c of AD.cards){
       const m=c.m,T=ADTIER[c.tier],b=adEl('button','mbtn'+(c.boss?' main':'')),x=adRow(c.d,(c.boss?(c.mut?'MUTANT BOSS · ':'BOSS · '):(c.fate?'FATE · ':'')+(c.rival?'RIVAL DUEL · ':'')+(c.mut?'MUTANT · ':''))+(c.team==='duo'?'2v2 · You + '+c.mate.d.name+' vs '+c.d.name:c.team==='pair'?'1v2 · '+(c.pair.d===c.d?c.d.name+' ×2':c.d.name+' + '+c.pair.d.name):c.d.name),'HP '+m.hp+' · '+m.budget+' perk pts'+(m.floor?' (yellow pace)':'')+(Math.abs(m.dmg-1)>.005?' · Damage ×'+fm(m.dmg):'')+(m.size>.05?' · Size +'+fm(m.size):''));
@@ -6691,8 +6708,8 @@ function renderAdv(){
       adBossTags(c,tg);
       if(c.extra)tg.append(adEl('span','tag pay','+'+c.extra+' perk choice'+(c.extra>1?'s':'')));
       tg.append(adEl('span','tag pay',c.boss?'Epic loot guaranteed':T.loot));if(c.say)x.t.append(adEl('p','sub','“'+c.say+'”'));if(adPh2Is(c))adBossTidy(c,tg,info);x.t.append(tg);x.t.append(info);
-      b.append(x.r);b.onclick=()=>{AD.rivalLast=!!c.rival;AD.card=c;AD.live=true;$('adv').hidden=true;$('fight').hidden=false;start()};g.append(b)}
-    B.append(g);
+      b.append(x.r);b.onclick=()=>{AD.rivalLast=!!c.rival;AD.card=c;AD.live=true;adLive(AD.lv?AD.lv.n:0);$('adv').hidden=true;$('fight').hidden=false;start()};g.append(b)}
+    B.append(g);if(AD.lv)return;
     const eb=adEl('button','btn','🔄 Reroll opponents ('+AD.err+' left)');eb.style.marginTop='12px';eb.disabled=AD.err<=0;eb.onclick=adEReroll;B.append(eb);
     return}
   if(ph==='perk'){
@@ -6712,6 +6729,7 @@ function renderAdv(){
     if(AD.rr+((AD.run&&AD.run.frr)|0)<=0)B.append(adEl('p','sub','Buy rerolls in the shop with coins from your runs.'));
     return}
   B.append(adBar());
+  if(AD.left)B.append(adEl('p','sub','You left the same fight twice, so it counts as a loss.'));
   B.append(adEl('p','sub','Run over after '+AD.wins+' win'+(AD.wins===1?'':'s')+' with '+AD.score+' points (+'+AD.gain+' coins, now '+adCoins()+'). Best run: '+AD.best+' · Best score: '+AD.bestScore));
   adRelicLog(B);adNemNote(B);
   if(AD.inv.rev>0&&!AD.run.revUsed){const rb=adEl('button','mbtn main'),rx=adRow(null,'💖 Second chance','Revive and keep this run going ('+AD.inv.rev+' left). Your coins for this run are paid out when it really ends.');rb.append(rx.r);rb.style.marginBottom='10px';
