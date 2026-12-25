@@ -535,6 +535,7 @@ const ALL=[
 {id:'druid',name:'Druid',col:'#3f8f3a',spin:3,len:66,spd:210,w:'druidstaff',dr:1,dmg0:1e-6,grow:'Its staff does no damage. Every time its ball hits a wall, a permanent cluster of thorns grows there, pointing straight out into the arena. Thorns hurt anyone who touches them for 1 damage, but slowly, so a ball stuck against them cannot be hit over and over. Every time a thorn hurts someone, thorns that grow after that are taller.',up:()=>{},st:f=>'Thorn height: '+Math.round(DRX.d0+(f.vl||0))+'\nThorns: '+((typeof sim!=='undefined'&&sim&&sim.VN)?sim.VN.filter(v=>v.o===f).length:0)},
 {id:'photographer',name:'Photographer',col:'#e07a5f',spin:2.6,len:56,spd:210,w:'camera',pg:1,dmg0:1e-6,grow:'His camera does no damage. A viewfinder box drifts around the arena, bouncing off the walls. The longer an enemy stays framed inside it, the more it focuses, and once focus is full he snaps a photo: a flash that deals damage and stuns the enemy. Every photo hits harder and makes the box a little bigger.',up:()=>{},st:f=>'Photo damage: '+fm(pgDmg(f))+'\nBox size: '+Math.round(pgHS(f)*2)+'\nFocus: '+pgFocus(f)+'%'},
 {id:'warlock',name:'Warlock',col:'#5b2a86',spin:2.4,len:62,spd:200,w:'wlrod',nm:1,wl:1,kb:.3,dmg0:1,grow:'Charges up, then unleashes a flurry of eldritch blasts along a fixed aim, without turning while it casts. Every burst lasts the same time, but every blast that lands makes its blasts fire faster. After each burst it needs 2 seconds to recover and moves at half speed meanwhile. Its rod can parry.',up:f=>{f.wlh=(f.wlh||0)+1},st:f=>'Fire rate: '+fm(wlRate(f)/(WLX.iv*(f.wliv||1)))+' blasts/s\n'+(f.wlS===2?'Firing':f.wlS===1?'Charging':'Recovering '+Math.max(0,f.wlT||0).toFixed(1)+'s')},
+{id:'bard',name:'Bard',col:'#2f9e8f',spin:2,len:0,spd:215,w:null,bd1:1,kb:.8,fcd:1.6,dmg0:3,grow:'Carries a lute on his back and fights with music. On a timer he strums a sound wave that spreads in every direction. It cannot be parried, but he has no weapon to block with either. Every wave that hits raises his frequency: he plays faster and at a higher pitch. After three hits his next wave to land is a Power Chord, which reaches further, hits harder and blasts the enemy away.',up:f=>{f.bdN=(f.bdN||0)+1},st:f=>'Frequency: '+fm(1/bdGap(f))+' waves/s\nPower Chord: '+(bdChord(f)?'READY':(f.bdN||0)%4+'/3')+'\nNext wave: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'sorcerer',name:'Sorcerer',sp:1,col:'#d2552b',spin:6,len:58,spd:210,w:'sorc',sc:1,hcd:.08,dmg0:1.8,kb:.5,grow:'A dragon circles it. On a timer it casts whatever fits the range at that moment: 3 flames in a spread when far, a thunderous shockwave that shoves the enemy back at mid range, or a super fast green flame blade that stays out for 3.5 seconds up close. Every hit makes all of it hit harder.',up:f=>{f.dmg+=.03},st:f=>'Range: '+['Close, flame blade','Mid, shockwave','Long, flames'][f.scM||0]+'\nNext attack: '+(f.scB>0?'blade out '+f.scB.toFixed(1)+'s':Math.max(0,f.scT||0).toFixed(1)+'s')+'\nDamage: '+fm(f.dmg)},
 {id:'wizard',name:'Wizard',sp:1,col:'#4b3fbf',spin:2.4,len:70,spd:205,w:'staff',nm:1,wz:1,fcd:1.9,dmg0:3,bb:1,grow:'Fires lightning on a timer that bounces off walls and passes through enemies. Every hit adds a bounce and 0.2 damage. Its staff can parry.',up:f=>{f.bb+=1;f.dmg+=.2;f.wzH=(f.wzH||0)+1},st:f=>'Bounces: '+f.bb+'\nDamage: '+fm(f.dmg)+'\nNext bolt: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'spaceknight',name:'Space Knight',sp:1,col:'#4fc16a',spin:2.494,len:88,spd:210,w:'saber',fpu:1,fcd:2.6,dmg0:2,krm:9.067,grow:'A lightsaber that always hits for the same damage and spins faster the longer it goes without a hit. Every saber hit builds Force. On a timer it pushes nearby enemies across the arena, harder the closer they are. Pushed enemies take damage on wall impacts, more the faster they were moving, and a stronger Force means a longer, harder push.',up:f=>{f.force+=1;f.rt=0},st:f=>'Force: '+f.force.toFixed(1)+'\nNext push: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
@@ -553,7 +554,7 @@ const $=id=>document.getElementById(id);
 const W=600,RB=54,HP0=100,SP=1.8,SPN=2.2,H=1/120,fm=n=>+n.toFixed(2),rh=h=>h>0?Math.max(1,Math.round(h)):0;
 let pick=[R[0],R[3]],active=0,sim=null,speed=1,raf=0,k=1;
 // star grades out of 5, in order: offense, defense, speed, consistency. Re-grade anybody right here.
-const RATE={sword:[4,3,2,3],dagger:[3,3,4,4],spear:[2,3,2,2],axe:[4,2,2,2],unarmed:[5,1,5,4],bow:[2,4,2,1],shuriken:[2,3,5,4],hammer:[2,3,2,4],sniper:[5,3,1,2],shinobi:[4,3,3,5],kunoichi:[1,5,2,2],bomber:[3,2,1,1],vampire:[1,5,2,4],nunchuck:[3,2,5,5],samurai:[1,3,4,1],rapier:[4,4,4,2],luchador:[4,2,4,4],miner:[4,3,2,2],berserker:[4,2,3,5],boomerang:[4,2,2,2],laser:[2,3,5,4],scallywag:[4,4,2,2],shield:[1,4,3,1],sf:[4,1,4,5],roadrager:[5,1,5,4],delinquent:[5,2,5,3],wizard:[1,3,1,2],warlock:[3,2,2,3],druid:[2,3,3,2],photographer:[3,2,3,3],sorcerer:[3,3,3,2],spaceknight:[3,3,4,5],darksaber:[4,1,4,3],paladin:[1,4,2,3],jester:[3,4,3,1],sixpaths:[5,1,4,2],scythe:[2,3,3,4]};
+const RATE={sword:[4,3,2,3],dagger:[3,3,4,4],spear:[2,3,2,2],axe:[4,2,2,2],unarmed:[5,1,5,4],bow:[2,4,2,1],shuriken:[2,3,5,4],hammer:[2,3,2,4],sniper:[5,3,1,2],shinobi:[4,3,3,5],kunoichi:[1,5,2,2],bomber:[3,2,1,1],vampire:[1,5,2,4],nunchuck:[3,2,5,5],samurai:[1,3,4,1],rapier:[4,4,4,2],luchador:[4,2,4,4],miner:[4,3,2,2],berserker:[4,2,3,5],boomerang:[4,2,2,2],laser:[2,3,5,4],scallywag:[4,4,2,2],shield:[1,4,3,1],sf:[4,1,4,5],roadrager:[5,1,5,4],delinquent:[5,2,5,3],wizard:[1,3,1,2],warlock:[3,2,2,3],druid:[2,3,3,2],photographer:[3,2,3,3],sorcerer:[3,3,3,2],spaceknight:[3,3,4,5],darksaber:[4,1,4,3],paladin:[1,4,2,3],jester:[3,4,3,1],sixpaths:[5,1,4,2],bard:[3,3,3,3],scythe:[2,3,3,4]};
 const STATK=[['dmg','Offense'],['def','Defense'],['spd','Speed'],['con','Consistency']];
 const rate=d=>RATE[d.id]||[3,3,3,3];
 function starsEl(n){const s=document.createElement('span');s.className='stars';s.setAttribute('role','img');s.setAttribute('aria-label',n+' out of 5');const on=document.createTextNode('★'.repeat(n)),off=document.createElement('span');off.className='off';off.textContent='★'.repeat(5-n);s.append(on,off);return s}
@@ -922,7 +923,7 @@ function burst(dur,vol,t0,ftype,freq){
   g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);
   s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t0);
 }
-function sfx(t,v){
+function sfx(t,v,p){
   try{
     if(MUTE||!AC||!$('sfxOn').checked)return;
     if(AC.state==='suspended')AC.resume();
@@ -980,6 +981,9 @@ function sfx(t,v){
     else if(t==='slam'){blip('sine',110,26,.7,1*m,n);burst(.5,.8*m,n,'lowpass',600);blip('square',70,30,.3,.2*m,n);burst(.12,.3*m,n+.05,'highpass',2500)}
     else if(t==='dash'){burst(.25,.3*m,n,'bandpass',1500);blip('sawtooth',300,1500,.18,.1*m,n)}
     else if(t==='combo'){blip('square',660,1320,.12,.08*m,n);blip('triangle',990,1980,.14,.1*m,n+.04)}
+    // Bard: p is the pitch in Hz. A plucked chord, or a big ringing one for the Power Chord
+    else if(t==='strum'){[1,1.5,2].forEach((q,i)=>{blip('triangle',p*q,p*q*.995,.32,.17*m,n+i*.018);blip('sawtooth',p*q,p*q*.99,.12,.035*m,n+i*.018)})}
+    else if(t==='chord'){[.5,1,1.5,2,3].forEach((q,i)=>{blip('triangle',p*q,p*q*.995,.75,.18*m,n+i*.022);blip('sawtooth',p*q,p*q*.99,.45,.05*m,n+i*.022)});burst(.2,.2*m,n,'lowpass',1400)}
     else if(t==='saber'){blip('sawtooth',260,110,.14,.22*m,n);blip('square',1400,600,.06,.07*m,n);burst(.07,.2*m,n,'highpass',3000)}
   }catch(e){}
 }
@@ -1449,7 +1453,7 @@ function mine(f,x,y){
   else{spark(x,y,g.c,4+i*3);sim.T.push({x:Math.max(60,Math.min(W-60,x)),y:Math.max(40,y),v:g.n+' +'+fm(g.d),l:.9,l0:.9,sz:26,c:g.c,oc:'#2a1a0a'})}
 }
 const JKEEP=new Set(['x','y','vx','vy','hp','max','ang','dir','team','cd','fl','pc','jt','jn','jT','jc']);
-const JDYN=['dlJ','dlJn','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
+const JDYN=['bdN','bdK','dlJ','dlJn','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
 function morph(f,d,n){
   const fr=mk(d,f.x,f.y,f.team);sfx('jester',.7);
   for(const k of JDYN)delete f[k];
@@ -1710,6 +1714,78 @@ function scTick(s,f,h,sd){
     f.scB=SCX.bT*(f.scbt||1);f.scK=.3;sfx('swing');wzFx(f.x+Math.cos(f.ang)*(f.r+f.len),f.y+Math.sin(f.ang)*(f.r+f.len),'#3dff7a',10);
   }
 }
+/* ---------- Bard: sound waves that speed up and rise in pitch with every hit ---------- */
+// k: gap multiplier per hit, min: shortest gap, R: reach past his own edge, v: ring speed, push: shove. c* = Power Chord
+const BDX={k:.94,min:.4,R:142,v:760,push:120,cR:1.35,cM:2,cPush:620,sc:[0,3,5,7,10]};
+const bdGap=f=>Math.max(BDX.min,f.fcd*Math.pow(BDX.k,f.bdN||0));
+const bdChord=f=>(f.bdN||0)%4===3;
+// 0 at the start, 1 at top speed
+const bdHeat=f=>{const g=bdGap(f);return f.fcd>BDX.min?Math.min(1,(f.fcd-g)/(f.fcd-BDX.min)):1};
+// climbs a minor pentatonic scale, three octaves up from a low A
+function bdPitch(f){const i=Math.round(15*bdHeat(f));return 110*Math.pow(2,Math.floor(i/5)+BDX.sc[i%5]/12)}
+const bdCol=(q,l)=>'hsl('+Math.round(42-88*q)+',100%,'+l+'%)';
+function bardStep(s,h,sd){
+  s.BW=s.BW||[];
+  for(const f of s.F){if(!f.d.bd1||f.dead)continue;
+    if(f.bdK>0)f.bdK-=h;
+    if(s.over||f.stn>0||f.frz>0)continue;
+    f.ft-=h;if(f.ft>0)continue;
+    const big=bdChord(f);f.ft=bdGap(f);f.bdK=.3;
+    s.BW.push({o:f,x:f.x,y:f.y,r:f.r,R:f.r+BDX.R*sk(f)*(big?BDX.cR:1),big,q:bdHeat(f),a:Math.random()*6.283,hit:new Set(),g:0});
+    sfx(big?'chord':'strum',1,bdPitch(f));
+  }
+  for(const p of s.BW){const o=p.o;
+    if(o.dead||!o.d.bd1){p.dead=1;continue}
+    p.x=o.x;p.y=o.y;p.r=Math.min(p.R,p.r+BDX.v*h);
+    for(const t of tg(o)){
+      if(p.hit.has(t)||Math.hypot(t.x-p.x,t.y-p.y)-t.r>p.r)continue;
+      p.hit.add(t);
+      // a wave that hits several enemies still only counts as one hit for growth
+      const n0=o.bdN;hit(o,t,sd,p.g,p.big?BDX.cM:1,undefined,p.big?'#ffd34d':undefined);if(o.bdN!==n0)p.g=1;
+      const dx=t.x-p.x,dy=t.y-p.y,m=Math.hypot(dx,dy)||1,k=p.big?BDX.cPush:BDX.push;t.vx+=dx/m*k;t.vy+=dy/m*k;
+      wzFx(t.x-dx/m*t.r,t.y-dy/m*t.r,bdCol(p.q,65),p.big?16:6);
+      if(!o.d.bd1)break; // Jester changed form on this hit
+    }
+    if(p.r>=p.R)p.dead=1;
+  }
+  s.BW=s.BW.filter(p=>!p.dead);
+}
+function bdNote(x,y,z,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(z,z);ctx.beginPath();ctx.ellipse(0,0,5.5,4,-.35,0,6.283);ctx.fill();ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(4.8,-1);ctx.lineTo(4.8,-17);ctx.quadraticCurveTo(7,-11,12,-10);ctx.stroke();ctx.restore()}
+// wavy rings: the higher his frequency, the tighter the ripples and the hotter the colour
+function bardDraw(s){
+  for(const p of s.BW||[]){const u=p.r/p.R,al=Math.min(1,(1-u)*2.2+.12),n=10+Math.round(p.q*5)*4,am=(p.big?10:6)*(1-.4*p.q);
+    ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+    const ring=(r,wd,col,a)=>{if(r<p.o.r)return;ctx.globalAlpha=al*a;ctx.strokeStyle=col;ctx.lineWidth=wd;ctx.beginPath();for(let i=0;i<=180;i++){const t=i/180*6.283185,R=r+am*Math.sin(t*n+p.a);i?ctx.lineTo(p.x+Math.cos(t)*R,p.y+Math.sin(t)*R):ctx.moveTo(p.x+Math.cos(t)*R,p.y+Math.sin(t)*R)}ctx.closePath();ctx.stroke()};
+    const c=bdCol(p.q,56),L=bdCol(p.q,82);
+    ring(p.r-34,p.big?6:4,c,.35);ring(p.r-17,p.big?8:5,c,.6);ring(p.r,p.big?20:13,c,.35);ring(p.r,p.big?9:6,c,1);ring(p.r,p.big?4:2.5,L,1);
+    ctx.globalAlpha=al;ctx.fillStyle=ctx.strokeStyle=bdCol(p.q,45);
+    for(let i=0,k=p.big?8:5;i<k;i++){const t=p.a+i*6.283/k+u*.5;bdNote(p.x+Math.cos(t)*(p.r-22),p.y+Math.sin(t)*(p.r-22),p.big?1.5:1.1,.25*Math.sin(p.a+i*2))}
+    ctx.restore()}
+  // Power Chord counter: three pips that glow together when the next wave is charged
+  for(const f of s.F){if(!f.d.bd1||f.dead)continue;const n=(f.bdN||0)%4,rdy=n===3;ctx.save();
+    if(rdy){ctx.globalAlpha=.55+.35*Math.sin(s.t*12);ctx.strokeStyle='#ffd34d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();ctx.globalAlpha=1}
+    for(let i=0;i<3;i++){const a=.95+(1-i)*.27,x=f.x+Math.cos(a)*(f.r+14),y=f.y+Math.sin(a)*(f.r+14);ctx.beginPath();ctx.arc(x,y,rdy?6.5:5.5,0,6.283);ctx.fillStyle=i<n?'#ffd34d':'#2a3140';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#14213d';ctx.stroke()}
+    ctx.restore()}
+}
+// the lute strapped across his back, drawn behind the ball
+function bdLute(f){const r=f.r,k=f.bdK>0?f.bdK/.3:0,T=(sim&&sim.t)||0;
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(-.8+.07*k*Math.sin(T*70));ctx.scale(r/54,r/54);ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.fillStyle='#5a3418';ctx.strokeStyle='#33200f';ctx.lineWidth=3;ctx.beginPath();ctx.rect(20,-7,74,14);ctx.fill();ctx.stroke();
+  // bent-back peg box with tuning pegs
+  ctx.save();ctx.translate(92,0);ctx.rotate(-.75);ctx.beginPath();ctx.rect(-3,-7,26,13);ctx.fill();ctx.stroke();ctx.strokeStyle='#e8c98a';ctx.lineWidth=4;for(const x of[3,10,17]){ctx.beginPath();ctx.moveTo(x,-8);ctx.lineTo(x,-13);ctx.moveTo(x,7);ctx.lineTo(x,12);ctx.stroke()}ctx.restore();
+  // pear-shaped body
+  ctx.beginPath();ctx.moveTo(30,-8);ctx.bezierCurveTo(5,-18,-15,-47,-52,-43);ctx.bezierCurveTo(-98,-38,-98,38,-52,43);ctx.bezierCurveTo(-15,47,5,18,30,8);ctx.closePath();
+  const g=ctx.createLinearGradient(-60,-44,-60,44);g.addColorStop(0,'#e9a95a');g.addColorStop(1,'#a8622a');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#5a3418';ctx.lineWidth=4;ctx.stroke();
+  ctx.fillStyle='#4a2a12';ctx.fillRect(-76,-15,7,30);
+  ctx.strokeStyle='#fff3d0';ctx.lineWidth=1.4;for(let i=0;i<4;i++){const y=-4.5+i*3,w=k*4*Math.sin(T*90+i*2);ctx.beginPath();ctx.moveTo(-72,y*2.2);ctx.quadraticCurveTo(10,y*1.5+w,92,y);ctx.stroke()}
+  ctx.restore();
+}
+// feathered cap, drawn over the ball
+function bdCap(f){const r=f.r,T=(sim&&sim.t)||0;ctx.save();ctx.translate(f.x,f.y);ctx.scale(r/54,r/54);ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.save();ctx.translate(-22,-50);ctx.scale(-1.15,1.15);ctx.rotate(.06*Math.sin(T*5));ctx.beginPath();ctx.moveTo(0,4);ctx.bezierCurveTo(4,-26,26,-38,46,-34);ctx.bezierCurveTo(42,-14,24,2,0,4);ctx.closePath();ctx.fillStyle='#ffd34d';ctx.fill();ctx.strokeStyle='#a8741a';ctx.lineWidth=2.5;ctx.stroke();ctx.beginPath();ctx.moveTo(2,3);ctx.quadraticCurveTo(20,-18,38,-29);ctx.stroke();ctx.restore();
+  ctx.beginPath();ctx.moveTo(-45,-31);ctx.bezierCurveTo(-46,-58,-28,-70,-6,-66);ctx.bezierCurveTo(18,-62,44,-52,58,-31);ctx.quadraticCurveTo(0,-46,-45,-31);ctx.closePath();ctx.fillStyle='#b23a5e';ctx.fill();ctx.strokeStyle='#5e1730';ctx.lineWidth=3.5;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-49,-28);ctx.quadraticCurveTo(4,-46,58,-29);ctx.strokeStyle='#5e1730';ctx.lineWidth=11;ctx.stroke();ctx.strokeStyle='#d95a80';ctx.lineWidth=6;ctx.stroke();
+  ctx.restore()}
 /* ---------- Druid: thorns grow out of the wall where the ball hits it ---------- */
 const DRX={w0:48,d0:28,tk:.3,gr:7,cap:170,max:20};
 // walls: 0 left, 1 right, 2 top, 3 bottom. u runs along the wall, v is the distance in from it (the thorns grow along v).
@@ -2516,6 +2592,7 @@ function arrows(h,sd){
   }
   wizStep(s,h,sd);
   warStep(s,h,sd);
+  bardStep(s,h,sd);
   for(const f of s.F)if(f.d.wz){
     f.ft-=h;
     if(f.ft<=0){const d0=f.dmg;f.dmg*=(f.wzDm||1)*(f.sgOn?2:1);f.sgOn=0;bolt(f,sd);f.dmg=d0;f.ft=f.fcd*(f.wzC||1);
@@ -3400,6 +3477,7 @@ function drawBall(f){
     if(!f.p6s){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(-.7);ctx.lineCap='round';ctx.strokeStyle='#3b4236';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-r*1.9,0);ctx.lineTo(r*1.9,0);ctx.stroke();ctx.strokeStyle='#7c8571';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r*1.9+6,-1);ctx.lineTo(r*1.9-6,-1);ctx.stroke();ctx.restore()}
     for(let i=0;i<6;i++){const a=(f.oa||0)+i*1.0472,rr=r+30+(i%2)*7,ox=f.x+Math.cos(a)*rr,oy=f.y+Math.sin(a)*rr;ctx.beginPath();ctx.arc(ox,oy,9,0,6.283);ctx.fillStyle='#1c1a14';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#5a5238';ctx.stroke()}
   }
+  if(f.d.bd1)bdLute(f);
   if(f.d.rr&&f.uc>0){
     // flames streaming off the trailing side while he is mid-Shoryuken
     ctx.save();ctx.lineCap='round';
@@ -3421,6 +3499,7 @@ function drawBall(f){
     ctx.fillStyle=f.dlJk||'#7b4dff';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=f.dlJs||'#4a2a9e';ctx.stroke();ctx.restore();
     ctx.beginPath();ctx.arc(f.x,f.y,r,0,6.283);ctx.lineWidth=5;ctx.strokeStyle=tone(f.col,-.4);ctx.stroke();
   }
+  if(f.d.bd1)bdCap(f);
   if(f.jt&&f.jT>0){ctx.beginPath();ctx.arc(f.x,f.y,r+8,-Math.PI/2,-Math.PI/2+6.283*Math.min(1,f.jT/5));ctx.strokeStyle='#c26bff';ctx.lineWidth=5;ctx.stroke()}
   if(f.uc>0){ctx.beginPath();ctx.arc(f.x,f.y,r+8,0,6.283);ctx.strokeStyle=f.akm?'#b45cff':'#ffd34d';ctx.lineWidth=5;ctx.stroke()}
   if(f.nt)return;
@@ -3514,7 +3593,7 @@ function draw(){
     let g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,20);g.addColorStop(0,'rgba(255,150,230,.9)');g.addColorStop(1,'rgba(199,125,255,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,20,0,6.283);ctx.fill();
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.x,p.y,5,0,6.283);ctx.fill();
     const a=sim.t*14+p.ph*2;ctx.fillStyle='#7ad7ff';ctx.beginPath();ctx.arc(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,2.4,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-Math.cos(a)*12,p.y-Math.sin(a)*12,2,0,6.283);ctx.fill();ctx.restore()}
-  warDraw(s);
+  warDraw(s);bardDraw(s);
   for(const p of s.BM){adGO(p.o);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(1.4*sk(p.o),1.4*sk(p.o));drawBoom();ctx.restore()}
   for(const p of s.D){adGO(p.o);if(p.fb){fbDraw(p,s.t);continue}if(p.cb){ctx.fillStyle='#23262e';ctx.beginPath();ctx.arc(p.x,p.y,12,0,6.283);ctx.fill();ctx.fillStyle='#5b6070';ctx.beginPath();ctx.arc(p.x-3,p.y-3,4,0,6.283);ctx.fill();continue}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(sk(p.o),sk(p.o));ctx.fillStyle=p.pink?'#ff5ea8':'#d63a2a';ctx.fillRect(-16,-7,32,14);ctx.fillStyle='#f4d03f';ctx.fillRect(-3,-7,6,14);ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(24,-6);ctx.stroke();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(24,-6,4,0,6.283);ctx.fill();ctx.restore()}
   ctx.filter='none';
