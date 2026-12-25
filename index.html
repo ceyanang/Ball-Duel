@@ -2163,7 +2163,7 @@ function suOver(s){if(s.over)return;
 // bm beam damage outside Fight mode, fr seconds between ticks; in* Inferno Beam: first tick share, growth rate per second on target, most heat, seconds of heat lost per second off target;
 // te* Tesla: tick damage, extra per growth step, seconds between zaps, reach, aim error in radians, spin while catching; sh* Super Hero: beam damage share, speed, turn rate in the air,
 // aim rate, punch growth and ramp, seconds of fly-by after a punch; fr* frost ray: reach, seconds, tick damage, slow; pr* crystals: how many, rainbow beam damage, seconds between, seconds they stay, size, split beams, their damage share, fan angle and how far the fan can bend toward an enemy
-const LZP={bm:1.2,fr:.1,inS:.97,inG:1.1,inM:8,inC:2,teD:1.35,teG:.12,teT:.1,teR:270,teA:.42,teS:.4,shB:.6,shV:1.5,shT:3,shA:1.1,shU:.5,shR:1.1,shF:.7,frR:250,frL:1.1,frD:.2,frS:.45,prN:2,prD:1.3,prT:2.5,prL:7,prR:31,prB:3,prK:.8,prA:.5,prH:.7};
+const LZP={bm:1.2,fr:.1,inS:.97,inG:1.1,inM:8,inC:2,teD:1.35,teG:.12,teT:.1,teR:270,teA:.42,teS:.4,shB:.6,shV:1.5,shT:3,shA:1.1,shU:.5,shR:1.1,shF:.7,frR:250,frL:1.1,frD:.2,frS:.45,prN:2,prD:1.3,prT:2.5,prL:7,prR:31,prB:3,prK:.8,prA:.5,prH:1.1};
 JDYN.push('lzN','lzFb','lzCt','lzBm');STUNK.push('lzCt');
 // Super Hero: no gun, a body that punches and ramps up like Unarmed. Only punches grow the punch, only beams grow the beam
 function lzHeroDef(d){return{...d,w:null,len:0,body:1,ramp:1,rk:LZP.shR,kb:1.2,up:f=>{if(f.lzBm){d.up(f);return}f.dmgMax+=LZP.shU+(f.lzFs||0);f.dmg=1;f.sm=1;f.rt=0;f.lzFb=LZP.shF}}}
@@ -2228,7 +2228,7 @@ function lzBeam(s,q,h,sd){
     if(!stop)for(const t of T){if(!(t.frz>0)){t.slwK=t.slw>0?Math.min(t.slwK||1,f.lzFk):f.lzFk;t.slw=Math.max(t.slw||0,.15)}
       if(q.age>=(q.tm.get(t)||0)){q.tm.set(t,q.age+LZP.fr);lzTick(f,t,sd,f.lzFd*f.lzK,false)}}}
   else{
-    lzTrace(s,q,f,x,y,q.a,1,new Set());const dm=Math.max(.5,q.s0/10)*f.lzK*(f.lzSh?LZP.shB:f.lzPr?LZP.prD:1);q.cat=false;q.hm=0;
+    lzTrace(s,q,f,x,y,q.a,1,new Set());const dm=Math.max(.5,q.s0/10)*f.lzK*(f.lzSh?LZP.shB:f.lzPr?LZP.prD:1);q.cat=q.sg.length>1;q.hm=0;
     for(const t of tg(f)){let k=0;for(const g of q.sg)if(lzOn(g,t,wd))k+=g.k;if(!k)continue;q.cat=true;let m=1;
       if(f.lzIn&&!stop){const H=lzHeat(f);H.set(t,(H.get(t)||0)+h);t.lzHu=s.t+.05;m=LZP.inS*lzMul(f,t);q.hm=Math.max(q.hm,Math.log(lzMul(f,t))/Math.log(f.lzIm));if(Math.random()<h*(8+30*q.hm))wzFx(t.x+(Math.random()-.5)*t.r,t.y+(Math.random()-.5)*t.r,q.hm>.6?'#fff0a0':'#ff8a2a',2)}
       if(q.age>=(q.tm.get(t)||0)&&!stop){q.tm.set(t,q.age+LZP.fr);const gr=!q.reg;q.reg=true;lzTick(f,t,sd,dm*k*m,gr)}}}
@@ -6126,7 +6126,7 @@ const ADP=[
   {id:'lzin',r:'e',core:1,b:'laser',n:'Inferno Beam',t:'Your beam becomes a jet of fire that burns hotter and hotter the longer it stays on an enemy, up to 8x damage. Off target, it cools down fast.',a:p=>{p.lzin=1;p.bp+=.25}},
   {id:'lzte',r:'e',core:1,b:'laser',n:'Electric Tesla',t:'Your beam never turns off. It becomes crackling lightning with a shorter reach that jumps around near your aim instead of going straight. Every second of zapping makes it stronger.',a:p=>{p.lzte=1;p.bp+=.25}},
   {id:'lzsh',r:'e',core:1,b:'laser',n:'Super Hero',t:'You put on a cape, drop the gun and fly at your enemy, 50% faster and immune to gravity. You punch like Unarmed, and take turns between eye lasers and a short frost ray that slows by 45%.',a:p=>{p.lzsh=1;p.bp+=.25}},
-  {id:'lzpr',r:'e',core:1,b:'laser',n:'Prismatic Crystals',t:'Your beam turns rainbow, and 2 crystals appear on the map every few seconds. A beam that hits a crystal splits into 3, and those can split again on the other crystal.',a:p=>{p.lzpr=1;p.bp+=.25}},
+  {id:'lzpr',r:'e',core:1,b:'laser',n:'Prismatic Crystals',t:'Your beam turns rainbow, and 2 crystals appear on the map every few seconds. A beam that hits a crystal splits into 3, and those can split again on the other crystal. Your aim slows down on crystals like it does on enemies.',a:p=>{p.lzpr=1;p.bp+=.25}},
   {id:'lzfo',r:'c',b:'laser',n:'Focused Lens',t:'Your beams hit 12% harder.',sum:n=>'Your beams hit '+12*n+'% harder.',a:p=>{p.lzFo=(p.lzFo||0)+1;p.bp+=.12},ok:p=>(p.lzFo||0)<4},
   {id:'lzcp',r:'c',b:'laser',n:'Fast Capacitor',t:'Your beams recharge 10% sooner (Electric Tesla zaps faster instead).',sum:n=>'Your beams recharge '+Math.round((1-Math.pow(.9,n))*100)+'% sooner (Electric Tesla zaps faster instead).',a:p=>{p.lzCp=(p.lzCp||0)+1;p.bp+=.12},ok:p=>(p.lzCp||0)<3},
   {id:'lzbt',r:'c',b:'laser',n:'Big Battery',t:'You start every battle with 0.3 seconds of extra beam length (Electric Tesla starts stronger instead).',sum:n=>'You start every battle with '+fm(.3*n)+' seconds of extra beam length (Electric Tesla starts stronger instead).',a:p=>{p.lzBt=(p.lzBt||0)+1;p.bp+=.12},ok:p=>(p.lzBt||0)<3},
