@@ -2356,7 +2356,7 @@ function srStep(s,h,sd){
   }
   srHeads(s,h,sd);
   if(!s.AP||!s.AP.length)return;
-  for(const p of s.AP){p.l-=h;p.t+=h;if(p.o.dead)p.l=0;if(p.l<=0||p.t<.5)continue;
+  for(const p of s.AP){p.l-=h;p.t+=h;if(p.o.dead||!p.o.d.sr)p.l=0;if(p.l<=0||p.t<.5)continue;
     for(const f of s.F){if(f.dead||f.hp<=0||Math.hypot(f.x-p.x,f.y-p.y)>f.r+9)continue;
       if(f===p.o){srGrow(f,1+(f.srBe||0));if(f.srBe)f.hp=Math.min(f.max,f.hp+3*f.srBe)}else if(f.team!==p.o.team)f.hp=Math.min(f.max,f.hp+1);else continue;
       p.l=0;wzFx(p.x,p.y,'#ff5a5a',7);sfx('catch',.8);s.T.push({x:Math.max(50,Math.min(W-50,p.x)),y:Math.max(36,p.y-14),v:f===p.o?'YUM! +'+(1+(f.srBe||0)):'+1 HP',l:.6,c:f===p.o?'#b8f08a':'#7dff9a'});break}}
@@ -2569,7 +2569,7 @@ function dvRewind(f,sd){
   const q=dvAt(f,Math.max(0,f.dvB.n-DVX.cap+1,f.dvB.n-1-DVP.rwN-(f.dvRs||0)*120)),s=sim;if(!q)return;
   f.dvRw--;if(f.grb){const o=f.grb.o;delete f.grb;o.lsx=0;o.gc=LGC}f.sj=0;
   s.G.push({x:f.x,y:f.y,r:f.r,c:f.col,l:.22});dvParadox(f,{x:f.x,y:f.y},sd,f.dvRm||1);
-  f.x=q[0];f.y=q[1];f.hp=Math.max(f.hp,q[3]);f.ang=q[2];f.fl=0;
+  f.x=q[0];f.y=q[1];f.hp=Math.max(f.hp,q[3]);f.ang=q[2];f.fl=0;if(f.nh!==undefined)f.nh=f.hp;
   s.W.push({x:f.x,y:f.y,r:f.r+70,v:-230,l:.3,c:'#eafcff'});sfx('blackhole');
   s.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,f.y-f.r-26),v:'REWIND!',l:1.2,l0:1.2,sz:36,c:'#d8f7ff',oc:'#0d2b36'});
 }
