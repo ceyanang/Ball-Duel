@@ -2078,14 +2078,14 @@ function dsOver(s){
 /* ---------- Shuriken, Adventure builds ---------- */
 // ic* Shuriken of Ice: burst damage share, burst radius, stacks to freeze, freeze time, slow per stack, stack lifetime;
 // ca* Caltrops: bounce growth, poke damage share, seconds between pokes of one caltrop, seconds between any two pokes on one enemy, most on the floor;
-// fu* Fuuma Shuriken: damage, radius, speed, seconds between hits on one enemy; wi* Wind Style: damage per bounce, most bounces counted, turn toward the enemy, speed per bounce
-const SUP={bm:1,icD:.25,icR:62,icN:10,icF:.5,icS:.05,icT:3,caB:1/3,caD:1.2,caC:1,caG:.25,caM:30,fuD:3,fuR:44,fuV:330,fuC:.9,wiD:.25,wiN:5,wiT:.45,wiV:.07};
+// fu* Fuuma Shuriken: damage, radius, speed, seconds between hits on one enemy (it also has to leave the enemy first); wi* Wind Style: damage per bounce, most bounces counted, turn toward the enemy, speed per bounce
+const SUP={bm:1,icD:.25,icR:62,icN:10,icF:.5,icS:.05,icT:3,caB:1/3,caD:1.2,caC:1,caG:.25,caM:30,fuD:3,fuR:100,fuV:520,fuC:2.2,wiD:.25,wiN:5,wiT:.45,wiV:.07};
 JDYN.push('suN','suCh','suChT','suPk');
 function suApply(P,g){
   P.dmg*=SUP.bm*(1+.12*(g.suSd||0));P.fcd*=Math.pow(.93,g.suQk||0);P.bn+=g.suBo||0;P.suSz=1+.25*(g.suBg||0);if(g.suTr)P.suTr=1;
   if(g.suice){P.suIc=SUP.icD*(1+1.5*(g.suFb||0));P.suIr=SUP.icR*(1+.35*(g.suWd||0));P.suIn=SUP.icN-4*(g.suBl||0);P.suIt=SUP.icF+.25*(g.suBl||0);P.col='#7fd4f5'}
   if(g.suca){P.suBn=SUP.caB;P.suCa=SUP.caD*(1+.5*(g.suSh||0));P.suHf=1+(g.suHf||0);P.suPo=g.suPo||0;P.suTa=.3*(g.suTa||0);if(g.suTg)P.suTg=1;P.col='#a8763e'}
-  if(g.sufu){P.suFu=SUP.fuD+2*(g.suHv||0);P.suFr=SUP.fuR*(1+.3*(g.suGi||0));P.suFv=SUP.fuV*(1+.4*(g.suDw||0));P.col='#c2414f'}
+  if(g.sufu){P.suFu=SUP.fuD+2*(g.suHv||0);P.suFr=SUP.fuR*(1+.2*(g.suGi||0));P.suFv=SUP.fuV*(1+.25*(g.suDw||0));P.col='#c2414f'}
   if(g.suwi){P.suWi=SUP.wiD+.18*(g.suRz||0);P.suWn=SUP.wiN+3*(g.suJs||0);P.suWt=SUP.wiT;P.col='#5fbf96'}}
 function suStat(f,L){
   if(f.suIc)L.push('Ice burst: '+fm(f.dmg*f.suIc)+' damage, freezes at '+f.suIn+' Frost');
@@ -2134,7 +2134,7 @@ function suStep(s,h,sd){
   if(s.FUM&&s.FUM.length){for(const q of s.FUM){const o=q.o;if(o.dead)continue;const R=o.suFr*sk(o),v=o.suFv;q.x+=q.vx*v*h;q.y+=q.vy*v*h;q.rot+=11*h;
       let b=0;if(q.x<R){q.x=R;q.vx=Math.abs(q.vx);b=1}if(q.x>W-R){q.x=W-R;q.vx=-Math.abs(q.vx);b=1}if(q.y<R){q.y=R;q.vy=Math.abs(q.vy);b=1}if(q.y>W-R){q.y=W-R;q.vy=-Math.abs(q.vy);b=1}if(b)sfx('ting',.6);
       if(o.stn>0||o.frz>0)continue;
-      for(const t of tg(o)){if(t.dead||q.h.get(t)>s.t||Math.hypot(t.x-q.x,t.y-q.y)>=R*.92+t.r)continue;q.h.set(t,s.t+SUP.fuC);if(shieldTry({o},{x:q.x-1,y:q.y},{x:q.x,y:q.y},R*.7)===t){spark(q.x,q.y,'#6fe3ff',10);sfx('parry',.7);continue}
+      for(const t of tg(o)){if(t.dead)continue;const w=q.h.get(t)||{};if(Math.hypot(t.x-q.x,t.y-q.y)>=R*.92+t.r){w.on=0;continue}if(w.on||w.t>s.t)continue;q.h.set(t,{on:1,t:s.t+SUP.fuC});if(shieldTry({o},{x:q.x-1,y:q.y},{x:q.x,y:q.y},R*.7)===t){spark(q.x,q.y,'#6fe3ff',10);sfx('parry',.7);continue}
         if(mnHit(o,t,sd,1,o.suFu,'#ff6b7a'))wzFx((q.x+t.x)/2,(q.y+t.y)/2,'#ffd0d5',8)}}
     s.FUM=s.FUM.filter(q=>!q.o.dead)}
 }
@@ -2154,7 +2154,7 @@ function suTrail(p){const o=p.o;if(p.rf||!o.suIc&&!(o.suWi&&p.w))return;const v=
 function suOver(s){if(s.over)return;
   for(const f of s.F)if(!f.dead&&f.suCh>0&&!(f.frz>0))chlFx({x:f.x,y:f.y,r:f.r,chl:Math.ceil(f.suCh/2)});
   // the Fuuma Shuriken: four long folding blades around an open ring
-  for(const q of s.FUM||[]){const o=q.o;if(o.dead)continue;const R=o.suFr*sk(o);ctx.save();ctx.translate(q.x,q.y);ctx.globalAlpha=.16;ctx.fillStyle=o.col;ctx.beginPath();ctx.arc(0,0,R*1.08,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.rotate(q.rot);ctx.scale(R/44,R/44);ctx.lineJoin='round';
+  for(const q of s.FUM||[]){const o=q.o;if(o.dead)continue;const R=o.suFr*sk(o);ctx.save();ctx.translate(q.x,q.y);const al=[...q.h.values()].some(w=>w.t>s.t)?.4:1;ctx.globalAlpha=.16*al;ctx.fillStyle=o.col;ctx.beginPath();ctx.arc(0,0,R*1.08,0,6.283);ctx.fill();ctx.globalAlpha=al;ctx.rotate(q.rot);ctx.scale(R/44,R/44);ctx.lineJoin='round';
     for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*1.5708);ctx.beginPath();ctx.moveTo(7,-11);ctx.quadraticCurveTo(30,-17,47,3);ctx.quadraticCurveTo(28,-1,9,9);ctx.closePath();ctx.fillStyle='#4a5366';ctx.fill();ctx.strokeStyle='#161a23';ctx.lineWidth=3;ctx.stroke();
       ctx.beginPath();ctx.moveTo(12,-10);ctx.quadraticCurveTo(31,-14,45,2);ctx.quadraticCurveTo(30,-8,12,-5);ctx.closePath();ctx.fillStyle='#dfe5ee';ctx.fill();ctx.restore()}
     ctx.beginPath();ctx.arc(0,0,10,0,6.283);ctx.strokeStyle='#161a23';ctx.lineWidth=9;ctx.stroke();ctx.strokeStyle=o.col;ctx.lineWidth=4.5;ctx.stroke();ctx.restore()}
@@ -5995,7 +5995,7 @@ const ADP=[
   // SHURIKEN: four paths (pick one), plus perks that sharpen them
   {id:'suice',r:'e',core:1,b:'shuriken',n:'Shuriken of Ice',t:'Your shurikens burst into ice whenever they hit or bounce: 25% of your damage and 1 Frost (5% slower each). At 10 Frost the enemy freezes for 0.5 seconds.',a:p=>{p.suice=1;p.bp+=.25}},
   {id:'suca',r:'e',core:1,b:'shuriken',n:'Caltrops',t:'Your hits add only a third of a bounce, but shurikens that run out of bounces drop a caltrop that stays for the whole fight. It pokes enemies that touch it for 1.2x your damage (once a second).',a:p=>{p.suca=1;p.bp+=.25}},
-  {id:'sufu',r:'e',core:1,b:'shuriken',n:'Fuuma Shuriken',t:'You start every battle by throwing a giant shuriken that never stops bouncing. It deals 3 damage whenever an enemy runs into it.',a:p=>{p.sufu=1;p.bp+=.25}},
+  {id:'sufu',r:'e',core:1,b:'shuriken',n:'Fuuma Shuriken',t:'You start every battle by throwing a ridiculously giant shuriken that never stops bouncing. It deals 3 damage when it runs an enemy over, then turns see-through for 2.2 seconds while it recharges.',a:p=>{p.sufu=1;p.bp+=.25}},
   {id:'suwi',r:'e',core:1,b:'shuriken',n:'Wind Style',t:'Every wall bounce adds 25% damage to a shuriken (up to 5 bounces), speeds it up and curves it toward the enemy.',a:p=>{p.suwi=1;p.bp+=.25}},
   {id:'susd',r:'c',b:'shuriken',n:'Honed Edges',t:'Your shurikens hit 12% harder.',sum:n=>'Your shurikens hit '+12*n+'% harder.',a:p=>{p.suSd=(p.suSd||0)+1;p.bp+=.12},ok:p=>(p.suSd||0)<4},
   {id:'suqk',r:'c',b:'shuriken',n:'Quick Wrist',t:'You throw 7% sooner.',sum:n=>'You throw '+Math.round((1-Math.pow(.93,n))*100)+'% sooner.',a:p=>{p.suQk=(p.suQk||0)+1;p.bp+=.12},ok:p=>(p.suQk||0)<3},
@@ -6011,8 +6011,8 @@ const ADP=[
   {id:'suta',r:'r',b:'shuriken',n:'Sticky Tar',t:'Caltrops: pokes slow the enemy by 30% for 1 second.',sum:n=>'Caltrops: pokes slow the enemy by '+30*n+'% for 1 second.',a:p=>{p.suTa=(p.suTa||0)+1;p.bp+=.12},ok:p=>p.core==='suca'&&(p.suTa||0)<2},
   {id:'sutg',r:'r',b:'shuriken',n:'Paper Bombs',t:'Caltrops: every 5th one carries a paper bomb. It explodes once for 4 times a poke.',a:p=>{p.suTg=(p.suTg||0)+1;p.bp+=.12},ok:p=>p.core==='suca'&&(p.suTg||0)<1},
   {id:'suhv',r:'r',b:'shuriken',n:'Heavy Steel',t:'Fuuma Shuriken: it deals 2 more damage.',sum:n=>'Fuuma Shuriken: it deals '+2*n+' more damage.',a:p=>{p.suHv=(p.suHv||0)+1;p.bp+=.12},ok:p=>p.core==='sufu'&&(p.suHv||0)<2},
-  {id:'sugi',r:'r',b:'shuriken',n:'Giant Windmill',t:'Fuuma Shuriken: it is 30% bigger.',sum:n=>'Fuuma Shuriken: it is '+30*n+'% bigger.',a:p=>{p.suGi=(p.suGi||0)+1;p.bp+=.12},ok:p=>p.core==='sufu'&&(p.suGi||0)<2},
-  {id:'sudw',r:'r',b:'shuriken',n:'Demon Wind',t:'Fuuma Shuriken: it flies 40% faster.',sum:n=>'Fuuma Shuriken: it flies '+40*n+'% faster.',a:p=>{p.suDw=(p.suDw||0)+1;p.bp+=.12},ok:p=>p.core==='sufu'&&(p.suDw||0)<2},
+  {id:'sugi',r:'r',b:'shuriken',n:'Giant Windmill',t:'Fuuma Shuriken: it is 20% bigger.',sum:n=>'Fuuma Shuriken: it is '+20*n+'% bigger.',a:p=>{p.suGi=(p.suGi||0)+1;p.bp+=.12},ok:p=>p.core==='sufu'&&(p.suGi||0)<2},
+  {id:'sudw',r:'r',b:'shuriken',n:'Demon Wind',t:'Fuuma Shuriken: it flies 25% faster.',sum:n=>'Fuuma Shuriken: it flies '+25*n+'% faster.',a:p=>{p.suDw=(p.suDw||0)+1;p.bp+=.12},ok:p=>p.core==='sufu'&&(p.suDw||0)<2},
   {id:'surz',r:'r',b:'shuriken',n:'Razor Wind',t:'Wind Style: each bounce adds 18% more damage.',sum:n=>'Wind Style: each bounce adds '+18*n+'% more damage.',a:p=>{p.suRz=(p.suRz||0)+1;p.bp+=.12},ok:p=>p.core==='suwi'&&(p.suRz||0)<3},
   {id:'sujs',r:'r',b:'shuriken',n:'Jet Stream',t:'Wind Style: 3 more bounces count.',sum:n=>'Wind Style: '+3*n+' more bounces count.',a:p=>{p.suJs=(p.suJs||0)+1;p.bp+=.12},ok:p=>p.core==='suwi'&&(p.suJs||0)<2},
   // DARK SABER: four paths (pick one), plus perks that sharpen the pull
