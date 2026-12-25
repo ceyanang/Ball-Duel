@@ -1346,7 +1346,7 @@ function duoBounce(f,s){
   s.WK=(s.WK||[]).concat({x,y,n,t:s.t,k:.6+.6*big}).slice(-6);
   if(d<.5)return;
   s.hs=Math.max(s.hs,.03+.03*big);sfx('heavy',.35+.5*big);
-  s.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,Math.min(W-30,f.y-f.r-20)),v:'SPLAT! '+Math.round(d*10)/10,l:.8,l0:.8,sz:24+16*big,c:'#ffb454',oc:'#3a1a00'})}
+  s.T.push({x:Math.max(130,Math.min(W-130,x)),y:y===W?W-26:Math.max(46,y-f.r-34),v:'SPLAT! '+Math.round(d*10)/10,l:.8,l0:.8,sz:24+16*big,c:'#ffb454',oc:'#3a1a00'})}
 // wall cracks (under the balls) and the Avalanche charge arcs; no randomness, so it never touches the fight
 function duoDraw(s){
   if(s.WK)for(const q of s.WK){const p=(s.t-q.t)/1.6;if(p<0||p>=1)continue;const g=Math.min(1,(s.t-q.t)/.09),R=78*q.k*g,h=i=>{const v=Math.sin(i*12.9898+q.t*78.233)*43758.5453;return v-Math.floor(v)};
@@ -5026,7 +5026,7 @@ const ADP=[
   {id:'lstand',r:'e',n:'Last stand',t:'Below 40% HP, take 45% less damage.',a:p=>{p.lst=.45},ok:p=>!p.lst,sum:()=>'Below 40% HP, takes 45% less damage.'}
 ];
 ADP.push(
-  {id:'wspl',r:'r',n:'Wall splat',t:'Enemies that hit a wall within half a second of your hit take 30% of that hit again (once every 0.8 seconds). Quick hits in a row add up.',a:p=>{p.wspl=(p.wspl||0)+.3},ok:p=>(p.wspl||0)<.55,sum:n=>'Enemies that hit a wall within half a second of its hit take '+30*n+'% of that hit again.'},
+  {id:'wspl',r:'r',n:'Wall splat',t:'Enemies that hit a wall within half a second of your hit take 30% of that hit again (short cooldown). Quick hits in a row add up.',a:p=>{p.wspl=(p.wspl||0)+.3},ok:p=>(p.wspl||0)<.55,sum:n=>'Enemies that hit a wall within half a second of its hit take '+30*n+'% of that hit again.'},
   // duo epics: only offered while you hold both ingredients (read from the stats, because opponents have no taken list)
   {id:'dbriar',r:'e',duo:1,n:'Blood Briar',t:'Thorns + lifesteal: the damage your thorns deal also heals you for the same amount.',a:p=>{p.blbr=1},ok:p=>p.thorn>0&&p.steal>0&&!p.blbr,sum:()=>'Duo of Thorns and lifesteal: the damage its thorns deal also heals it.'},
   {id:'dopen',r:'e',duo:1,n:'Opening Act',t:'Opening salvo + crit chance: your first 4 hits deal double damage AND always crit. Hits that land together count as one.',a:p=>{p.oact=1;p.opn=4},ok:p=>p.opn>0&&p.crit>0&&!p.oact,sum:()=>'Duo of Opening salvo and crit chance: its first 4 hits deal double damage and always crit.'},
