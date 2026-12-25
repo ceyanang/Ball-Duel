@@ -535,7 +535,7 @@ const ALL=[
 {id:'druid',name:'Druid',col:'#3f8f3a',spin:3,len:66,spd:210,w:'druidstaff',dr:1,dmg0:1e-6,grow:'Its staff does no damage. Every time its ball hits a wall, a permanent cluster of thorns grows there, pointing straight out into the arena. Thorns hurt anyone who touches them for 1 damage, but slowly, so a ball stuck against them cannot be hit over and over. Every time a thorn hurts someone, thorns that grow after that are taller.',up:()=>{},st:f=>'Thorn height: '+Math.round(DRX.d0+(f.vl||0))+'\nThorns: '+((typeof sim!=='undefined'&&sim&&sim.VN)?sim.VN.filter(v=>v.o===f).length:0)},
 {id:'photographer',name:'Photographer',col:'#e07a5f',spin:2.6,len:56,spd:210,w:'camera',pg:1,dmg0:1e-6,grow:'His camera does no damage. A viewfinder box drifts around the arena, bouncing off the walls. The longer an enemy stays framed inside it, the more it focuses, and once focus is full he snaps a photo: a flash that deals damage and stuns the enemy. Every photo hits harder and makes the box a little bigger.',up:()=>{},st:f=>'Photo damage: '+fm(pgDmg(f))+'\nBox size: '+Math.round(pgHS(f)*2)+'\nFocus: '+pgFocus(f)+'%'},
 {id:'warlock',name:'Warlock',col:'#5b2a86',spin:2.4,len:62,spd:200,w:'wlrod',nm:1,wl:1,kb:.3,dmg0:1,grow:'Charges up, then unleashes a flurry of eldritch blasts along a fixed aim, without turning while it casts. Every burst lasts the same time, but every blast that lands makes its blasts fire faster. After each burst it needs 2 seconds to recover and moves at half speed meanwhile. Its rod can parry.',up:f=>{f.wlh=(f.wlh||0)+1},st:f=>'Fire rate: '+fm(wlRate(f)/(WLX.iv*(f.wliv||1)))+' blasts/s\n'+(f.wlS===2?'Firing':f.wlS===1?'Charging':'Recovering '+Math.max(0,f.wlT||0).toFixed(1)+'s')},
-{id:'bard',name:'Bard',col:'#2f9e8f',spin:2,len:0,spd:215,w:null,bd1:1,kb:.8,fcd:1.6,dmg0:3,grow:'Carries a lute on his back and fights with music. On a timer he strums a sound wave that spreads in every direction. It cannot be parried, but he has no weapon to block with either. Every wave that hits raises his frequency: he plays faster and at a higher pitch. After three hits his next wave to land is a Power Chord, which reaches further, hits harder and blasts the enemy away.',up:f=>{f.bdN=(f.bdN||0)+1},st:f=>'Frequency: '+fm(1/bdGap(f))+' waves/s\nPower Chord: '+(bdChord(f)?'READY':(f.bdN||0)%4+'/3')+'\nNext wave: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
+{id:'bard',name:'Bard',col:'#2f9e8f',spin:2,len:0,spd:215,w:null,bd1:1,kb:.8,fcd:1.6,dmg0:3,grow:'Carries a lute on his back and fights with music. On a timer he strums a sound wave that spreads in every direction. It cannot be parried, but he has no weapon to block with either. Every wave that hits raises his frequency, so he plays faster. After three hits his next wave to land is a Power Chord, which reaches further, hits harder and blasts the enemy away. He plays a real song: every note comes from the current chord, and each Power Chord that lands moves the song to its next chord.',up:f=>{f.bdN=(f.bdN||0)+1},st:f=>'Frequency: '+fm(1/bdGap(f))+' waves/s\nSong: '+bdSong(f).n+'\nChord: '+bdName(bdCh(f))+' → '+bdName(bdCh(f,1))+'\nPower Chord: '+(bdChord(f)?'READY':(f.bdN||0)%4+'/3')+'\nNext wave: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'sorcerer',name:'Sorcerer',sp:1,col:'#d2552b',spin:6,len:58,spd:210,w:'sorc',sc:1,hcd:.08,dmg0:1.8,kb:.5,grow:'A dragon circles it. On a timer it casts whatever fits the range at that moment: 3 flames in a spread when far, a thunderous shockwave that shoves the enemy back at mid range, or a super fast green flame blade that stays out for 3.5 seconds up close. Every hit makes all of it hit harder.',up:f=>{f.dmg+=.03},st:f=>'Range: '+['Close, flame blade','Mid, shockwave','Long, flames'][f.scM||0]+'\nNext attack: '+(f.scB>0?'blade out '+f.scB.toFixed(1)+'s':Math.max(0,f.scT||0).toFixed(1)+'s')+'\nDamage: '+fm(f.dmg)},
 {id:'wizard',name:'Wizard',sp:1,col:'#4b3fbf',spin:2.4,len:70,spd:205,w:'staff',nm:1,wz:1,fcd:1.9,dmg0:3,bb:1,grow:'Fires lightning on a timer that bounces off walls and passes through enemies. Every hit adds a bounce and 0.2 damage. Its staff can parry.',up:f=>{f.bb+=1;f.dmg+=.2;f.wzH=(f.wzH||0)+1},st:f=>'Bounces: '+f.bb+'\nDamage: '+fm(f.dmg)+'\nNext bolt: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
 {id:'spaceknight',name:'Space Knight',sp:1,col:'#4fc16a',spin:2.494,len:88,spd:210,w:'saber',fpu:1,fcd:2.6,dmg0:2,krm:9.067,grow:'A lightsaber that always hits for the same damage and spins faster the longer it goes without a hit. Every saber hit builds Force. On a timer it pushes nearby enemies across the arena, harder the closer they are. Pushed enemies take damage on wall impacts, more the faster they were moving, and a stronger Force means a longer, harder push.',up:f=>{f.force+=1;f.rt=0},st:f=>'Force: '+f.force.toFixed(1)+'\nNext push: '+(f.ft>0?f.ft.toFixed(1)+'s':'ready')},
@@ -984,9 +984,9 @@ function sfx(t,v,p){
     else if(t==='slam'){blip('sine',110,26,.7,1*m,n);burst(.5,.8*m,n,'lowpass',600);blip('square',70,30,.3,.2*m,n);burst(.12,.3*m,n+.05,'highpass',2500)}
     else if(t==='dash'){burst(.25,.3*m,n,'bandpass',1500);blip('sawtooth',300,1500,.18,.1*m,n)}
     else if(t==='combo'){blip('square',660,1320,.12,.08*m,n);blip('triangle',990,1980,.14,.1*m,n+.04)}
-    // Bard: p is the pitch in Hz. A plucked chord, or a big ringing one for the Power Chord
-    else if(t==='strum'){[1,1.5,2].forEach((q,i)=>{blip('triangle',p*q,p*q*.995,.32,.17*m,n+i*.018);blip('sawtooth',p*q,p*q*.99,.12,.035*m,n+i*.018)})}
-    else if(t==='chord'){[.5,1,1.5,2,3].forEach((q,i)=>{blip('triangle',p*q,p*q*.995,.75,.18*m,n+i*.022);blip('sawtooth',p*q,p*q*.99,.45,.05*m,n+i*.022)});burst(.2,.2*m,n,'lowpass',1400)}
+    // Bard: p is a list of MIDI notes. A plucked note (or a light strum), and the big ringing Power Chord
+    else if(t==='pluck'){p.forEach((q,i)=>{const z=mf(q),t0=n+i*.03,g=(p.length>1?.17:.34)*m;blip('triangle',z,z*.998,.6,g,t0);blip('sine',z*2,z*2,.25,g*.35,t0);blip('sawtooth',z,z*.995,.09,g*.2,t0)})}
+    else if(t==='chord'){const g=.8/p.length*m;p.forEach((q,i)=>{const z=mf(q),t0=n+i*.022;blip('triangle',z,z*.998,1.1,g,t0);blip('sawtooth',z,z*.996,.55,g*.25,t0)});burst(.12,.12*m,n,'lowpass',1400)}
     else if(t==='saber'){blip('sawtooth',260,110,.14,.22*m,n);blip('square',1400,600,.06,.07*m,n);burst(.07,.2*m,n,'highpass',3000)}
   }catch(e){}
 }
@@ -1305,7 +1305,7 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
   if(big)sim.T.push({x:Math.max(70,Math.min(W-70,b.x)),y:Math.max(60,b.y-b.r-24),v:Math.round(dmg*10)/10,l:1.2,l0:1.2,sz:42+Math.min(34,dmg*2.5),c:a.jgldT>0?'#ffd34d':big,oc:a.jgldT>0?'#3a2a00':tone(big,-.65)});
   else if(dmg>=.05)sim.T.push({x:b.x+(Math.random()-.5)*20,y:b.y-b.r-4,v:Math.round(dmg*10)/10,l:.7,...(a.jgldT>0?{c:'#ffd34d',oc:'#3a2a00',sz:30}:{})});
   sim.hs=Math.max(sim.hs,Math.min(.06,a.hcd*.35));
-  if(a.d.id==='unarmed')punch();else if(a.d.id==='hammer'||a.d.id==='sniper'&&!a.snAr)sfx('heavy');else if(a.d.sam)sfx('slash');else if(a.d.fpu||a.d.fpl)sfx('saber');else if(a.d.id==='sword'&&AB_SW)swordHit();else sfx('hit');
+  if(a.d.id==='unarmed')punch();else if(a.d.id==='hammer'||a.d.id==='sniper'&&!a.snAr)sfx('heavy');else if(a.d.sam)sfx('slash');else if(a.d.fpu||a.d.fpl)sfx('saber');else if(a.d.id==='sword'&&AB_SW)swordHit();else sfx('hit',a.d.bd1?.35:1);
   if(a.thor&&a.thP>0)boltStrike(b.x,b.y);
   if(!nu&&a.d.wk&&!b.dead)scytheHit(a,b);
   if(!nu&&!arAbs){if(!(a.thP>.5))a.d.up(a);if(a.jt)jesterHit(a);if(a.dlJg&&!a.dead)dlJudge(a,b)}
@@ -1459,7 +1459,7 @@ function mine(f,x,y){
   else{spark(x,y,g.c,4+i*3);sim.T.push({x:Math.max(60,Math.min(W-60,x)),y:Math.max(40,y),v:g.n+' +'+fm(g.d),l:.9,l0:.9,sz:26,c:g.c,oc:'#2a1a0a'})}
 }
 const JKEEP=new Set(['x','y','vx','vy','hp','max','ang','dir','team','cd','fl','pc','jt','jn','jT','jc']);
-const JDYN=['bdN','bdK','palSmN','palSoak','snG','snGT','snHot','dlJ','dlJn','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
+const JDYN=['bdN','bdK','bdS','bdC','bdM','palSmN','palSoak','snG','snGT','snHot','dlJ','dlJn','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
 function morph(f,d,n){
   const fr=mk(d,f.x,f.y,f.team);sfx('jester',.7);
   for(const k of JDYN)delete f[k];
@@ -1770,15 +1770,39 @@ function scTick(s,f,h,sd){
     f.scB=SCX.bT*(f.scbt||1);f.scK=.3;sfx('swing');wzFx(f.x+Math.cos(f.ang)*(f.r+f.len),f.y+Math.sin(f.ang)*(f.r+f.len),'#3dff7a',10);
   }
 }
-/* ---------- Bard: sound waves that speed up and rise in pitch with every hit ---------- */
+/* ---------- Bard: sound waves that speed up with every hit, played as real songs ---------- */
 // k: gap multiplier per hit, min: shortest gap, R: reach past his own edge, v: ring speed, push: shove. c* = Power Chord
-const BDX={k:.94,min:.4,R:142,v:760,push:120,cR:1.35,cM:2,cPush:620,sc:[0,3,5,7,10]};
+const BDX={k:.94,min:.4,R:142,v:760,push:120,cR:1.35,cM:2,cPush:620};
 const bdGap=f=>Math.max(BDX.min,f.fcd*Math.pow(BDX.k,f.bdN||0));
 const bdChord=f=>(f.bdN||0)%4===3;
 // 0 at the start, 1 at top speed
 const bdHeat=f=>{const g=bdGap(f);return f.fcd>BDX.min?Math.min(1,(f.fcd-g)/(f.fcd-BDX.min)):1};
-// climbs a minor pentatonic scale, three octaves up from a low A
-function bdPitch(f){const i=Math.round(15*bdHeat(f));return 110*Math.pow(2,Math.floor(i/5)+BDX.sc[i%5]/12)}
+// Chord progressions, written in C major / A minor. One is picked per fight and loops.
+const BDS=[
+  {n:'Anthem',c:'C G Am F'},
+  {n:'Epic Quest',c:'Am F C G'},
+  {n:'Doo-Wop',c:'C Am F G'},
+  {n:'Flamenco',c:'Am G F E'},
+  {n:'Romanesca',c:'C G Am E'},
+  {n:'Canon',c:'C G Am Em F C F G'},
+  {n:'Royal Road',c:'F G Em Am'},
+  {n:'Circle of Fifths',c:'Am Dm G C F Bdim E'},
+  {n:'Jazz Club',c:'Dm7 G7 Cmaj7 Am7'},
+  {n:'Tavern Blues',c:'C7 F7 C7 G7'}
+];
+const BDQ={'':[0,4,7],m:[0,3,7],dim:[0,3,6],7:[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11]},BDN=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+for(const q of BDS)q.c=q.c.split(' ').map(x=>({r:BDN.indexOf(x[0]),q:x.slice(1)}));
+const bdSong=f=>f.bdS||(f.bdS=BDS[Math.random()*BDS.length|0]);
+// these tracks are in D minor, so his songs move up a fourth (F major / D minor) to stay in key with them
+const bdKey=()=>['battle','boss','final'].includes(MUS.tr)?5:0;
+const bdCh=(f,k)=>{const c=bdSong(f).c;return c[((f.bdC||0)+(k||0))%c.length]};
+const bdName=c=>BDN[(c.r+bdKey())%12]+c.q;
+// every note of the chord between lo and hi, in any octave
+function bdTones(c,lo,hi){const r=c.r+bdKey(),o=[];for(let m=lo;m<=hi;m++)if(BDQ[c.q].includes(((m-r)%12+12)%12))o.push(m);return o}
+// the melody wanders to a nearby chord note and never plays the same one twice in a row
+function bdNext(f){const l=f.bdM||69,o=bdTones(bdCh(f),60,84).filter(m=>m!==f.bdM).sort((x,y)=>Math.abs(x-l)-Math.abs(y-l));return f.bdM=o[Math.random()*4|0]}
+// full voicing: the root in the bass with chord notes stacked on top
+function bdVoice(c){let r=c.r+bdKey()+36;while(r<43)r+=12;return[r,...bdTones(c,r+7,r+24)]}
 const bdCol=(q,l)=>'hsl('+Math.round(42-88*q)+',100%,'+l+'%)';
 function bardStep(s,h,sd){
   s.BW=s.BW||[];
@@ -1788,7 +1812,7 @@ function bardStep(s,h,sd){
     f.ft-=h;if(f.ft>0)continue;
     const big=bdChord(f);f.ft=bdGap(f);f.bdK=.3;
     s.BW.push({o:f,x:f.x,y:f.y,r:f.r,R:f.r+BDX.R*sk(f)*(big?BDX.cR:1),big,q:bdHeat(f),a:Math.random()*6.283,hit:new Set(),g:0});
-    sfx(big?'chord':'strum',1,bdPitch(f));
+    sfx('pluck',1,big?bdVoice(bdCh(f)).slice(0,4):[bdNext(f)]);
   }
   for(const p of s.BW){const o=p.o;
     if(o.dead||!o.d.bd1){p.dead=1;continue}
@@ -1800,6 +1824,8 @@ function bardStep(s,h,sd){
       const n0=o.bdN;hit(o,t,sd,p.g,p.big?BDX.cM:1,undefined,p.big?'#ffd34d':undefined);if(o.bdN!==n0)p.g=1;
       const dx=t.x-p.x,dy=t.y-p.y,m=Math.hypot(dx,dy)||1,k=p.big?BDX.cPush:BDX.push;t.vx+=dx/m*k;t.vy+=dy/m*k;
       wzFx(t.x-dx/m*t.r,t.y-dy/m*t.r,bdCol(p.q,65),p.big?16:6);
+      // a Power Chord that lands moves the song on and rings out the new chord
+      if(p.big&&!p.ch&&o.d.bd1){p.ch=1;o.bdC=(o.bdC||0)+1;sfx('chord',1,bdVoice(bdCh(o)))}
       if(!o.d.bd1)break; // Jester changed form on this hit
     }
     if(p.r>=p.R)p.dead=1;
@@ -1807,7 +1833,7 @@ function bardStep(s,h,sd){
   s.BW=s.BW.filter(p=>!p.dead);
 }
 function bdNote(x,y,z,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(z,z);ctx.beginPath();ctx.ellipse(0,0,5.5,4,-.35,0,6.283);ctx.fill();ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(4.8,-1);ctx.lineTo(4.8,-17);ctx.quadraticCurveTo(7,-11,12,-10);ctx.stroke();ctx.restore()}
-// wavy rings: the higher his frequency, the tighter the ripples and the hotter the colour
+// wavy rings: the faster he plays, the tighter the ripples and the hotter the colour
 function bardDraw(s){
   for(const p of s.BW||[]){const u=p.r/p.R,al=Math.min(1,(1-u)*2.2+.12),n=10+Math.round(p.q*5)*4,am=(p.big?10:6)*(1-.4*p.q);
     ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
