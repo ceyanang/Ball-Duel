@@ -14,7 +14,7 @@ Sniper is in `ADROSTER`, the picker ids, `DSHOP` (5 diamonds), Jester's pool and
 Commons: Hollow Points, Quick Bolt. Rares: Hot Streak (any build); Full Metal Jacket, Drum Magazine (Assault Rifle); Steady Aim, Wide Beam (Laser Sight); Kneecapper, Finish Them (Cripple Shot); Fast Winch, Licence to Kill, Double Tap (Spy Gear).
 
 ## Sim results (`sword_test.js adv`, 180 to 200 fights each, about +-6%)
-Epic alone: Assault Rifle 76, Laser Sight 74, Cripple Shot 76, Spy Gear 78. No epic 49.
-Epic plus its rares: Assault Rifle 83, Laser Sight 73, Cripple Shot 67, Spy Gear 83.
+Epic alone: Assault Rifle 72, Laser Sight 70, Cripple Shot 71, Spy Gear 80 (after the 16 universal perks were merged in; Spy Gear averaged 78 over three runs). No epic 49 (before that merge).
+Epic plus its rares (before that merge): Assault Rifle 83, Laser Sight 73, Cripple Shot 67, Spy Gear 83.
 
 Tests: `node tests/sniper_test.js` (expect `failures 0`).
