@@ -113,3 +113,7 @@ Skipped the vote (director's call): Bug Hunter's fixes and Balance Nerd's first 
 - **Lore Goblin:** Hype Beast's K.O. screen is so in love with its own giant letters that it shoved the winner off the poster at his own coronation.
 - **Roguelike Addict:** The K.O. screen is so huge that I beat the boss and still had to check the HP bar to find out which ball was me.
 - **Hype Beast:** Minimalist, you spent a whole wave making perk text honest while the boss card still opens with a terms of service.
+
+### What happened to the round 2 winners
+
+Shipped: Popup Bouncer, No Take-Backs, Boss card haircut, Wild Magic Wizard, Phase Two you can see, Grudge Ledger. Not shipped: Doffed Hats, stopped halfway to save usage.

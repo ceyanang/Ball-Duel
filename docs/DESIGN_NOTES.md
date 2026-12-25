@@ -66,6 +66,10 @@ Votes and rejected ideas: `docs/SWARM_VOTES.md`. Per-ball numbers: `SERPENT_NOTE
 - **Phone speed**: canvas pixel ratio capped at 2, painted arenas cached at canvas size (`arenaFit`), theme colors cached in `ARCOL`.
 - **Bosses**: Phase Two below half HP (`PH2`, `ph2*`), Nemesis (`AD.nem`, `adNem*`).
 - **Duo epics and Wall Splat**: `DUO`, `WSP`, `duo*`. A duo needs both ingredients (`ok`), and `tests/deadperk.js` proves it can be reached.
+- **Popups**: big texts are placed at draw time so they stay inside the arena and off the balls, at most 3 at once. Just push to `sim.T` as before.
+- **Reload rule**: `AD.lv` marks a live Adventure fight. First reload brings back the same opponent, the second counts as a loss (no Nemesis, same as a forfeit).
+- **Grudge Ledger**: `lg*`, one localStorage object per pair of balls, Fight mode 1v1 only.
+- **Boss look**: Phase Two cracks and flame crown are draw only. `adBossTidy` sorts boss chips and folds the rest into "+N more".
 - **`tests/regress.js`** pairs balls by roster size, so a new ball changes every line. Compare with `SKIP=<new ball ids>`.
 
 ## 6. Conventions, pitfalls and decisions

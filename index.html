@@ -593,7 +593,7 @@ const $=id=>document.getElementById(id);
 const W=600,RB=54,HP0=100,SP=1.8,SPN=2.2,H=1/120,fm=n=>+n.toFixed(2),rh=h=>h>0?Math.max(1,Math.round(h)):0;
 let pick=[R[0],R[3]],active=0,sim=null,speed=1,raf=0,k=1;
 // star grades out of 5, in order: offense, defense, speed, consistency. Re-grade anybody right here.
-const RATE={sword:[4,3,2,3],dagger:[3,3,4,4],spear:[2,3,2,2],axe:[4,2,2,2],unarmed:[5,1,5,4],bow:[2,4,2,1],shuriken:[2,3,5,4],hammer:[2,3,2,4],sniper:[5,3,1,2],shinobi:[4,3,3,5],kunoichi:[1,5,2,2],bomber:[3,2,1,1],vampire:[1,5,2,4],nunchuck:[3,2,5,5],samurai:[1,3,4,1],rapier:[4,4,4,2],luchador:[4,2,4,4],miner:[4,3,2,2],berserker:[4,2,3,5],boomerang:[4,2,2,2],laser:[2,3,5,4],scallywag:[4,4,2,2],shield:[1,4,3,1],sf:[4,1,4,5],roadrager:[5,1,5,4],delinquent:[5,2,5,3],wizard:[1,3,1,2],warlock:[3,2,2,3],druid:[2,3,3,2],photographer:[3,2,3,3],sorcerer:[3,3,3,2],spaceknight:[3,3,4,5],darksaber:[4,1,4,3],paladin:[1,4,2,3],jester:[3,4,3,1],sixpaths:[5,1,4,2],bard:[3,3,3,3],scythe:[2,3,3,4]};
+const RATE={sword:[4,3,2,3],dagger:[3,3,4,4],spear:[2,3,2,2],axe:[4,2,2,2],unarmed:[5,1,5,4],bow:[2,4,2,1],shuriken:[2,3,5,4],hammer:[2,3,2,4],sniper:[5,3,1,2],shinobi:[4,3,3,5],kunoichi:[1,5,2,2],bomber:[3,2,1,1],vampire:[1,5,2,4],nunchuck:[3,2,5,5],samurai:[1,3,4,1],rapier:[4,4,4,2],luchador:[4,2,4,4],miner:[4,3,2,2],berserker:[4,2,3,5],boomerang:[4,2,2,2],laser:[2,3,5,4],scallywag:[4,4,2,2],shield:[1,4,3,1],sf:[4,1,4,5],roadrager:[5,1,5,4],delinquent:[5,2,5,3],wizard:[3,3,1,2],warlock:[3,2,2,3],druid:[2,3,3,2],photographer:[3,2,3,3],sorcerer:[3,3,3,2],spaceknight:[3,3,4,5],darksaber:[4,1,4,3],paladin:[1,4,2,3],jester:[3,4,3,1],sixpaths:[5,1,4,2],bard:[3,3,3,3],scythe:[2,3,3,4]};
 RATE.dejavu=[3,3,3,3];
 RATE.serpent=[3,3,3,3];
 const STATK=[['dmg','Offense'],['def','Defense'],['spd','Speed'],['con','Consistency']];
@@ -3318,7 +3318,7 @@ function bolt(f,sd,mu,nu,aim){
 }
 // Wild Magic: every 4th timed cast of a Wizard is a random surge. f.wzN counts his casts (in JDYN, so a Jester form starts at zero).
 // tri: aimed bolts, spread sa. orb: damage od x his bolt damage per touch, radius or, speed ov, life ol, one touch per oc seconds. sw: damage of the bolt after a swap. ad: surge damage in Adventure
-const WZX={n:4,sa:.16,td:1,od:1.5,or:36,ov:210,ol:4.5,oc:.7,sw:1.25,ad:.5};
+const WZX={n:4,sa:.16,td:1,od:1.5,or:36,ov:210,ol:4.5,oc:.7,sw:1.25,ad:.2};
 const wzWild=f=>(f.wzN||0)%WZX.n===WZX.n-1;
 // free to be moved: nothing is holding, stunning, launching or protecting this ball
 function wzFree(v){const s=sim;return!v.dead&&v.hp>0&&!(v.stn>0||v.frz>0||v.grb||v.lsx||v.jinv>0||v.pgInv>s.t||v.sj>0||v.lgs>0||v.snG||v.hw===1||v.fk===1||v.fp||v.p6s>0||v.rc>0||v.hc>0||v.uc>0||v.bs>0||v.srLg>0||v.thP>0||v.wlFearU>s.t||s.ts>0||s.fly)}

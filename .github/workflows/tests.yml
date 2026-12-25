@@ -50,3 +50,15 @@ jobs:
         run: |
           out=$(node tests/bard_test.js); echo "$out"
           echo "$out" | grep -q '^failures 0$'
+      - name: Serpent builds (expect failures 0)
+        run: |
+          out=$(node tests/serpent_test.js | tail -5); echo "$out"
+          echo "$out" | grep -q '^failures 0$'
+      - name: Wall Splat and Duo epics (expect failures 0)
+        run: |
+          out=$(node tests/duo_test.js | tail -5); echo "$out"
+          echo "$out" | grep -q '^failures 0$'
+      - name: Dead perk alarm (expect failures 0)
+        run: |
+          out=$(node tests/deadperk.js | tail -5); echo "$out"
+          echo "$out" | grep -q '^failures 0$'
