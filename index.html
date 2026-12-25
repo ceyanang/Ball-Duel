@@ -1468,7 +1468,7 @@ function mine(f,x,y){
 /* ---------- Miner, Adventure builds ---------- */
 // ldN gems per big find and ldR its Rainbow chance; cvN rocks per wall dig, cvT warning time, cvR blast radius, cvD share of his damage;
 // ctC cart cooldown, ctV speed, ctD share of his damage, ctP shove speed
-const MNP={ldN:6,ldR:.1,cvN:2,cvT:.8,cvR:58,cvD:1,ctC:4,ctV:760,ctD:2,ctP:900};
+const MNP={ldN:6,ldR:.15,cvN:2,cvT:.8,cvR:58,cvD:.65,ctC:6,ctV:760,ctD:2,ctP:900};
 // the perks that bend a gem roll: Motherlode's guaranteed find and Copper Sifter. No perk = no extra random numbers.
 function mnRoll(f,i){
   if(f.mnGd&&i===0&&Math.random()<f.mnGd)i=2;
@@ -1476,7 +1476,9 @@ function mnRoll(f,i){
   f.mnG=(f.mnG||0)+1;if(f.mnG<f.mnLd)return{i};
   f.mnG=0;return{i:Math.max(i,Math.random()<f.mnRb?4:3),big:1};
 }
-function mnBig(f,x,y,i){mnSpill(x,y,12,0);if(i<4)sim.T.push({x:Math.max(130,Math.min(W-130,x)),y:Math.max(76,Math.min(W-30,y-34)),v:'MOTHERLODE!',l:1.1,l0:1.1,sz:36,c:'#7fe8ff',oc:'#0a2a3a'})}
+function mnBig(f,x,y,i){mnSpill(x,y,12,0);if(i<4)mnSay(f,'MOTHERLODE!','#7fe8ff','#0a2a3a')}
+// a shout above the ball (below it near the ceiling), so it never covers his HP or runs off the edge
+function mnSay(f,v,c,oc){const up=f.y-f.r-30>46;sim.T.push({x:Math.max(160,Math.min(W-160,f.x)),y:up?f.y-f.r-30:f.y+f.r+58,v,l:.9,l0:.9,sz:26,c,oc})}
 // loose gems that pop out and fade (looks only, at most 36 at once)
 function mnSpill(x,y,n,a){const L=sim.GSP=sim.GSP||[];for(let i=0;i<n;i++){const q=a+i*2.4,v=90+(i*53)%150;L.push({x,y,vx:Math.cos(q)*v,vy:Math.sin(q)*v-60,i:(i*3+n)%5,l:.8+(i%4)*.12,q})}if(L.length>36)L.splice(0,L.length-36)}
 // every wall dig: Cave-In shakes rocks loose, Runaway Cart sends a cart when one is ready
@@ -1488,8 +1490,7 @@ function mnDig(f,x,y){
     if(L.length>24)L.splice(0,L.length-24);sfx('slam',.25)}
   if(f.mnCt&&!(f.mnCtC>0)){const L=s.CRT=s.CRT||[],v=MNP.ctV*(f.mnCtF||1),d=Math.hypot(e.x-x,e.y-y),hold=e.stn>0||e.frz>0||e.grb?0:Math.min(.5,d/v)*.8;
     const a=Math.atan2(e.y+e.vy*hold-y,e.x+e.vx*hold-x);f.mnCtC=f.mnCtM;
-    L.push({o:f,x,y,x0:x,y0:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,z:f.mnCtZ||1,mu:f.mnCtD});if(L.length>6)L.shift();sfx('charge');
-    s.T.push({x:Math.max(110,Math.min(W-110,x)),y:Math.max(50,Math.min(W-30,y-54)),v:'RUNAWAY CART!',l:.9,l0:.9,sz:28,c:'#ffcf3a',oc:'#3a2200'})}
+    L.push({o:f,x,y,x0:x,y0:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,z:f.mnCtZ||1,mu:f.mnCtD});if(L.length>6)L.shift();sfx('charge');mnSay(f,'RUNAWAY CART!','#ffcf3a','#3a2200')}
 }
 // a perk hit: no gem for it, and it does not use up his pickaxe swing
 function mnHit(o,t,sd,mu,fx,big){const cd=o.cd,bk=o.bk,h0=t.hp;o.bk=1;hit(o,t,sd,1,mu,fx,big);o.cd=cd;o.bk=bk;return t.hp<h0}
@@ -4858,9 +4859,9 @@ const ADP=[
   {id:'snas',r:'r',b:'sniper',n:'Licence to Kill',t:'Spy Gear: your corner shots hit 20% harder.',sum:n=>'Spy Gear: your corner shots hit '+20*n+'% harder.',a:p=>{p.snAs=(p.snAs||0)+1;p.bp+=.12},ok:p=>p.core==='snsp'&&(p.snAs||0)<3},
   {id:'sndt',r:'r',b:'sniper',n:'Double Tap',t:'Spy Gear: you fire a second shot from the corner at half damage.',a:p=>{p.snDt=1;p.bp+=.12},ok:p=>p.core==='snsp'&&!p.snDt},
   // MINER: three epic digs (pick one), plus perks that sharpen them
-  {id:'mnld',r:'e',core:1,b:'miner',n:'Motherlode',t:'Every 6th gem you dig is a Diamond or a Rainbow. A blue glow means it is next.',a:p=>{p.mnld=1;p.bp+=.25}},
-  {id:'mncv',r:'e',core:1,b:'miner',n:'Cave-In',t:'Digging a wall drops 2 rocks near the enemy. Each deals your full damage. Red rings show where they land.',a:p=>{p.mncv=1;p.bp+=.25}},
-  {id:'mnct',r:'e',core:1,b:'miner',n:'Runaway Cart',t:'Digging a wall sends a cart full of gems at the enemy: double damage and a big shove. Ready every 4 seconds.',a:p=>{p.mnct=1;p.bp+=.25}},
+  {id:'mnld',r:'e',core:1,b:'miner',n:'Motherlode',t:'Your first gem, and every 6th gem after it, is a Diamond or a Rainbow. A blue glow means it is next.',a:p=>{p.mnld=1;p.bp+=.25}},
+  {id:'mncv',r:'e',core:1,b:'miner',n:'Cave-In',t:'Digging a wall drops 2 rocks near the enemy. Each deals 65% of your damage. Red rings show where they land.',a:p=>{p.mncv=1;p.bp+=.25}},
+  {id:'mnct',r:'e',core:1,b:'miner',n:'Runaway Cart',t:'Digging a wall sends a cart full of gems at the enemy: double damage and a big shove. Ready every 6 seconds.',a:p=>{p.mnct=1;p.bp+=.25}},
   {id:'mnkg',r:'c',b:'miner',n:'Polished Gems',t:'Gems add 10% more damage.',sum:n=>'Gems add '+10*n+'% more damage.',a:p=>{p.mnKg=(p.mnKg||0)+1;p.bp+=.12},ok:p=>(p.mnKg||0)<4},
   {id:'mnwq',r:'c',b:'miner',n:'Strong Arms',t:'You can dig a wall again 15% sooner.',sum:n=>'You can dig a wall again '+Math.round((1-Math.pow(.85,n))*100)+'% sooner.',a:p=>{p.mnWq=(p.mnWq||0)+1;p.bp+=.12},ok:p=>(p.mnWq||0)<4},
   {id:'mngd',r:'c',b:'miner',n:'Copper Sifter',t:'10% of the Copper you dig turns into Gold.',sum:n=>10*n+'% of the Copper you dig turns into Gold.',a:p=>{p.mnGd=(p.mnGd||0)+1;p.bp+=.12},ok:p=>(p.mnGd||0)<4},
@@ -5387,7 +5388,7 @@ function adBallApply(P,g,id){
     if(g.snsp){P.snSp=1;P.snGC=SNP.sgC*Math.pow(.9,g.snFw||0);P.snGK=SNP.sgK*(1+.2*(g.snAs||0));P.snGN=1+(g.snDt||0)}
     P.ft=P.fcd*.5}
   if(id==='miner'){P.mnK=1+.1*(g.mnKg||0);P.mnWq=Math.pow(.85,g.mnWq||0);P.mnGd=.1*(g.mnGd||0);
-    if(g.mnld){P.mnLd=MNP.ldN-(g.mnFr||0);P.mnRb=MNP.ldR+.05*(g.mnRb||0)}
+    if(g.mnld){P.mnLd=MNP.ldN-(g.mnFr||0);P.mnG=P.mnLd-1;P.mnRb=MNP.ldR+.05*(g.mnRb||0)}
     if(g.mncv){P.mnCv=MNP.cvN+(g.mnCr||0);P.mnCs=.3*(g.mnCs||0)}
     if(g.mnct){P.mnCt=1;P.mnCtM=MNP.ctC*Math.pow(.85,g.mnCf||0);P.mnCtF=1+.15*(g.mnCf||0);P.mnCtZ=1+.1*(g.mnCl||0);P.mnCtD=MNP.ctD*(1+.25*(g.mnCl||0))}}
   if(id==='photographer'){P.pgV=g.pvid?1:0;P.pgP=g.pprt?1:0;P.pgM=g.pmod?1:0;P.pgA=g.paf?1:0;
