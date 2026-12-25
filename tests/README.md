@@ -30,6 +30,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 | `bard_test.js` | Bard: the four Adventure colleges, songs staying on their chords, Jester morphing into Bard, and stacked fights with `draw()`. Expect `failures 0`. |
 | `sniper_test.js` | Sniper Adventure builds, Jester morphing into Sniper, and stacked fights with `draw()`. Expect `failures 0`. |
 | `miner_test.js` | Miner Adventure builds (gem counting, rocks, cart), Jester morphing into Miner, and stacked fights with `draw()`. Expect `failures 0`. |
+| `dejavu_test.js` | Deja Vu: echoes, parries and paradoxes, the three Adventure epics, Jester, prints and brawls with `draw()`. Expect `failures 0`. |
 | `tint.js` | Lag guard: golden Jester forms and photo prints recolor through `tint()`, never a live `ctx.filter`. Expect `tint ok` (Playwright). |
 | `picker.js` | Lag guard: tapping a ball card does not redraw every other card, and no card loses its picture. Expect `picker ok` (Playwright). |
 | `roster.js` | Prints balls not yet in `ADROSTER`. |
