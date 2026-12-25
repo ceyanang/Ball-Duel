@@ -51,6 +51,8 @@ for(const ball of ADROSTER){const pool=ADP.filter(x=>mine(x,ball)),starts=[['',(
     let n=0;for(const[nm,mk]of(x.b||ball==='sword'||ball==='jester')?starts:starts.slice(0,1))if(test(x,nm,mk))n++;
     // some perks need a second step (a spell, or another perk) before they are offered
     if(!n)for(const[nm,mk]of starts){for(const y of pool){if(y===x||GIVEN[y.id])continue;const p=mk();if(!can(y,p))continue;take(p,y);if(!can(x,p))continue;test(x,nm+'+'+y.id,()=>take(mk(),y));n++;break}if(n)break}
+    // duo perks need two ingredients at once
+    if(!n)duo:for(const y of pool)for(const z of pool){if(y===x||z===x||GIVEN[y.id]||GIVEN[z.id])continue;const mk2=()=>{const p=fresh();for(const q of[y,z]){if(!can(q,p))return null;take(p,q)}return p},p=mk2();if(!p||!can(x,p))continue;test(x,y.id+'+'+z.id,mk2);n++;break duo}
     if(!n)fail.push('UNREACHABLE '+ball+': '+x.id+' ('+x.n+') is never offered')}}
 // 2. universal perks through a Jester morph
 const num=f=>{const o={};for(const k in f)if(k!=='d'&&typeof f[k]!=='function'&&typeof f[k]!=='object')o[k]=f[k];return o};
