@@ -1012,6 +1012,7 @@ function icon(d,s){
   c.width=c.height=Math.round(s*dp);c.style.width=c.style.height=s+'px';
   ctx=c.getContext('2d');ctx.setTransform(c.width/120,0,0,c.width/120,0,0);
   const f={d,col:d.col,x:w?34:60,y:w?86:60,r:w?20:32,len:d.len*(d.w==='scythe'?.36:.85),ang:-.785,fl:0,hp:0,nt:1};
+  if(w&&DECO[d.id]){f.x=d.w==='scythe'||d.w==='nunchuck'?35:44;f.y=84;f.r=24;f.len=Math.min(f.len*.9,{bow:16,hammer:50,dhammer:46,scythe:8,pick:48}[d.w]||58)}else if(DECO[d.id])f.y=66;
   drawW(f);
   if(d.sc){f.dA=-.9;f.dir=1;scDragon(f)}
   if(d.body&&!d.thorns){ctx.strokeStyle=tone(d.col,-.4);ctx.lineWidth=6;ctx.lineCap='round';for(const o of[0,Math.PI]){ctx.beginPath();ctx.arc(60,60,48,o-.5,o+.5);ctx.stroke()}}
@@ -3604,6 +3605,7 @@ function drawW(f){
   else if(d.w==='dhammer'){ln('#e9e4d4',8,r0,e-14);ctx.globalAlpha=.35;ln('#ffe98a',58,e-40,e-2);ctx.globalAlpha=1;P([[e-42,-24],[e,-24],[e,24],[e-42,24]],'#e8c547');ctx.fillStyle='#fff6c8';ctx.fillRect(e-26,-24,7,48);ln('#ffffff',3,e-38,e-4)}
   else if(d.w==='jscep'){ln('#6b3fa0',8,r0,e-10);ctx.fillStyle='#ffd34d';ctx.strokeStyle='#6b3fa0';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e-2,0,14,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='#ff5ea8';ctx.beginPath();ctx.arc(e-2,0,6,0,6.283);ctx.fill()}
   else if(d.w==='shield'){const sw=f.sw||40,th=7+(sw-40)*.05;ctx.fillStyle='#b9c7d6';ctx.strokeStyle='#5b6f86';ctx.lineWidth=4;ctx.beginPath();ctx.rect(e-th,-sw,th*2,sw*2);ctx.fill();ctx.stroke();ctx.fillStyle='#e8eef5';ctx.fillRect(e+th*.15,-sw+3,Math.max(3,th*.4),sw*2-6);ctx.fillStyle='#d9a441';ctx.beginPath();ctx.arc(e,0,9+(sw-40)*.04,0,6.283);ctx.fill();ctx.strokeStyle='#8a5a1c';ctx.lineWidth=2;ctx.stroke()}
+  else if(d.w==='boom'&&f.nt){ctx.save();ctx.translate(e-14,0);ctx.scale(1.2,1.2);drawBoom();ctx.restore()}
   else if(d.w==='boom'&&!(sim&&sim.BM.some(q=>q.o===f))){ctx.save();ctx.translate(r0+26.6,47.6);ctx.scale(1.4,1.4);drawBoom();ctx.restore()}
   else if(d.w==='wlrod'&&f.wlHx){ln('#2a1740',7,r0,r0+16);ctx.fillStyle='#4b2a78';ctx.fillRect(r0+14,-11,6,22);
     ctx.fillStyle='#1d1328';ctx.strokeStyle='#b48cff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(r0+20,-6);ctx.lineTo(e-14,-8);ctx.quadraticCurveTo(e+4,-6,e+10,2);ctx.lineTo(e-10,7);ctx.lineTo(r0+20,6);ctx.closePath();ctx.fill();ctx.stroke();
@@ -3685,9 +3687,9 @@ function drawW(f){
   }
   else if(d.w==='nunchuck'){
     if(f.nt){
-      ln('#6b4a2b',9,r0,r0+34);ln('#3d2a18',3,r0+2,r0+32);
-      ctx.strokeStyle='#aeb6c2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(r0+34,0);ctx.quadraticCurveTo(r0+48,-4,r0+54,-16);ctx.stroke();
-      ctx.save();ctx.translate(r0+54,-16);ctx.rotate(-1);ln('#6b4a2b',9,0,34);ln('#3d2a18',3,2,32);ctx.restore();
+      ln('#3d2a18',14,r0,r0+22);ln('#8a5a2b',9,r0,r0+22);
+      ctx.strokeStyle='#aeb6c2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(r0+22,0);ctx.quadraticCurveTo(r0+36,-6,r0+36,14);ctx.stroke();
+      ctx.save();ctx.translate(r0+36,14);ctx.rotate(1.9);ln('#3d2a18',14,0,34);ln('#8a5a2b',9,0,34);ctx.restore();
     }else{ln('#6b4a2b',9,r0,e);ln('#3d2a18',3,r0+2,e-2)}
   }
   ctx.restore();
@@ -3766,6 +3768,64 @@ function scallyDeco(f){
   ctx.beginPath();ctx.moveTo(x-r*.28,y+r*.3);ctx.lineTo(x,y+r*.82);ctx.lineTo(x+r*.28,y+r*.3);ctx.strokeStyle='#8a1f12';ctx.lineWidth=2;ctx.stroke();
   ctx.restore();
 }
+/* ---------- The Wardrobe: every plain ball wears an outfit ---------- */
+// Drawn on top of the ball in ball units (radius 54, centre 0,0), smooth vectors only. Keep x -40..40, y -20..20 free: the HP number lives there.
+// Each piece is [svg path, fill, line]. No line: filled with the ball outline around it. line 0: no outline (small details). line n: an n wide stroke in that colour.
+const dcC=(x,y,r)=>'M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+-2*r+' 0Z',
+  dcStar=(x,y,r,n,q)=>{let s='';for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,R=i%2?r*q:r;s+=(i?'L':'M')+(x+Math.cos(a)*R).toFixed(1)+' '+(y+Math.sin(a)*R).toFixed(1)}return s+'Z'},
+  dcFlower=(x,y,r)=>{let s='';for(let i=0;i<=5;i++){const a=i*1.2566-Math.PI/2+.628;s+=(i?'A'+(r*.62)+' '+(r*.62)+' 0 1 1 ':'M')+(x+Math.cos(a)*r*.75).toFixed(1)+' '+(y+Math.sin(a)*r*.75).toFixed(1)}return s+'Z'};
+const DECO={
+sword:[['M-4 -56C2 -92 -40 -98 -76 -78C-58 -78 -48 -66 -40 -48Z','#e5383b'],['M-51 -24C-60 -78 60 -78 51 -24Q0 -34 -51 -24Z','#d5dde8'],['M-31 -39Q0 -47 31 -39L29 -32Q0 -39 -29 -32Z','#1b2636',0]],
+dagger:[['M-54 14C-66 -40 -34 -62 4 -88C10 -66 66 -46 54 14L46 10C52 -34 24 -44 2 -46C-24 -44 -52 -34 -46 10Z','#1d6b4c'],['M-30 -36L-8 -27L-26 -23Z','#eafff4',0],['M30 -36L8 -27L26 -23Z','#eafff4',0]],
+spear:[['M-60 -26C-66 -108 66 -108 60 -26L46 -30C44 -66 -44 -66 -46 -30Z','#d7263d'],['M-51 -20C-56 -72 56 -72 51 -20L20 -28L6 -42L-6 -42L-20 -28Z','#b9772f']],
+axe:[['M-49 -27C-52 -84 52 -84 49 -27Z','#b8322a'],['M-52 -39Q0 -53 52 -39L51 -23Q0 -36 -51 -23Z','#f3e6cf'],['M-49 22Q-26 32 0 24Q26 32 49 22C48 52 24 74 0 78C-24 74 -48 52 -49 22Z','#6d3f1f']],
+scythe:[['M-58 20C-70 -46 -28 -74 12 -98C10 -76 70 -52 58 20L45 14C50 -30 24 -42 0 -42C-24 -42 -50 -30 -45 14Z','#1a1626'],[dcC(-17,-29,5.5),'#c9a6ff',0],[dcC(17,-29,5.5),'#c9a6ff',0]],
+unarmed:[['M42 -34C60 -52 76 -50 90 -40L78 -30C68 -36 58 -30 48 -22Z','#ffffff'],['M44 -30C60 -36 74 -22 80 -8L66 -4C62 -16 54 -20 46 -20Z','#ffffff'],['M-39 -40Q0 -50 39 -40L49.5 -22Q0 -33 -49.5 -22Z','#ffffff'],[dcC(0,-36.5,6),'#d62839',0]],
+bow:[['M8 -54C4 -84 -22 -98 -44 -96C-36 -80 -26 -66 -12 -50Z','#e5383b'],['M-58 -24C-50 -56 -10 -74 22 -72C44 -70 58 -46 78 -34Q36 -40 6 -28Q-26 -16 -58 -24Z','#3f8f46']],
+shuriken:[['M-84 -30C-50 -44 -22 -72 0 -88C22 -72 50 -44 84 -30C48 -18 -48 -18 -84 -30Z','#e3c07a'],['M-44 -39Q0 -52 44 -39','#a87a35',4],['M-22 -61Q0 -69 22 -61','#a87a35',4]],
+hammer:[['M-46 -36C-66 -44 -84 -66 -86 -96C-70 -86 -44 -76 -36 -52Z','#ffffff'],['M46 -36C66 -44 84 -66 86 -96C70 -86 44 -76 36 -52Z','#ffffff'],['M-51 -22C-56 -78 56 -78 51 -22Q0 -34 -51 -22Z','#8f9db0'],['M-7 -64L7 -64L7 -30L0 -22L-7 -30Z','#ffd34d']],
+sniper:[['M-50 -26C-66 -62 -20 -76 16 -70C54 -68 78 -52 74 -32C70 -20 52 -28 50 -26Q0 -40 -50 -26Z','#5f7a3a'],[dcStar(-22,-46,10,5,.45),'#ffd34d',0]],
+shinobi:[['M44 -36C62 -56 78 -50 94 -42L82 -30C70 -38 60 -30 48 -22Z','#d7263d'],['M44 -30C62 -34 78 -20 82 -4L68 -2C64 -14 56 -18 46 -20Z','#d7263d'],['M-37 -41Q0 -50 37 -41L49.5 -22Q0 -33 -49.5 -22Z','#d7263d'],['M-20 -44Q0 -48 20 -44L21 -27Q0 -31 -21 -27Z','#cfd8e3'],['M-50 21Q0 32 50 21A54 54 0 0 1 -50 21Z','#262c3b']],
+kunoichi:[[dcC(-6,-68,19),'#3a2145'],['M-53 8C-64 -30 -44 -66 0 -66C44 -66 64 -30 53 8C48 -8 46 -18 38 -30C20 -24 4 -30 -8 -42C-16 -30 -30 -22 -42 -22C-46 -14 -50 -4 -53 8Z','#3a2145'],[dcFlower(32,-48,17),'#ffffff'],[dcC(32,-48,5.5),'#ffc93c',0]],
+bomber:[['M-55 12C-66 -84 66 -84 55 12L43 6C48 -14 44 -24 36 -28L-36 -28C-44 -24 -48 -14 -43 6Z','#7a4a26'],['M-50 -40L50 -40','#2a2a33',9],[dcC(-19,-40,15),'#9fdcff'],[dcC(19,-40,15),'#9fdcff']],
+vampire:[['M-50 -20L-84 -52C-84 0 -70 38 -34 54L-26 47A54 54 0 0 1 -50 -20Z','#1c1622'],['M50 -20L84 -52C84 0 70 38 34 54L26 47A54 54 0 0 0 50 -20Z','#1c1622'],['M-51 -16C-60 -72 60 -72 51 -16C42 -34 24 -42 0 -22C-24 -42 -42 -34 -51 -16Z','#1c1622']],
+nunchuck:[['M-53 10C-66 -26 -48 -74 0 -70C48 -74 66 -26 53 10L46 -8L40 -26L22 -22L6 -32L-12 -22L-28 -32L-44 -10Z','#231c1c'],['M-51 -36Q0 -52 51 -36','#ffd34d',9]],
+samurai:[['M-6 -46C-34 -56 -46 -78 -42 -104C-28 -84 -14 -74 0 -72C14 -74 28 -84 42 -104C46 -78 34 -56 6 -46Z','#ffd34d'],['M-62 -6C-62 -82 62 -82 62 -6L46 -22Q0 -36 -46 -22Z','#2b3040'],[dcC(0,-48,9),'#ffd34d']],
+rapier:[['M12 -56C30 -96 66 -96 90 -72C70 -76 54 -66 46 -46Z','#ffffff'],['M-78 -44C-56 -30 -40 -36 -36 -44C-34 -84 34 -84 36 -44C44 -36 60 -34 80 -46C66 -16 -64 -14 -78 -44Z','#5b3f9e'],['M-36 -44Q0 -36 36 -44','#ffd34d',5]],
+luchador:[['M0 -82L20 -50L0 -34L-20 -50Z','#e5383b'],['M-49 -24C-52 -54 -22 -54 -3 -28C-10 -14 -36 -12 -49 -24Z','#ffc93c'],['M49 -24C52 -54 22 -54 3 -28C10 -14 36 -12 49 -24Z','#ffc93c'],['M-39 -27C-34 -42 -21 -40 -13 -27C-20 -21 -33 -20 -39 -27Z','#ffffff',0],['M39 -27C34 -42 21 -40 13 -27C20 -21 33 -20 39 -27Z','#ffffff',0]],
+miner:[['M-46 -30C-48 -86 48 -86 46 -30Z','#ffc93c'],['M-60 -34Q0 -46 60 -34L58 -22Q0 -34 -58 -22Z','#f0a81f'],[dcC(0,-52,14),'#fffbe0']],
+berserker:[['M-40 -32C-70 -32 -88 -60 -78 -96C-66 -74 -46 -70 -26 -58Z','#f3e6cf'],['M40 -32C70 -32 88 -60 78 -96C66 -74 46 -70 26 -58Z','#f3e6cf'],['M-51 -22C-54 -76 54 -76 51 -22Q0 -34 -51 -22Z','#7b8494'],['M-52 -36Q0 -50 52 -36L51 -22Q0 -34 -51 -22Z','#c58a2e']],
+boomerang:[['M-86 -58C-60 -30 -46 -34 -36 -42C-40 -90 -6 -78 0 -72C6 -78 40 -90 36 -42C48 -30 66 -26 84 -26C50 -10 -60 -10 -86 -58Z','#8a5a2b'],['M-37 -44Q0 -34 37 -44','#3f2612',7]],
+laser:[['M36 -56L54 -88','#4a5160',5],[dcC(55,-90,7),'#ff5a5a'],['M-53 -40Q0 -56 53 -40L52 -20Q0 -32 -52 -20Z','#2a2f3c'],['M-42 -36Q0 -48 42 -36L41 -28Q0 -39 -41 -28Z','#7ffcff',0]],
+scallywag:[['M-84 -36C-60 -92 -22 -76 0 -92C22 -76 60 -92 84 -36C56 -26 28 -36 0 -22C-28 -36 -56 -26 -84 -36Z','#2a2233'],['M-10 -44L-10 -40A5 5 0 0 0 -6 -36L6 -36A5 5 0 0 0 10 -40L10 -44A15 15 0 1 0 -10 -44Z','#ffffff',0],[dcC(-5,-54,3.6),'#2a2233',0],[dcC(5,-54,3.6),'#2a2233',0]],
+shield:[['M-52 -18C-62 -76 -16 -72 0 -88C16 -72 62 -76 52 -18L38 -28L-38 -28Z','#5d7488'],['M-32 -40L32 -40','#16202b',7],['M0 -76L0 -30','#ffd34d',7]],
+wizard:[['M-38 -34C-22 -58 -16 -82 -10 -118C8 -118 28 -108 36 -92C22 -98 14 -94 14 -88C18 -66 26 -50 38 -34Z','#2a2170'],['M-72 -34C-40 -48 40 -48 72 -34C46 -14 -46 -14 -72 -34Z','#2a2170'],[dcStar(0,-60,15,5,.45),'#ffd34d',0]],
+druid:[['M-20 -50C-30 -66 -52 -70 -54 -98M-42 -72C-56 -72 -68 -78 -72 -90','#9a6b3f',8],['M20 -50C30 -66 52 -70 54 -98M42 -72C56 -72 68 -78 72 -90','#9a6b3f',8],['M-52 -20C-50 -34 -46 -40 -38 -40C-34 -56 -22 -58 -16 -48C-10 -64 10 -64 16 -48C22 -58 34 -56 38 -40C46 -40 50 -34 52 -20Q0 -36 -52 -20Z','#8bd450']],
+photographer:[['M-40 -36C-46 -86 -14 -80 0 -72C14 -80 46 -86 40 -36Z','#4a3a34'],['M-68 -36C-40 -46 40 -46 68 -36C46 -18 -46 -18 -68 -36Z','#4a3a34'],['M4 -66L36 -72L39 -52L7 -46Z','#ffffff']],
+warlock:[['M-34 -42C-60 -84 -100 -50 -84 -18C-76 -2 -58 -8 -62 -20C-70 -30 -62 -46 -48 -26Z','#2a1740'],['M34 -42C60 -84 100 -50 84 -18C76 -2 58 -8 62 -20C70 -30 62 -46 48 -26Z','#2a1740'],['M-26 -36Q0 -62 26 -36Q0 -14 -26 -36Z','#d9ff6b'],['M0 -48Q7 -36 0 -25Q-7 -36 0 -48Z','#1d0f2e',0]],
+spaceknight:[['M-30 -58L-42 -86','#cfd8e3',5],[dcC(-43,-89,7),'#ffd34d'],['M-53 -14C-64 -84 64 -84 53 -14Q0 -26 -53 -14Z','#f4f7fb'],['M-40 -28C-42 -58 42 -58 40 -28Q0 -36 -40 -28Z','#16324f'],['M-31 -35Q-28 -48 -10 -48Q-22 -43 -25 -34Z','#7ffcff',0]],
+darksaber:[['M-72 26C-60 6 -60 -12 -56 -24C-50 -80 50 -80 56 -24C60 -12 60 6 72 26L46 28A54 54 0 0 0 49 -22Q0 -36 -49 -22A54 54 0 0 0 -46 28Z','#0c0c12'],['M-32 -42L-8 -33L-28 -29Z','#ff2d3d',0],['M32 -42L8 -33L28 -29Z','#ff2d3d',0]],
+paladin:[['M-34 -82A34 9 0 1 0 34 -82A34 9 0 1 0 -34 -82Z','#fff3b0',6],['M-52 -16C-60 -76 60 -76 52 -16Q0 -28 -52 -16Z','#eef2f8'],['M-36 -42L-5 -42L-5 -60L5 -60L5 -42L36 -42L36 -34L5 -34L5 -26L-5 -26L-5 -34L-36 -34Z','#2f5fa8',0]],
+jester:[['M4 -44C-22 -92 -62 -84 -78 -50C-60 -56 -52 -44 -51 -20Q-24 -30 4 -30Z','#ff5ea8'],['M-4 -44C22 -92 62 -84 78 -50C60 -56 52 -44 51 -20Q24 -30 -4 -30Z','#ffd34d'],[dcC(-78,-44,9),'#ffd34d'],[dcC(78,-44,9),'#ff5ea8']]
+};
+const DECOP={};let DECOS=new Map();
+function decoPaint(c,id,oc){
+  const D=DECO[id],P=DECOP[id]||(DECOP[id]=D.map(q=>new Path2D(q[0])));c.lineJoin='round';c.lineCap='round';
+  D.forEach(([,col,w],i)=>{const o=w===undefined;
+    if(w||o){c.lineWidth=o?5:w+8;c.strokeStyle=oc;c.stroke(P[i])}
+    if(w){c.lineWidth=w;c.strokeStyle=col;c.stroke(P[i])}else{c.fillStyle=col;c.fill(P[i]);if(o)c.stroke(P[i])}});
+}
+// In a fight each outfit is painted once per ball, size and colour, then stamped. Icons (nt) paint it directly.
+// Not for clones, Crown kings (they wear a crown) or a Pirate Fruit Scallywag (straw hat).
+function ballDeco(f){
+  const id=f.d.id;if(!DECO[id]||f.o||f.kingS||typeof Path2D==='undefined'||(id==='scallywag'&&f.pf))return;
+  const oc=f.d.dk?'#6f7488':tone(f.col,-.4),z=f.r/RB;ctx.save();ctx.translate(f.x,f.y);
+  if(f.nt){ctx.scale(z,z);decoPaint(ctx,id,oc)}
+  else{const q=Math.round(z*k*50)/50,key=id+q+oc;let c=DECOS.get(key);
+    if(!c){if(DECOS.size>40)DECOS=new Map();c=document.createElement('canvas');c.width=Math.ceil(200*q);c.height=Math.ceil(210*q);const x=c.getContext('2d');x.scale(q,q);x.translate(100,124);decoPaint(x,id,oc);DECOS.set(key,c)}
+    ctx.drawImage(c,-100*z,-124*z,200*z,210*z)}
+  ctx.restore();
+}
 function drawBall(f){
   const r=f.r,hp=rh(f.hp);
   if(f.thorns){
@@ -3801,6 +3861,7 @@ function drawBall(f){
     ctx.beginPath();ctx.arc(f.x,f.y,r,0,6.283);ctx.lineWidth=5;ctx.strokeStyle=tone(f.col,-.4);ctx.stroke();
   }
   if(f.d.bd1)bdCap(f);
+  ballDeco(f);
   if(f.jt&&f.jT>0){ctx.beginPath();ctx.arc(f.x,f.y,r+8,-Math.PI/2,-Math.PI/2+6.283*Math.min(1,f.jT/5));ctx.strokeStyle='#c26bff';ctx.lineWidth=5;ctx.stroke()}
   if(f.uc>0){ctx.beginPath();ctx.arc(f.x,f.y,r+8,0,6.283);ctx.strokeStyle=f.akm?'#b45cff':'#ffd34d';ctx.lineWidth=5;ctx.stroke()}
   if(f.nt)return;
