@@ -50,6 +50,10 @@ jobs:
         run: |
           out=$(node tests/shuriken_test.js); echo "$out"
           echo "$out" | grep -q '^failures 0$'
+      - name: Laser builds (expect failures 0)
+        run: |
+          out=$(node tests/laser_test.js); echo "$out"
+          echo "$out" | grep -q '^failures 0$'
       - name: Berserker builds (expect failures 0)
         run: |
           out=$(node tests/berserker_test.js); echo "$out"
