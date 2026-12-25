@@ -8,6 +8,7 @@ Headless tests that run the game's real `step()` and `draw()` code under Node. N
 ```
 node tests/compat2.js | tail -1   # opponent perk sanity, expect "nbad":0
 node tests/allperk.js | tail -1   # crash test with draw(), expect "errs":0
+node tests/deadperk.js | tail -1  # perks that do nothing, Jester leaks, expect "failures 0"
 node tests/blue_count.js          # build-defining epics with fewer than 2 supporting rares (see note below)
 ```
 Then a win-rate sim for any number change, and report the win rate (target 70-78% for a balanced epic build):
@@ -20,6 +21,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 |---|---|
 | `compat2.js` | Opponents never get two core epics; gated perks only appear with their core. |
 | `allperk.js` | 25 Adventure fights with perks, calling `step` and `draw`. |
+| `deadperk.js` | Dead-perk alarm, driven by `ALL`, `ADROSTER` and the perk list: every perk (and every stack) must change the fight on every ball it is offered to, universal perks must survive a Jester morph, no form may stack up across morphs (missing `JDYN` entry), and no stat from `adBallApply` may go unread. Expect `failures 0`. Perks that are meant to leave the fighter alone go in `ALLOW` with a reason. It proves a perk is wired up, not that its text or balance is right. |
 | `paladin.js` | Paladin oath rules (King share, Intervene, madness, pillars) and crash runs with `draw()`. Expect `failures 0`. |
 | `blue_count.js` | Design check: each core epic needs at least 2 supporting rares. Akuma, World Warrior and wizard spells are exempt. |
 | `sword_test.js` | Adventure win-rate sim: `BALL=<ball> RUNS=<n> node sword_test.js adv <perk+perk> ...` (also `probe`, `base` modes). |
