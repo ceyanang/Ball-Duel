@@ -107,3 +107,6 @@ Knobs `JZT`, functions `jz3Apply/Stat/Step/Back/Under/Over`, plus `jz3Slam` (aft
 
 ### Subclass swarm, batch four
 Knobs `JZU`, functions `jz4Apply/Stat/Step/Back/Under/Over/Up`, `jzMorph` (after each Jester transformation), `jzRev` (swap card, inside `hit()`), `jzR(kind,x,y,T,extra)` adds a one-shot effect to `sim.JZR`. Lists on `sim`: `JZL` death sentences, `JZY` rats, `JZE` stags, `JZX` portals. `f.jzJq` is Judgment Cut in progress, `f.jzVa` means he is gone (`hit()` returns early). `jzHit` treats a Samurai like a Buster for its one blow, because normal Samurai damage is dealt in ticks that would grow him.
+
+### Subclass swarm, batch five
+Knobs `JZV`, functions `jz5*`. `jzSnap` runs after each photo (Cover Shot, Fatal Frame), `jzHexed` before a Hexblade hit, `jzMad` when the Great Old One causes madness, `jzRise` (Phoenix) right before the fallen are counted. Lists on `sim`: `JZQ2` ghosts, `JZT2` tentacles. `f.jzSv` is the dragon strafe, `f.jzOd` the owlbear in the air (hidden and untouchable through `jzVa`).

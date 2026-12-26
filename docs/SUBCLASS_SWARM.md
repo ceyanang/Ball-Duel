@@ -215,7 +215,7 @@ Street Fighter outfits are pixel headbands and auras on his own grid (`jzPx`).
 | Samurai | Commander (`cmd`) | 75 | 74 |
 | Samurai | Three Sword style (`tri`) | 67 | 72 |
 | Samurai | Buster (`bus`), outfit only | 85 | 79 |
-| Samurai | Noble's Favors (`nobl`), archers | 50 | 67 without fortunes |
+| Samurai | Noble's Favors (`nobl`), archers | 50 | 70-76 without fortunes (fixed in batch five, see below) |
 | Samurai | Judgment Cut (`jcut`), new fifth | new | 66, then damage raised 3.6x to 4x |
 | Scythe | Death Sentence (`wcurse`, replaces Withering Curse) | 47 | 71 |
 | Scythe | Reaper's Toll (`rmark`) | 60 | 64 |
@@ -225,3 +225,20 @@ Street Fighter outfits are pixel headbands and auras on his own grid (`jzPx`).
 | Wizard | Teleport (`tpt`), spark portals | 58 | 68 |
 
 Jester's hats only show in his own form (`jzJs`); forms keep their own look.
+
+**Batch five, done 26 December 2026** (knobs `JZV`, functions `jz5*`).
+
+| Ball | Subclass (id) | Before | After |
+|---|---|---|---|
+| Sorcerer | Draconic Soul (`sdrc`), the dragon strafes | 85 | 76 |
+| Sorcerer | Divine, Storm, Clockwork: outfits only | 82, 85, 80 | Clockwork 74, the others not re-run |
+| Photographer | Videographer (`pvid`), jump scare | 67 | 74 |
+| Photographer | Become My Model (`pmod`), magazine cover | 72 | 70 |
+| Photographer | Fatal Frame (`paf`, replaces Autofocus) | 69 | 69 |
+| Warlock | The Great Old One (`wloo`), tentacles | 80 | 73 |
+| Warlock | Hexblade (`wlhx`), instant burst | 67 | 72 |
+| Druid | Circle of Spores (`dcsp`), fungus | 77 | 76 |
+| Druid | Circle of the Moon (`dcmn`), owlbear drop | 85 | 78 |
+| Druid | Circle of Wildfire (`dcwf`), phoenix | 75 | 67, then burn raised a little |
+
+Bug fixed here: batch four reused the field `jzNt` (the net from Trick Arrows), so Noble's Favors could not swing his sword. Before naming a new `jz` field, grep for it.
