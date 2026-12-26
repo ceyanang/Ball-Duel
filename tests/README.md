@@ -25,6 +25,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 | `paladin.js` | Paladin oath rules (King share, Intervene, madness, pillars) and crash runs with `draw()`. Expect `failures 0`. |
 | `blue_count.js` | Design check: each core epic needs at least 2 supporting rares. Akuma, World Warrior and wizard spells are exempt. |
 | `sword_test.js` | Adventure win-rate sim: `BALL=<ball> RUNS=<n> node sword_test.js adv <perk+perk> ...` (also `probe`, `base` modes). |
+| `tune.sh` | Runs `sword_test.js adv` for many builds and seeds, 4 at a time: `bash tests/tune.sh '<knobs or {}>' <RUNS> "<seeds>" ball:perk+perk ball:none ...`. Each run is RUNS x 6 fights. |
 | `regress.js` | Deterministic 1v1 regression run; diff the output before and after a change. |
 | `crash.js` | Draw-loop crash test for one ball and perk (edit ids inside). |
 | `sub4_test.js` | The fourth subclasses of Serpent, Deja Vu, Miner, Bomber and Berserker: effects, rares, Jester, team fights with `draw()`. Expect `failures 0`. |
