@@ -9,6 +9,7 @@ Read `CLAUDE.md`, then `docs/DESIGN_NOTES.md`. `docs/AXE_SHIELD_SIX_NOTES.md` co
 - Fight mode did not change.
 
 ## Decisions for the owner
+- Subclass swarm (26 December): the merged keep, juice and replace list is in `docs/SUBCLASS_SWARM.md`, raw votes in `docs/subclass_swarm/`. It needs the owner's approval before anything is built.
 - Six Paths of Pain with Black Rods + World Shaker wins about 79%, a touch above target. Trim or leave it?
 - Assassin (Kunoichi) with Backstab + Ambush wins 83%, above target. Nerf or leave it?
 

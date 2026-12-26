@@ -1,0 +1,106 @@
+# Subclass swarm, 26 December 2026
+
+Status: PROPOSAL, waiting for the owner to approve. Nothing here is built yet.
+Four judges (Pop Culture, Fun Police, Stylist, Flash) covered all 111 subclasses of the 26 old balls plus Scallywag's missing fourth. Raw votes with full details are in `docs/subclass_swarm/`. This is the merged list. All mechanics numbers are guesses until simmed. A baseline win-rate sim (60 fights per subclass) was still running when this was written.
+Balance rule for every item: sim before and after, target 70-78% in the README sim, new effects do not count as hits (`mnHit`).
+
+## Fix first
+Light theme: raw `lighter` blending turns Wizard, Sorcerer and Warlock spells into white blobs. Reuse the `glowAdd` check.
+
+## Replace (10)
+| Ball | Out | In | What it does |
+|---|---|---|---|
+| Bow | Armor-Piercing | Dragon Arrow (Hanzo) | Every 7 s an arrow becomes two huge blue spirit dragons that spiral across the arena. |
+| Bow | Ricochet | Trick Arrows (Hawkeye) | Every 3rd volley leads with a gadget arrow: explosive, net, shock. |
+| Unarmed | Speedster | One Punch | Weak taps while a bored meter fills, then one serious punch. |
+| Spear | Impale | Dragoon (Final Fantasy) | Leaps off screen, a shadow tracks the enemy, crashes down spear first. |
+| Hammer | War Hammer | Hammer Time | "STOP!" freezes the enemy, then a shuffling double-speed hammer spin in gold pants. |
+| Scythe | Withering Curse | Name in the Book (Death Note) | 6 hits write 6 letters, a clock ticks, heart attack burst. |
+| Sniper | Laser Sight | 360 No Scope | Every 3rd shot is a full spin quickshot at 2x. A miss makes him dizzy. |
+| Photographer | Autofocus | Fatal Frame | Ghost camera: close shots hit harder and rip out a ghost that chases the enemy. |
+| Road Rager | Rushdown | Bonus Stage | A pixel car drops in; the third hit wrecks it in a blast. Pixel art. |
+| Space Knight | A New Hope (keeps its name) | new mechanic | The blue ghost of his old master appears behind the enemy and pushes it into the saber. Today it is the third "enemy goes mad" subclass. |
+
+## New (2)
+| Ball | Name | What it does |
+|---|---|---|
+| Scallywag (4th) | Release the Kraken | Giant tentacles rise, grab the enemy and fling it at his blade. |
+| Samurai (5th) | I Need More Power (Vergil) | Sheathes, vanishes, a sphere of blue cuts lands when the blade clicks home. |
+
+## Juice
+| Ball | Subclass | Upgrade |
+|---|---|---|
+| Sword | Icy Blade | Frozen Throne: frost armor plates that soak damage, ice helm and blade, frozen enemies shatter. |
+| Sword | Critical edge | Natural 20: a gold d20 rolls, four misses in a row force a crit. |
+| Sword | Knight in Shining Armor | Praise the Sun: sun shield, blocks charge the lunge. |
+| Sword | Protagonist | Once per fight at low HP: golden spiky hair and aura power-up. |
+| Bow | Eagle eye | Apple Shot (William Tell): split the apple on the enemy's head. |
+| Bow | Split Shot | Elven Archer: quick-draw double volley, leaf trails. |
+| Bow | Homing Arrows | Cupid: heart arrows, every 5th hit leaves the enemy lovestruck. |
+| Bow | Deflector | Blot Out the Sun (300): every 5th parry rains arrows. |
+| Unarmed | Combo Master | Already Dead: the banked combo bursts after a silent pause. |
+| Unarmed | Parrying Hand | Wax On, Wax Off: every 3rd parry is a crane kick. |
+| Unarmed | Pinball | Chrome ball, bumpers, launched at the enemy at full charge. |
+| Spear | Phalanx | This Is Sparta: every 5th parry kicks the enemy into the wall. |
+| Spear | Javelin | Treasury of Kings: spears fire out of golden portals. |
+| Spear | Whirlwind | Monkey King: the staff turns giant at max stacks. |
+| Boomerang | Twin Rang | Rang Bros: a helper throws the second one, X burst where they cross. |
+| Boomerang | Ricochet Rang | Warrior Princess: a sparking chakram. |
+| Boomerang | Homing Rang | Caped Crusader: bat rang with a lock-on ring. |
+| Boomerang | Blast Rang | Kaboomerang: fuse, countdown, comic BOOM. |
+| Dagger | Double Dagger | Shadow Monarch (Solo Leveling): keeps both daggers, raises shadow soldiers. |
+| Dagger | Blade Blackhole | Event Horizon: an actual black hole. |
+| Dagger | Bleeding Edge | Scary Movie: ghost mask, a lunge stab at max bleed. |
+| Dagger | Shadow Step | Nothing Personal, Kid: trench coat and purple smoke. |
+| Dagger | Fan of Knives | Knives hang in the air, turn, then fire. |
+| Luchador | Piledriver | Tombstone (Undertaker): slams leave a gravestone. |
+| Luchador | Dazed and Confused | Birds and stars, swirl eyes. |
+| Luchador | Crowd Favorite | A real crowd, folding chair, title belt. |
+| Luchador | Sumo Wrestling | Topknot and mawashi, no lucha mask. |
+| Nunchuck | Movie Star | Yellow tracksuit, clapperboard, enemy in slow motion, "CUT!" |
+| Nunchuck | Mace | Rolling Star (Katamari): junk sticks to it as it grows. |
+| Vampire | Bat Swarm | Real bats; he dissolves into the swarm for a moment. |
+| Vampire | Blood Moon | A huge red moon rises and he turns into a beast. |
+| Vampire | Nosferatu | His clawed shadow creeps over and grabs the enemy. |
+| Street Fighter | Focus Attack | Pixel ink armor and a counter that crumples. |
+| Street Fighter | Satsui no Hado | Rage aura grows as HP drops, once per fight a black screen grab. |
+| Jester | Encore | Curtains, spotlight, roses. |
+| Jester | Prankster | Reverse Card, banana slip or pie in the face. |
+| Jester | Joker's Gambit | Holographic joker card, misses raise the odds. |
+| Samurai | Commander Samurai | Seven Samurai: straw hats, banners, cross-slash on every tag. |
+| Samurai | Three Sword style | Every 8th hit dashes through with all three blades. |
+| Samurai | Noble's Favors | Each fortune sends an archer volley at the start of a fight. |
+| Hammer | Ground Crusher | Wrecks the walls, bricks fall on the enemy. |
+| Hammer | Repairman | Hard hat, sentries upgrade to level 3. |
+| Scallywag | Treasure Hunter | Cursed Gold: every 3rd treasure makes him a moonlit skeleton. |
+| Scythe | Reaper's Toll | A ghost bell tolls 1, 2, 3, then a giant scythe. |
+| Scythe | Kusarigama | Get Over Here: burning chain. |
+| Scythe | Creeping Rot | Plague Doctor: beak mask, fog, rats. |
+| Wizard | Mage Armor | Guardian Stag: a silver stag charges out when the ward breaks. |
+| Wizard | Teleport | Sling Portal: spinning spark portals. |
+| Sorcerer | Draconic Soul | Dracarys: the dragon strafes the arena with fire. |
+| Photographer | Videographer | Found Footage: a real video camera, REC dot, jump scare. |
+| Photographer | Become My Model | Strike a Pose: the enemy freezes on a magazine cover. |
+| Warlock | The Great Old One | Tentacles and one giant eye behind the arena. |
+| Warlock | Hexblade | Hitting a Hexed enemy fires your next burst at once. |
+| Druid | Circle of Spores | Cordyceps: fungus sprouts from the enemy, it staggers. |
+| Druid | Circle of the Moon | Owlbear Drop: transforms by crashing down on the enemy; loses the antlers and staff. |
+| Druid | Circle of Wildfire | Phoenix: one fiery revive. |
+| Space Knight | Defensive Style | High Ground: brown robe, stronger from above. |
+| Space Knight | Dark Arts Control | Purple saber with lightning running back along it. |
+| Sniper | Assault Rifle | Little Friend: white suit, grenade every 5 s. |
+| Sniper | Cripple Shot | Shot to the Knee: shorter stun, then a limp. |
+| Sniper | Spy Gear | License to Snipe: tuxedo, gun-barrel iris. |
+| Delinquent | Star Player | Steel balls hang in stopped time, then land together. |
+| Paladin | Oath of Vengeance | A chain of light drags the enemy to the hammer below 40% HP. |
+
+## Keep, outfit touch-ups only
+Hadou...Ken?, Sho..Ryu?, Dragon Kick, Shinku Hadouken, Akuma, World Warrior, Temptation, Joker of Crime, WTJ?, Buster Samurai, God of Thunder, Pirate Fruit, Bomber Pirate, Shinryuken, Hell Wheel, Magic Missile, Fireball, Nunchucks of Lightning, The World, Divine Soul, Storm Soul, Clockwork Soul, Photo Print, The Fiend, The Archfey, Circle of the Shepherd, Rebel Pilot, Ora Rush, My Stand Will Be The Judge, Star Finger, Devotion, Oathbreaker (lose the halo), Crown, Heavy Metal, College of Swords, College of Lore.
+The 14 newer balls stay as they are.
+
+## Split votes, owner decides
+- Nunchuck, Elastic Chain: Pop Culture wants Cowabunga (skateboard and pizza, Ninja Turtles). Fun Police keeps it.
+- Bard, College of Creation: Pop Culture wants Pied Piper (rat swarm). Fun Police would only juice it. Both say it copies Photo Print.
+
+## Bonus fifth subclasses, optional
+Black Flash (Unarmed), Outta Nowhere (Luchador), Holy Hand Grenade (Paladin), Ghost Ship (Scallywag), Sword in the Stone (Sword).
