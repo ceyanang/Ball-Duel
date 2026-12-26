@@ -141,3 +141,15 @@ Order: white blob fix, Sword, Bow, Scallywag, then the rest of the old balls a f
 Pirate Fruit (`spf`) was fine and is untouched. Bomber Pirate still needs its outfit.
 
 Lessons: rooting an enemy HURTS arrow builds (a still target bumps into fewer arrows), so the net tangles the weapon instead. A stunned fighter gets its speed back from `stV`, so anything that throws a stunned enemy has to set `stV` too.
+
+**Batch two, part one, done 26 December 2026** (the owner's Speedster ask and the two council replacements).
+
+| Ball | Subclass (id) | Before | After |
+|---|---|---|---|
+| Unarmed | Speedster (`speed`): gold lightning trail, every 6th hit a lap and a thunderclap | 60 | 74 |
+| Hammer | Forgemaster (`wham`, replaces War Hammer) | 70 | 78 |
+| Sniper | One Breath (`snls`, replaces Laser Sight) | 74 | 68 |
+
+Hammer with no subclass is about 83 to 88 in the sim, so the ball itself is strong. That is why Forgemaster hits a third softer.
+
+**Next:** the rest of Unarmed (Parrying Hand 55, Combo Master, Pinball), the rest of Hammer and Sniper, the Bomber Pirate outfit, then Spear, Boomerang, Dagger.
