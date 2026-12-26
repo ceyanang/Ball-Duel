@@ -1,8 +1,19 @@
 # Subclass swarm, 26 December 2026
 
-Status: PROPOSAL, waiting for the owner to approve. Nothing here is built yet.
-Four judges (Pop Culture, Fun Police, Stylist, Flash) covered all 111 subclasses of the 26 old balls plus Scallywag's missing fourth. Raw votes with full details are in `docs/subclass_swarm/`. This is the merged list. All mechanics numbers are guesses until simmed. A baseline win-rate sim (60 fights per subclass) was still running when this was written.
+Status: APPROVED by the owner on 26 December 2026, with the council changes below, which win over the tables under them. Build log is at the bottom.
+Four judges (Pop Culture, Fun Police, Stylist, Flash) covered all 111 subclasses of the 26 old balls plus Scallywag's missing fourth. Raw votes with full details are in `docs/subclass_swarm/`. This is the merged list. All mechanics numbers are guesses until simmed. Baseline win rates: `docs/subclass_swarm/baseline.md`.
 Balance rule for every item: sim before and after, target 70-78% in the README sim, new effects do not count as hits (`mnHit`).
+
+## Council changes (five jurors, after the owner asked for less on-the-nose comedy)
+The owner likes some references but does not need all of them. Rule: cool fantasy first, a wink is fine, no quoted catchphrases on cards.
+- **Speedster stays** (owner's call), One Punch is dropped. Juice inspired by The Flash: gold lightning trail and afterimages always; every 6th hit the world freezes, he laps the enemy as a lightning streak and lands one thunderclap punch. Keeps his no ramp-up rule.
+- **Cut 5-0, Hammer Time.** In: Forgemaster. Hits heat the hammer until it glows white, then the next slam brands the enemy and erupts in molten shards.
+- **Cut 4-1, 360 No Scope.** In: One Breath. Four seconds unhurt and he hides under a ghillie cover, the arena dims, the next shot pierces and pins the enemy to the wall.
+- **Name in the Book becomes Death Sentence.** Six burning runes circle the enemy, then a spectral scythe falls. No notebook.
+- **I Need More Power becomes Judgment Cut.** Same move.
+- Mechanic stays, name goes back to the owner's: Phalanx, Twin Rang, Shadow Step (purple smoke, no trench coat), Kusarigama, Draconic Soul, Assault Rifle, Cripple Shot, Knight in Shining Armor, Protagonist, Prankster (no branded card).
+- Mechanic stays, straighter name: Already Dead is Silent Fist, Wax On Wax Off is Crane Kick, Scary Movie is Slasher, Rolling Star is Wrecking Ball (scrap iron, not household junk), Warrior Princess is Chakram, Caped Crusader is Night Hunter, License to Snipe is Secret Agent, Strike a Pose is Cover Shot.
+- Fine as pitched: Dragon Arrow, Trick Arrows, Dragoon, Fatal Frame, Bonus Stage, A New Hope, Release the Kraken, Frozen Throne, Natural 20, Apple Shot, Cupid, Blot Out the Sun, Tombstone, and everything not named here.
 
 ## Fix first
 Light theme: raw `lighter` blending turns Wizard, Sorcerer and Warlock spells into white blobs. Reuse the `glowAdd` check.
@@ -98,9 +109,12 @@ Light theme: raw `lighter` blending turns Wizard, Sorcerer and Warlock spells in
 Hadou...Ken?, Sho..Ryu?, Dragon Kick, Shinku Hadouken, Akuma, World Warrior, Temptation, Joker of Crime, WTJ?, Buster Samurai, God of Thunder, Pirate Fruit, Bomber Pirate, Shinryuken, Hell Wheel, Magic Missile, Fireball, Nunchucks of Lightning, The World, Divine Soul, Storm Soul, Clockwork Soul, Photo Print, The Fiend, The Archfey, Circle of the Shepherd, Rebel Pilot, Ora Rush, My Stand Will Be The Judge, Star Finger, Devotion, Oathbreaker (lose the halo), Crown, Heavy Metal, College of Swords, College of Lore.
 The 14 newer balls stay as they are.
 
-## Split votes, owner decides
-- Nunchuck, Elastic Chain: Pop Culture wants Cowabunga (skateboard and pizza, Ninja Turtles). Fun Police keeps it.
-- Bard, College of Creation: Pop Culture wants Pied Piper (rat swarm). Fun Police would only juice it. Both say it copies Photo Print.
+## Split votes, settled with the picks the owner was shown
+- Nunchuck, Elastic Chain: replaced by a skateboard ninja (orange mask, pizza heal).
+- Bard, College of Creation: kept and juiced.
 
 ## Bonus fifth subclasses, optional
 Black Flash (Unarmed), Outta Nowhere (Luchador), Holy Hand Grenade (Paladin), Ghost Ship (Scallywag), Sword in the Stone (Sword).
+
+## Build log
+Nothing built yet. Order: white blob fix, Sword, Bow, Scallywag, then the rest of the old balls a few at a time.
