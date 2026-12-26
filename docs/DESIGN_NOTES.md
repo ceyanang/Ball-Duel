@@ -44,7 +44,7 @@ In Adventure, Wizard has **four epic spells but can only learn two** (spells use
 
 ## 4. Per-ball Adventure unlocks and roster
 `ADROSTER` (balls playable in Adventure): sword, bow, unarmed, spear, boomerang, dagger, luchador, nunchuck, vampire, sf, jester, samurai, hammer, scallywag, scythe, roadrager, wizard (plus later additions: paladin, delinquent, space knight, warlock, sorcerer, druid, photographer; check `ADROSTER` in `index.html` for the current list).
-Diamond shop `DSHOP` (balls you unlock with diamonds, price): luchador 2, nunchuck 2, samurai 2, vampire 5, sf 10, jester 10, hammer 5, scallywag 15, roadrager 10, wizard 10. Sword, bow, unarmed, spear, boomerang, dagger, scythe are free. `adHas(id)`. Swarm additions (December 2026): miner 5, bomber 5, berserker 5, dejavu 10, serpent 10, darksaber 12, shuriken 5, laser 5. **Two lists must be updated for a new Adventure ball**: `ADROSTER` and `DSHOP` (if gated). The ball picker now reads `ADROSTER` itself, so the old hardcoded `ids` array is gone. New balls are registered with one-line pushes after each constant (`RATE.x=`, `JDYN.push`, `STUNK.push`, `ADROSTER.push`, `DSHOP.push`). Also add the ball to Jester's pool and the `RATE` star grades.
+Diamond shop `DSHOP` (balls you unlock with diamonds, price): luchador 2, nunchuck 2, samurai 2, vampire 5, sf 10, jester 10, hammer 5, scallywag 15, roadrager 10, wizard 10. Sword, bow, unarmed, spear, boomerang, dagger, scythe are free. `adHas(id)`. Swarm additions (December 2026): miner 5, bomber 5, berserker 5, dejavu 10, serpent 10, darksaber 12, shuriken 5, laser 5, rapier 5. **Two lists must be updated for a new Adventure ball**: `ADROSTER` and `DSHOP` (if gated). The ball picker now reads `ADROSTER` itself, so the old hardcoded `ids` array is gone. New balls are registered with one-line pushes after each constant (`RATE.x=`, `JDYN.push`, `STUNK.push`, `ADROSTER.push`, `DSHOP.push`). Also add the ball to Jester's pool and the `RATE` star grades.
 
 ## 5. Adventure mode (the big system)
 **Loop**: select a ball, then a free pick of one of **three random epics** (counts toward perk points; "Lucky start" shop item gives five). Each match you see **three opponent cards** (green Easy, yellow Medium, red Hard) with different rewards. Beat one, get perk offers, repeat. One life; a lost match ends the run (a shop "Second chance" can revive once). Every 5th match (`wins % 5 === 4`) is a **boss** with two boss cards.
@@ -90,10 +90,10 @@ Votes and rejected ideas: `docs/SWARM_VOTES.md`. Per-ball numbers: `SERPENT_NOTE
 - Ricochet perk trim.
 - Optional World Warrior perks: Chain lightning Hadouken, Perfect Focus.
 - Wizard balance: Fireball + Teleport is the weakest pair in the sim; Fireball cooldown 5.5 s (user wanted 2 s, which was far too strong with flat damage, see Fireball above).
-- A new idea list for more Adventure balls: any existing ball not yet in `ADROSTER` (kunoichi, rapier, shield, axe, shinobi, six paths shinobi). `tests/roster.js` prints the current list.
+- A new idea list for more Adventure balls: any existing ball not yet in `ADROSTER` (kunoichi, shield, axe, shinobi, six paths shinobi). `tests/roster.js` prints the current list.
 
 ## 8. Where things are in this repo
 - `index.html`: the game (source of truth).
-- `docs/DESIGN_NOTES.md`: this file. Other `docs/*_NOTES.md` cover the relic system, Sniper, Miner, Deja Vu, Serpent, Bomber, Berserker, Delinquent, Space Knight, Dark Saber, Shuriken, Laser, Photographer, Paladin, Bard and Warlock/Sorcerer/Druid.
+- `docs/DESIGN_NOTES.md`: this file. Other `docs/*_NOTES.md` cover the relic system, Sniper, Miner, Deja Vu, Serpent, Bomber, Berserker, Delinquent, Space Knight, Dark Saber, Shuriken, Laser, Rapier, Photographer, Paladin, Bard and Warlock/Sorcerer/Druid.
 - `tests/`: the headless harness and test scripts (see `tests/README.md`).
 - `CLAUDE.md`: working rules for Claude Code sessions.

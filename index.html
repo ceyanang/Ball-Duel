@@ -563,7 +563,7 @@ const ALL=[
 {id:'vampire',name:'Vampire',col:'#7b1e3a',spin:3.4,len:76,spd:210,w:'stake',steal:1,grow:'A simple blade that grows with every hit and heals for all the damage it deals.',up:f=>{f.dmg+=.5},st:f=>'Damage: '+fm(f.dmg)},
 {id:'nunchuck',name:'Nunchuck',col:'#c77f3e',spin:3,len:16,spd:215,w:'nunchuck',nm:1,nck:1,grow:'A chained stick whips around on its momentum and lands the hits. Speed and rotation build between hits and mostly reset after each one, while its damage and speed ceiling keep climbing.',up:f=>{f.dmg+=.2;f.spdMax+=.2;const kept=(Math.min(f.spdMax,f.nv||1)-1)*NKR;f.rt=Math.sqrt(Math.max(0,kept)/.9)},st:f=>'Damage: '+f.dmg.toFixed(1)+'\nSpeed: '+(f.nv||1).toFixed(1)+'\nMax speed: '+f.spdMax.toFixed(1)},
 {id:'samurai',name:'Samurai',col:'#d62839',spin:3.6,len:92,spd:215,w:'katana',sam:1,grow:'Every hit lands as a flurry of rapid strikes. It grows only from parrying, not from hits.',up:f=>{f.dmg+=.2},pr:f=>{f.dmg+=.6*(f.psK||1)+(f.psp||0);if(f.psh)f.hp=Math.min(f.max,f.hp+f.psh);busFill(f,12)},st:f=>'Damage: '+fm(f.dmg)+(f.bus?'':'\nSlashes per hit: '+Math.max(1,Math.round(f.dmg)))},
-{id:'rapier',name:'Rapier',col:'#c8b6ff',spin:2.6,len:116,spd:225,w:'rapier',rap:1,lg0:3,grow:'A long, thin blade that zips across the arena in whatever direction it points, on a timer. Like a Rasengan, its blade locks straight ahead through the dash, it cannot be hurt mid-dash, and dash hits land extra hard. Every hit makes it lunge more often and hit harder. Parries bring its next lunge closer.',up:f=>{f.dmg+=.3;f.lr+=.3},pr:f=>{f.lgt-=.5},st:f=>'Damage: '+fm(f.dmg)+'\nLunge rate: '+fm(f.lr)+'\nNext lunge: '+(f.lgs>0?'now':Math.max(0,f.lgt).toFixed(1)+'s')},
+{id:'rapier',name:'Rapier',col:'#c8b6ff',spin:2.6,len:116,spd:225,w:'rapier',rap:1,lg0:3,grow:'A long, thin blade that zips across the arena in whatever direction it points, on a timer. Like a Rasengan, its blade locks straight ahead through the dash, it cannot be hurt mid-dash, and dash hits land extra hard. Every hit makes it lunge more often and hit harder. Parries bring its next lunge closer.',up:f=>{f.dmg+=.3;f.lr+=.3},pr:f=>{f.lgt-=.5;if(f.rpEg)f.rpRq=1},st:f=>'Damage: '+fm(f.dmg)+'\nLunge rate: '+fm(f.lr)+'\nNext lunge: '+(f.lgs>0?'now':Math.max(0,f.lgt).toFixed(1)+'s')},
 {id:'luchador',name:'Luchador',col:'#1fa8a0',spin:2,len:44,spd:215,w:'hand',body:1,lu:1,dmg0:2,slm0:5,kb:1.1,grow:'Wrestles with its whole body for steady damage at a steady speed. Its big spinning hand grabs the enemy and suplexes them into the floor, hitting harder the further they fall. Every slam raises its slam power.',up:()=>{},st:f=>'Punch: '+fm(f.dmg)+'\nSlam max: '+fm(f.slm)+'\nGrab: '+(f.gc>0?f.gc.toFixed(1)+'s':'ready')},
 {id:'miner',name:'Miner',col:'#8d6e4f',spin:3,len:74,spd:210,w:'pick',mi:1,grow:'Swings a pickaxe that digs up a random gem with every hit, and whenever it strikes a wall. Rarer gems add much more damage.',up:f=>{if(REPLAY||f.jt){f.dmg+=1;return}mine(f)},st:f=>'Damage: '+fm(f.dmg)+'\nGems: '+GEMS.map((g,i)=>(f.gmN||[0,0,0,0,0])[i]+' '+g.n).join(', ')},
 {id:'sf',name:'Street Fighter',sp:1,col:'#eef0f4',spin:0,len:0,spd:205,smk:.2,w:null,body:1,ramp:1,sf:1,sfc:1,kb:1.2,grow:'Bare-handed. Damage and speed build between hits, then reset. Alternates between a rising uppercut and a big fireball it charges while its aim spins. Hits that land quickly chain into a combo. Each combo hit adds the combo count to its damage, with a floor at half its max damage.',up:f=>{f.dmgMax+=.4;f.dmg=1;f.sm=1;f.rt=0;f.axN=(f.axN||0)+1;f.axT=1.5},st:f=>'Damage/Speed: '+f.dmg.toFixed(1)+'\nMax: '+fm(f.dmgMax)+'\nNext: '+(f.mode===0?'Uppercut ':(f.dk&&!f.dkDone?'Dragon Kick ':'Hadouken '))+Math.max(0,f.ab).toFixed(1)+'s'+'\nCombo: '+(f.axN||0)+(f.axT>0?' ('+f.axT.toFixed(1)+'s)':'')},
@@ -1405,8 +1405,8 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
   if((a.d.fpl||a.skDk)&&a.pb>0&&!a.dsx){fx=(5+a.force/2)*(a.skDm||1);big=a.skDk?'#b36bff':'#ff2d3d'}
   if(a.d.cmb&&a.axN>0)big='#ff8a3d';
   if(a.avla||a.oact||a.crnr||b.crnr){const q=duoK(a,b,nu);if(!a.d.sam)sd*=q;else if(fx!==undefined)fx*=q;else mu=(mu||1)*q}
-  const ck=a.crit||a.pfin||a.icyD||a.ishat||a.adr||a.wb||a.sats||a.exe||a.bsk||a.opn||a.dzK||a.ssr||a.bhs>0||a.jgldT>0||a.palVn?adK(a,b):1,base0=ck*(fx!==undefined?fx:a.dmg*(mu||1))*(a.d.rap&&a.lgs>0?5:1)*(a.udm||(a.o&&a.o.udm)||1)*(a.bspT>0?2:1)*(a.bk||1)*(a.busD||1)*wkM(a)*exM(a,b),full=(a.d.sfc&&a.axN>0?Math.max(a.dmgMax/2,base0+a.axN*(a.cmbK||1)):base0)*sd,sn=a.d.sam?(a.bus?1:Math.max(1,Math.round(full))):0,dmg=a.d.sam&&!a.bus?sd:full,dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy)||1,kb=160*a.kb;
-  let hd=(b.wlFearU>sim.t&&a.skFr?1+a.skFr:1)*(b.tk||1)*(b.srStU>sim.t?1+b.srStK:1)*(b.vln>0?b.vlk:1)*(a.wlHexU>sim.t?1-WLP.hk-(a.wlHexX||0):1)*(b.wlWardU>sim.t?1-WLP.wardK:1)*(b.palGdU>sim.t?1-PLP.gK:1)*(b.pgSpU>sim.t?1+(b.pgSpK||0):1)*(b.foc?adFoc(b):1)*(b.fk===1?1-(b.fkA||FKT.arm):1)*(b.lst&&b.hp<b.max*.4?1-b.lst:1)*(b.dr?dmg*(1-b.dr):dmg);let arAbs=0;if(b.maB>0){arAbs=1;const ab=Math.min(b.maB,hd);b.maB-=ab;hd-=ab;b.maT=0;wzFx(b.x,b.y,'#9fd8ff',6);if(b.maB<=0)wizBreak(b,a)}b.hp-=palGuards(b)?palShare(b,hd):hd;if(b.fk===1){spark(b.x,b.y,'#ffe98a',6);sfx('clank',.5)}b.fl=.12;a.cd=a.pf&&!(a.thP>0)?a.hcd*8:a.hcd;if(a.bus)busFill(a,3);if(a.d.dl)for(let i=0;i<3;i++)punchFx(b);
+  const ck=a.crit||a.pfin||a.icyD||a.ishat||a.adr||a.wb||a.sats||a.exe||a.bsk||a.opn||a.dzK||a.ssr||a.bhs>0||a.jgldT>0||a.palVn?adK(a,b):1,base0=ck*(fx!==undefined?fx:a.dmg*(mu||1))*(a.d.rap&&a.lgs>0?5*(a.rpM||1):1)*(a.udm||(a.o&&a.o.udm)||1)*(a.bspT>0?2:1)*(a.bk||1)*(a.busD||1)*wkM(a)*exM(a,b),full=(a.d.sfc&&a.axN>0?Math.max(a.dmgMax/2,base0+a.axN*(a.cmbK||1)):base0)*sd,sn=a.d.sam?(a.bus?1:Math.max(1,Math.round(full))):0,dmg=a.d.sam&&!a.bus?sd:full,dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy)||1,kb=160*a.kb;
+  let hd=(b.wlFearU>sim.t&&a.skFr?1+a.skFr:1)*(b.tk||1)*(b.srStU>sim.t?1+b.srStK:1)*(b.vln>0?b.vlk:1)*(a.wlHexU>sim.t?1-WLP.hk-(a.wlHexX||0):1)*(b.wlWardU>sim.t?1-WLP.wardK:1)*(b.palGdU>sim.t?1-PLP.gK:1)*(b.pgSpU>sim.t?1+(b.pgSpK||0):1)*(b.foc?adFoc(b):1)*(b.fk===1?1-(b.fkA||FKT.arm):1)*(b.lst&&b.hp<b.max*.4?1-b.lst:1)*(b.dr?dmg*(1-b.dr):dmg);let arAbs=0;if(b.maB>0){arAbs=1;const ab=Math.min(b.maB,hd);b.maB-=ab;hd-=ab;b.maT=0;wzFx(b.x,b.y,'#9fd8ff',6);if(b.maB<=0)wizBreak(b,a)}b.hp-=palGuards(b)?palShare(b,hd):hd;if(b.fk===1){spark(b.x,b.y,'#ffe98a',6);sfx('clank',.5)}b.fl=.12;if(b.rpSt>0&&hd>0)rpOuch(b);a.cd=a.pf&&!(a.thP>0)?a.hcd*8:a.hcd;if(a.bus)busFill(a,3);if(a.d.dl)for(let i=0;i<3;i++)punchFx(b);
   if(a.wspl&&!nu&&hd>0)duoMark(a,b,hd*Math.max(1,sn));
   if(a.d.sam)slashFx(b);
   if(b.d.sr&&dmg>=SRX.pop)srPop(b);
@@ -1432,6 +1432,7 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
   if(!nu&&a.d.wk&&!b.dead)scytheHit(a,b);
   if(!nu&&!arAbs){if(!(a.thP>.5))a.d.up(a);if(a.jt)jesterHit(a);if(a.dlJg&&!a.dead)dlJudge(a,b);if(a.dlHs&&a.tsc>0&&!(sim.ts>0))a.tsc-=a.dlHs}
   if(!nu&&a.d.fpl)dsLand(a,b);
+  if(!nu&&a.rp&&a.lgs>0)rpLand(a,b);
   if(!nu&&a.rep&&Math.random()<.45+(a.rCh||0)){sim.TU.push({o:a,x:b.x,y:b.y,l:4.5+(a.rcL||0),ft:.6,ang:Math.random()*6.283});spikeBurst(b.x,b.y+b.r);sim.T.push({x:b.x,y:b.y-b.r-18,v:'CANNON!',l:.9})}
   if((a.d.cmb||a.d.sfc)&&a.axN>=2)comboPop(a,dmg);
 }
@@ -2279,11 +2280,104 @@ function lzUnder(s){if(s.over)return;
     F.forEach((q,i)=>{ctx.beginPath();q.forEach(v=>ctx.lineTo(v[0],v[1]));ctx.closePath();ctx.fillStyle=on&&i%2?'#ffffff':C[i];ctx.fill()});
     ctx.beginPath();for(const v of[[0,-H],[V,-H*.28],[0,H],[-V,-H*.28]])ctx.lineTo(v[0],v[1]);ctx.closePath();ctx.strokeStyle='#5a3f8f';ctx.lineWidth=3.5;ctx.stroke();ctx.restore()}}
 // the hero's cape hangs from his shoulders and streams behind his flight
-function lzCape(f){const v=Math.hypot(f.vx,f.vy),a=v>5?Math.atan2(-f.vy,-f.vx):Math.PI/2,r=f.r,t=sim.t*9;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(a);ctx.lineJoin='round';
+function lzCape(f,c1='#d8262f',c2='#7d1218',c3='#a5161f'){const v=Math.hypot(f.vx,f.vy),a=v>5?Math.atan2(-f.vy,-f.vx):Math.PI/2,r=f.r,t=sim.t*9;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(a);ctx.lineJoin='round';
   const L=r*2.15,w=i=>Math.sin(t+i)*r*.13;ctx.beginPath();ctx.moveTo(r*.1,-r*.95);ctx.bezierCurveTo(r*.9,-r*1.05,r*1.4,-r*.8+w(0),L,-r*1.02+w(1));
   for(let i=0;i<3;i++)ctx.quadraticCurveTo(L-r*.24,-r*.68+i*r*.68+w(2+i),L+(i<2?r*.07:0),-r*.34+i*r*.68+w(3+i));
-  ctx.bezierCurveTo(r*1.4,r*.8+w(4),r*.9,r*1.05,r*.1,r*.95);ctx.closePath();ctx.fillStyle='#d8262f';ctx.fill();ctx.strokeStyle='#7d1218';ctx.lineWidth=4;ctx.stroke();
-  ctx.strokeStyle='#a5161f';ctx.lineWidth=4;ctx.lineCap='round';for(const y of[-.4,.12,.5]){ctx.beginPath();ctx.moveTo(r*1.08,r*y);ctx.quadraticCurveTo(r*1.5,r*y+w(y*3),L-r*.3,r*y*1.15+w(1+y*3));ctx.stroke()}ctx.restore()}
+  ctx.bezierCurveTo(r*1.4,r*.8+w(4),r*.9,r*1.05,r*.1,r*.95);ctx.closePath();ctx.fillStyle=c1;ctx.fill();ctx.strokeStyle=c2;ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle=c3;ctx.lineWidth=4;ctx.lineCap='round';for(const y of[-.4,.12,.5]){ctx.beginPath();ctx.moveTo(r*1.08,r*y);ctx.quadraticCurveTo(r*1.5,r*y+w(y*3),L-r*.3,r*y*1.15+w(1+y*3));ctx.stroke()}ctx.restore()}
+/* ---------- Rapier, Adventure builds ---------- */
+// bm his damage and damage growth in Adventure, lG lunge rate per hit; z* Mark of the Z: every how many lunges, stroke damage share, half size, seconds until the mark cuts, mark damage in lunges, half width of a line, zP extra seconds before the next lunge;
+// m* Matador: how fast a baited enemy turns to the cape, damage of a lunge at the cape; k* Shish Kebab: how far a lunge bends toward the enemy (radians), wall damage in lunges, stun, seconds before the same enemy can be skewered again;
+// e* En Garde: riposte damage, extra per riposte in a row, most in a row, shortest gap between ripostes
+const RPP={bm:.68,lG:.2,zN:3,zP:1,zS:.35,zR:165,zT:.4,zD:.32,zW:16,mT:1.8,mM:.5,kA:.13,kD:1.2,kS:.7,kC:2.5,eM:.5,eG:.2,eN:5,eC:.5};
+JDYN.push('rpN','rpM','rpQ','rpV','rpRq','rpRc','rpSt','rpKc');
+// in Adventure he grows slower: longer fights let a full-speed Rapier snowball. A whole Z counts as one hit
+function rpDef(d){return{...d,up:f=>{if(f.rpQ){if(f.rpQ.g)return;f.rpQ.g=1}f.dmg+=.3*RPP.bm;f.lr+=RPP.lG}}}
+function rpApply(P,g){
+  P.rp=1;P.dmg*=RPP.bm;P.rpLm=1+.12*(g.rpSp||0);P.rpM=P.rpLm;P.rpCd=Math.pow(.9,g.rpQf||0);P.len*=1+.1*(g.rpLb||0);P.rpBl=g.rpOw||0;P.lgt*=P.rpCd;
+  if(g.rpzo){P.rpZ=RPP.zN-(g.rpSs||0);P.rpZd=RPP.zD*(1+.5*(g.rpDc||0));P.rpHat='rpzorro';P.col='#5a5470'}
+  if(g.rpma){P.rpMa=RPP.mM*(1+.2*(g.rpAb||0));P.rpOl=.8*(g.rpOl||0);P.rpHat='rpmatador';P.col='#d1477f'}
+  if(g.rpsk){P.rpKb=RPP.kD*(1+.5*(g.rpWd||0));P.rpKs=RPP.kS+.25*(g.rpLs||0);P.rpKx=2*(g.rpXs||0);P.rpHat='rpchef';P.col='#e39a4c'}
+  if(g.rpen){P.rpEg=RPP.eM;P.rpEs=RPP.eG+.12*(g.rpPf||0);P.rpEh=g.rpCh||0;P.rpHat='rpfence';P.col='#dfe5f0'}}
+function rpStat(f,L){if(!f.rp)return;
+  if(f.rpZ)L.push('Mark of the Z: '+(f.rpQ?'CARVING':f.rpZ-(f.rpN||0)%f.rpZ<2?'NEXT LUNGE':'in '+(f.rpZ-(f.rpN||0)%f.rpZ)+' lunges'));
+  if(f.rpMa)L.push('Cape: '+(rpCape(f)?'WAVING':'on the next lunge'));
+  if(f.rpKb)L.push('Shish Kebab: '+fm(rpBig(f)*f.rpKb)+' damage at the wall');
+  if(f.rpEg)L.push('Riposte streak: '+(f.rpSt||0)+' / '+RPP.eN)}
+// damage of one plain lunge hit
+const rpBig=f=>f.dmg*5*f.rpLm,rpCape=f=>(sim.RPC||[]).find(c=>c.o===f);
+// marks and wall hits already count the lunge bonus, so the mid-lunge x5 must not apply again
+function rpHit(f,t,sd,v,big){const l=f.lgs;f.lgs=0;const ok=mnHit(f,t,sd,1,v,big);f.lgs=l;return ok}
+function rpGo(f,a,m,free){f.ang=a;f.vx=Math.cos(a)*LGV;f.vy=Math.sin(a)*LGV;f.sm=LGV/(f.d.spd*SP);f.sl=.001;f.lgs=LGD;f.lga=0;f.rpM=m;if(free)f.cd=f.pc=0;sfx('dash')}
+function rpEnd(f){f.lgs=0;f.sm=1;f.lga=LGA;f.rpM=f.rpLm;f.rpQ=null}
+// being hit breaks a riposte streak (Cool Head keeps half)
+function rpOuch(f){f.rpSt=f.rpEh?Math.floor(f.rpSt/2):0}
+function rpLand(a,b){
+  if(a.rpBl&&!b.dead){b.bldD=Math.max(b.bld>0?b.bldD||0:0,a.rpBl);b.bld=Math.max(b.bld||0,3)}
+  if(a.rpKb&&!a.rpV&&!b.o&&!(b.rpKc>sim.t)&&b.hp>0&&wzFree(b)){a.rpV=b;a.rpVt=0;if(!(b.stn>0))b.lockA=b.ang;sfx('slash')}}
+// Mark of the Z: run to a corner of the letter, then carve its three strokes around the enemy
+function rpCarve(f,e){
+  const R=RPP.zR,m=f.r+8,cl=v=>Math.max(m+R,Math.min(W-m-R,v)),x=cl(e.x),y=cl(e.y),p=[[x-R,y-R],[x+R,y-R],[x-R,y+R],[x+R,y+R]];
+  if(Math.hypot(f.x-p[3][0],f.y-p[3][1])<Math.hypot(f.x-p[0][0],f.y-p[0][1]))p.reverse();
+  f.rpQ={p,i:0,t:0};rpGo(f,Math.atan2(p[0][1]-f.y,p[0][0]-f.x),0.001)}
+function rpStroke(s,f,h){
+  const q=f.rpQ,p=q.p[q.i],dx=p[0]-f.x,dy=p[1]-f.y,d=Math.hypot(dx,dy);q.t+=h;f.lgs=LGD;
+  if(d<LGV*h*1.5||q.t>.45){q.i++;q.t=0;
+    if(q.i>3){(s.RPZ=s.RPZ||[]).push({o:f,p:q.p,t:0,c:0});rpEnd(f);f.lgt=Math.max(0,f.lgt)+RPP.zP;f.vx*=.1;f.vy*=.1;return}
+    const n=q.p[q.i],a=Math.atan2(n[1]-f.y,n[0]-f.x);rpGo(f,a,f.rpLm*RPP.zS,1);f.lgs=LGD;return}
+  f.ang=Math.atan2(dy,dx);f.vx=dx/d*LGV;f.vy=dy/d*LGV}
+// Shish Kebab: the enemy rides on the blade until a wall stops it
+function rpCarry(s,f,h,sd){
+  const v=f.rpV;f.rpVt+=h;
+  if(v.dead||v.hp<=0||v.grb||f.rpVt>.9){f.rpV=null;rpEnd(f);return}
+  f.lgs=LGD;f.vx=Math.cos(f.ang)*LGV*.75;f.vy=Math.sin(f.ang)*LGV*.75;const d=Math.max(f.r+v.r+3,f.r+f.len*.5),x=f.x+Math.cos(f.ang)*d,y=f.y+Math.sin(f.ang)*d;
+  v.x=Math.max(v.r,Math.min(W-v.r,x));v.y=Math.max(v.r,Math.min(W-v.r,y));v.vx=v.vy=0;v.stn=Math.max(v.stn||0,.1);v.rt=0;v.rm=1;
+  if(Math.hypot(v.x-x,v.y-y)<1)return;
+  f.rpV=null;f.x=Math.max(f.r,Math.min(W-f.r,v.x-Math.cos(f.ang)*d));f.y=Math.max(f.r,Math.min(W-f.r,v.y-Math.sin(f.ang)*d));rpEnd(f);const a=f.ang+Math.PI,u=f.d.spd*SP;f.vx=Math.cos(a)*u;f.vy=Math.sin(a)*u;
+  v.stn=f.rpKs;v.rpKc=s.t+RPP.kC;rpHit(f,v,sd,rpBig(f)*f.rpKb,'#ffb347');if(f.rpKx&&!v.dead){v.bldD=Math.max(v.bld>0?v.bldD||0:0,f.rpKx);v.bld=Math.max(v.bld||0,3)}
+  sfx('slam');spark(v.x,v.y,'#ffb347',18);s.shk=Math.max(s.shk||0,4);mnSay(f,'SHISH KEBAB!','#ffcf8a','#3a1a05')}
+function rpStep(s,h,sd){
+  for(const f of s.F){if(!f.rp||f.dead)continue;const e=foe(f),stop=f.stn>0||f.frz>0||f.grb;f.rpRc=(f.rpRc||0)-h;
+    if(stop){f.rpV=null;f.rpRq=0;if(f.lgs>0)rpEnd(f);continue}
+    if(!f.rpQ)f.lgt-=h;
+    if(f.lgs>0){
+      s.G.push({x:f.x,y:f.y,r:f.r,c:f.col,l:.18});
+      if(f.rpV){rpCarry(s,f,h,sd);continue}
+      if(f.rpQ){rpStroke(s,f,h);continue}
+      f.lgs-=h;const r=f.r,near=(f.vx>150&&W-r-f.x<LGW)||(f.vx<-150&&f.x-r<LGW)||(f.vy>150&&W-r-f.y<LGW)||(f.vy<-150&&f.y-r<LGW);
+      if(near){f.lgs=0;f.vx*=.08;f.vy*=.08;spark(f.x+Math.cos(f.ang)*(r+f.len),f.y+Math.sin(f.ang)*(r+f.len),'#ffffff',6)}
+      if(f.lgs<=0)rpEnd(f);continue}
+    if(f.lga>0){f.lga-=h;if(f.lga<=0)f.sl=1}
+    if(!e||e===f||e.dead){f.rpRq=0;continue}
+    const to=Math.atan2(e.y-f.y,e.x-f.x);
+    if(f.rpRq){f.rpRq=0;if(f.rpRc<=0){f.rpRc=RPP.eC;const n=f.rpSt||0;f.rpSt=Math.min(RPP.eN,n+1);rpGo(f,to,f.rpLm*f.rpEg*(1+f.rpEs*n),1);mnSay(f,n?'RIPOSTE x'+(n+1)+'!':'RIPOSTE!','#ffffff','#26304a');continue}}
+    if(f.lga>0||f.lgt>0)continue;
+    f.lgt=f.d.lg0*f.rpCd/f.lr;f.rpN=(f.rpN||0)+1;
+    if(f.rpZ&&f.rpN%f.rpZ===0){rpCarve(f,e);continue}
+    if(f.rpMa){const L=s.RPC=s.RPC||[],c=rpCape(f),x=f.x,y=f.y;rpGo(f,c?Math.atan2(c.y-f.y,c.x-f.x):f.ang,f.rpLm*(c?f.rpMa:1));if(c)L.splice(L.indexOf(c),1);L.push({o:f,x,y,t:0,ole:0});continue}
+    let q=0;if(f.rpKb){q=to-f.ang;q=Math.max(-RPP.kA,Math.min(RPP.kA,Math.atan2(Math.sin(q),Math.cos(q))))}rpGo(f,f.ang+q,f.rpLm)}
+  if(s.RPC&&s.RPC.length){s.RPC=s.RPC.filter(c=>!c.o.dead);
+    for(const c of s.RPC){c.t+=h;for(const e of s.F){if(e.dead||e.team===c.o.team||!wzFree(e))continue;
+      const dx=c.x-e.x,dy=c.y-e.y;if(Math.hypot(dx,dy)<e.r+12){if(!c.ole&&c.t>.25){c.ole=1;if(c.o.rpOl)c.o.lgt-=c.o.rpOl;mnSay(c.o,'OLÉ!','#ff5a6e','#3a0510');spark(c.x,c.y,'#e0263c',10)}continue}
+      const v=Math.hypot(e.vx,e.vy),a=Math.atan2(e.vy,e.vx);let q=Math.atan2(dy,dx)-a;q=Math.atan2(Math.sin(q),Math.cos(q));const n=a+Math.max(-RPP.mT*h,Math.min(RPP.mT*h,q));e.vx=Math.cos(n)*v;e.vy=Math.sin(n)*v}}}
+  if(s.RPZ&&s.RPZ.length){for(const z of s.RPZ){z.t+=h;const o=z.o;if(z.c||z.t<RPP.zT||o.dead||o.stn>0||o.frz>0)continue;z.c=1;z.t=RPP.zT;sfx('slash');sfx('thunder',.4);
+      for(const t of tg(o))if([0,1,2].some(i=>dSeg(t.x,t.y,{x:z.p[i][0],y:z.p[i][1]},{x:z.p[i+1][0],y:z.p[i+1][1]})<t.r+RPP.zW))rpHit(o,t,sd,rpBig(o)*o.rpZd,'#ffd34d')}
+    s.RPZ=s.RPZ.filter(z=>!z.o.dead&&z.t<RPP.zT+(z.c?.3:3))}}
+/* drawing */
+function rpUnder(s){if(s.over)return;
+  for(const c of s.RPC||[]){const u=Math.min(1,c.t/.2),w=i=>Math.sin(s.t*8+i)*5;ctx.save();ctx.translate(c.x,c.y);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,46,36,7,0,0,6.283);ctx.fill();ctx.scale(u,u);ctx.rotate(Math.sin(s.t*5)*.08);ctx.lineJoin='round';ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-42,-40);ctx.lineTo(42,-40);ctx.bezierCurveTo(46+w(0),-10,40+w(1),14,50+w(2),40);for(let i=0;i<4;i++)ctx.quadraticCurveTo(38-i*25+w(i),54,25-i*25+w(i+1)*.5,40);ctx.bezierCurveTo(-42+w(3),14,-46+w(4),-10,-42,-40);ctx.closePath();ctx.fillStyle='#e0263c';ctx.fill();ctx.strokeStyle='#7d1218';ctx.lineWidth=4;ctx.stroke();
+    ctx.strokeStyle='#a5161f';for(const x of[-20,2,24]){ctx.beginPath();ctx.moveTo(x*.9,-30);ctx.quadraticCurveTo(x+w(x),4,x+w(x+1),34);ctx.stroke()}
+    ctx.strokeStyle='#4a2a16';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-50,-42);ctx.lineTo(50,-42);ctx.stroke();ctx.strokeStyle='#d9a25a';ctx.lineWidth=5;ctx.stroke();ctx.restore()}}
+function rpZed(p,n,w,c,al){ctx.globalAlpha=al;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();p.slice(0,n).forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.stroke()}
+function rpOver(s){if(s.over)return;ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  for(const f of s.F)if(f.rpQ&&f.rpQ.i>0){const P=[...f.rpQ.p.slice(0,f.rpQ.i),[f.x,f.y]];rpZed(P,9,22,'#ffb02e',.35);rpZed(P,9,8,'#ffe98a',.95)}
+  for(const z of s.RPZ||[]){const k=z.c?1-Math.min(1,(z.t-RPP.zT)/.3):0,p=.5+.5*Math.sin(z.t*40);if(z.c){rpZed(z.p,4,62*k+4,'#ffb02e',.5*k);rpZed(z.p,4,34*k+2,'#ffe98a',.9*k);rpZed(z.p,4,16*k+1,'#ffffff',k)}else{rpZed(z.p,4,24+6*p,'#ffb02e',.4);rpZed(z.p,4,8,'#ffe98a',1)}}
+  // the point of the skewer comes out the far side
+  for(const f of s.F)if(f.rpV&&!f.dead){const v=f.rpV;ctx.save();ctx.globalAlpha=1;ctx.translate(v.x,v.y);ctx.rotate(f.ang);ctx.beginPath();ctx.moveTo(v.r*.75,-5);ctx.lineTo(v.r+18,-4);ctx.lineTo(v.r+36,0);ctx.lineTo(v.r+18,4);ctx.lineTo(v.r*.75,5);ctx.closePath();ctx.fillStyle='#cfd8e3';ctx.fill();ctx.strokeStyle='#7f8b9b';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
+  ctx.restore()}
+// a kebab: meat, pepper, onion and tomato threaded on the lower half of the blade
+function rpFood(r0,e){const n=4,a=r0+34,b=a+(e-a)*.62,C=['#8a4a22','#4fae4a','#f3e2ea','#e0402f'];ctx.lineWidth=2.5;for(let i=0;i<n;i++){const x=a+(b-a)*i/(n-1);ctx.fillStyle=C[i];ctx.strokeStyle='#3a1f10';ctx.beginPath();if(i===0||i===1)ctx.rect(x-9,-12+i,18,24-2*i);else ctx.ellipse(x,0,i===2?7:10,i===2?13:11,0,0,6.283);ctx.fill();ctx.stroke()}}
 /* ---------- Sniper, Adventure builds ---------- */
 // arK/arR Assault Rifle damage and fire rate, lsK Laser Sight extra timer speed, lsS spin speed while on target and lsW beam half width,
 // crT Cripple stun and crD its damage bonus, sgC Spy Gear cooldown, sgV grapple speed, sgH aim time in the corner
@@ -4030,8 +4124,8 @@ function arrows(h,sd){
     if(f.stT||f.frz>0)continue;f.mc=(f.mc||0)-h;const sg=seg(f);
     if(sg&&f.mc<=0){const t=sg[1];if(t.x<4||t.x>W-4||t.y<4||t.y>W-4){f.mc=MWC*(f.mnWq||1);sfx('heavy',.6);const mx=Math.max(8,Math.min(W-8,t.x)),my=Math.max(8,Math.min(W-8,t.y));if(f.jt)f.dmg+=1;else{mine(f,mx,my);if(f.mnCv||f.mnCt)mnDig(f,mx,my);if(f.mnCy)s4Crystal(f,mx,my)}}}
   }
-  mnStep(s,h,sd);s4Step(s,h,sd);dsStep(s,h,sd);suStep(s,h,sd);lzStep(s,h);
-  for(const f of s.F)if(f.d.rap){
+  mnStep(s,h,sd);s4Step(s,h,sd);dsStep(s,h,sd);suStep(s,h,sd);lzStep(s,h);rpStep(s,h,sd);
+  for(const f of s.F)if(f.d.rap&&!f.rp){
     // Rapier: on a timer it dashes along wherever its blade points (no aiming), like the Rasengan: the blade locks forward,
     // the speed holds for the whole dash, and the blade stays still a moment after; it is immune mid-dash and dash hits land five times as hard
     const e=foe(f);f.lgt-=h;
@@ -4859,7 +4953,7 @@ function drawW(f){
     for(let i=0;i<4;i++){const y=-21+i*14;ctx.beginPath();ctx.ellipse(e+18,y,13,5.5,0,0,6.283);ctx.fill();ctx.stroke()}
     ctx.beginPath();ctx.ellipse(e-6,-34,6,12,-.6,0,6.283);ctx.fill();ctx.stroke()}
   else if(d.w==='hand'){ln(tone(d.col,-.35),11,r0,e-12);ctx.fillStyle=f.gc>0&&f.gc<90?'#b98a2e':'#f2c14e';ctx.strokeStyle='#7a5a12';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e-14,0,20,0,6.283);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(e-20,-17,7,0,6.283);ctx.fill();ctx.stroke()}
-  else if(d.w==='rapier'){ln('#5a4630',7,r0,r0+12);ctx.fillStyle='#c9a227';ctx.fillRect(r0+12,-14,3,28);ctx.beginPath();ctx.arc(r0+15,0,9,-1.57,1.57);ctx.fill();P([[r0+18,-3],[e-14,-2],[e,0],[e-14,2],[r0+18,3]],steel)}
+  else if(d.w==='rapier'){ln('#5a4630',7,r0,r0+12);ctx.fillStyle='#c9a227';ctx.fillRect(r0+12,-14,3,28);ctx.beginPath();ctx.arc(r0+15,0,9,-1.57,1.57);ctx.fill();P([[r0+18,-3],[e-14,-2],[e,0],[e-14,2],[r0+18,3]],steel);if(f.rpKb)rpFood(r0,e)}
   else if(d.w==='katana'&&f.bus){
     // Buster sword: a comically huge, flat steel slab with a heavy guard and a thick grip (Cloud's style)
     const hg=r0+(e-r0)*.2;
@@ -4997,6 +5091,10 @@ vampire:[['M-50 -20L-84 -52C-84 0 -70 38 -34 54L-26 47A54 54 0 0 1 -50 -20Z','#d
 nunchuck:[['M-53 10C-66 -26 -48 -74 0 -70C48 -74 66 -26 53 10L46 -8L40 -26L22 -22L6 -32L-12 -22L-28 -32L-44 -10Z','#231c1c'],['M-51 -36Q0 -52 51 -36','#ffd34d',9]],
 samurai:[['M-6 -46C-34 -56 -46 -78 -42 -104C-28 -84 -14 -74 0 -72C14 -74 28 -84 42 -104C46 -78 34 -56 6 -46Z','#ffd34d'],['M-62 -6C-62 -82 62 -82 62 -6L46 -22Q0 -36 -46 -22Z','#2b3040'],[dcC(0,-48,9),'#ffd34d']],
 rapier:[['M12 -56C30 -96 66 -96 90 -72C70 -76 54 -66 46 -46Z','#ffffff'],['M-78 -44C-56 -30 -40 -36 -36 -44C-34 -84 34 -84 36 -44C44 -36 60 -34 80 -46C66 -16 -64 -14 -78 -44Z','#5b3f9e'],['M-36 -44Q0 -36 36 -44','#ffd34d',5]],
+rpzorro:[['M-92 -40C-60 -54 60 -54 92 -40C60 -24 -60 -24 -92 -40Z','#17151f'],['M-40 -44L-34 -80Q0 -90 34 -80L40 -44Q0 -36 -40 -44Z','#17151f'],['M-39 -50Q0 -42 39 -50','#ffd34d',6],['M-10 -76L10 -76L-10 -58L10 -58','#ffd34d',4],['M-51 -28Q0 -38 51 -28L52 -12Q26 -4 8 -16Q0 -20 -8 -16Q-26 -4 -52 -12Z','#17151f'],['M-34 -20Q-22 -29 -11 -19Q-22 -11 -34 -20Z','#ffffff',0],['M34 -20Q22 -29 11 -19Q22 -11 34 -20Z','#ffffff',0]],
+rpmatador:[['M-86 14C-92 -10 -76 -28 -52 -26L-44 -4C-58 0 -64 10 -64 22Z','#ffc93c'],['M86 14C92 -10 76 -28 52 -26L44 -4C58 0 64 10 64 22Z','#ffc93c'],['M-78 -4L-60 -12M-76 8L-58 0M78 -4L60 -12M76 8L58 0','#b8860b',3],['M-50 -26C-74 -28 -76 -62 -52 -62C-44 -78 44 -78 52 -62C76 -62 74 -28 50 -26Q0 -40 -50 -26Z','#1b1820'],[dcC(-55,-44,9),'#35303e',0],[dcC(55,-44,9),'#35303e',0],['M-46 -34Q0 -47 46 -34','#ffc93c',5],['M-8 28L-30 19L-30 41ZM8 28L30 19L30 41Z','#1b1820']],
+rpchef:[['M-38 -52C-86 -52 -80 -102 -46 -96C-38 -122 36 -122 46 -96C80 -102 86 -52 38 -52Z','#ffffff'],['M-18 -62L-22 -88M18 -62L22 -88M0 -60L0 -92','#cdd3de',4],['M-42 -28L-44 -56Q0 -64 44 -56L42 -28Q0 -40 -42 -28Z','#f1f3f8'],['M0 25C-10 15 -28 20 -42 12C-38 34 -14 38 0 29C14 38 38 34 42 12C28 20 10 15 0 25Z','#4a2a16']],
+rpfence:[['M-54 -6C-66 -86 66 -86 54 -6Q0 -24 -54 -6Z','#2b303b'],['M-44 -46L-40 -18M-24 -60L-22 -22M0 -65L0 -23M24 -60L22 -22M44 -46L40 -18M-50 -30Q0 -46 50 -30M-42 -48Q0 -62 42 -48','#8f9bb0',2.5],['M-55 -8Q0 -28 55 -8','#ffffff',11],['M-52 -26C-52 -80 52 -80 52 -26','#dfe4ee',7]],
 luchador:[['M0 -82L20 -50L0 -34L-20 -50Z','#e5383b'],['M-49 -24C-52 -54 -22 -54 -3 -28C-10 -14 -36 -12 -49 -24Z','#ffc93c'],['M49 -24C52 -54 22 -54 3 -28C10 -14 36 -12 49 -24Z','#ffc93c'],['M-39 -27C-34 -42 -21 -40 -13 -27C-20 -21 -33 -20 -39 -27Z','#ffffff',0],['M39 -27C34 -42 21 -40 13 -27C20 -21 33 -20 39 -27Z','#ffffff',0]],
 miner:[['M-46 -30C-48 -86 48 -86 46 -30Z','#ffc93c'],['M-60 -34Q0 -46 60 -34L58 -22Q0 -34 -58 -22Z','#f0a81f'],[dcC(0,-52,14),'#fffbe0']],
 berserker:[['M-40 -32C-70 -32 -88 -60 -78 -96C-66 -74 -46 -70 -26 -58Z','#f3e6cf'],['M40 -32C70 -32 88 -60 78 -96C66 -74 46 -70 26 -58Z','#f3e6cf'],['M-51 -22C-54 -76 54 -76 51 -22Q0 -34 -51 -22Z','#7b8494'],['M-52 -36Q0 -50 52 -36L51 -22Q0 -34 -51 -22Z','#c58a2e']],
@@ -5024,7 +5122,7 @@ function decoPaint(c,id,oc){
 // In a fight each outfit is painted once per ball, size and colour, then stamped. Icons (nt) paint it directly.
 // Not for clones, Crown kings (they wear a crown) or a Pirate Fruit Scallywag (straw hat).
 function ballDeco(f){
-  const id=f.lzSh?'lzhero':f.d.id;if(!DECO[id]||f.o||f.kingS||typeof Path2D==='undefined'||(id==='scallywag'&&f.pf))return;
+  const id=f.lzSh?'lzhero':f.rpHat||f.d.id;if(!DECO[id]||f.o||f.kingS||typeof Path2D==='undefined'||(id==='scallywag'&&f.pf))return;
   const oc=f.d.dk?'#6f7488':tone(f.col,-.4),z=f.r/RB;ctx.save();ctx.translate(f.x,f.y);
   if(f.nt){ctx.scale(z,z);decoPaint(ctx,id,oc)}
   else{const q=Math.round(z*k*50)/50,key=id+q+oc;let c=DECOS.get(key);
@@ -5102,10 +5200,10 @@ function draw(){
   s.anyGold=s.F.some(f=>f.jgldT>0);
   for(const f of s.F)f.bk=1;
   hpQ=[];glowN=0;glowAdd=/^(space|volcano|neon)$/.test(s.arena)||((!s.arena||s.arena==='classic')&&ARCOL&&ARCOL[0].trim()[1]<'8');
-  bdSpkDraw(s);mnUnder(s);s4Under(s);dsUnder(s);suUnder(s);lzUnder(s);dvDraw(s);srDraw(s);if(s.BKW)bkWaves(s);
+  bdSpkDraw(s);mnUnder(s);s4Under(s);dsUnder(s);suUnder(s);lzUnder(s);rpUnder(s);dvDraw(s);srDraw(s);if(s.BKW)bkWaves(s);
   for(const f of s.F)if(f.bmHc&&f.bs>0&&!f.dead)bmTrail(s,f);
   if(s.ph2W)ph2Back(s);
-  for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.lzSh)lzCape(f);if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wz)wzSwirl(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=f.dblL||EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
+  for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.lzSh)lzCape(f);if(f.rpZ)lzCape(f,'#1c1a26','#6a5a2a','#0c0b12');if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wz)wzSwirl(f);if(f.d.wl)wlDraw(f);if(f.d.sc)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=f.dblL||EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
     if(f.chl>0&&!(f.frz>0))chlFx(f);if(f.frz>0)frzFx(f);if(f.frz>0){ctx.globalAlpha=.5;ctx.fillStyle='#d6f3ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r+3,0,6.283);ctx.fill()}ctx.restore()}}
   tint('none');
   for(const f of[...s.C,...s.F])if(!f.dead){tint(f.pgPrint?pgFilt(f):'none');adGO(f.o||f);if(isRetro(f))pxBall(f);else drawBall(f);if(f.bus)busBar(f);if(f.thor&&!(f.thP>0))thBar(f);
@@ -5173,7 +5271,7 @@ function draw(){
     let g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,20);g.addColorStop(0,'rgba(255,150,230,.9)');g.addColorStop(1,'rgba(199,125,255,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,20,0,6.283);ctx.fill();
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.x,p.y,5,0,6.283);ctx.fill();
     const a=sim.t*14+p.ph*2;ctx.fillStyle='#7ad7ff';ctx.beginPath();ctx.arc(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,2.4,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-Math.cos(a)*12,p.y-Math.sin(a)*12,2,0,6.283);ctx.fill();ctx.restore()}
-  warDraw(s);palDraw(s);bardDraw(s);mnOver(s);s4Over(s);dsOver(s);suOver(s);
+  warDraw(s);palDraw(s);bardDraw(s);mnOver(s);s4Over(s);dsOver(s);suOver(s);rpOver(s);
   for(const p of s.BM){adGO(p.o);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(1.4*sk(p.o),1.4*sk(p.o));drawBoom();ctx.restore()}
   for(const p of s.D){adGO(p.o);if(p.bl){bmLetDraw(s,p);continue}if(p.fb){fbDraw(p,s.t);continue}if(p.cb){ctx.fillStyle='#23262e';ctx.beginPath();ctx.arc(p.x,p.y,12,0,6.283);ctx.fill();ctx.fillStyle='#5b6070';ctx.beginPath();ctx.arc(p.x-3,p.y-3,4,0,6.283);ctx.fill();continue}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(sk(p.o),sk(p.o));ctx.fillStyle=p.pink?'#ff5ea8':'#d63a2a';ctx.fillRect(-16,-7,32,14);ctx.fillStyle='#f4d03f';ctx.fillRect(-3,-7,6,14);ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(24,-6);ctx.stroke();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(24,-6,4,0,6.283);ctx.fill();ctx.restore()}
   tint('none');
@@ -5836,6 +5934,7 @@ DSHOP.push({id:'berserker',c:5});
 DSHOP.push({id:'darksaber',c:12});
 DSHOP.push({id:'shuriken',c:5});
 DSHOP.push({id:'laser',c:5});
+DSHOP.push({id:'rapier',c:5});
 const adHas=id=>!DSHOP.some(x=>x.id===id)||AD.unl.includes(id);
 function adUnlock(it){if(adHas(it.id))return;if(!AD.admin){if(AD.dia<it.c)return;AD.dia-=it.c}AD.unl.push(it.id);adSave();renderAdv()}
 function adBuy(it){if(!AD.admin){if(AD.coins<it.c)return;AD.coins-=it.c}if(it.k==='dia')AD.dia+=it.n;else if(it.k)AD.inv[it.k]+=it.n;else if(it.e)AD.err+=it.n;else AD.rr+=it.n;adSave();renderAdv()}
@@ -6144,6 +6243,24 @@ const ADP=[
   {id:'lzcc',r:'r',b:'laser',n:'Crystal Cluster',t:'Prismatic Crystals: 1 more crystal appears each time.',sum:n=>'Prismatic Crystals: '+n+' more crystal'+(n>1?'s appear':' appears')+' each time.',a:p=>{p.lzCc=(p.lzCc||0)+1;p.bp+=.12},ok:p=>p.core==='lzpr'&&(p.lzCc||0)<2},
   {id:'lzbc',r:'r',b:'laser',n:'Brilliant Cut',t:'Prismatic Crystals: beams split into 1 more.',sum:n=>'Prismatic Crystals: beams split into '+n+' more.',a:p=>{p.lzBc=(p.lzBc||0)+1;p.bp+=.12},ok:p=>p.core==='lzpr'&&(p.lzBc||0)<2},
   {id:'lzrf',r:'r',b:'laser',n:'Pure Refraction',t:'Prismatic Crystals: split beams hit 30% harder.',sum:n=>'Prismatic Crystals: split beams hit '+30*n+'% harder.',a:p=>{p.lzRf=(p.lzRf||0)+1;p.bp+=.12},ok:p=>p.core==='lzpr'&&(p.lzRf||0)<2},
+  // RAPIER: four paths (pick one), plus perks that sharpen them
+  {id:'rpzo',r:'e',core:1,b:'rapier',n:'Mark of the Z',t:'Black cape, black mask. Every 3rd lunge becomes three that carve a giant Z around the enemy, each hitting for a third of a lunge. A moment later the Z flashes and cuts everyone touching it.',a:p=>{p.rpzo=1;p.bp+=.25}},
+  {id:'rpma',r:'e',core:1,b:'rapier',n:'Matador',t:'Every lunge leaves a red cape where you took off. The enemy charges at it like a bull, and your next lunge goes straight at the cape for half damage. Olé!',a:p=>{p.rpma=1;p.bp+=.25}},
+  {id:'rpsk',r:'e',core:1,b:'rapier',n:'Shish Kebab',t:'Chef hat on. Your lunges bend a little toward the enemy. One that lands skewers it, carries it to the wall and pins it there: a second hit 20% harder than a lunge and a 0.7 second stun (every 2.5 seconds at most).',a:p=>{p.rpsk=1;p.bp+=.25}},
+  {id:'rpen',r:'e',core:1,b:'rapier',n:'En Garde',t:'Fencing mask on. Every parry fires a riposte: a free lunge aimed right at the enemy for half damage. Each riposte in a row hits 20% harder (up to 5), but getting hit resets the streak.',a:p=>{p.rpen=1;p.bp+=.25}},
+  {id:'rpsp',r:'c',b:'rapier',n:'Sharp Point',t:'Your lunges hit 12% harder.',sum:n=>'Your lunges hit '+12*n+'% harder.',a:p=>{p.rpSp=(p.rpSp||0)+1;p.bp+=.12},ok:p=>(p.rpSp||0)<4},
+  {id:'rpqf',r:'c',b:'rapier',n:'Quick Feet',t:'You lunge 10% sooner.',sum:n=>'You lunge '+Math.round((1-Math.pow(.9,n))*100)+'% sooner.',a:p=>{p.rpQf=(p.rpQf||0)+1;p.bp+=.12},ok:p=>(p.rpQf||0)<3},
+  {id:'rplb',r:'c',b:'rapier',n:'Long Blade',t:'Your blade is 10% longer.',sum:n=>'Your blade is '+10*n+'% longer.',a:p=>{p.rpLb=(p.rpLb||0)+1;p.bp+=.12},ok:p=>(p.rpLb||0)<3},
+  {id:'rpow',r:'r',b:'rapier',n:'Pierced',t:'Lunge hits make the enemy bleed for 1 damage a second for 3 seconds.',sum:n=>'Lunge hits make the enemy bleed for '+n+' damage a second for 3 seconds.',a:p=>{p.rpOw=(p.rpOw||0)+1;p.bp+=.12},ok:p=>(p.rpOw||0)<2},
+  {id:'rpdc',r:'r',b:'rapier',n:'Deep Cut',t:'Mark of the Z: the flash cuts 50% harder.',sum:n=>'Mark of the Z: the flash cuts '+50*n+'% harder.',a:p=>{p.rpDc=(p.rpDc||0)+1;p.bp+=.12},ok:p=>p.core==='rpzo'&&(p.rpDc||0)<2},
+  {id:'rpss',r:'r',b:'rapier',n:'Swift Signature',t:'Mark of the Z: you carve a Z every 2nd lunge instead of every 3rd.',a:p=>{p.rpSs=(p.rpSs||0)+1;p.bp+=.12},ok:p=>p.core==='rpzo'&&(p.rpSs||0)<1},
+  {id:'rpol',r:'r',b:'rapier',n:'Olé!',t:'Matador: when the enemy reaches your cape, your next lunge comes 0.8 seconds sooner.',sum:n=>'Matador: when the enemy reaches your cape, your next lunge comes '+fm(.8*n)+' seconds sooner.',a:p=>{p.rpOl=(p.rpOl||0)+1;p.bp+=.12},ok:p=>p.core==='rpma'&&(p.rpOl||0)<2},
+  {id:'rpab',r:'r',b:'rapier',n:'Angry Bull',t:'Matador: lunges at the cape hit 20% harder.',sum:n=>'Matador: lunges at the cape hit '+20*n+'% harder.',a:p=>{p.rpAb=(p.rpAb||0)+1;p.bp+=.12},ok:p=>p.core==='rpma'&&(p.rpAb||0)<2},
+  {id:'rpwd',r:'r',b:'rapier',n:'Well Done',t:'Shish Kebab: the wall hits 50% harder.',sum:n=>'Shish Kebab: the wall hits '+50*n+'% harder.',a:p=>{p.rpWd=(p.rpWd||0)+1;p.bp+=.12},ok:p=>p.core==='rpsk'&&(p.rpWd||0)<2},
+  {id:'rpls',r:'r',b:'rapier',n:'Stuck Fast',t:'Shish Kebab: pinned enemies stay stunned 0.25 seconds longer.',sum:n=>'Shish Kebab: pinned enemies stay stunned '+fm(.25*n)+' seconds longer.',a:p=>{p.rpLs=(p.rpLs||0)+1;p.bp+=.12},ok:p=>p.core==='rpsk'&&(p.rpLs||0)<2},
+  {id:'rpxs',r:'r',b:'rapier',n:'Extra Spicy',t:'Shish Kebab: pinned enemies burn for 2 damage a second for 3 seconds.',sum:n=>'Shish Kebab: pinned enemies burn for '+2*n+' damage a second for 3 seconds.',a:p=>{p.rpXs=(p.rpXs||0)+1;p.bp+=.12},ok:p=>p.core==='rpsk'&&(p.rpXs||0)<2},
+  {id:'rppf',r:'r',b:'rapier',n:'Perfect Form',t:'En Garde: each riposte in a row adds 12% more damage.',sum:n=>'En Garde: each riposte in a row adds '+12*n+'% more damage.',a:p=>{p.rpPf=(p.rpPf||0)+1;p.bp+=.12},ok:p=>p.core==='rpen'&&(p.rpPf||0)<2},
+  {id:'rpch',r:'r',b:'rapier',n:'Cool Head',t:'En Garde: getting hit only halves your streak instead of resetting it.',a:p=>{p.rpCh=(p.rpCh||0)+1;p.bp+=.12},ok:p=>p.core==='rpen'&&(p.rpCh||0)<1},
   // SHURIKEN: four paths (pick one), plus perks that sharpen them
   {id:'suice',r:'e',core:1,b:'shuriken',n:'Shuriken of Ice',t:'Your shurikens burst into ice whenever they hit or bounce: 25% of your damage and 1 Frost (5% slower each). At 10 Frost the enemy freezes for 0.5 seconds.',a:p=>{p.suice=1;p.bp+=.25}},
   {id:'suca',r:'e',core:1,b:'shuriken',n:'Caltrops',t:'Your hits add only a third of a bounce, but shurikens that run out of bounces drop a caltrop that stays for the whole fight. It pokes enemies that touch it for 1.2x your damage (once a second).',a:p=>{p.suca=1;p.bp+=.25}},
@@ -6616,6 +6733,7 @@ ADROSTER.push('berserker');
 ADROSTER.push('darksaber');
 ADROSTER.push('shuriken');
 ADROSTER.push('laser');
+ADROSTER.push('rapier');
 function adOppPerks(budget,epic,start,bid){
   const o=start||adFresh(),list=[],wt={c:5,r:3.5,e:2},own=ADROSTER.includes(bid),spinless=bid&&!ALL.find(r=>r.id===bid).spin;let left=budget,guard=0;
   // enemies of a ball that has an Adventure build go for a build-defining perk first (when epics are allowed and the budget covers it), then roll the rest
@@ -6929,7 +7047,7 @@ function adStat(f){const L=[];
   if(f.mnLd)L.push('Motherlode: '+(f.mnLd-(f.mnG||0)<2?'NEXT GEM!':'in '+(f.mnLd-(f.mnG||0))+' gems'));
   if(f.mnCv)L.push('Cave-In: '+f.mnCv+' rocks per wall dig');
   if(f.mnCt)L.push('Runaway Cart: '+(f.mnCtC>0?f.mnCtC.toFixed(1)+'s':'READY, needs a wall'));
-  s4Stat(f,L);dsStat(f,L);suStat(f,L);lzStat(f,L);if(f.d.bmb)bmStat(f,L);
+  s4Stat(f,L);dsStat(f,L);suStat(f,L);lzStat(f,L);rpStat(f,L);if(f.d.bmb)bmStat(f,L);
   if(f.stn>0)L.push('STUNNED');
   if(f.bh)L.push('Blackhole: '+Math.max(0,f.bhT).toFixed(1)+'s');
   if(f.sstep)L.push(f.ssr?'BACKSTAB READY':'Shadow Step: '+Math.max(0,f.ssT).toFixed(1)+'s');
@@ -6952,7 +7070,7 @@ function adApply(f,st){
   if(st.hpk&&st.hpk!==1){f.max=Math.round(f.max*st.hpk);f.hp=f.max}if(st.exe)f.exe=st.exe;if(st.rally)f.rally=st.rally;if(st.bsk)f.bsk=st.bsk;
   if(st.tk&&st.tk!==1)f.tk=st.tk;if(st.dr)f.dr=st.dr;if(st.mv&&st.mv!==1)f.mvk=st.mv;if(st.regen)f.regen=st.regen;if(st.thorn){f.refl=(f.refl||0)+st.thorn;f.thornA=st.thorn}if(st.adr)f.adr=st.adr;if(st.opn)f.opn=st.opn;if(st.lst)f.lst=st.lst}
 // the wrapped def for a ball with a perk set g: per-hit growth plus unarmed / Street Fighter rule changes
-function adDefFor(d,g){const id=d.id;if(id==='laser'&&g.lzsh)d=lzHeroDef(d);const over=id==='unarmed'?{rk:d.rk*(g.rkm||1),...(g.cmbT?{sfc:1}:{}),...(g.spdst?{ramp:0}:{})}:id==='sf'&&(g.sats||g.akuma)?{sfc:0}:id==='nunchuck'&&g.movie?{sfc:1}:null;
+function adDefFor(d,g){const id=d.id;if(id==='laser'&&g.lzsh)d=lzHeroDef(d);if(id==='rapier')d=rpDef(d);const over=id==='unarmed'?{rk:d.rk*(g.rkm||1),...(g.cmbT?{sfc:1}:{}),...(g.spdst?{ramp:0}:{})}:id==='sf'&&(g.sats||g.akuma)?{sfc:0}:id==='nunchuck'&&g.movie?{sfc:1}:null;
   return adWrap(d,g.grow,id==='sword'||id==='protagonist'||id==='vampire'?g.sgrow:0,over)}
 // ball-only perks for fighter P with perk set g (works for opponents too)
 function adBallApply(P,g,id){
@@ -7002,6 +7120,7 @@ function adBallApply(P,g,id){
   if(id==='darksaber')dsApply(P,g);
   if(id==='shuriken')suApply(P,g);
   if(id==='laser')lzApply(P,g);
+  if(id==='rapier')rpApply(P,g);
   if(id==='bomber')bmApply(P,g);
   if(id==='berserker'){P.bkA=BKP.bm*(1+.12*(g.bkHv||0));P.bkG=.02*(g.bkFr||0);P.len+=8*(g.bkLh||0)*(P.sk||1);P.bkMi=.2*(g.bkMi||0);
     if(g.bkpact){P.bkMs=BKP.pM+.2*(g.bkSc||0);P.bkA*=1+.15*(g.bkSc||0);P.bkFe=5*(g.bkFe||0);P.hp=P.max*BKP.pS}
