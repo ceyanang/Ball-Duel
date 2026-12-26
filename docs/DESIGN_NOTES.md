@@ -104,3 +104,6 @@ Votes and rejected ideas: `docs/SWARM_VOTES.md`. Per-ball numbers: `SERPENT_NOTE
 
 ### Subclass swarm, batch three
 Knobs `JZT`, functions `jz3Apply/Stat/Step/Back/Under/Over`, plus `jz3Slam` (after every Luchador slam) and `jz3Up` (after every hit that grows). `f.jzMi` is the vampire as a bat swarm: `hit()` returns early like `jzAir`, and the ball is drawn off screen between `jz3Under` and `jz3Over`. `f.jzDm` is the Satsui grab (`jzDemon`). Lists on `sim`: `JZG` graves, `JZZ` pizza. `jzPx(f,R)` draws Street Fighter outfits inside `pxBall`.
+
+### Subclass swarm, batch four
+Knobs `JZU`, functions `jz4Apply/Stat/Step/Back/Under/Over/Up`, `jzMorph` (after each Jester transformation), `jzRev` (swap card, inside `hit()`), `jzR(kind,x,y,T,extra)` adds a one-shot effect to `sim.JZR`. Lists on `sim`: `JZL` death sentences, `JZY` rats, `JZE` stags, `JZX` portals. `f.jzJq` is Judgment Cut in progress, `f.jzVa` means he is gone (`hit()` returns early). `jzHit` treats a Samurai like a Buster for its one blow, because normal Samurai damage is dealt in ticks that would grow him.

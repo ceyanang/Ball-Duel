@@ -3,7 +3,7 @@
 const vm=require('vm');const h=require('./harness.js');const ctx=h.makeContext(9);
 console.log(vm.runInContext(`(function(PART){MUTE=true;globalThis.getComputedStyle=()=>({getPropertyValue:()=>""});
 let fails=0;const out=[],ok=(n,c)=>{if(!c)fails++;out.push((c?'ok   ':'FAIL ')+n)},near=(a,b,e)=>Math.abs(a-b)<(e||.03);
-const D=id=>ALL.find(r=>r.id===id),X=id=>ADP.find(x=>x.id===id),IDS=['sword','bow','scallywag','unarmed','hammer','sniper','spear','boomerang','dagger','luchador','nunchuck','vampire','sf'],OLD=['spf','thor'];
+const D=id=>ALL.find(r=>r.id===id),X=id=>ADP.find(x=>x.id===id),IDS=['sword','bow','scallywag','unarmed','hammer','sniper','spear','boomerang','dagger','luchador','nunchuck','vampire','sf','jester','samurai','scythe'],OLD=['spf','thor'];
 const mk2=(id,perks,foeId)=>{AD.ball=id;AD.wins=1;AD.relics=[];AD.p=adFresh();for(const q of perks)adPick(X(q));const m=adFresh();m.hp=9000;m.list=[];AD.card={d:D(foeId||'sword'),tier:'y',m,mult:1};sim=adSim();sim.sd=0;return sim.F};
 const run=(t,cb)=>{const n=Math.round(t/H);for(let i=0;i<n&&!sim.over;i++){if(cb)cb();step(H)}};
 const park=(a,e,ax,ay,ex,ey)=>{for(const f of[a,e]){f.vx=f.vy=0;f.spin=0;f.d=Object.assign({},f.d,{spd:0});f.regen=0}a.x=ax;a.y=ay;e.x=ex;e.y=ey;e.len=0;e.ang=Math.PI/2};
@@ -52,6 +52,17 @@ for(const x of ADP)if(x.core&&IDS.includes(x.b)&&!OLD.includes(x.id)){const[a]=m
 {const[a,e]=mk2('vampire',['nosf']);park(a,e,100,100,400,300);a.jzNc=0;const h0=e.hp,m=a.max;run(JZT.nsT+.05);ok('Nosferatu: the shadow grabs, no growth',h0-e.hp>=a.dmg*JZT.nsD*.99&&e.stn>0&&a.max===m)}
 {const[a,e]=mk2('sf',['focus']);park(a,e,200,300,300,300);hit(e,a,1);step(H);ok('Focus Attack: the counter crumples',e.stn>0&&!a.foc)}
 {const[a,e]=mk2('sf',['sats']);park(a,e,150,300,400,300);a.hp=a.max*.3;const h0=e.hp;run(.6);const p=a.jzDm&&a.jzDm.p,q=a.hp;hit(e,a,1);ok('Satsui: caught, and nothing touches him',p===1&&a.hp===q);run(1);ok('once per fight',!a.jzDm&&a.jzDu===1&&e.hp<h0)}
+// BATCH 4
+{const[a,e]=mk2('jester',['gamb']);park(a,e,100,100,400,300);jzMorph(a,a.d);ok('Gambit: a miss raises the odds',near(a.jzGo2,JZU.gbM));a.jgldOn=1;jzMorph(a,a.d);ok('a win resets them',a.jzGo2===0);morph(a,D('axe'),0);step(H);ok('forms keep their own look',!a.njHat);morph(a,D('jester'),0);step(H);ok('and Jester gets his hat back',a.njHat==='jzace')}
+{const[a,e]=mk2('jester',['prank']);park(a,e,100,100,400,300);e.jzRv=2;const h0=a.hp,g0=e.hp;hit(e,a,1,1,1,10);ok('Prankster: the swap card sends it back',near(h0-a.hp,10*(1-JZU.rvK),.05)&&near(g0-e.hp,10*JZU.rvK,.05)&&!e.jzRv)}
+{const[a,e]=mk2('samurai',['tri']);park(a,e,100,300,400,300);for(let i=0;i<JZU.z3N;i++)jz4Up(a);const h0=e.hp,sq=(a.sq||[]).length;run(.6);ok('Three Sword: dashes through',e.hp<h0&&!a.jzZd&&a.x>e.x)}
+{const[a,e]=mk2('samurai',['nobl']);park(a,e,60,60,400,400);a.jzNt=0;step(H);ok('Noble: archers',sim.JZM.length===a.jzNb&&a.jzNb===JZU.arN);const h0=e.hp;run(1);ok('arrows land',e.hp<h0&&!(a.sq||[]).length)}
+{const p=adFresh();adPick({base:ADP.find(x=>x.id==='atk')||ADP.find(x=>x.r==='c'&&!x.b),emp:2,mys:1});ok('Noble: fortunes are counted',p&&AD.p.mysC>=1)}
+{const[a,e]=mk2('samurai',['jcut']);park(a,e,100,100,400,300);a.jzJt=0;run(JZU.jcW+.1);const q=a.hp,h0=e.hp;hit(e,a,1);ok('Judgment Cut: gone, untouchable',a.jzVa>0&&a.hp===q);run(JZU.jcT);ok('and the cuts land once',near(h0-e.hp,a.dmg*a.jzJd,.1)&&!a.jzJq&&!(a.jzVa>0))}
+{const[a,e]=mk2('scythe',['wcurse']);park(a,e,100,100,400,300);for(let i=0;i<JZU.dsN;i++)jz4Up(a);const h0=e.hp;run(JZU.dsT-.05);ok('Death Sentence: waits',e.hp===h0);run(.1);ok('then falls',near(h0-e.hp,JZU.dsD+a.dmg*JZU.dsK,.1)&&!sim.JZL.length)}
+{const[a,e]=mk2('scythe',['creep']);park(a,e,100,100,400,300);e.wkT=9;e.wkS=.2;a.jzRt=0;step(H);ok('Creeping Rot: a rat',sim.JZY.length===1);const h0=e.hp;run(2);ok('it bites and is gone',e.hp<h0&&sim.JZY.length===0)}
+{const[a,e]=mk2('wizard',['arm']);park(a,e,150,300,400,300);a.maB=0;wizBreak(a,e);const h0=e.hp;run(.6);ok('Guardian Stag tramples and throws',e.hp<h0&&e.x>401);run(.6);ok('and leaves',!sim.JZE.length)}
+{const[a,e]=mk2('wizard',['tpt']);park(a,e,150,300,560,560);sim.JZX=[{o:a,x:e.x,y:e.y,t:0,w:1}];const h0=e.hp;run(.4);ok('Portal: burns and stuns once',e.hp<h0&&e.stn>0);run(2.2);ok('and closes',!sim.JZX.length)}
 for(const id of IDS){sim=newSim(D('jester'),D('axe'));const j=sim.F[0];morph(j,D(id),4);sim.F[1].hp=sim.F[1].max=900;j.jT=9;run(1.5,()=>draw());ok('Jester gets the plain '+id,!j.jz&&!j.njHat&&!j.jzAir&&!(j.jzMi>0))}
 let err='';for(const id of IDS){if(PART&&PART!==id)continue;const all=ADP.filter(x=>x.b===id);for(const c of all.filter(x=>x.core))for(const foe of['luchador','delinquent','bow','laser','shield','sixpaths','jester','dejavu'])try{AD.ball=id;AD.wins=3;AD.p=adFresh();adPick(c);for(let k=0;k<4;k++)for(const x of all)if(!x.core&&(!x.ok||x.ok(AD.p)))adPick(x);
   AD.card={d:D(foe),tier:'y',m:adOppPerks(14,true,null,foe),mult:1};AD.card.m.hp=400;sim=adSim();let n=0;while(!sim.over&&n++<120*30){step(H);if(n%8===0){draw();for(const f of sim.F)f.adx&&f.adx(f)}for(const f of[...sim.F,...sim.C])if(!isFinite(f.x+f.y+f.hp+f.ang+f.dmg+f.vx+f.r))throw new Error('NaN')}for(let i=0;i<40;i++){sim.ko+=H*4;fx(H);draw()}}catch(e){err+=c.id+' vs '+foe+' '+String(e.stack).slice(0,200)+' '}}

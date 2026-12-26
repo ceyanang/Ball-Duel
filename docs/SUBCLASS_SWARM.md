@@ -203,3 +203,25 @@ Nerfed at the owner's request: Rebel Pilot (`skrp`) 95 to 78, Groundhog Day (`dv
 | Street Fighter | Satsui no Hado (`sats`), up to 2.1x | 82 | 73 |
 
 Street Fighter outfits are pixel headbands and auras on his own grid (`jzPx`).
+
+**Batch four, done 26 December 2026** (knobs `JZU`, functions `jz4*`).
+
+| Ball | Subclass (id) | Before | After |
+|---|---|---|---|
+| Jester | Encore (`encore`) | 77 | 71 |
+| Jester | Prankster (`prank`), three random gags | 69 | 62 |
+| Jester | Joker's Gambit (`gamb`), misses raise the odds | 59 | 64 |
+| Jester | Joker of Crime (`joc`), WTJ? (`wtj`), hats only | 64, 72 | 58, not re-run |
+| Samurai | Commander (`cmd`) | 75 | 74 |
+| Samurai | Three Sword style (`tri`) | 67 | 72 |
+| Samurai | Buster (`bus`), outfit only | 85 | 79 |
+| Samurai | Noble's Favors (`nobl`), archers | 50 | 67 without fortunes |
+| Samurai | Judgment Cut (`jcut`), new fifth | new | 66, then damage raised 3.6x to 4x |
+| Scythe | Death Sentence (`wcurse`, replaces Withering Curse) | 47 | 71 |
+| Scythe | Reaper's Toll (`rmark`) | 60 | 64 |
+| Scythe | Kusarigama (`kusari`), burning chain, looks only | 77 | 69 |
+| Scythe | Creeping Rot (`creep`) | 69 | 69 |
+| Wizard | Mage Armor (`arm`), silver stag | 60 | 66 |
+| Wizard | Teleport (`tpt`), spark portals | 58 | 68 |
+
+Jester's hats only show in his own form (`jzJs`); forms keep their own look.
