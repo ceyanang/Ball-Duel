@@ -5,10 +5,11 @@ Read `CLAUDE.md`, then `docs/DESIGN_NOTES.md`. `docs/AXE_SHIELD_SIX_NOTES.md` co
 ## State
 - Everything is on `main`. Axe, Shield and Six Paths Shinobi joined Adventure with four paths each. The owner approved all 12 after a swarm vote (`docs/SWARM_VOTES.md`).
 - Adventure has 40 balls. Only Mace, Brute and Thorn are left out; they are not in the random pool either.
+- The Six Paths Adventure paths are now four different characters: own weapon, special, clones and outfit each (see the notes).
 - Fight mode did not change.
 
 ## Decisions for the owner
-- Eight Gates with Hidden Lotus + Power of Youth wins 64%, the weakest of the tested rare pairs (+-6%). Buff those two rares?
+- Six Paths of Pain with Black Rods + World Shaker wins about 79%, a touch above target. Trim or leave it?
 - Assassin (Kunoichi) with Backstab + Ambush wins 83%, above target. Nerf or leave it?
 
 ## How to build a new Adventure ball

@@ -16,11 +16,11 @@ Path damage is flat, in base axe hits: it never builds combo and is never multip
 - **Riot Cop** (`shrl`): bashes, parries, returned projectiles and time add stars. At 5 a MARCHING line of cops (`sim.RIO`) crushes the enemy into the far wall, with one gap to slip through.
 
 ## Six Paths
-Path damage is a share of his Rasengan, so it grows with the fight.
-- **Eight Gates** (`spei`): 7% speed and 12% damage per gate. At 8 the next Rasengan is a dragon kick for 6x damage that costs 5% max HP.
-- **Spirit Armor** (`spsu`): soaks 14 damage plus 0.8 per hit landed, swings a sword every 1.4 s, forms again 8 s after it breaks.
+Path damage is a share of his Rasengan, so it grows with the fight. Each path is its own character with its own weapon and special (`sxDef` swaps the weapon). Only the plain Shinobi and Giant Rasengan keep the staff, the black orbs and the Rasengan; `sxNb` on the def hides the orbs and the back staff.
+- **Eight Gates** (`spei`): bare handed like Unarmed (punches wind up, no weapon, no parry). Clones are flying fists (`sxFist`), the Rasengan is a charged kick (`sxLeg`). 5% speed and 6% damage per gate. At 8 the next kick is a red dragon for 4x damage that costs 5% max HP. `sxLook` changes skin and hair with the gates, `sxCrack` draws one crack per gate. A hit grows the kick by half (`gP`), because he lands far more hits than a staff; without that and the lower gate damage he won 88%.
+- **Spirit Armor** (`spsu`): katana, Chidori (`sxChid`) and a team of three clones (`extaka0` to `extaka2`, looks only). The armor soaks 14 damage plus 0.8 per hit landed, swings a sword every 1.4 s, forms again 8 s after it breaks.
 - **Giant Rasengan** (`spgr`): starts with 3 clones; each one spent makes the Rasengan 45% bigger and 70% stronger. Each hit earns 2 back.
-- **Six Paths of Pain** (`sppa`): starts with 3 bodies (missiles, rhino, one that eats a hit). With all three out the next Rasengan is Almighty Push instead.
+- **Six Paths of Pain** (`sppa`): kunai, no Rasengan. Starts with 3 bodies (missiles, rhino, one that eats a hit). Almighty Push comes on the timer and waits until all three are out. One hit brings all of them back.
 
 ## Sim results (`sword_test.js adv` setup, 216 fights each, +-6%)
 | Build | Path alone | With two of its rares |
@@ -36,9 +36,9 @@ Path damage is a share of his Rasengan, so it grows with the fight.
 | You Shall Not Pass | 74 | 74 (Secret Fire + Hold the Bridge) |
 | Riot Cop | 72 | 74 (Backup + Close Ranks) |
 | Six Paths, no path | 65 | |
-| Eight Gates | 73 | 64 (Hidden Lotus + Power of Youth) |
-| Spirit Armor | 72 | 76 (Ancient Plates + Blade of Spirits) |
+| Eight Gates | 71 | 74 (Hidden Lotus + Power of Youth) |
+| Spirit Armor | 76 | 71 (Ancient Plates + Blade of Spirits) |
 | Giant Rasengan | 73 | 67 (Bigger is Better + Sage Mode) |
-| Six Paths of Pain | 69 | 66 (Black Rods + World Shaker) |
+| Six Paths of Pain | 76 | 79 (Black Rods + World Shaker) |
 
 Tests: `node tests/axe_shield_six_test.js` (expect `failures 0`).
