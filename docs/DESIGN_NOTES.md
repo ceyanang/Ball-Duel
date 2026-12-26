@@ -73,6 +73,9 @@ Votes and rejected ideas: `docs/SWARM_VOTES.md`. Per-ball numbers: `SERPENT_NOTE
 - **Fourth subclasses** (`S4`, `s4*`, all in one block): Basilisk `srba`, Borrowed Time `dvbt`, Crystal Garden `mncy`, Minefield `bmmf`, Club Toss `bktoss`. All numbers are in `S4`. `s4Debt` must run before the fallen are counted. Stone damage is the `srStU` factor in `hit`.
 - **`tests/regress.js`** pairs balls by roster size, so a new ball changes every line. Compare with `SKIP=<new ball ids>`.
 
+### Subclass swarm code (`jz*`, 26 December 2026)
+`JZP` holds every number. `jzApply` sets the flags and outfit (`njHat`, `DECO.jz*`), `jzStep` runs timers and effects, `jzUnder`/`jzOver`/`jzBack` draw, `jzArDraw` draws special arrows, `jzArrow` runs when an arrow of a `jzB` archer lands, `jzStat` fills the fight card. Effect damage goes through `jzHit`, so it never grows the ball. Old perk ids were kept (`rico` is Trick Arrows, `pierce` is Dragon Arrow, `eagle` is Apple Shot, `defl` is Blot Out the Sun). For additive light always write `glowAdd?'lighter':'source-over'`.
+
 ## 6. Conventions, pitfalls and decisions
 - Edit with exact string replacement + assertions. Never retype big blocks from memory.
 - **Apostrophes in single-quoted strings break the whole script** (blank page). Use double quotes or rephrase.

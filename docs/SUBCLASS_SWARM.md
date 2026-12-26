@@ -117,4 +117,27 @@ The 14 newer balls stay as they are.
 Black Flash (Unarmed), Outta Nowhere (Luchador), Holy Hand Grenade (Paladin), Ghost Ship (Scallywag), Sword in the Stone (Sword).
 
 ## Build log
-Nothing built yet. Order: white blob fix, Sword, Bow, Scallywag, then the rest of the old balls a few at a time.
+Order: white blob fix, Sword, Bow, Scallywag, then the rest of the old balls a few at a time.
+
+**Batch one, done 26 December 2026** (knobs `JZP`, functions `jz*`, tests `tests/swarm_test.js`). Win rates are README sim averages, about plus or minus 5 points.
+
+| Ball | Subclass (id) | Before | After |
+|---|---|---|---|
+| All | Light glows no longer burn into white blobs on light floors (`glowAdd` guard on 13 spots) | | |
+| Sword | Natural 20 (`crit`) | 44 | 68 |
+| Sword | Frozen Throne (`icy`) | 59 | 66 |
+| Sword | Knight in Shining Armor (`knight`) | 65 | 73 |
+| Sword | Protagonist (`proto`) | 65 | 77 |
+| Bow | Apple Shot (`eagle`) | 60 | 70 |
+| Bow | Elven Archer (`split`) | 68 | 68 |
+| Bow | Trick Arrows (`rico`) | 63 | 75 |
+| Bow | Dragon Arrow (`pierce`) | 55 | 70 |
+| Bow | Cupid (`homing`) | 67 | 72 |
+| Bow | Blot Out the Sun (`defl`) | 64 | 70 |
+| Scallywag | Cursed Gold (`sxh`) | 53 | 73 |
+| Scallywag | Bomber Pirate (`sbomb`, bombs hit 35% harder, looks not touched yet) | 45 | 70 |
+| Scallywag | Release the Kraken (`skrk`, new) | | 69 |
+
+Pirate Fruit (`spf`) was fine and is untouched. Bomber Pirate still needs its outfit.
+
+Lessons: rooting an enemy HURTS arrow builds (a still target bumps into fewer arrows), so the net tangles the weapon instead. A stunned fighter gets its speed back from `stV`, so anything that throws a stunned enemy has to set `stV` too.

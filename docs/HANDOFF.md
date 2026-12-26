@@ -9,7 +9,7 @@ Read `CLAUDE.md`, then `docs/DESIGN_NOTES.md`. `docs/AXE_SHIELD_SIX_NOTES.md` co
 - Fight mode did not change.
 
 ## Decisions for the owner
-- Subclass swarm (26 December): the merged keep, juice and replace list is in `docs/SUBCLASS_SWARM.md`, raw votes in `docs/subclass_swarm/`. It needs the owner's approval before anything is built.
+- Subclass swarm (26 December): APPROVED by the owner, being built a few balls at a time. The list, the council changes (they win) and the build log with win rates are in `docs/SUBCLASS_SWARM.md`; raw votes with colors and outfits are in `docs/subclass_swarm/`. Continue from the first item the build log does not list. Next up: Unarmed (Speedster first), Hammer, Sniper. Too strong and still to be flagged or trimmed: the outliers in `docs/subclass_swarm/baseline.md` (skrp 95, dvgd 89, dlor 89, snar 88, shinku 87).
 - Six Paths of Pain with Black Rods + World Shaker wins about 79%, a touch above target. Trim or leave it?
 - Assassin (Kunoichi) with Backstab + Ambush wins 83%, above target. Nerf or leave it?
 

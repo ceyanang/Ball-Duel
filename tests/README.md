@@ -77,3 +77,4 @@ If `ALL` is not defined in `page.evaluate`, the game script threw while loading 
   const once=(a,b)=>{const n=s.split(a).length-1;if(n!==1)throw new Error('match '+n+' for: '+a.slice(0,80));s=s.replace(a,()=>b)};
   ```
 - `blue_count.js` currently flags a few epics with only 1 supporting rare (Warlock Fiend, Archfey and Old One, Delinquent Star Player, Photographer Autofocus, Street Fighter Temptation). The Temptation case is likely intended; the others were added after the rule was written, so check whether they need a second rare.
+- `swarm_test.js`: subclass swarm checks for Sword, Bow and Scallywag, expect "failures 0". `PART=sword|bow|scallywag` limits the stacked fights.
