@@ -262,3 +262,5 @@ Bug fixed here: batch four reused the field `jzNt` (the net from Trick Arrows), 
 Outfits only: Ora Rush 65, Judge 70, Star Finger 72, Devotion 63, Oathbreaker 75, Crown 72, Heavy Metal 67, Swords 69, Lore 69, Hell Wheel 63, Sho..Ryu? 65.
 
 The approved list is finished. Left over, all optional: extra fifth subclasses from `docs/subclass_swarm/`; plain Hammer still sims at 83 to 88 with any core.
+
+**Crane Kick (`phand`) follow-up, asked for by the owner:** the small orbiting hand is now a long arm with a wrapped fist that parries along its whole length (`KARM`, `kHit`, `drawHand`). About twice as many parries as before. Kick damage 3x to 2.2x to pay for it. Sim 74.

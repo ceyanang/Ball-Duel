@@ -1606,16 +1606,36 @@ function adJav(f,s){if(f.jzPo)jzPortals(f);const d=f.r+f.len;s.A.push({x:f.x+Mat
 function adShinku(f){sim.LB.push({o:f,l:1.2+(f.shL||0),s0:1.2+(f.shL||0),age:0,reg:false,pk:false,tm:new Map(),dm:EPX.sh*f.dmgMax*(f.hdK||1),wk:2.3*(f.shW||1),col:'#4aa8ff',col2:'#eaf7ff',px:1});sfx('shinku')}
 // Dragon Kick: a horizontal dash to the far side of the arena; contact hits like a Shoryuken
 function adDragon(f,s){f.dkDone=1;f.dkHitM=1.4*(1+(f.akAsh||0)*.35);f.dkY=f.y;f.ab=1.5*(f.abK||1);f.dkT=.6*(f.dkL||1);f.dkD=f.x<W/2?1:-1;f.uc=.6;sfx('kick');s.T.push({x:f.x,y:f.y-f.r-18,v:'Dragon Kick!',l:.8,c:'#ffb02e'})}
-function kSeg(f){const a=f.kang!==undefined?f.kang:f.ang+Math.PI,c=Math.cos(a),s=Math.sin(a),d=f.r+8,w=f.ksz||KSH;return[{x:f.x+c*d-s*w,y:f.y+s*d+c*w},{x:f.x+c*d+s*w,y:f.y+s*d-c*w}]}
+// Crane Kick: how far the fist reaches past the ball, half the width it blocks
+const KARM={len:62,w:28};
+function kSeg(f){const a=f.kang!==undefined?f.kang:f.ang+Math.PI,c=Math.cos(a),s=Math.sin(a),d=f.r+(f.khand?KARM.len*sk(f):8),w=f.ksz||KSH;return[{x:f.x+c*d-s*w,y:f.y+s*d+c*w},{x:f.x+c*d+s*w,y:f.y+s*d-c*w}]}
+// does the line p to q touch the shield, the fist, or anywhere along the arm
+function kHit(f,p,q){const k=kSeg(f);if(segX(p,q,k[0],k[1]))return true;if(!f.khand)return false;const c=Math.cos(f.kang),s=Math.sin(f.kang),d=f.r+(KARM.len+10)*sk(f);return segX(p,q,{x:f.x+c*f.r*.8,y:f.y+s*f.r*.8},{x:f.x+c*d,y:f.y+s*d})}
 // a blocked hit: the shield sends half of the blocked damage back, and both sides get the usual parry pause
 function kParry(f,a,dmg,sd){f.kc=.3;if(f.jzKn)jzSun(f);if(f.khand)f.rt=99;if(f.jzCr)jzCrane(f,a);a.pc=Math.max(a.pc,.22);a.dir*=-1;sfx('parry');sfx('clank',.8);const k=kSeg(f);spark((k[0].x+k[1].x)/2,(k[0].y+k[1].y)/2,'#ffe98a',12);sim.hs=Math.max(sim.hs,.04);
   if(f.kpd)hit(f,a,sd,1,1,f.kpd,'#a77bff');
   const k2=f.ksr!==undefined?f.ksr:KSR;if(dmg>0&&k2>0)hit(f,a,sd,1,1,dmg*k2,'#ffd34d')}
-// Parrying Hand: a small purple fist orbiting the ball
-function drawHand(f){const a=f.kang,d=f.r+14,x=f.x+Math.cos(a)*d,y=f.y+Math.sin(a)*d;
-  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.95;ctx.fillStyle='#a77bff';ctx.strokeStyle='#4a24b8';ctx.lineWidth=3;
-  ctx.beginPath();ctx.ellipse(0,0,11,17,0,0,6.283);ctx.fill();ctx.stroke();
-  for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(9,-12+i*8,5.5,4.2,0,0,6.283);ctx.fill();ctx.stroke()}ctx.restore()}
+// Crane Kick: a long arm in a white sleeve, wrapped forearm, big fist. It jabs out and flares gold on a parry
+function drawHand(f){const a=f.kang,z=sk(f),t=(sim&&sim.t)||0,p=f.kc>0?Math.min(1,f.kc/.3):0,sw=4.2*(f.khr||1),ex=KARM.len+12*Math.sin(p*3.14),up=Math.sin(t*5)*2.5;
+  ctx.save();ctx.translate(f.x,f.y);
+  // sweep behind the fist
+  const R=f.r+ex*z,n=9,sp=Math.min(1.5,.17*sw);ctx.lineCap='butt';
+  for(let i=0;i<n;i++){ctx.strokeStyle=p?'rgba(240,170,30,'+(.38*(1-i/n))+')':'rgba(110,140,190,'+(.3*(1-i/n))+')';ctx.lineWidth=(30-i*2.6)*z;ctx.beginPath();ctx.arc(0,0,R,a-(i+1)*sp/n,a-i*sp/n+.01);ctx.stroke()}
+  ctx.rotate(a);ctx.translate(f.r,0);ctx.scale(z,z);ctx.lineJoin='round';
+  if(p)glow(ex,0,52,'#ffc53a',.9*p);
+  // forearm, bent a little at the elbow
+  aeP([[2,-9],[ex*.5,-10+up],[ex-8,-8],[ex-8,8],[ex*.5,9+up],[2,9]],'#e8b48a','#4a2a1c',3.5);
+  ctx.strokeStyle='#fffaf0';ctx.lineWidth=5;for(let i=0;i<3;i++){const x=ex-13-i*7;ctx.beginPath();ctx.moveTo(x-3,-8+up*.3);ctx.lineTo(x+2,8+up*.3);ctx.stroke()}
+  // sleeve with a dark cuff
+  aeP([[-12,-15],[ex*.42,-17+up],[ex*.48,up],[ex*.42,17+up],[-12,15]],'#ffffff','#3a4252',3.5);
+  ctx.strokeStyle='#d62839';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ex*.4,-14+up);ctx.quadraticCurveTo(ex*.46,up,ex*.4,14+up);ctx.stroke();
+  // fist
+  ctx.translate(ex+2,0);const k=1+.22*p;ctx.scale(k,k);
+  aeP([[-13,-15],[2,-19],[13,-16],[16,0],[13,16],[2,19],[-13,15]],p?'#ffdf9a':'#f0c09a','#4a2a1c',3.5);
+  for(let i=0;i<4;i++)aeE(13,-13.5+i*9,6.5,5,p?'#fff0c0':'#f7cfad','#4a2a1c',2.8);
+  aeP([[-6,6],[6,1],[9,7],[-2,14]],p?'#fff0c0':'#f7cfad','#4a2a1c',2.8);
+  if(p){ctx.strokeStyle='#ffb52e';ctx.lineWidth=4;ctx.lineCap='round';for(let i=0;i<7;i++){const q=(i-3)*.42,r0=26+(1-p)*16;ctx.beginPath();ctx.moveTo(Math.cos(q)*r0,Math.sin(q)*r0);ctx.lineTo(Math.cos(q)*(r0+13*p),Math.sin(q)*(r0+13*p));ctx.stroke()}}
+  ctx.restore()}
 function drawKS(f){
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.ang+Math.PI);const d=f.r+8;
   ctx.beginPath();ctx.moveTo(d-6,-KSH);ctx.lineTo(d+8,-KSH);ctx.lineTo(d+8,KSH*.35);ctx.quadraticCurveTo(d+8,KSH,d+1,KSH+4);ctx.quadraticCurveTo(d-6,KSH,d-6,KSH*.35);ctx.closePath();
@@ -3032,7 +3052,7 @@ function jzOver(s){const t=s.t;
 /* ---------- Subclass swarm, batch 2: Unarmed, Hammer, Sniper, Spear, Boomerang, Dagger ---------- */
 const JZQ={
   siN:4,siW:.9,siD:.19,siM:12,             // Silent Fist: least combo, silence, damage per combo hit (share of max), most hits counted
-  crN:2,crD:3,crV:1300,crF:800,          // Crane Kick: parries, damage (share of max), dash speed, throw
+  crN:2,crD:2.2,crV:1300,crF:800,          // Crane Kick: parries, damage (share of max), dash speed, throw
   pbV:600,                                 // Pinball: launch speed at full charge
   bkN:3,bkD:.06,                           // Ground Crusher: bricks, damage each (share of max)
   rmL:3,rmF:.35,rmT:1,                     // Repairman: top level, fire rate per level, seconds an upgrade adds
@@ -5552,7 +5572,7 @@ function arrows(h,sd){
     const K=sk(ar.o),tail={x:ar.x-c*46*K,y:ar.y-sn*46*K},tip={x:ar.x,y:ar.y},sg=seg(e);
     const shA=shieldTry(ar,tail,tip,10);
     if(shA){reflectP(ar,shA,ar.o.dmg);ar.a+=Math.PI;continue}
-    if(e.ksh&&!e.dead){const ks=kSeg(e);if(segX(tail,tip,ks[0],ks[1])){ar.dead=1;kParry(e,ar.o,ar.fx!==undefined?ar.fx:ar.o.dmg,sd);continue}}
+    if(e.ksh&&!e.dead){if(kHit(e,tail,tip)){ar.dead=1;kParry(e,ar.o,ar.fx!==undefined?ar.fx:ar.o.dmg,sd);continue}}
     if(sg&&segX(tail,tip,sg[0],sg[1])){ar.dead=1;spark(ar.x,ar.y,'#ffffff',6);sfx('parry',.6);if(e.d.pr)e.d.pr(e);s.hs=Math.max(s.hs,.03);continue}
     const tg0=tg(ar.o).find(t=>dSeg(t.x,t.y,tail,tip)<t.r+10*(K-1));if(tg0){ar.dead=1;hit(ar.o,tg0,sd,ar.sd||ar.bn||ar.jr?1:0,1,ar.o.hom&&!ar.rf?(ar.fx!==undefined?ar.fx:ar.o.dmg)*.55:ar.fx,ar.rf?'#6fe3ff':undefined);if(ar.o.jzB)jzArrow(ar,tg0,sd)}
   }
@@ -5807,7 +5827,7 @@ function step(h){
     for(const[bi,sg]of(a.tri?triSegs(a).map((q,i)=>[i,q]):a.d.wk&&seg(a)?[[0,seg(a)],...bladeSegs(a).map(q=>[0,q])]:[[0,seg(a)]])){
     a.bk=bi?.6:1;if(a.thor&&a.thP>0)a.bk*=THK*(a.thP>.5?1+(a.thE||0):1);
     if(!sg||a.d.nm||a.grb)continue;
-    if(b.ksh&&!b.dead&&a.cd<=0&&a.pc<=0&&!(b.kc>0)){const ks=kSeg(b);if(segX(sg[0],sg[1],ks[0],ks[1])){kParry(b,a,a.dmg,sd);continue}}
+    if(b.ksh&&!b.dead&&a.cd<=0&&a.pc<=0&&!(b.kc>0)){if(kHit(b,sg[0],sg[1])){kParry(b,a,a.dmg,sd);continue}}
     for(const t of[b,...s.C.filter(c=>c.o===b)]){
       if(a.d.lu){if(t===b&&a.gc<=0&&!t.dead&&!t.grb&&!(t.sj>0)&&!(t.d.sp6&&t.p6s===2)&&dSeg(t.x,t.y,sg[0],sg[1])<t.r+24*sk(a)){t.grb={o:a,t:.22,ph:0,y0:0};a.gc=99;sfx('grab');s.T.push({x:a.x,y:a.y-a.r-18,v:'GRAB!',l:.8})}continue}
       if((a.cd<=0||a.thP>0)&&a.pc<=0&&!(a.thP>0&&a.thHit)&&!t.dead&&dSeg(t.x,t.y,sg[0],sg[1])<t.r+12*sk(a)){if(a.d.pal)holyHit(a,t,sg,sd);else if(a.d.shd){hit(a,t,sd,1);if(a.gd)gdLand(a,0)}else if(a.bdSw){hit(a,t,sd,BDP.swN,a.bdSw);a.cd=.45}else hit(a,t,sd,0,undefined,undefined,a.thP>0?'#3fb6ff':undefined);if(a.thP>0)a.thHit=1}
@@ -7281,7 +7301,7 @@ const ADP=[
   {id:'mom',r:'r',b:'unarmed',n:'Momentum',t:'Keep about a third of your ramp-up after landing a hit.',a:p=>{p.keep=.58;p.bp+=.15},ok:p=>p.core!=='speed'&&!p.keep},
   {id:'combo',r:'e',core:1,b:'unarmed',n:'Silent Fist',t:'Quick hits chain into a combo (bar under your HP). Each combo hit adds damage, never less than half your max. When a combo of 4 or more ends, everything goes quiet, and then every hit you landed bursts at once. Unlocks combo upgrades.',a:p=>{p.cmbT=1.5;p.cmbK=.5;p.bp+=.2}},
   {id:'speed',r:'e',core:1,b:'unarmed',n:'Speedster',t:'No more ramp-up: you always move and hit at half of your maximum, and never slow back down after a hit. Every 6th hit the world stops: you run laps around the enemy as a lightning streak and land one THUNDERCLAP punch.',a:p=>{p.spdst=1;p.bp+=.2},ok:p=>!((p.rkm||1)>1)&&!p.keep},
-  {id:'phand',r:'e',core:1,b:'unarmed',n:'Crane Kick',t:'A small hand circles your ball and parries weapons and arrows it touches. Every parry charges your next punch to its max. Every 2nd parry you spread your wings and land a flying CRANE KICK.',a:p=>{p.phand=1;p.bp+=.2}},
+  {id:'phand',r:'e',core:1,b:'unarmed',n:'Crane Kick',t:'A long arm swings around your ball and parries weapons and arrows with its whole length, sleeve to fist. Every parry charges your next punch to its max. Every 2nd parry you spread your wings and land a flying CRANE KICK.',a:p=>{p.phand=1;p.bp+=.2}},
   {id:'pin',r:'e',core:1,b:'unarmed',n:'Pinball',t:'You are a chrome ball. Move 15% faster. Every wall bounce charges your next hit with +15% damage (up to 5 charges). At full charge you launch straight at the enemy.',a:p=>{p.pin=1;p.bp+=.2}},
   {id:'lpunch',r:'c',b:'luchador',n:'Brass knuckles',t:'+0.5 punch damage.',a:p=>{p.lpunch=(p.lpunch||0)+.5;p.bp+=.12},ok:p=>(p.lpunch||0)<2},
   {id:'lring',r:'c',b:'luchador',n:'Ring veteran',t:'Start with +3 slam power.',a:p=>{p.lslm=(p.lslm||0)+3;p.bp+=.12},ok:p=>(p.lslm||0)<12},
@@ -7410,7 +7430,7 @@ const ADP=[
   {id:'hsnap',r:'r',b:'bow',n:'Heat seeker',t:'Homing arrows turn 40% faster and hit 15% harder.',a:p=>{p.homK=(p.homK||1)+.4;p.arK=(p.arK||1)*1.15;p.bp+=.12},ok:p=>p.core==='homing'&&(p.homK||1)<3.5},
   {id:'dvol',r:'r',b:'bow',n:'Double volley',t:'Every parry adds two more arrows to your volleys.',a:p=>{p.defl+=2;p.bp+=.12},ok:p=>p.core==='defl'&&p.defl<4},
   {id:'sjet',r:'r',b:'unarmed',n:'Afterburner',t:'Move 15% faster.',a:p=>{p.aftr=(p.aftr||1)*1.15;p.bp+=.12},ok:p=>p.core==='speed'&&(p.aftr||1)<1.4},
-  {id:'hwhl',r:'r',b:'unarmed',n:'Whirling palm',t:'Your Crane Kick hand circles 60% faster.',a:p=>{p.khr=(p.khr||1)*1.6;p.bp+=.12},ok:p=>p.core==='phand'&&(p.khr||1)<2.2},
+  {id:'hwhl',r:'r',b:'unarmed',n:'Whirling palm',t:'Your Crane Kick arm swings 60% faster.',a:p=>{p.khr=(p.khr||1)*1.6;p.bp+=.12},ok:p=>p.core==='phand'&&(p.khr||1)<2.2},
   {id:'pmax',r:'r',b:'unarmed',n:'Deep pockets',t:'Pinball holds 2 more wall charges.',a:p=>{p.pinM=(p.pinM||5)+2;p.bp+=.12},ok:p=>p.core==='pin'&&(p.pinM||5)<9},
   {id:'pheavy',r:'r',b:'luchador',n:'Heavy slam',t:'Start with +5 slam power.',a:p=>{p.lslm=(p.lslm||0)+5;p.bp+=.12},ok:p=>p.core==='pile'&&(p.lslm||0)<10},
   {id:'dlng2',r:'r',b:'luchador',n:'Lingering daze',t:'Dazed enemies stay dizzy 2 seconds longer.',a:p=>{p.dzX=(p.dzX||0)+2;p.bp+=.12},ok:p=>p.core==='daze'&&(p.dzX||0)<3},
@@ -7977,8 +7997,8 @@ const ADP=[
   {id:'hseek',r:'c',b:'bow',n:'Seeker',t:'Homing arrows turn 50% harder.',a:p=>{p.homK=(p.homK||1)*1.5},ok:p=>p.core==='homing'&&(p.homK||1)<3},
   {id:'saft',r:'c',b:'unarmed',n:'Afterimage',t:'Speedster: move 8% faster.',a:p=>{p.aftr=(p.aftr||1)*1.08},ok:p=>p.core==='speed'&&(p.aftr||1)<1.25},
   {id:'sfeat',r:'r',b:'unarmed',n:'Featherweight',t:'Speedster locks you at 60% of your max instead of 50%.',a:p=>{p.spdK=.6},ok:p=>p.core==='speed'&&!p.spdK},
-  {id:'hqk',r:'c',b:'unarmed',n:'Quick hand',t:'Your Crane Kick hand circles 30% faster.',a:p=>{p.khr=(p.khr||1)*1.3},ok:p=>p.core==='phand'&&(p.khr||1)<2},
-  {id:'hiron',r:'r',b:'unarmed',n:'Iron palm',t:'Attackers your hand parries take 3 damage.',a:p=>{p.kpd=(p.kpd||0)+3},ok:p=>p.core==='phand'&&(p.kpd||0)<6},
+  {id:'hqk',r:'c',b:'unarmed',n:'Quick hand',t:'Your Crane Kick arm swings 30% faster.',a:p=>{p.khr=(p.khr||1)*1.3},ok:p=>p.core==='phand'&&(p.khr||1)<2},
+  {id:'hiron',r:'r',b:'unarmed',n:'Iron palm',t:'Attackers your arm parries take 3 damage.',a:p=>{p.kpd=(p.kpd||0)+3},ok:p=>p.core==='phand'&&(p.kpd||0)<6},
   {id:'pbnc',r:'c',b:'unarmed',n:'Bouncy',t:'Pinball holds up to 7 wall charges.',a:p=>{p.pinM=7},ok:p=>p.core==='pin'&&!p.pinM},
   {id:'ppow',r:'r',b:'unarmed',n:'Power bounce',t:'Each wall charge adds 25% instead of 15%.',a:p=>{p.pinK=.25},ok:p=>p.core==='pin'&&!p.pinK},
   {id:'ltop',r:'c',b:'luchador',n:'Top rope',t:'Slams hit 15% harder.',a:p=>{p.lslk=(p.lslk||1)*1.15},ok:p=>p.core==='pile'&&(p.lslk||1)<1.9},
@@ -8399,7 +8419,7 @@ function adStat(f){const L=[];
   if(f.adr)L.push('Adrenaline: '+(f.hp<f.max*(f.crnr?DUO.hp:.4)?'ACTIVE +':'+')+Math.round(f.adr*100)+'% below '+(f.crnr?DUO.hp*100:40)+'% HP');
   if(f.ksh&&!f.khand)L.push('Shield: '+(f.kc>0?f.kc.toFixed(1)+'s':'ready'));
   if(f.fkOn)L.push('Focus Attack: '+(f.fk===1?'BRACING':f.fk===2?'LUNGING':f.fkT>0?f.fkT.toFixed(1)+'s':'ready'));
-  if(f.khand)L.push('Hand: '+(f.kc>0?f.kc.toFixed(1)+'s':'ready'));
+  if(f.khand)L.push('Arm: '+(f.kc>0?f.kc.toFixed(1)+'s':'ready'));
   if(f.cmbT)L.push('Combo: '+(f.axN||0)+(f.axT>0?' ('+f.axT.toFixed(1)+'s)':''));
   if(f.pin)L.push('Wall charges: '+(f.wb||0)+'/'+(f.pinM||PINM)+' (+'+Math.round((f.pinK||PINK)*100*(f.wb||0))+'%)');
   if(f.sumo)L.push('Sumo lunge: '+(f.sumD>0?'LUNGING':f.sumT>0?f.sumT.toFixed(1)+'s':'ready'));
@@ -8552,7 +8572,7 @@ function adBallApply(P,g,id){
     if(g.arm){P.arm=1;P.maM=9+6*(g.arHard||0);P.maB=P.maM;P.arQ=Math.pow(.75,g.arQuick||0);P.arTh=g.arThorn?1:0}
     if(g.tpt){P.tpt=1;P.tpC=Math.max(1.8,4.2-.6*(g.tpCd||0));P.tpBo=g.tpBolt?1:0;P.tpRu=g.tpRune?1:0;P.tpIn=g.tpInv||0}}
   if(id==='unarmed'){P.dmgMax+=g.umax||0;P.uiron=g.uiron;P.keep=g.keep;if(g.cmbT){P.cmbT=g.cmbT;P.cmbK=g.cmbK;P.axN=0;P.axT=0}if(g.spdst){P.spdst=1;P.spdK=g.spdK||.5;if(g.aftr)P.mvk=(P.mvk||1)*g.aftr;adSpd(P)}
-    if(g.phand){P.ksh=1;P.khand=1;P.kang=0;P.ksz=22;P.ksr=0;P.khr=g.khr||1;if(g.kpd)P.kpd=g.kpd}if(g.pin){P.pin=1;P.wb=0;P.mvk=(P.mvk||1)*1.15;P.pinM=g.pinM||PINM;P.pinK=g.pinK||PINK}}
+    if(g.phand){P.ksh=1;P.khand=1;P.kang=0;P.ksz=KARM.w;P.ksr=0;P.khr=g.khr||1;if(g.kpd)P.kpd=g.kpd}if(g.pin){P.pin=1;P.wb=0;P.mvk=(P.mvk||1)*1.15;P.pinM=g.pinM||PINM;P.pinK=g.pinK||PINK}}
   if(id==='luchador'){P.dmg+=g.lpunch||0;P.slm+=g.lslm||0;P.gcK=g.lgc||1;if(g.sumo){P.sumo=1;P.sumT=SUMI*.6;P.sumD=0;P.sumK=(g.sumK||.5)+EPX.sm;P.sumI=g.sumI||1}if(g.dzK)P.dzK=g.dzK;if(g.daze&&EPX.dz)P.dzK=(P.dzK||0)+EPX.dz;P.slK=g.lslk||1;P.slmG=g.lgain||0;if(g.pile)P.pile=1;
     if(g.daze||g.crowd)P.onSlam=(o,t,D)=>{if(g.daze&&!t.dead){t.slw=2.5+(g.dzX||0);t.slwK=.5;spark(t.x,t.y,'#ffe14d',14);sim.T.push({x:t.x,y:t.y-t.r-22,v:'DAZED!',l:.8,c:'#ffe14d'})}
       if(g.crowd){o.hp=Math.min(o.max,o.hp+D*(.35+(g.crH||0)));o.dmg+=.6+(g.crP||0);sim.T.push({x:o.x,y:o.y-o.r-22,v:'CROWD GOES WILD!',l:.9,c:'#7dff8a'})}}}
