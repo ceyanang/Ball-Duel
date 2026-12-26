@@ -101,3 +101,6 @@ Votes and rejected ideas: `docs/SWARM_VOTES.md`. Per-ball numbers: `SERPENT_NOTE
 - `docs/DESIGN_NOTES.md`: this file. Other `docs/*_NOTES.md` cover the relic system, Sniper, Miner, Deja Vu, Serpent, Bomber, Berserker, Delinquent, Space Knight, Dark Saber, Shuriken, Laser, Rapier, Shinobi and Kunoichi (`NINJA_NOTES.md`), Axe, Shield and Six Paths (`AXE_SHIELD_SIX_NOTES.md`), Photographer, Paladin, Bard and Warlock/Sorcerer/Druid.
 - `tests/`: the headless harness and test scripts (see `tests/README.md`).
 - `CLAUDE.md`: working rules for Claude Code sessions.
+
+### Subclass swarm, batch three
+Knobs `JZT`, functions `jz3Apply/Stat/Step/Back/Under/Over`, plus `jz3Slam` (after every Luchador slam) and `jz3Up` (after every hit that grows). `f.jzMi` is the vampire as a bat swarm: `hit()` returns early like `jzAir`, and the ball is drawn off screen between `jz3Under` and `jz3Over`. `f.jzDm` is the Satsui grab (`jzDemon`). Lists on `sim`: `JZG` graves, `JZZ` pizza. `jzPx(f,R)` draws Street Fighter outfits inside `pxBall`.

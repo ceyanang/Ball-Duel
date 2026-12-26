@@ -182,3 +182,24 @@ Hammer with no subclass is about 83 to 88 in the sim, so the ball itself is stro
 | Dagger | Fan of Knives (`fan`) | 69 | 73 |
 
 Nerfed at the owner's request: Rebel Pilot (`skrp`) 95 to 78, Groundhog Day (`dvgd`) 89 to 68, Ora Rush (`dlor`) 89 to 74, Shinku (`shinku`) 87 to 76, Assault Rifle (`snar`) 88 to 74.
+
+**Batch three, done 26 December 2026** (knobs `JZT`, functions `jz3*`).
+
+| Ball | Subclass (id) | Before | After |
+|---|---|---|---|
+| Luchador | Tombstone (`pile`, was Piledriver) | 70 | 72 |
+| Luchador | Dazed and Confused (`daze`) | 60 | 64 |
+| Luchador | Crowd Favorite (`crowd`), heal 45% to 35% | 82 | 68 |
+| Luchador | Sumo Wrestling (`sumo`) | 65 | 68 |
+| Nunchuck | Lightning (`gold`), outfit only | 69 | 68 |
+| Nunchuck | Movie Star (`movie`) | 74 | 80 |
+| Nunchuck | Skate Ninja (`elas`, replaces Elastic Chain) | 72 | 79 |
+| Nunchuck | Wrecking Ball (`nmace`, was Mace) | 73 | 71 |
+| Vampire | The World (`world`), outfit only | 53 | not re-run |
+| Vampire | Bat Swarm (`bats`) | 35 | 71 |
+| Vampire | Blood Moon (`bmoon`) | 74 | 75 |
+| Vampire | Nosferatu (`nosf`) | 49 | 72 |
+| Street Fighter | Focus Attack (`focus`), every 7 s | 80 | 74 |
+| Street Fighter | Satsui no Hado (`sats`), up to 2.1x | 82 | 73 |
+
+Street Fighter outfits are pixel headbands and auras on his own grid (`jzPx`).

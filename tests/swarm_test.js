@@ -3,11 +3,11 @@
 const vm=require('vm');const h=require('./harness.js');const ctx=h.makeContext(9);
 console.log(vm.runInContext(`(function(PART){MUTE=true;globalThis.getComputedStyle=()=>({getPropertyValue:()=>""});
 let fails=0;const out=[],ok=(n,c)=>{if(!c)fails++;out.push((c?'ok   ':'FAIL ')+n)},near=(a,b,e)=>Math.abs(a-b)<(e||.03);
-const D=id=>ALL.find(r=>r.id===id),X=id=>ADP.find(x=>x.id===id),IDS=['sword','bow','scallywag','unarmed','hammer','sniper','spear','boomerang','dagger'],OLD=['spf','thor'];
+const D=id=>ALL.find(r=>r.id===id),X=id=>ADP.find(x=>x.id===id),IDS=['sword','bow','scallywag','unarmed','hammer','sniper','spear','boomerang','dagger','luchador','nunchuck','vampire','sf'],OLD=['spf','thor'];
 const mk2=(id,perks,foeId)=>{AD.ball=id;AD.wins=1;AD.relics=[];AD.p=adFresh();for(const q of perks)adPick(X(q));const m=adFresh();m.hp=9000;m.list=[];AD.card={d:D(foeId||'sword'),tier:'y',m,mult:1};sim=adSim();sim.sd=0;return sim.F};
 const run=(t,cb)=>{const n=Math.round(t/H);for(let i=0;i<n&&!sim.over;i++){if(cb)cb();step(H)}};
 const park=(a,e,ax,ay,ex,ey)=>{for(const f of[a,e]){f.vx=f.vy=0;f.spin=0;f.d=Object.assign({},f.d,{spd:0});f.regen=0}a.x=ax;a.y=ay;e.x=ex;e.y=ey;e.len=0;e.ang=Math.PI/2};
-for(const x of ADP)if(x.core&&IDS.includes(x.b)&&!OLD.includes(x.id)){const[a]=mk2(x.b,[x.id]);ok(x.n+' has an outfit',a.njHat&&!!DECO[a.njHat])}
+for(const x of ADP)if(x.core&&IDS.includes(x.b)&&!OLD.includes(x.id)){const[a]=mk2(x.b,[x.id]);ok(x.n+' has an outfit',a.d.sf||a.njHat&&!!DECO[a.njHat])}
 // SWORD
 {const[a,e]=mk2('sword',['icy']);park(a,e,80,80,450,450);for(let i=0;i<4;i++)hit(a,e,1);ok('Frozen Throne: a plate per hit',a.jzPl===4);const q=a.hp;hit(e,a,1,1,1,4);ok('a plate eats part of one hit',near(q-a.hp,4-JZP.icA)&&a.jzPl===3);const d=a.dmg;hit(a,e,1);ok('the 5th freezes and sends the plates',e.frz>0&&a.jzPl===0&&sim.JZS.length===4);const h0=e.hp,d1=a.dmg;run(1.3);ok('every shard lands, no growth',near(h0-e.hp,4*d1*JZP.icS,.2)&&a.dmg===d1&&!sim.JZS.length)}
 {const[a,e]=mk2('sword',['crit']);park(a,e,80,80,450,450);a.crit=1e-9;const v=[];for(let i=0;i<8;i++){hit(a,e,1);v.push(a.jzR===20?1:0)}ok('Natural 20: a sure crit after 3 misses',v.join('')==='00010001')}
@@ -42,7 +42,17 @@ for(const x of ADP)if(x.core&&IDS.includes(x.b)&&!OLD.includes(x.id)){const[a]=m
 {const[a,e]=mk2('dagger',['dbl']);park(a,e,200,300,300,300);a.cd=99;for(let i=0;i<JZQ.shN*5;i++)jzRaise(a);ok('Double Dagger: 3 shadows at most',sim.JZW.length===JZQ.shM);const h0=e.hp,d=a.hcd;run(2.5,()=>{a.cd=99});ok('they strike, no growth',e.hp<h0&&a.hcd===d);run(JZQ.shT,()=>{a.cd=99});ok('and fade',!sim.JZW.length)}
 {const[a,e]=mk2('dagger',['bedge']);park(a,e,100,300,450,300);e.bld=9;e.bldD=3;a.jzLc=0;let st=0;const h0=e.hp;run(1,()=>{if(a.jzDs)st=1});ok('Slasher: lunges at max bleed',st&&!a.jzDs&&h0-e.hp>a.dmg*JZQ.slD)}
 {const[a,e]=mk2('dagger',['fan']);park(a,e,150,300,400,300);a.fanT=0;step(H);step(H);ok('Fan of Knives: 5 knives hang',sim.JZF.length===5);const h0=e.hp;run(1.7,()=>{a.fanT=9});ok('then fly at the enemy',h0-e.hp>JZQ.fnD*2.9&&!sim.JZF.length)}
-for(const id of IDS){sim=newSim(D('jester'),D('axe'));const j=sim.F[0];morph(j,D(id),4);sim.F[1].hp=sim.F[1].max=900;j.jT=9;run(1.5,()=>draw());ok('Jester gets the plain '+id,!j.jz&&!j.njHat&&!j.jzAir)}
+// BATCH 3
+{const[a,e]=mk2('luchador',['pile']);park(a,e,100,100,300,300);const h0=e.hp;jz3Slam(a,{x:300,y:560,dead:0},10);e.y=520;run(1.05);ok('Tombstone: a cold hand, no growth',near(h0-e.hp,a.slm*JZT.tmD,.05)&&e.slw>0);for(let i=0;i<9;i++)jz3Slam(a,{x:60,y:560},1);step(H);ok('4 graves at most',sim.JZG.length===JZT.tmM)}
+{const[a,e]=mk2('luchador',['crowd']);park(a,e,100,100,400,300);for(let i=0;i<JZT.crN;i++)jz3Slam(a,e,10);ok('Crowd: a chair flies',sim.JZM.length===1&&sim.JZM[0].k==='chair')}
+{const[a,e]=mk2('nunchuck',['movie']);park(a,e,100,100,400,300);a.axN=JZT.mvN;a.axT=.5;step(H);step(H);ok('Movie Star: slow motion',e.slw>0&&e.slwK===JZT.mvK);run(1);ok('CUT when the combo ends',sim.JZR.some(q=>q.k==='cut')&&!a.jzMu)}
+{const[a,e]=mk2('nunchuck',['elas']);park(a,e,100,300,400,300);a.jzSc=0;let r=0;const h0=e.hp;run(JZT.skT+.1,()=>{if(a.jzRd>0)r=1});ok('Skate Ninja: rides and rams',r&&!(a.jzRd>0)&&e.hp<h0);sim.JZZ=[{o:a,x:a.x,y:a.y,t:1}];a.hp=50;step(H);ok('pizza heals once',a.hp>=50+a.jzPz&&!sim.JZZ.length)}
+{const[a,e]=mk2('vampire',['bats']);park(a,e,150,300,400,300);a.jzBc=0;step(H);const h0=a.hp;hit(e,a,1);ok('Bat Swarm: untouchable swarm',a.jzMi>0&&a.hp===h0);const e0=e.hp;run(JZT.btT+.1);ok('bites, then back',!(a.jzMi>0)&&e.hp<e0)}
+{const[a,e]=mk2('vampire',['bmoon']);park(a,e,100,100,400,300);a.hp=a.max*.3;step(H);step(H);const on=a.njHat;a.hp=a.max;step(H);step(H);ok('Blood Moon: beast and back',on==='jzbeast'&&a.njHat==='jzmoon')}
+{const[a,e]=mk2('vampire',['nosf']);park(a,e,100,100,400,300);a.jzNc=0;const h0=e.hp,m=a.max;run(JZT.nsT+.05);ok('Nosferatu: the shadow grabs, no growth',h0-e.hp>=a.dmg*JZT.nsD*.99&&e.stn>0&&a.max===m)}
+{const[a,e]=mk2('sf',['focus']);park(a,e,200,300,300,300);hit(e,a,1);step(H);ok('Focus Attack: the counter crumples',e.stn>0&&!a.foc)}
+{const[a,e]=mk2('sf',['sats']);park(a,e,150,300,400,300);a.hp=a.max*.3;const h0=e.hp;run(.6);const p=a.jzDm&&a.jzDm.p,q=a.hp;hit(e,a,1);ok('Satsui: caught, and nothing touches him',p===1&&a.hp===q);run(1);ok('once per fight',!a.jzDm&&a.jzDu===1&&e.hp<h0)}
+for(const id of IDS){sim=newSim(D('jester'),D('axe'));const j=sim.F[0];morph(j,D(id),4);sim.F[1].hp=sim.F[1].max=900;j.jT=9;run(1.5,()=>draw());ok('Jester gets the plain '+id,!j.jz&&!j.njHat&&!j.jzAir&&!(j.jzMi>0))}
 let err='';for(const id of IDS){if(PART&&PART!==id)continue;const all=ADP.filter(x=>x.b===id);for(const c of all.filter(x=>x.core))for(const foe of['luchador','delinquent','bow','laser','shield','sixpaths','jester','dejavu'])try{AD.ball=id;AD.wins=3;AD.p=adFresh();adPick(c);for(let k=0;k<4;k++)for(const x of all)if(!x.core&&(!x.ok||x.ok(AD.p)))adPick(x);
   AD.card={d:D(foe),tier:'y',m:adOppPerks(14,true,null,foe),mult:1};AD.card.m.hp=400;sim=adSim();let n=0;while(!sim.over&&n++<120*30){step(H);if(n%8===0){draw();for(const f of sim.F)f.adx&&f.adx(f)}for(const f of[...sim.F,...sim.C])if(!isFinite(f.x+f.y+f.hp+f.ang+f.dmg+f.vx+f.r))throw new Error('NaN')}for(let i=0;i<40;i++){sim.ko+=H*4;fx(H);draw()}}catch(e){err+=c.id+' vs '+foe+' '+String(e.stack).slice(0,200)+' '}}
 ok('stacked fights run and draw '+err,!err);
