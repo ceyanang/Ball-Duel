@@ -1406,7 +1406,7 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
   if(a.d.cmb&&a.axN>0&&!a.aeQ)big='#ff8a3d';
   if(a.avla||a.oact||a.crnr||b.crnr){const q=duoK(a,b,nu);if(!a.d.sam)sd*=q;else if(fx!==undefined)fx*=q;else mu=(mu||1)*q}
   const ck=a.crit||a.pfin||a.icyD||a.ishat||a.adr||a.wb||a.sats||a.exe||a.bsk||a.opn||a.dzK||a.ssr||a.bhs>0||a.jgldT>0||a.palVn?adK(a,b):1,base0=ck*(fx!==undefined?fx:a.dmg*(mu||1))*(a.d.rap&&a.lgs>0?5*(a.rpM||1):1)*(a.udm||(a.o&&a.o.udm)||1)*(a.bspT>0?2:1)*(a.bk||1)*(a.busD||1)*wkM(a)*exM(a,b),full=(a.d.sfc&&a.axN>0?Math.max(a.dmgMax/2,base0+a.axN*(a.cmbK||1)):base0)*sd,sn=a.d.sam?(a.bus?1:Math.max(1,Math.round(full))):0,dmg=a.d.sam&&!a.bus?sd:full,dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy)||1,kb=160*a.kb;
-  let hd=(b.wlFearU>sim.t&&a.skFr?1+a.skFr:1)*(b.tk||1)*(b.srStU>sim.t?1+b.srStK:1)*(b.vln>0?b.vlk:1)*(a.wlHexU>sim.t?1-WLP.hk-(a.wlHexX||0):1)*(b.wlWardU>sim.t?1-WLP.wardK:1)*(b.palGdU>sim.t?1-PLP.gK:1)*(b.pgSpU>sim.t?1+(b.pgSpK||0):1)*(b.foc?adFoc(b):1)*(b.fk===1?1-(b.fkA||FKT.arm):1)*(b.lst&&b.hp<b.max*.4?1-b.lst:1)*(b.dr?dmg*(1-b.dr):dmg);let arAbs=0;if(b.maB>0){arAbs=1;const ab=Math.min(b.maB,hd);b.maB-=ab;hd-=ab;b.maT=0;wzFx(b.x,b.y,'#9fd8ff',6);if(b.maB<=0)wizBreak(b,a)}if(b.gdSp>0)hd*=GDP.tK;if(b.aeLt>0)hd*=AXP.rA;if(b.sxA>0){const ab=Math.min(b.sxA,hd);b.sxA-=ab;hd-=ab;wzFx(b.x,b.y,'#b08cff',5)}if(b.sxPn&&hd>=1&&sxEat(b))hd=0;if(b.jzPl>0&&hd>=.5)hd=jzIce(b,hd);if(a.jzRv>0&&hd>=.5)hd=jzRev(a,b,hd);if(b.jzGt>0)hd*=JZP.goA;if(a.jzGt>0)hd*=JZP.goD;b.hp-=palGuards(b)?palShare(b,hd):hd;if(b.fk===1){spark(b.x,b.y,'#ffe98a',6);sfx('clank',.5)}b.fl=.12;if(b.rpSt>0&&hd>0)rpOuch(b);a.cd=a.pf&&!(a.thP>0)?a.hcd*8:a.hcd;if(a.bus)busFill(a,3);if(a.d.dl)for(let i=0;i<3;i++)punchFx(b);
+  let hd=(b.wlFearU>sim.t&&a.skFr?1+a.skFr:1)*(b.tk||1)*(b.srStU>sim.t?1+b.srStK:1)*(b.vln>0?b.vlk:1)*(a.wlHexU>sim.t?1-WLP.hk-(a.wlHexX||0):1)*(b.wlWardU>sim.t?1-WLP.wardK:1)*(b.palGdU>sim.t?1-PLP.gK:1)*(b.pgSpU>sim.t?1+(b.pgSpK||0):1)*(b.foc?adFoc(b):1)*(b.fk===1?1-(b.fkA||FKT.arm):1)*(b.lst&&b.hp<b.max*.4?1-b.lst:1)*(b.dr?dmg*(1-b.dr):dmg);let arAbs=0;if(b.maB>0){arAbs=1;const ab=Math.min(b.maB,hd);b.maB-=ab;hd-=ab;b.maT=0;wzFx(b.x,b.y,'#9fd8ff',6);if(b.maB<=0)wizBreak(b,a)}if(b.gdSp>0)hd*=GDP.tK;if(b.aeLt>0)hd*=AXP.rA;if(b.sxA>0){const ab=Math.min(b.sxA,hd);b.sxA-=ab;hd-=ab;wzFx(b.x,b.y,'#b08cff',5)}if(b.sxPn&&hd>=1&&sxEat(b))hd=0;if(b.jzPl>0&&hd>=.5)hd=jzIce(b,hd);if((a.jzHg6||a.jzNx6>0||a.jzCx6>0)&&hd>=.5)hd*=jz6Mul(a,b);if(a.jzRv>0&&hd>=.5)hd=jzRev(a,b,hd);if(b.jzGt>0)hd*=JZP.goA;if(a.jzGt>0)hd*=JZP.goD;b.hp-=palGuards(b)?palShare(b,hd):hd;if(b.fk===1){spark(b.x,b.y,'#ffe98a',6);sfx('clank',.5)}b.fl=.12;if(b.rpSt>0&&hd>0)rpOuch(b);a.cd=a.pf&&!(a.thP>0)?a.hcd*8:a.hcd;if(a.bus)busFill(a,3);if(a.d.dl)for(let i=0;i<3;i++)punchFx(b);
   if(a.wspl&&!nu&&hd>0)duoMark(a,b,hd*Math.max(1,sn));
   if(a.d.sam)slashFx(b);
   if(b.d.sr&&dmg>=SRX.pop)srPop(b);
@@ -3464,6 +3464,77 @@ function jz5Over(s){const t=s.t;
 // the video camera and the bear's claws, in weapon space
 function jzCamcorder(r0,e){const t=sim?sim.t:0;ctx.save();ctx.strokeStyle='#15151c';ctx.lineWidth=3;ctx.fillStyle='#3b3b44';ctx.fillRect(r0,-4,14,8);for(const x of[r0+20,r0+42]){ctx.save();ctx.translate(x,-24);ctx.rotate(t*3);aeE(0,0,12,12,'#4a5568','#15151c',3);for(let i=0;i<3;i++)aeE(Math.cos(i*2.09)*6,Math.sin(i*2.09)*6,2.6,2.6,'#15151c',null,0);ctx.restore()}aeP([[r0+8,-14],[e-14,-14],[e-14,14],[r0+8,14]],'#2f3a4c','#15151c',3);aeP([[e-14,-9],[e+4,-16],[e+4,16],[e-14,9]],'#5b6b82','#15151c',3);aeE(e+3,0,4,11,'#8fd0ff','#15151c',2);aeE(r0+16,-6,4,4,Math.sin(t*6)>0?'#ff3b3b':'#6a1a1a',null,0);ctx.restore()}
 function jzClaws(r0,e){aeE(r0+4,0,15,19,'#7a4a24','#2a1608',3.5);for(const y of[-13,0,13])aeP([[r0+12,y-6],[e-8,y*1.5-3],[e+4,y*1.7+5],[r0+12,y+6]],'#f4ead2','#2a1608',2.5)}
+/* ---------- Subclass swarm, batch 6: Space Knight, Road Rager, Delinquent, Paladin, Bard ---------- */
+const JZ6={
+  hgK:.2,hgY:24,                           // High Ground: damage bonus, how far above the enemy
+  ghT:.3,ghV:620,ghD:.5,ghK:.4,ghW:1.6,ghC:.3, // Old Master: delay, shove speed, shove damage, bonus on your next hit, its window, how long the enemy cannot swing
+  crC:5.5,crF:.5,crN:3,crR:200,crV:1.5,crL:2,crB:6.5,crS:.5, // Bonus Stage: wait, fall time, hits, blast reach, run speed, landing damage, blast damage, stun
+  sbN:6,sbD:.1,sbT:.3,                    // steel balls: how many, share of damage each, flight time
+  chH:.4,chC:6,chT:.4,chV:700,chD:.4,chM:1.6,   // chain of light: below this HP share, wait, flight, pull speed, damage, how long the next hit is stronger
+  ptR:110,ptD:1.6};                        // Creation: a fallen copy bursts in paint, reach and damage
+function jz6Apply(P,g,id){const c=(h,col)=>{P.jz=1;P.njHat=h;if(col)P.col=col};
+  if(id==='spaceknight'){if(g.skdf){c('jzgener');P.jzHg6=JZ6.hgK;P.aeCp=['#7a5230','#3a2412','#5e3d22']}if(g.skdk){c('jzsith');P.jzBo6=1;P.aeCp=['#1e1626','#0a0710','#2a1e36']}if(g.sknh){c('jzfarm','#e9dcc0');P.jzGs6=1;P.jzGm6=1+.3*(g.skNm||0);P.jzGp6=.2*(g.skNf||0)}if(g.skrp)c('jzpilot')}
+  if(id==='roadrager'){if(g.ryu||g.shin||g.hw||g.rush){P.jz=1;P.jzRr6=g.rush?'rush':g.shin?'shin':g.hw?'hw':'ryu'}if(g.rush){P.jzCr6=JZ6.crC-1.2*(g.rushS||0);P.jzCt6=1.2;P.jzCb6=1+.3*(g.rushB||0)}}
+  if(id==='delinquent'){if(g.dlor)c('jzora');if(g.dljg)c('jzjudg');if(g.dlsf)c('jzstar');if(g.dlsp){c('jzplay');P.jzSb6=1}}
+  if(id==='paladin'){if(g.pvng){c('jzveng');P.jzCh6=1;P.jzCc6=1}if(g.pdev)c('jzdevo');if(g.pbrk)c('jzfall');if(g.pcrn)c('jzcrow')}
+  if(id==='bard'){if(g.bdhm)c('jzmetal');if(g.bdcr){c('jzpaint');P.jzPa6=1}if(g.bdsw){c('jzduel');P.aeCp=['#23418f','#101f4a','#1a3270']}if(g.bdlo){c('jzlore');P.jzBk6=1}}}
+function jz6Stat(f,L){const cd=v=>v>0?v.toFixed(1)+'s':'ready';
+  if(f.jzGs6)L.push('The old master: '+(f.jzNx6>0?'NOW!':'waiting'));
+  if(f.jzCr6)L.push(f.jzCar6?'Car: '+f.jzCar6.n+' hits left':'Next car: '+cd(f.jzCt6));
+  if(f.jzCh6)L.push('Chain of light: '+(f.hp<f.max*JZ6.chH?cd(f.jzCc6):'below '+Math.round(JZ6.chH*100)+'% HP'))}
+// damage bonuses that depend on where or when the hit lands
+function jz6Mul(a,b){let k=1;if(a.jzHg6&&a.y<b.y-JZ6.hgY){k*=1+a.jzHg6;if(!(a.jzHs6>sim.t)){a.jzHs6=sim.t+2.5;mnSay(a,'HIGH GROUND!','#bfe6ff','#0a2a44')}}
+  if(a.jzNx6>0){k*=1+JZ6.ghK*a.jzGm6;a.jzNx6=0;jzR('star',b.x,b.y,.4,{c:'#ffffff',c2:'#7dff8a'})}
+  if(a.jzCx6>0){k*=1.2;a.jzCx6=0}return k}
+function jz6Push(s,f,t){if((s.JZG6||[]).some(q=>q.e===t))return;(s.JZG6=s.JZG6||[]).push({o:f,e:t,t:0,m:0});sfx('fuse',.5)}
+// time moves again: the balls that hung in the air all land
+function jz6Steel(s,D,e){if(!D.jzSb6||e.dead)return;for(let i=0;i<JZ6.sbN;i++){const a=i*6.283/JZ6.sbN;(s.JZB6=s.JZB6||[]).push({o:D,e,a,t:-i*.03})}}
+function jz6Step(s,h,sd){
+  for(const f of s.F){if(f.dead)continue;const off=f.stn>0||f.frz>0||f.grb,e=foe(f),up=e&&e!==f&&!e.dead;
+    if(f.jzNx6>0)f.jzNx6-=h;if(f.jzCx6>0)f.jzCx6-=h;if(f.jzHd6>0){f.jzHd6-=h;f.cd=Math.max(f.cd,.08)}
+    if(f.jzCr6){let q=f.jzCar6;
+      if(!q){if(!off&&up){f.jzCt6-=h;if(f.jzCt6<=0){const x=Math.max(70,Math.min(W-70,e.x+e.vx*.3)),y=Math.max(60,Math.min(W-50,e.y+e.vy*.3));f.jzCar6={x,y,t:0,n:JZ6.crN,cd:0,sh:0};mnSay(f,'BONUS STAGE!','#ffd34d','#3a1a00');sfx('swing')}}}
+      else{const t0=q.t;q.t+=h;q.cd-=h;if(q.sh>0)q.sh-=h;
+        if(t0<JZ6.crF&&q.t>=JZ6.crF){s.shk=Math.max(s.shk||0,10);sfx('slam');pxSpark(q.x,q.y+20,'#c9c2b4',16);if(up&&Math.abs(e.x-q.x)<e.r+48&&Math.abs(e.y-q.y)<e.r+28)jzHit(f,e,sd,JZ6.crL*f.dmg*f.jzCb6,'#ffd34d')}
+        else if(q.t>=JZ6.crF&&!off&&!(f.sj>0)&&!(f.rc>0)&&!f.hwOn){const dx=q.x-f.x,dy=q.y-f.y,d=Math.hypot(dx,dy)||1,V=(f.d.spd||250)*SP*(f.sm||1)*JZ6.crV;
+          if(q.cd<=0){f.vx=dx/d*V;f.vy=dy/d*V;if(Math.random()<h*40)s.P.push({x:f.x,y:f.y+f.r*.6,vx:-dx/d*60,vy:20-Math.random()*50,l:.3,c:'#c9c2b4',z:5,px:1});
+            if(d<f.r+58){q.n--;q.cd=.38;q.sh=.18;f.vx=-dx/d*V;f.vy=-dy/d*V;sfx('punch');sfx('clank',.6);pxSpark(q.x,q.y,'#ffd34d',14);pxSpark(q.x,q.y,'#8fd0ff',8);s.hs=Math.max(s.hs,.04);
+              if(q.n<=0){f.jzCar6=null;f.jzCt6=f.jzCr6;s.shk=Math.max(s.shk||0,16);sfx('boom');jzR('wreck',q.x,q.y,.8);s.W.push({x:q.x,y:q.y,r:JZ6.crR,v:0,l:.3,c:'#ff7a1a',disc:1,px:1});pxSpark(q.x,q.y,'#ff7a1a',26);pxSpark(q.x,q.y,'#ffd34d',18);mnSay(f,'PERFECT!','#ffd34d','#3a1a00');
+                for(const t of tg(f))if(!t.dead&&Math.hypot(t.x-q.x,t.y-q.y)<JZ6.crR+t.r){jzHit(f,t,sd,JZ6.crB*f.dmg*f.jzCb6,'#ff9a3d');if(wzFree(t))jzThrow(t,Math.atan2(t.y-q.y,t.x-q.x),620);jzStun(t,JZ6.crS)}}}}}
+        if(q.t>9){f.jzCar6=null;f.jzCt6=f.jzCr6}}}
+    if(f.jzCh6&&up){if(f.jzCl6){const q=f.jzCl6;q.t+=h;if(!q.m&&q.t>=JZ6.chT*.4){q.m=1;jzHit(f,e,sd,JZ6.chD*f.dmgMax,'#ffe98a');sfx('clank');f.jzCx6=JZ6.chM;if(wzFree(e))jzThrow(e,Math.atan2(f.y-e.y,f.x-e.x),JZ6.chV)}if(q.t>JZ6.chT+.25)f.jzCl6=null}
+      else if(!off&&f.hp<f.max*JZ6.chH){f.jzCc6-=h;if(f.jzCc6<=0){f.jzCc6=JZ6.chC;f.jzCl6={t:0,e};mnSay(f,'COME HERE!','#ffe98a','#4a1010');sfx('swing')}}}
+    if(f.jzPa6){const L=s.F.filter(c=>c.pgPrint&&c.pgOwn===f&&!c.dead&&c.hp>0),M=f.jzCp6||[];for(const q of M)if(!L.includes(q.c)){jzR('paint',q.x,q.y,.9);sfx('splat');for(const t of tg(f))if(!t.dead&&Math.hypot(t.x-q.x,t.y-q.y)<JZ6.ptR+t.r)jzHit(f,t,sd,JZ6.ptD*(f.bdCd||1),'#ff8ad0')}
+      f.jzCp6=L.map(c=>({c,x:c.x,y:c.y}))}}
+  if(s.JZG6&&s.JZG6.length){for(const q of s.JZG6){q.t+=h;const f=q.o,e=q.e;if(f.dead||e.dead||q.t>1.2){q.x9=1;continue}if(!q.m){const a=Math.atan2(e.y-f.y,e.x-f.x);q.a=a;q.x=e.x+Math.cos(a)*(e.r+30);q.y=e.y+Math.sin(a)*(e.r+30);
+      if(q.t>=JZ6.ghT){q.m=1;e.fp=null;jzHit(f,e,sd,JZ6.ghD*f.dmg*(1+f.jzGp6),'#8fd0ff');if(!e.dead){jzThrow(e,a+3.1416,JZ6.ghV*(1+f.jzGp6));e.jzHd6=JZ6.ghC;f.jzNx6=JZ6.ghW;s.W.push({x:q.x,y:q.y,r:70,v:0,l:.25,c:'#7fd0ff'})}sfx('force')}}}s.JZG6=s.JZG6.filter(q=>!q.x9)}
+  if(s.JZB6&&s.JZB6.length){for(const q of s.JZB6){q.t+=h;if(q.o.dead||q.e.dead){q.x9=1;continue}if(q.t>=JZ6.sbT){q.x9=1;jzHit(q.o,q.e,sd,q.o.dmg*(q.o.dlTd||1)*JZ6.sbD,'#d9e2ee');jzR('clang',q.e.x+Math.cos(q.a)*q.e.r,q.e.y+Math.sin(q.a)*q.e.r,.3);sfx('ting',.5)}}s.JZB6=s.JZB6.filter(q=>!q.x9)}}
+/* looks */
+const JZCAR=['..........ggggggggg.......','.........gwwwgwwwwgg......','........gwwwwgwwwwwgg.....','..rrrrrrrrrrrrrrrrrrrrrrr.','.yrrrrrrrrrrRrrrrrrRrrrrrr','.yrrrrrrrrrrRrrrrrrRrrrrrd','.rrRRRRRRRRRRRRRRRRRRRRRrr','.ddkkkkddddddddddddkkkkdd.','..kkskkk..........kkskkk..','...kkkk............kkkk...'],JZCC={g:'#5a2020',w:'#bfe6ff',r:'#e3342f',R:'#a81e1e',y:'#ffe14d',d:'#3a3f4a',k:'#15151c',s:'#c9d0da'};
+function jzCarD(x,y,n,sh){const Z=PXS*1.5,X=pxq(x)-78+(sh>0?(Math.floor(sh*60)%2?PXS:-PXS):0),Y=pxq(y)-34;JZCAR.forEach((r,j)=>{for(let i=0;i<r.length;i++){let c=r[i];if(c==='.')continue;if(n<3&&(i*7+j*5)%13===0)c='k';if(n<2&&((i*5+j*3)%7===0||c==='w'&&(i+j)%2))c='k';ctx.fillStyle=JZCC[c];ctx.fillRect(X+i*Z,Y+j*Z,Z+.4,Z+.4)}});if(n<2)for(let i=0;i<7;i++){const u=(sim.t*1.6+i*.15)%1;pxSq(X+114+((i*13)%24),Y-u*44,u<.4?'#ffb02e':'#4a4650')}}
+// Road Rager extras, on his pixel grid
+function jzRr(f){const k=f.jzRr6,t=Math.floor(sim.t*10),R=Math.round(f.r/PXS),q=(i,j,c,w)=>{ctx.fillStyle=c;ctx.fillRect(f.x+i*PXS,f.y+j*PXS,(w||1)*PXS,PXS)};
+  if(k==='shin'||k==='hw')for(let i=-6;i<=6;i++){const hh=2+((i*5+t*3)%5+5)%5-Math.abs(i)/3|0;for(let j=0;j<hh;j++)q(i,-R-j+(Math.abs(i)>3?Math.abs(i)-3:0),j>hh-2?'#ffe14d':j>0?'#ff9a2e':'#e3342f')}
+  if(k==='hw'&&f.hwOn)for(let i=0;i<16;i++){const a=i*.3927+sim.t*14;for(let r=R+1;r<R+5;r++)pxSq(f.x+Math.cos(a)*r*PXS,f.y+Math.sin(a)*r*PXS,r>R+2?'#ffe14d':'#ff7a1a')}
+  if(k==='rush'){for(let j=0;j<4;j++)q(-8+j,-R-j+2,j===0?'#c98a12':'#ffc93a',16-j*2);q(-11,-R+3,'#ffc93a',22);q(-2,-R-1,'#ffffff',4)}
+  if(k==='ryu'){q(-11,-R+4,'#ffffff',22);q(-11,-R+5,'#d9d9e4',22);for(let j=0;j<4;j++)q(-13-j-(t%2),-R+5+j,'#ffffff',2)}}
+function jz6Back(f){const r=f.r,x=f.x,y=f.y,t=sim.t;
+  if(f.jzHg6){const e=foe(f);if(e&&e!==f&&!e.dead&&f.y<e.y-JZ6.hgY){glow(x,y,r*1.8,'#58b8ff',.5);ctx.save();ctx.strokeStyle='#58b8ff';ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';for(let i=0;i<2;i++){const u=(t*1.4+i*.5)%1;ctx.globalAlpha=Math.sin(u*3.14);for(const d of[-1,1]){const X=x+d*r*1.4,Y=y+r*.7-u*r*1.5;ctx.beginPath();ctx.moveTo(X-11,Y+9);ctx.lineTo(X,Y);ctx.lineTo(X+11,Y+9);ctx.stroke()}}ctx.restore()}}
+  if(f.njHat==='jzora'){for(const d of[-1,1]){ctx.save();ctx.globalAlpha=.8;ctx.translate(x+d*r*1.42,y+Math.sin(t*4+d)*7-r*.1);ctx.scale(d*r/54,r/54);aeP([[-15,-13],[13,-16],[20,-4],[19,12],[-6,17],[-17,8]],'#9a72ff','#3d1fa0',4);ctx.strokeStyle='#3d1fa0';ctx.lineWidth=3;for(const k of[-8,0,8]){ctx.beginPath();ctx.moveTo(4,k);ctx.lineTo(19,k);ctx.stroke()}ctx.restore()}}
+  if(f.njHat==='jzdevo'){ctx.save();ctx.translate(x,y);jzWing(r/54*.62,.16*Math.sin(t*3),'#ffffff','#d9a53a');ctx.strokeStyle='#ffd34d';ctx.lineWidth=5;ctx.lineCap='round';for(let i=0;i<12;i++){const a=i*.5236+t*.5,R=r*(i%2?1.42:1.6);ctx.beginPath();ctx.moveTo(Math.cos(a)*r*1.18,Math.sin(a)*r*1.18);ctx.lineTo(Math.cos(a)*R,Math.sin(a)*R);ctx.stroke()}ctx.restore()}}
+function jz6Under(s){for(const f of s.F){if(f.dead||!f.jzCar6)continue;const q=f.jzCar6,u=Math.min(1,q.t/JZ6.crF);ctx.save();ctx.globalAlpha=.25+.2*u;ctx.fillStyle='#1a1420';const w=Math.round(39*(.4+.6*u))*PXS;ctx.fillRect(pxq(q.x)-w/2,pxq(q.y)+18,w,PXS*2);ctx.restore();if(u>=1)jzCarD(q.x,q.y,q.n,q.sh)}}
+function jz6Over(s){const t=s.t;
+  for(const f of s.F){if(f.dead)continue;const r=f.r;if(f.jzRr6)jzRr(f);
+    if(f.jzCar6&&f.jzCar6.t<JZ6.crF){const u=f.jzCar6.t/JZ6.crF;jzCarD(f.jzCar6.x,f.jzCar6.y-(1-u*u)*(f.jzCar6.y+60),3,0)}
+    if(f.jzBo6&&!f.wHide&&f.len>40){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.ang);ctx.lineCap='round';for(let i=0;i<2;i++){palBolt(r+16,r+f.len+4,15,i+5,5,'rgba(123,47,214,.75)');palBolt(r+16,r+f.len+4,15,i+5,2,'#f1e2ff')}ctx.restore();if(f.pb>0){const e=foe(f);if(e&&e!==f&&!e.dead){const d=Math.hypot(e.x-f.x,e.y-f.y);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.atan2(e.y-f.y,e.x-f.x));palBolt(r,Math.max(r,d-e.r),26,3,6,'rgba(123,47,214,.8)');palBolt(r,Math.max(r,d-e.r),26,3,2.5,'#f1e2ff');ctx.restore()}}}
+    if(f.jzCl6){const q=f.jzCl6,e=q.e,u=Math.min(1,q.t/(JZ6.chT*.4)),dx=e.x-f.x,dy=e.y-f.y,d=Math.hypot(dx,dy)||1,n=Math.max(2,d*u/17|0),a=Math.atan2(dy,dx);ctx.save();ctx.globalAlpha=Math.min(1,(JZ6.chT+.25-q.t)*6);for(let i=0;i<n;i++){const k=(i+.5)/n*u,X=f.x+dx*k,Y=f.y+dy*k+Math.sin(i*.8+t*40)*4*(1-Math.abs(2*k-1));if(i%3===0)glow(X,Y,20,'#ffd34d',.6);ctx.save();ctx.translate(X,Y);ctx.rotate(a);aeE(0,0,10,i%2?3:6,null,'#a86a10',7);aeE(0,0,10,i%2?3:6,null,'#fff3b0',3);ctx.restore()}ctx.translate(f.x+dx*u,f.y+dy*u);ctx.rotate(a+3.14);aeP([[-14,-4],[6,-18],[2,-6],[16,0],[2,6],[6,18],[-14,4]],'#fff3b0','#a86a10',3);ctx.restore()}
+    if(f.jzBk6){const c=(BDSP[(f.bdL||0)%3]||BDSP[0])[1],X=f.x+r*1.45,Y=f.y-r*.75+Math.sin(t*3)*5;ctx.save();ctx.translate(X,Y);ctx.scale(r/54,r/54);glow(0,0,34,c,.7);aeP([[0,-8],[-24,-15],[-24,11],[0,18]],'#fff8e6','#3a2a5a',3);aeP([[0,-8],[24,-15],[24,11],[0,18]],'#fff8e6','#3a2a5a',3);ctx.strokeStyle=c;ctx.lineWidth=3;for(const d of[-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(d*5,-3+i*6);ctx.lineTo(d*18,-7+i*6);ctx.stroke()}ctx.restore()}}
+  if(s.ts>0&&s.tso&&s.tso.jzSb6){const e=foe(s.tso);if(e&&!e.dead){const el=(TSD+(s.tso.twX||0))-s.ts,n=Math.min(JZ6.sbN,Math.max(0,el*5|0));for(let i=0;i<n;i++){const a=i*6.283/JZ6.sbN,R=e.r+46,x=e.x+Math.cos(a)*R,y=e.y+Math.sin(a)*R;ctx.save();ctx.strokeStyle='rgba(120,130,150,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*12,y+Math.sin(a)*12);ctx.lineTo(x+Math.cos(a)*44,y+Math.sin(a)*44);ctx.stroke();aeE(x,y,9,9,'#aab4c4','#2a3040',3);aeE(x-3,y-3,3,3,'#ffffff',null,0);ctx.restore()}}}
+  for(const q of s.JZB6||[]){const u=Math.max(0,q.t)/JZ6.sbT,R=q.e.r+46*(1-u*u),x=q.e.x+Math.cos(q.a)*R,y=q.e.y+Math.sin(q.a)*R;ctx.save();ctx.strokeStyle='rgba(120,130,150,.8)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(q.a)*40*u,y+Math.sin(q.a)*40*u);ctx.stroke();aeE(x,y,9,9,'#aab4c4','#2a3040',3);aeE(x-3,y-3,3,3,'#ffffff',null,0);ctx.restore()}
+  for(const q of s.JZG6||[]){if(q.x===undefined)continue;const al=Math.min(.85,q.t*4,(1.2-q.t)*3);ctx.save();ctx.translate(q.x,q.y+3*Math.sin(t*4));ctx.globalAlpha=Math.max(0,al);glow(0,0,70,'#5fb8ff',.7);aeP([[-34,44],[-30,-4],[-22,-38],[0,-50],[22,-38],[30,-4],[34,44]],'#8fd0ff','#2f7fc4',4);aeP([[-17,-30],[0,-38],[17,-30],[17,-10],[0,4],[-17,-10]],'#e4f5ff','#2f7fc4',2.5);aeP([[-17,-14],[0,-9],[17,-14],[12,14],[0,24],[-12,14]],'#ffffff','#2f7fc4',2.5);aeE(-7,-22,2.4,3,'#1a4f86',null,0);aeE(7,-22,2.4,3,'#1a4f86',null,0);const k=q.m?1:.3,d=Math.cos(q.a)>0?-1:1;ctx.lineCap='round';for(const[w,c]of[[15,'#2f7fc4'],[9,'#8fd0ff']]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(d*22,0);ctx.lineTo(d*(24+22*k),-6);ctx.stroke()}ctx.restore()}
+  for(const q of s.JZR||[]){const u=q.t/q.T;
+    if(q.k==='wreck'){for(let i=0;i<34;i++){const a=i*2.4,d=20+u*(110+(i*37)%110),x=q.x+Math.cos(a)*d,y=q.y+Math.sin(a)*d+u*u*60;if(u<.55+((i*7)%10)/22)for(let k=0;k<4;k++)pxSq(x+(k%2)*PXS,y+(k>>1)*PXS,['#e3342f','#ffe14d','#3a3f4a','#bfe6ff','#ff7a1a'][i%5])}}
+    else if(q.k==='paint'){ctx.save();ctx.translate(q.x,q.y);const C=['#ff5ea8','#ffd34d','#5fd0f0','#7dff8a'];for(let i=0;i<13;i++){const a=i*2.4,d=(20+(i*31)%80)*Math.min(1,u*4);ctx.globalAlpha=Math.min(1,(1-u)*2);aeE(Math.cos(a)*d,Math.sin(a)*d+u*14,17-(i%5)*2,14-(i%4)*2,C[i%4],null,0)}ctx.restore()}}}
 /* ---------- Sniper, Adventure builds ---------- */
 // arK/arR Assault Rifle damage and fire rate,
 // crT Cripple stun and crD its damage bonus, sgC Spy Gear cooldown, sgV grapple speed, sgH aim time in the corner
@@ -3536,7 +3607,7 @@ function forceWaves(){
       const near=1-ed/q.rng,F=q.F,base=t.d.spd*SP*t.sm;
       const full=(150+150*F)/.4*1.2,v0=Math.max(base*1.1,full*(.25+.75*near));
       t.vx=dx/dist*v0;t.vy=dy/dist*v0;t.fp={F,v0,x0:t.x,y0:t.y,m:q.m||1};
-      if(f.skNh&&!t.dead)skMad(sim,f,t);
+      if(f.skNh&&!t.dead)jz6Push(sim,f,t);
       spark(t.x-dx/dist*t.r,t.y-dy/dist*t.r,'#bfe9ff',14);
       sim.hs=Math.max(sim.hs,.04);
     }
@@ -3564,7 +3635,7 @@ const SCX={near:200,far:330,cd:1.7,bT:3.5,t0:1.2,fN:3,fSp:.2,fV:560,fMu:1.5,wMu:
 const wnr=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function scHead(f){const K=f.r/RB;if(f.scClk){const a=f.chA||0,d=f.r+58*K;return{x:f.x+Math.cos(a)*d,y:f.y+Math.sin(a)*d,a}}const a=f.dA||0,d=f.r+34*K;return{x:f.x+Math.cos(a)*d,y:f.y+Math.sin(a)*d,a}}
 // Warlock patrons (Adventure)
-const WLP={hbm:.8,acd:.8,bm:1.5,fc:.04,fmu:1.45,fls:.35,on:12,ot:2,ht:3,hk:.15,bd:1.5,wardK:.4,wardT:1.5,lsT:1,lsK:.7,push:260};
+const WLP={hbm:.8,acd:.9,bm:1.5,fc:.04,fmu:1.32,fls:.35,on:12,ot:2,ht:3,hk:.15,bd:1.5,wardK:.4,wardT:1.5,lsT:1,lsK:.7,push:260};
 const WLPAL={def:{a:'#7a2cff',b:'#d28bff',g1:'rgba(190,110,255,.7)',g2:'rgba(110,40,220,0)'},fi:{a:'#a3160b',b:'#ff6a3d',g1:'rgba(255,120,60,.75)',g2:'rgba(160,20,10,0)'},af:{a:'#1fa58f',b:'#ff9be0',g1:'rgba(130,255,220,.7)',g2:'rgba(255,120,210,0)'},oo:{a:'#2f7d35',b:'#b6f06a',g1:'rgba(170,240,110,.7)',g2:'rgba(40,110,50,0)'},hx:{a:'#3b1670',b:'#b48cff',g1:'rgba(170,130,255,.7)',g2:'rgba(60,20,120,0)'}};
 function wlBlink(s,f){const e=foe(f);let bx=f.x,by=f.y,bd=-1;
   for(let i=0;i<14;i++){const x=f.r+20+Math.random()*(W-2*f.r-40),y=f.r+20+Math.random()*(W-2*f.r-40),d=e?Math.hypot(x-e.x,y-e.y):0;if(d>bd){bd=d;bx=x;by=y}}
@@ -4301,9 +4372,9 @@ function drCircleDraw(s){
 /* ---------- Space Knight styles (Adventure): Defensive, Dark Arts, A New Hope, Rebel Pilot ---------- */
 // dfF/dfD/dfM: Force and damage gained per parry, and the most parries that count. dfS/dfR: extra spin at point blank and how close counts.
 // dkC: push or pull timer for Dark Arts. nhT: madness time from a push. rpR/rpN/rpC/rpM/rpF/rpV: blaster range, shots per burst, burst timer, damage, Force per hit, bolt speed.
-const SKP={bm:1.75,dfB:2.1,dkM:2.2,dfF:.5,dfD:.3,dfS:.8,dfR:240,dkC:2.2,nhT:1.1,rpR:230,rpN:3,rpC:1.5,rpM:.65,rpF:.34,rpV:760};
+const SKP={bm:1.75,dfB:2.1,dkM:2,  dfF:.4,dfD:.15,dfS:.65,dfR:240,dkC:2.2,rpR:230,rpN:3,rpC:1.5,rpM:.65,rpF:.34,rpV:760};
 // DELINQUENT (Adventure): Star Platinum builds. orK/orN = Ora Rush fist damage and count, jg* = Judge fist, sf* = Star Finger
-const DLP={spK:1.3,bm:1.2,orK:.55,orN:2,jgH:2,jgT:2.4,jgI:.4,jgK:.7,jgSI:.3,sfK:6,sfW:16,sfD:.18,sfT:.45};
+const DLP={spK:1.2,bm:1.2,orK:.55,orN:2,jgH:2,jgT:2.4,jgI:.4,jgK:.7,jgSI:.3,sfK:6,sfW:16,sfD:.18,sfT:.45};
 function dlJudge(a,b){a.dlJn=(a.dlJn||0)+1;if(a.dlJn<a.dlJgH)return;a.dlJn=0;
   if(a.dlJ){a.dlJ.t=a.dlJgT;return}
   {const q=Math.atan2(a.vy,a.vx);a.dlJ={t:a.dlJgT,cd:0,G:{x:a.x,y:a.y,r:a.r,vx:Math.cos(q),vy:Math.sin(q)}}}sfx('heavy',.6);
@@ -4352,10 +4423,6 @@ function dlDraw(s){
 function skParry(f){
   f.skPn=(f.skPn||0)+1;f.force+=f.skPf||SKP.dfF;f.dmg+=f.skPd||SKP.dfD;
   spark(f.x,f.y,'#58b8ff',8);
-}
-function skMad(s,f,t){
-  const fresh=!(t.wlFearU>s.t);t.wlFearU=Math.max(t.wlFearU||0,s.t+SKP.nhT+.4*(f.skNm||0));t.fearS=f;
-  if(fresh){s.T.push({x:Math.max(60,Math.min(W-60,t.x)),y:Math.max(36,t.y-t.r-20),v:'MADNESS!',l:.9,c:'#b6f06a',oc:'#12300f'});sfx('fuse',.6)}
 }
 function fearTick(s,h){
   for(const e of s.F){
@@ -4440,7 +4507,7 @@ function skDraw(s){
   }
 }
 /* ---------- Sorcerer souls (Adventure): Divine, Storm, Clockwork, Draconic ---------- */
-const SOX={dvMu:4.8,vln:.4,vlT:4,ho:1.1,auR:105,auT:.45,auMu:.6,stn:.6,cwS:3,cwC:11,cwV:.4,cwN:8,exR:78,exMu:2.6,bnT:4,bnR:36,bnMu:.6,bnTk:.5,bnMax:12};
+const SOX={dvMu:4.8,vln:.4,vlT:4,ho:1.1,auR:105,auT:.45,auMu:.4,stn:.6,cwS:3,cwC:11,cwV:.4,cwN:8,exR:78,exMu:2.6,bnT:4,bnR:36,bnMu:.6,bnTk:.5,bnMax:12};
 function scVolley(s,f,e,ring){
   const q=scHead(f),n=ring?SOX.cwN+(f.scN||0):(f.scDiv?1:SCX.fN)+(f.scN||0),base=ring?(f.csR=(f.csR||0)+2.4):Math.atan2(e.y-q.y,e.x-q.x);
   for(let i=0;i<n;i++){const a=ring?base+i*6.2832/n:base+(i-(n-1)/2)*SCX.fSp;s.SF.push({o:f,x:q.x,y:q.y,vx:Math.cos(a)*SCX.fV,vy:Math.sin(a)*SCX.fV,l:1.8,tr:[],ph:i,rg:ring?(f.csRg=(f.csRg||0)+(i?0:1)):0})}
@@ -5203,7 +5270,7 @@ function arrows(h,sd){
     if(f.stT||f.frz>0)continue;f.mc=(f.mc||0)-h;const sg=seg(f);
     if(sg&&f.mc<=0){const t=sg[1];if(t.x<4||t.x>W-4||t.y<4||t.y>W-4){f.mc=MWC*(f.mnWq||1);sfx('heavy',.6);const mx=Math.max(8,Math.min(W-8,t.x)),my=Math.max(8,Math.min(W-8,t.y));if(f.jt)f.dmg+=1;else{mine(f,mx,my);if(f.mnCv||f.mnCt)mnDig(f,mx,my);if(f.mnCy)s4Crystal(f,mx,my)}}}
   }
-  mnStep(s,h,sd);s4Step(s,h,sd);dsStep(s,h,sd);suStep(s,h,sd);lzStep(s,h);rpStep(s,h,sd);njStep(s,h,sd);kzStep(s,h,sd);aeStep(s,h,sd);jzStep(s,h,sd);jz2Step(s,h,sd);jz3Step(s,h,sd);jz4Step(s,h,sd);jz5Step(s,h,sd);gdStep(s,h,sd);sxStep(s,h,sd);
+  mnStep(s,h,sd);s4Step(s,h,sd);dsStep(s,h,sd);suStep(s,h,sd);lzStep(s,h);rpStep(s,h,sd);njStep(s,h,sd);kzStep(s,h,sd);aeStep(s,h,sd);jzStep(s,h,sd);jz2Step(s,h,sd);jz3Step(s,h,sd);jz4Step(s,h,sd);jz5Step(s,h,sd);jz6Step(s,h,sd);gdStep(s,h,sd);sxStep(s,h,sd);
   for(const f of s.F)if(f.d.rap&&!f.rp){
     // Rapier: on a timer it dashes along wherever its blade points (no aiming), like the Rasengan: the blade locks forward,
     // the speed holds for the whole dash, and the blade stays still a moment after; it is immune mid-dash and dash hits land five times as hard
@@ -5270,15 +5337,12 @@ function arrows(h,sd){
     if(f.hwOn&&hwTick(f,e,h,s))continue;
     if(f.fpT>0){f.fpT-=h;f.fpC-=h;if(f.fpC<=0){f.fpC=.1;if(!e.dead&&Math.abs(e.x-f.fpX)<f.fpW/2+e.r){hit(f,e,sdOf(s),1,1,f.dmg*f.fpD*(f.shK||1),'#ff7a1a');pxSpark(e.x,e.y,'#ff9a3d',8)}}}
     f.sm=(f.rc>0?.3:1)*(1+(f.dmg-1)*RRK);
-    if(f.rush&&f.rcd<=0&&!(f.rc>0)&&!(f.sj>0)&&!f.grb&&!e.dead&&!(f.stn>0)&&e.y<W-(e.r+f.r)*2.2){
-      const tx=e.x,ty=e.y+e.r+f.r+4,dx=tx-f.x,dy=ty-f.y,d=Math.hypot(dx,dy)||1,V=(f.d.spd||250)*SP*f.sm*(f.rushK||1.3);
-      f.vx=dx/d*V;f.vy=dy/d*V;if(Math.random()<h*40)s.P.push({x:f.x,y:f.y+f.r*.6,vx:(Math.random()-.5)*60,vy:60+Math.random()*80,l:.3,c:'#ff7a1a',z:5,px:1})}
     if(f.sj>0||f.grb)continue;
     const above=!e.dead&&e.y<f.y&&Math.abs(e.x-f.x)<(f.r+e.r)*RRW;
     if(f.rc>0){
       f.rc-=h;
       if(f.rc<=0){
-        if(above){f.uc=.5;f.dkHitM=1;f.sj=240;f.sv={x:f.vx,y:f.vy};f.vx=0;f.vy=-1400;f.rcd=RRS*(f.rscK||1)*(f.abK||1);if(f.shin){f.fpT=f.fpT0=.7;f.fpC=0;f.fpX=f.x;f.fpW=f.r*2.6*(f.shinW||1);s.hs=Math.max(s.hs,.05);sfx('hado')}sfx('shory');s.T.push({x:f.x,y:f.y-f.r-18,v:'Shoryuken!',l:.8,c:'#ff9a3d'})}
+        if(above){f.uc=.5;f.dkHitM=1;f.sj=240;f.sv={x:f.vx,y:f.vy};f.vx=0;f.vy=-1400;f.rcd=RRS*(f.abK||1);if(f.shin){f.fpT=f.fpT0=.7;f.fpC=0;f.fpX=f.x;f.fpW=f.r*2.6*(f.shinW||1);s.hs=Math.max(s.hs,.05);sfx('hado')}sfx('shory');s.T.push({x:f.x,y:f.y-f.r-18,v:'Shoryuken!',l:.8,c:'#ff9a3d'})}
         else f.rcd=.3;
       }
     }else if(f.hc>0){
@@ -5536,6 +5600,7 @@ function tsStep(h){
     const sd=s.sd&&s.t>40?1+(s.t-40)*.12:1;
     for(const c of[...s.C,...s.F]){if(c.tsq>0){for(let i=0;i<c.tsq&&c.hp>0&&!c.dead;i++){D.cd=0;const st0=D.steal;if(D.tw)D.steal=D.twSt;hit(D,c,sd,1,1,(D.tsDmg||D.dmg)*TSM*(D.dlTd||1)*(D.dlOr?D.dlOrK:1));D.steal=st0}}c.tsq=0;c.tsLast=undefined}
     if(s.tsq>0&&!e.dead){s.fly={o:D,t:e,n:s.tsq,c:0};s.T.push({x:W/2,y:Math.max(60,Math.min(W-60,e.y-e.r-30)),v:D.tw?'MUDA MUDA MUDA!':'ORA ORA ORA!',l:1.3,l0:1.3,sz:44,c:D.tw?'#ffd34d':'#b98cff',oc:D.tw?'#3a2a00':'#1a0d3a'})}
+    if(D.jzSb6)jz6Steel(s,D,e);
     if(D.dlSb&&!D.dead){D.hp=Math.min(D.max,D.hp+D.max*D.dlSb);s.T.push({x:D.x,y:D.y-D.r-14,v:'+'+Math.round(D.max*D.dlSb),l:.7,c:'#6fe39a'})}
     s.tsq=0;
   }
@@ -6306,6 +6371,22 @@ DECO.jzmoon=[['M-20 -50C-30 -66 -52 -70 -54 -98M-42 -72C-56 -72 -68 -78 -72 -90M
 DECO.jzowl=[['M-50 -16C-58 -40 -66 -66 -58 -94C-44 -78 -28 -66 0 -64C28 -66 44 -78 58 -94C66 -66 58 -40 50 -16Q0 -40 -50 -16Z','#6b4a2a'],[dcC(-24,-34,17)+dcC(24,-34,17),'#e8d3a8'],[dcC(-24,-34,10)+dcC(24,-34,10),'#ffb02e'],[dcC(-24,-34,5)+dcC(24,-34,5),'#1a1008',0],['M-9 -32L0 -14L9 -32Q0 -40 -9 -32Z','#e8a23a'],['M-44 26L-34 40L-24 30L-12 46L0 34L12 46L24 30L34 40L44 26Q0 46 -44 26Z','#e8d3a8']];
 DECO.jzphnx=[['M-20 -50C-30 -66 -52 -70 -54 -98M-42 -72C-56 -72 -68 -78 -72 -90M20 -50C30 -66 52 -70 54 -98M42 -72C56 -72 68 -78 72 -90','#33241e',8],['M-62 -94C-64 -108 -52 -110 -54 -126C-42 -114 -40 -102 -48 -92ZM62 -94C64 -108 52 -110 54 -126C42 -114 40 -102 48 -92Z','#ffa52e'],['M-52 -20C-56 -46 -36 -44 -34 -64C-22 -56 -14 -62 -8 -82C6 -72 10 -60 18 -66C26 -58 34 -56 38 -48C52 -44 56 -34 52 -20Q0 -44 -52 -20Z','#ff7a1a'],['M-28 -36C-24 -52 -8 -50 -4 -64C10 -54 24 -52 28 -36Q0 -46 -28 -36Z','#ffd34d',0]];
 DECO.jzshep=[['M-78 -30Q0 -68 78 -30Q0 -40 -78 -30Z','#d9b86a'],['M-40 -42C-38 -88 38 -88 40 -42Q0 -56 -40 -42Z','#d9b86a'],['M-39 -50Q0 -64 39 -50','#3f8f3a',7],['M4 -80C4 -98 14 -110 34 -110C34 -94 22 -82 4 -80ZM2 -80C-2 -94 -14 -100 -28 -98C-24 -86 -12 -78 2 -80Z','#6fd36a'],['M-46 26Q0 48 46 26L42 40Q0 58 -42 40Z','#e8dcc0']];
+DECO.jzgener=[['M-58 22C-74 -46 -42 -88 0 -92C42 -88 74 -46 58 22L46 10C52 -28 34 -46 0 -46C-34 -46 -52 -28 -46 10Z','#7a5230'],['M-46 -28C-36 -48 -18 -44 0 -46C18 -44 36 -48 46 -28Q0 -44 -46 -28Z','#b5652e'],['M-38 26C-30 52 -14 62 0 64C14 62 30 52 38 26Q0 44 -38 26Z','#b5652e']];
+DECO.jzsith=[['M-60 26C-78 -46 -40 -90 0 -104C40 -90 78 -46 60 26L46 12C52 -28 34 -44 0 -44C-34 -44 -52 -28 -46 12Z','#1e1626'],['M-40 -28C-42 -52 42 -52 40 -28Q0 -36 -40 -28Z','#0d0912'],['M-28 -38L-8 -32M28 -38L8 -32','#c99bff',5],['M0 -104L0 -46','#7b2fd6',4]];
+DECO.jzfarm=[['M-54 -10C-66 -50 -44 -84 -10 -82C20 -92 58 -74 56 -36C60 -20 56 -12 52 -8C48 -26 40 -38 24 -42C6 -30 -20 -34 -32 -42C-44 -32 -50 -22 -54 -10Z','#e8c06a'],['M-40 -50Q-16 -68 10 -64M20 -62Q38 -58 46 -42','#a87a2a',4],['M-52 22L-20 52L0 34L20 52L52 22L58 40Q0 78 -58 40Z','#fffaf0'],['M-20 52L0 34L20 52','#b59a6a',4]];
+DECO.jzpilot=[['M-56 -12C-66 -86 66 -86 56 -12Q0 -30 -56 -12Z','#f4f1ea'],['M-12 -74Q0 -78 12 -74L10 -26Q0 -28 -10 -26Z','#e0402a'],['M-46 -26C-46 -54 46 -54 46 -26Q0 -40 -46 -26Z','#ffb02e'],[dcC(-54,-16,12)+dcC(54,-16,12),'#e0402a'],['M-54 -6Q-48 34 -20 44M54 -6Q48 34 20 44','#4a3a2a',5]];
+DECO.jzora=[['M-54 -8C-64 -40 -58 -58 -48 -66L54 -66C62 -52 62 -32 54 -8C46 -30 28 -44 0 -44C-28 -44 -46 -30 -54 -8Z','#17151f'],['M-52 -52C-54 -92 48 -98 54 -56L82 -44Q40 -56 -52 -52Z','#2a2540'],['M-2 -86L14 -90L16 -70L2 -66Z','#ffd34d'],['M-48 24L-60 50L-26 42L0 58L26 42L60 50L48 24Q0 48 -48 24Z','#2a2540'],['M14 46Q32 58 44 34','#ffd34d',6]];
+DECO.jzjudg=[[dcC(-54,-24,14)+dcC(-60,0,13)+dcC(-54,24,12)+dcC(54,-24,14)+dcC(60,0,13)+dcC(54,24,12)+dcC(-38,-46,14)+dcC(38,-46,14),'#f4f1ea'],['M-52 -48C-54 -92 48 -98 54 -52L80 -42Q40 -54 -52 -48Z','#2a2540'],['M-4 -84L14 -88L16 -68L0 -64Z','#ffd34d'],['M-14 34L14 34L20 66L0 58L-20 66Z','#f4f1ea']];
+DECO.jzstar=[['M-54 -8C-64 -40 -58 -58 -48 -66L54 -66C62 -52 62 -32 54 -8C46 -30 28 -44 0 -44C-28 -44 -46 -30 -54 -8Z','#17151f'],['M-52 -52C-54 -92 48 -98 54 -56L82 -44Q40 -56 -52 -52Z','#1f3f6f'],['M4 -96L10 -82L25 -80L14 -70L17 -55L4 -63L-9 -55L-6 -70L-17 -80L-2 -82Z','#ffd34d'],['M-48 24L-60 50L-26 42L0 58L26 42L60 50L48 24Q0 48 -48 24Z','#1f3f6f'],[dcC(-38,40,5)+dcC(38,40,5),'#ffd34d']];
+DECO.jzplay=[['M-54 -8C-64 -40 -58 -58 -48 -66L54 -66C62 -52 62 -32 54 -8C46 -30 28 -44 0 -44C-28 -44 -46 -30 -54 -8Z','#17151f'],['M-52 -52C-54 -92 48 -98 54 -56L82 -44Q40 -56 -52 -52Z','#ffffff'],['M-2 -86L14 -90L16 -70L2 -66Z','#ffd34d'],['M-50 -56Q0 -66 54 -58','#c9a23a',5],['M-48 24L-60 50L-26 42L0 58L26 42L60 50L48 24Q0 48 -48 24Z','#ffffff'],['M14 46Q32 58 44 34','#ffd34d',6]];
+DECO.jzveng=[['M-58 22C-74 -48 -40 -92 0 -98C40 -92 74 -48 58 22L46 10C52 -28 34 -46 0 -46C-34 -46 -52 -28 -46 10Z','#5e0f1c'],['M-40 -26C-44 -50 44 -50 40 -26Q0 -36 -40 -26Z','#c9d0da'],['M-28 -36L28 -36','#2a0a10',6],['M-34 -108A34 9 0 0 1 8 -116M20 -112A34 9 0 0 1 20 -98','#ffd98a',6]];
+DECO.jzdevo=[['M-52 -16C-60 -76 60 -76 52 -16Q0 -28 -52 -16Z','#fffaf0'],['M-36 -42L-5 -42L-5 -60L5 -60L5 -42L36 -42L36 -34L5 -34L5 -26L-5 -26L-5 -34L-36 -34Z','#ffb82e',0],['M-52 -20Q0 -36 52 -20','#ffd34d',6],['M-46 26Q0 48 46 26L42 44Q0 66 -42 44Z','#fffaf0'],['M-40 40Q0 60 40 40','#ffd34d',4]];
+DECO.jzfall=[['M-40 -46C-66 -56 -78 -84 -64 -116C-58 -90 -42 -78 -18 -64ZM40 -46C66 -56 78 -84 64 -116C58 -90 42 -78 18 -64Z','#2a2028'],['M-52 -16C-60 -76 60 -76 52 -16Q0 -28 -52 -16Z','#1c151b'],['M-34 -40L-6 -36M6 -44L34 -38M-2 -62L3 -48M0 -34L-3 -24','#e0263c',6],['M-54 24L-62 54L-34 42L-16 66L0 46L18 62L32 42L58 56L54 24Q0 50 -54 24Z','#4a0f18']];
+DECO.jzcrow=[['M-34 -82A34 9 0 1 0 34 -82A34 9 0 1 0 -34 -82Z','#fff3b0',6],['M-52 -16C-60 -76 60 -76 52 -16Q0 -28 -52 -16Z','#dfe6f0'],['M-24 -34L-28 -58L-12 -48L0 -64L12 -48L28 -58L24 -34Z','#ffd34d'],['M-50 22L-54 56Q0 76 54 56L50 22Q0 46 -50 22Z','#2458b0'],['M-52 50Q0 70 52 50','#ffd34d',5]];
+DECO.jzmetal=[['M-52 -24Q0 -46 52 -24L49 -38Q0 -56 -49 -38Z','#15151c'],[dcC(-30,-37,4)+dcC(-10,-43,4)+dcC(10,-43,4)+dcC(30,-37,4),'#d9e2ee',0],['M-48 26Q0 50 48 26L46 38Q0 60 -46 38Z','#15151c'],['M-34 42L-30 54L-24 46M-10 50L-6 62L0 52M18 50L24 60L30 46','#d9e2ee',4]];
+DECO.jzpaint=[[dcC(-40,-8,8)+dcC(-47,4,5),'#ff5ea8',0],[dcC(42,-12,7)+dcC(48,2,5),'#5fd0f0',0],[dcC(30,34,7),'#ffd34d',0],['M-48 24L-52 58Q0 78 52 58L48 24Q0 48 -48 24Z','#f4ecd8'],[dcC(-26,52,7)+dcC(20,56,6),'#ff5ea8',0],[dcC(-4,60,7),'#5fd0f0',0],[dcC(36,46,5),'#7dcf5a',0],['M52 -30L84 -78','#8a5a2e',7],['M80 -74L88 -80L96 -104L82 -96L76 -80Z','#ff5ea8']];
+DECO.jzduel=[['M-52 -34C-34 -46 -14 -40 0 -36C14 -40 34 -46 52 -34L48 -20C32 -16 14 -18 0 -26C-14 -18 -32 -16 -48 -20Z','#1c1a26'],['M-32 -30L-14 -27M32 -30L14 -27','#ffffff',4],['M-50 24L-62 48L-26 42L0 56L26 42L62 48L50 24Q0 48 -50 24Z','#f4f1ea'],['M-14 44L0 56L14 44L0 38Z','#c9a23a']];
+DECO.jzlore=[[dcC(-20,-29,12)+dcC(20,-29,12),'#cfeaff'],['M-8 -30L8 -30M-32 -30L-46 -34M32 -30L46 -34','#c9a23a',4],['M-50 22L-54 54L-20 60L0 44L20 60L54 54L50 22Q0 46 -50 22Z','#2a2f7a'],['M-20 60L0 44L20 60','#ffd34d',5]];
 const DECOP={};let DECOS=new Map();
 function decoPaint(c,id,oc){
   const D=DECO[id],P=DECOP[id]||(DECOP[id]=D.map(q=>new Path2D(q[0])));c.lineJoin='round';c.lineCap='round';
@@ -6396,10 +6477,10 @@ function draw(){
   s.anyGold=s.F.some(f=>f.jgldT>0);
   for(const f of s.F)f.bk=1;
   hpQ=[];glowN=0;glowAdd=/^(space|volcano|neon)$/.test(s.arena)||((!s.arena||s.arena==='classic')&&ARCOL&&ARCOL[0].trim()[1]<'8');
-  bdSpkDraw(s);mnUnder(s);s4Under(s);dsUnder(s);suUnder(s);lzUnder(s);rpUnder(s);niUnder(s);aeUnder(s);jzUnder(s);jz2Under(s);jz3Under(s);jz5Under(s);jz4Under(s);gdUnder(s);dvDraw(s);srDraw(s);if(s.BKW)bkWaves(s);
+  bdSpkDraw(s);mnUnder(s);s4Under(s);dsUnder(s);suUnder(s);lzUnder(s);rpUnder(s);niUnder(s);aeUnder(s);jzUnder(s);jz2Under(s);jz3Under(s);jz6Under(s);jz5Under(s);jz4Under(s);gdUnder(s);dvDraw(s);srDraw(s);if(s.BKW)bkWaves(s);
   for(const f of s.F)if(f.bmHc&&f.bs>0&&!f.dead)bmTrail(s,f);
   if(s.ph2W)ph2Back(s);
-  for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.lzSh)lzCape(f);if(f.njFx0||f.kzTh)niBack(f);if(f.aeCp)lzCape(f,...f.aeCp);if(f.sx)sxBack(f);if(f.jz){jzBack(f);jz2Back(f);jz3Back(f);jz4Back(f);jz5Back(f)}if(f.rpZ)lzCape(f,'#1c1a26','#6a5a2a','#0c0b12');if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wz)wzSwirl(f);if(f.d.wl)wlDraw(f);if(f.d.sc&&!f.jzSv)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=f.dblL||EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
+  for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.lzSh)lzCape(f);if(f.njFx0||f.kzTh)niBack(f);if(f.aeCp)lzCape(f,...f.aeCp);if(f.sx)sxBack(f);if(f.jz){jzBack(f);jz2Back(f);jz3Back(f);jz4Back(f);jz5Back(f);jz6Back(f)}if(f.rpZ)lzCape(f,'#1c1a26','#6a5a2a','#0c0b12');if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wz)wzSwirl(f);if(f.d.wl)wlDraw(f);if(f.d.sc&&!f.jzSv)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=f.dblL||EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
     if(f.chl>0&&!(f.frz>0))chlFx(f);if(f.frz>0)frzFx(f);if(f.frz>0){ctx.globalAlpha=.5;ctx.fillStyle='#d6f3ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r+3,0,6.283);ctx.fill()}ctx.restore()}}
   tint('none');
   for(const f of[...s.C,...s.F])if(!f.dead){tint(f.pgPrint?pgFilt(f):'none');adGO(f.o||f);if(isRetro(f))pxBall(f);else drawBall(f);if(f.bus)busBar(f);if(f.thor&&!(f.thP>0))thBar(f);
@@ -6467,7 +6548,7 @@ function draw(){
     let g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,20);g.addColorStop(0,'rgba(255,150,230,.9)');g.addColorStop(1,'rgba(199,125,255,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,20,0,6.283);ctx.fill();
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.x,p.y,5,0,6.283);ctx.fill();
     const a=sim.t*14+p.ph*2;ctx.fillStyle='#7ad7ff';ctx.beginPath();ctx.arc(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,2.4,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-Math.cos(a)*12,p.y-Math.sin(a)*12,2,0,6.283);ctx.fill();ctx.restore()}
-  warDraw(s);palDraw(s);bardDraw(s);mnOver(s);s4Over(s);dsOver(s);suOver(s);rpOver(s);niOver(s);aeOver(s);jz4Over(s);jz5Over(s);jz3Over(s);jz2Over(s);jzOver(s);gdOver(s);sxOver(s);
+  warDraw(s);palDraw(s);bardDraw(s);mnOver(s);s4Over(s);dsOver(s);suOver(s);rpOver(s);niOver(s);aeOver(s);jz4Over(s);jz5Over(s);jz6Over(s);jz3Over(s);jz2Over(s);jzOver(s);gdOver(s);sxOver(s);
   for(const p of s.BM){adGO(p.o);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(1.4*sk(p.o),1.4*sk(p.o));jzRang(p.o);ctx.restore()}
   for(const p of s.D){adGO(p.o);if(p.bl){bmLetDraw(s,p);continue}if(p.fb){fbDraw(p,s.t);continue}if(p.cb){ctx.fillStyle='#23262e';ctx.beginPath();ctx.arc(p.x,p.y,12,0,6.283);ctx.fill();ctx.fillStyle='#5b6070';ctx.beginPath();ctx.arc(p.x-3,p.y-3,4,0,6.283);ctx.fill();continue}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(sk(p.o),sk(p.o));ctx.fillStyle=p.pink?'#ff5ea8':'#d63a2a';ctx.fillRect(-16,-7,32,14);ctx.fillStyle='#f4d03f';ctx.fillRect(-3,-7,6,14);ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(24,-6);ctx.stroke();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(24,-6,4,0,6.283);ctx.fill();ctx.restore()}
   tint('none');
@@ -7185,7 +7266,7 @@ const ADP=[
   {id:'ryu',r:'e',core:1,po:1,b:'roadrager',n:'Sho..Ryu?',t:'TAG TEAM: every fight you bring a mini Street Fighter (75% size) who copies your universal perks and deals 45% less damage. Every 4 seconds you tag: you swap places with him and you both hit 80% harder for 3 seconds. If you fall and he wins, the fight still counts as your win.',a:p=>{p.ryu=1;p.bp+=.1}},
   {id:'shinr',r:'e',core:1,b:'roadrager',n:'Shinryuken',t:'Your Shoryuken engulfs you in a massive cloak of flame and raises a pillar of fire from the floor to the ceiling, burning anyone in it again and again.',a:p=>{p.shin=1;p.bp+=.25}},
   {id:'hellw',r:'e',core:1,b:'roadrager',n:'Hell Wheel',t:'You gain a grabbing fist. When it connects, you tumble with the enemy across the whole arena like a wheel of fire and slam them into the far wall. The further you travel, the harder the slam.',a:p=>{p.hw=1;p.bp+=.25}},
-  {id:'rush',r:'e',core:1,b:'roadrager',n:'Rushdown',t:'Whenever your Shoryuken is ready, you speed toward the spot right under the enemy to launch it.',a:p=>{p.rush=1;p.bp+=.15}},
+  {id:'rush',r:'e',core:1,b:'roadrager',n:'Bonus Stage',t:'Every 5.5 seconds a car drops on the enemy. You run at it and beat it up, and the 3rd hit wrecks it in a huge blast that throws and stuns the enemy.',a:p=>{p.rush=1;p.bp+=.15}},
   {id:'icy',r:'e',core:1,b:'sword',n:'Frozen Throne',t:'Your blade turns to ice. Every hit adds a Chill stack: 20% slower movement and spin per stack, and one melts every 4 seconds. At 5 stacks the enemy freezes solid for 1.5 seconds. Every hit also grows a plate of frost armor on you (up to 5) that eats 1.6 damage. When the enemy freezes, your plates fly at it as ice shards.',a:p=>{p.icy=1;p.jzic=1;p.bp+=.2}},
   {id:'split',r:'e',core:1,b:'bow',n:'Elven Archer',t:'Every arrow is joined by two side arrows at half damage (they do not add arrows to your volley). Every 5th volley you draw twice as fast and shoot it all again.',a:p=>{p.split=1;p.jzlf=1;p.bp+=.2}},
   {id:'rico',r:'e',core:1,b:'bow',n:'Trick Arrows',t:'Every 2nd volley is led by a trick arrow that curves toward the enemy. They take turns: an EXPLOSIVE arrow, a NET that tangles its weapon so it cannot hurt you, and a SHOCK arrow that stuns it. Tricks hit harder the bigger your volley is.',a:p=>{p.jztk=1;p.bp+=.2}},
@@ -7320,8 +7401,8 @@ const ADP=[
   {id:'shnburn',r:'r',b:'roadrager',n:'Hotter flames',t:'The Shinryuken pillar hits 40% harder. Stacks up to 2 times.',a:p=>{p.shD=(p.shD||0)+.4;p.bp+=.15},ok:p=>p.core==='shinr'&&(p.shD||0)<.8},
   {id:'hwfast',r:'r',b:'roadrager',n:'Wheel oil',t:'Hell Wheel recharges 1.2 seconds faster. Stacks up to 2 times.',a:p=>{p.hwQ=(p.hwQ||0)+1;p.bp+=.12},ok:p=>p.core==='hellw'&&(p.hwQ||0)<2},
   {id:'hwdist',r:'r',b:'roadrager',n:'Long haul',t:'The slam deals +0.8 more damage per full arena travelled. Stacks up to 2 times.',a:p=>{p.hwK=(p.hwK||0)+.8;p.bp+=.15},ok:p=>p.core==='hellw'&&(p.hwK||0)<1.6},
-  {id:'rushfast',r:'r',b:'roadrager',n:'Full sprint',t:'Rushdown speed +25%. Stacks up to 2 times.',a:p=>{p.rushS=(p.rushS||0)+1;p.bp+=.12},ok:p=>p.core==='rush'&&(p.rushS||0)<2},
-  {id:'rushcd',r:'r',b:'roadrager',n:'Rapid rising',t:'Shoryuken comes back 20% sooner. Stacks up to 2 times.',a:p=>{p.rscK=(p.rscK||1)*.8;p.bp+=.12},ok:p=>p.core==='rush'&&(p.rscK||1)>.65},
+  {id:'rushfast',r:'r',b:'roadrager',n:'Traffic jam',t:'Bonus Stage: the next car comes 1.2 seconds sooner. Stacks up to 2 times.',a:p=>{p.rushS=(p.rushS||0)+1;p.bp+=.12},ok:p=>p.core==='rush'&&(p.rushS||0)<2},
+  {id:'rushcd',r:'r',b:'roadrager',n:'Full tank',t:'Bonus Stage: the car lands and blows up 30% harder. Stacks up to 2 times.',a:p=>{p.rushB=(p.rushB||0)+1;p.bp+=.12},ok:p=>p.core==='rush'&&(p.rushB||0)<2},
   {id:'icold',r:'r',b:'sword',n:'Frostbite',t:'Your hits deal 10% more damage for every Chill stack on the enemy. Stacks up to 2 times.',a:p=>{p.icyD=(p.icyD||0)+.1;p.bp+=.12},ok:p=>p.core==='icy'&&(p.icyD||0)<.2},
   {id:'ishat',r:'r',b:'sword',n:'Shatter',t:'Hits against a frozen enemy deal double damage.',a:p=>{p.ishat=1;p.bp+=.15},ok:p=>p.core==='icy'&&!p.ishat},
   {id:'sside',r:'r',b:'bow',n:'Heavy side shots',t:'Elven Archer side arrows deal 40% more of your damage.',a:p=>{p.splK=(p.splK||.5)+.4;p.bp+=.12},ok:p=>p.core==='split'&&(p.splK||.5)<.8},
@@ -7394,8 +7475,8 @@ const ADP=[
   {id:'focus',r:'e',core:1,b:'sf',n:'Focus Attack',t:'Every 7 seconds you gain Focus armour: the next hit you take deals 80% less, and you answer with a counter that crumples an enemy close to you for 0.9 seconds. Great against big single hits, weak against rapid ones.',a:p=>{p.focus=1;p.bp+=.2}},
   {id:'sats',r:'e',core:1,b:'sf',n:'Satsui no Hado',t:'You give up combos. Instead you deal more damage the lower your HP: up to 2.1× near death. Once per fight, below 35% HP, you glide at the enemy and the screen goes black.',a:p=>{p.sats=1;p.bp+=.2},ok:p=>!p.cmbX},
   // WARLOCK: four patrons (pick one), plus invocations
-  {id:'wlfi',r:'e',core:1,b:'warlock',n:'The Fiend',t:'Infernal Contract: every burst costs 4% of your max HP, but your blasts hit 45% harder and every blast that lands heals you for 35% of its damage. Your blasts burn hellfire red.',a:p=>{p.wlfi=1;p.bp+=.25}},
-  {id:'wlaf',r:'e',core:1,b:'warlock',n:'The Archfey',t:'Misty Step: after every burst you blink away to the safest spot in a puff of fey petals, and you recover at full speed instead of half, 20% sooner.',a:p=>{p.wlaf=1;p.bp+=.25}},
+  {id:'wlfi',r:'e',core:1,b:'warlock',n:'The Fiend',t:'Infernal Contract: every burst costs 4% of your max HP, but your blasts hit 32% harder and every blast that lands heals you for 35% of its damage. Your blasts burn hellfire red.',a:p=>{p.wlfi=1;p.bp+=.25}},
+  {id:'wlaf',r:'e',core:1,b:'warlock',n:'The Archfey',t:'Misty Step: after every burst you blink away to the safest spot in a puff of fey petals, and you recover at full speed instead of half, 10% sooner.',a:p=>{p.wlaf=1;p.bp+=.25}},
   {id:'wloo',r:'e',core:1,b:'warlock',n:'The Great Old One',t:'Whispers of Madness: every blast that lands adds a Madness eye around the enemy. At 12 eyes the great eye opens: the enemy panics for 2 seconds, flees and cannot hurt anyone, while 5 tentacles rise out of the floor and beat it.',a:p=>{p.wloo=1;p.bp+=.25}},
   {id:'wlhx',r:'e',core:1,b:'warlock',n:'Hexblade',t:'Pact Blade: your rod becomes a cursed blade that hits hard, and your blasts hit 20% softer. Blade hits build your fire rate and Hex the enemy for 3 seconds: a Hexed enemy deals 15% less damage. Hitting an enemy that is already Hexed fires your next burst at once.',a:p=>{p.wlhx=1;p.bp+=.25}},
   {id:'wlag',r:'c',b:'warlock',n:'Agonizing Blast',t:'Your eldritch blasts hit 12% harder.',sum:n=>'Your eldritch blasts hit '+12*n+'% harder.',a:p=>{p.wlAg=(p.wlAg||0)+1;p.bp+=.12},ok:p=>(p.wlAg||0)<4},
@@ -7616,7 +7697,7 @@ const ADP=[
   {id:'dsoc',r:'r',b:'darksaber',n:'Overcharge',t:'Death Moon: the blast hits 25% harder.',sum:n=>'Death Moon: the blast hits '+25*n+'% harder.',a:p=>{p.dsOc=(p.dsOc||0)+1;p.bp+=.12},ok:p=>p.core==='dsmo'&&(p.dsOc||0)<3},
   {id:'dswi',r:'r',b:'darksaber',n:'Wide Beam',t:'Death Moon: the blast is 20% wider.',sum:n=>'Death Moon: the blast is '+20*n+'% wider.',a:p=>{p.dsWi=(p.dsWi||0)+1;p.bp+=.12},ok:p=>p.core==='dsmo'&&(p.dsWi||0)<2},
   // SPACE KNIGHT: four styles (pick one), plus perks that sharpen the Force
-  {id:'pvng',r:'e',core:1,b:'paladin',n:'Oath of Vengeance',t:'Silver and dark red. Your hammer no longer heals you. Instead you hit harder, move faster and swing faster the lower your HP drops, up to 2.8× damage and nearly double speed near death.',a:p=>{p.pvng=1;p.bp+=.25},ok:p=>!p.palLy},
+  {id:'pvng',r:'e',core:1,b:'paladin',n:'Oath of Vengeance',t:'Silver and dark red. Your hammer no longer heals you. Instead you hit harder, move faster and swing faster the lower your HP drops, up to 2.8× damage and nearly double speed near death. Below 40% HP a chain of light drags the enemy to you every 6 seconds, and your next hit deals 20% more damage.',a:p=>{p.pvng=1;p.bp+=.25},ok:p=>!p.palLy},
   {id:'pdev',r:'e',core:1,b:'paladin',n:'Oath of Devotion',t:'Your smites call down a pillar of light from floor to ceiling instead of an explosion. The pillar hits 20% harder and keeps burning anyone standing in it, and a direct hammer hit adds its own damage on top.',a:p=>{p.pdev=1;p.bp+=.25}},
   {id:'pbrk',r:'e',core:1,b:'paladin',n:'Oathbreaker',t:'Your oath is broken. You wield a black and red sword crackling with red lightning, and your smites shatter the ground. Enemies inside your aura of fear are 40% slower, and every 3rd smite that hits drives them mad for 1.6 seconds.',a:p=>{p.pbrk=1;p.bp+=.25}},
   {id:'pcrn',r:'e',core:1,b:'paladin',po:1,n:'Oath of the Crown',t:'You are sworn to a King: a golden sword ally who copies your universal perks. You take half of every hit he takes. When an enemy closes in on him you leap between them, shield you both and smite with the damage you soaked up. If the King falls, you fall too.',a:p=>{p.pcrn=1;p.bp+=.25}},
@@ -7637,9 +7718,9 @@ const ADP=[
   {id:'palkg',r:'r',b:'paladin',n:'Kingsguard',t:'Crown: you can Intervene 20% sooner.',sum:n=>'Crown: you can Intervene '+Math.round((1-Math.pow(.8,n))*100)+'% sooner.',a:p=>{p.palKg=(p.palKg||0)+1;p.bp+=.12},ok:p=>p.core==='pcrn'&&(p.palKg||0)<3},
   {id:'palkd',r:'r',b:'paladin',n:'Royal Edge',t:'Crown: the King hits 25% harder.',sum:n=>'Crown: the King hits '+25*n+'% harder.',a:p=>{p.palKd=(p.palKd||0)+1;p.bp+=.12},ok:p=>p.core==='pcrn'&&(p.palKd||0)<2},
   {id:'palsk',r:'r',b:'paladin',n:'Righteous Wrath',t:'Crown: Intervene gives back 50% more of the damage you soaked up.',sum:n=>'Crown: Intervene gives back '+50*n+'% more of the damage you soaked up.',a:p=>{p.palSk=(p.palSk||0)+1;p.bp+=.12},ok:p=>p.core==='pcrn'&&(p.palSk||0)<2},
-  {id:'skdf',r:'e',core:1,b:'spaceknight',n:'Defensive Style',t:'You wield a blue saber. Every parry makes your saber and your Force stronger for good, your saber spins faster the closer the enemy is, and your Force push deflects enemy projectiles back at them.',a:p=>{p.skdf=1;p.bp+=.25}},
-  {id:'skdk',r:'e',core:1,b:'spaceknight',n:'Dark Arts Control',t:'You learned the dark arts and you control them. While you are above half HP you Force pull, and your saber hits much harder right after each pull. Below half HP you Force push instead. Both grow with your Force.',a:p=>{p.skdk=1;p.bp+=.25}},
-  {id:'sknh',r:'e',core:1,b:'spaceknight',n:'A New Hope',t:'You keep your green saber. Your Force push drives the enemy mad for 1.1 seconds: it runs away from you, and its weapon and every cooldown freeze, so it cannot hurt anyone.',a:p=>{p.sknh=1;p.bp+=.25}},
+  {id:'skdf',r:'e',core:1,b:'spaceknight',n:'Defensive Style',t:'You wield a blue saber. Every parry makes your saber and your Force stronger for good, your saber spins faster the closer the enemy is, and your Force push deflects enemy projectiles back at them. While you are above the enemy you have the high ground: 20% more damage.',a:p=>{p.skdf=1;p.bp+=.25}},
+  {id:'skdk',r:'e',core:1,b:'spaceknight',n:'Dark Arts Control',t:'A purple saber wrapped in lightning. While you are above half HP you Force pull, and your saber hits much harder right after each pull. Below half HP you Force push instead. Both grow with your Force.',a:p=>{p.skdk=1;p.bp+=.25}},
+  {id:'sknh',r:'e',core:1,b:'spaceknight',n:'A New Hope',t:'You keep your green saber. When your Force push hits, the blue ghost of your old master appears behind the enemy and shoves it back into your blade: it cannot swing for a moment, and your next hit within 1.6 seconds deals 40% more damage.',a:p=>{p.sknh=1;p.bp+=.25}},
   {id:'skrp',r:'e',core:1,b:'spaceknight',n:'Rebel Pilot',t:'You carry a blaster pistol. When the enemy is far you holster the saber and fire 3 shot bursts. When the enemy gets close you draw the saber again. Blaster bolts hit 35% softer than the saber, but build your Force.',a:p=>{p.skrp=1;p.bp+=.25}},
   {id:'skfo',r:'c',b:'spaceknight',n:'Strong Force',t:'You start with 2 more Force.',sum:n=>'You start with '+2*n+' more Force.',a:p=>{p.skFo=(p.skFo||0)+1;p.bp+=.12},ok:p=>(p.skFo||0)<3},
   {id:'sksd',r:'c',b:'spaceknight',n:'Saber Training',t:'Your saber hits 12% harder.',sum:n=>'Your saber hits '+12*n+'% harder.',a:p=>{p.skSd=(p.skSd||0)+1;p.bp+=.12},ok:p=>(p.skSd||0)<4},
@@ -7650,15 +7731,15 @@ const ADP=[
   {id:'skdr',r:'r',b:'spaceknight',n:'Soresu',t:'Defensive: your saber spins 25% faster up close.',sum:n=>'Defensive: your saber spins '+25*n+'% faster up close.',a:p=>{p.skDr=(p.skDr||0)+1;p.bp+=.12},ok:p=>p.skdf&&(p.skDr||0)<3},
   {id:'skds',r:'r',b:'spaceknight',n:'Dark Surge',t:'Dark Arts: your saber hits 20% harder after a pull.',sum:n=>'Dark Arts: your saber hits '+20*n+'% harder after a pull.',a:p=>{p.skDs=(p.skDs||0)+1;p.bp+=.12},ok:p=>p.skdk&&(p.skDs||0)<3},
   {id:'skdl',r:'r',b:'spaceknight',n:'Siphon',t:'Dark Arts: your saber heals you for 8% of the damage it deals.',sum:n=>'Dark Arts: your saber heals you for '+8*n+'% of the damage it deals.',a:p=>{p.skDl=(p.skDl||0)+1;p.bp+=.12},ok:p=>p.skdk&&(p.skDl||0)<3},
-  {id:'sknm',r:'r',b:'spaceknight',n:'Mind Trick',t:'A New Hope: madness lasts 0.4 seconds longer.',sum:n=>'A New Hope: madness lasts '+fm(.4*n)+' seconds longer.',a:p=>{p.skNm=(p.skNm||0)+1;p.bp+=.12},ok:p=>p.sknh&&(p.skNm||0)<3},
-  {id:'sknf',r:'r',b:'spaceknight',n:'Fear Itself',t:'A New Hope: mad enemies take 15% more damage.',sum:n=>'A New Hope: mad enemies take '+15*n+'% more damage.',a:p=>{p.skNf=(p.skNf||0)+1;p.bp+=.12},ok:p=>p.sknh&&(p.skNf||0)<3},
+  {id:'sknm',r:'r',b:'spaceknight',n:'Trust Your Feelings',t:'A New Hope: the bonus on your hit after a shove is 30% bigger.',sum:n=>'A New Hope: the bonus on your hit after a shove is '+30*n+'% bigger.',a:p=>{p.skNm=(p.skNm||0)+1;p.bp+=.12},ok:p=>p.sknh&&(p.skNm||0)<3},
+  {id:'sknf',r:'r',b:'spaceknight',n:'Stronger Than Before',t:'A New Hope: your old master shoves 20% faster and harder.',sum:n=>'A New Hope: your old master shoves '+20*n+'% faster and harder.',a:p=>{p.skNf=(p.skNf||0)+1;p.bp+=.12},ok:p=>p.sknh&&(p.skNf||0)<3},
   {id:'skrr',r:'r',b:'spaceknight',n:'Rapid Fire',t:'Rebel Pilot: your bursts have 1 more shot.',sum:n=>'Rebel Pilot: your bursts have '+n+' more shot'+(n>1?'s':'')+'.',a:p=>{p.skRr=(p.skRr||0)+1;p.bp+=.12},ok:p=>p.skrp&&(p.skRr||0)<2},
   {id:'skrh',r:'r',b:'spaceknight',n:'Hot Barrel',t:'Rebel Pilot: your blaster hits 25% harder.',sum:n=>'Rebel Pilot: your blaster hits '+25*n+'% harder.',a:p=>{p.skRh=(p.skRh||0)+1;p.bp+=.12},ok:p=>p.skrp&&(p.skRh||0)<3},
   // DELINQUENT: four epic styles (pick one), plus perks that sharpen them
   {id:'dlor',r:'e',core:1,b:'delinquent',n:'Ora Rush',t:'Star Platinum throws 2 fists every time it connects in stopped time, but each fist hits for only 55% damage. Hit effects trigger for every fist.',a:p=>{p.dlor=1;p.bp+=.25}},
   {id:'dljg',r:'e',core:1,b:'delinquent',n:'My Stand Will Be The Judge',t:'Every 2 body hits, Star Platinum is released without stopping time and bounces around the arena just like it does in stopped time, hitting the enemy for 2.4 seconds. If time stops while it is out, it carries into the stop and every blow it lands there counts double.',a:p=>{p.dljg=1;p.bp+=.25}},
   {id:'dlsf',r:'e',core:1,b:'delinquent',n:'Star Finger',t:'Every time stop ends with Star Platinum thrusting one long finger straight through the enemy. It hits for 6 times your damage and pierces everything behind.',a:p=>{p.dlsf=1;p.bp+=.25}},
-  {id:'dlsp',r:'e',core:1,b:'delinquent',n:'Star Player: The World',t:'Time stops last only 2 seconds but come 50% sooner, and Star Platinum hits 30% harder. Your coat turns black and your shirt turns white.',a:p=>{p.dlsp=1;p.bp+=.25}},
+  {id:'dlsp',r:'e',core:1,b:'delinquent',n:'Star Player: The World',t:'Time stops last only 2 seconds but come 50% sooner, and Star Platinum hits 20% harder. In stopped time 6 steel balls hang in the air around the enemy, and they all land when time moves again. Your coat turns black and your shirt turns white.',a:p=>{p.dlsp=1;p.bp+=.25}},
   {id:'dlpw',r:'c',b:'delinquent',n:'Knuckle Up',t:'Your fists hit 12% harder.',sum:n=>'Your fists hit '+12*n+'% harder.',a:p=>{p.dlPw=(p.dlPw||0)+1;p.bp+=.12},ok:p=>(p.dlPw||0)<4},
   {id:'dlss',r:'c',b:'delinquent',n:'Stand Speed',t:'Star Platinum starts 2 steps faster in stopped time.',sum:n=>'Star Platinum starts '+2*n+' steps faster in stopped time.',a:p=>{p.dlSs=(p.dlSs||0)+1;p.bp+=.12},ok:p=>(p.dlSs||0)<3},
   {id:'dlls',r:'c',b:'delinquent',n:'Longer Stop',t:'Time stops 0.3 seconds longer.',sum:n=>'Time stops '+fm(.3*n)+' seconds longer.',a:p=>{p.dlLs=(p.dlLs||0)+1;p.bp+=.12},ok:p=>(p.dlLs||0)<3},
@@ -7675,7 +7756,7 @@ const ADP=[
   {id:'dlspf',r:'r',b:'delinquent',n:'Yare Yare',t:'Star Player: every punch you land brings your next time stop 0.3 seconds closer.',sum:n=>'Star Player: every punch you land brings your next time stop '+fm(.3*n)+' seconds closer.',a:p=>{p.dlHs=(p.dlHs||0)+1;p.bp+=.12},ok:p=>p.dlsp&&(p.dlHs||0)<2},
   // BARD: four epic colleges (pick one), each set off by a Power Chord that lands, plus perks that sharpen them
   {id:'bdhm',r:'e',core:1,b:'bard',n:'Heavy Metal',t:'You trade your lute for a red electric guitar. Every Power Chord that lands drops a solid speaker where the enemy was hit. You can have 3, and a new one replaces the oldest. Whenever you play, your speakers play too, at half damage and half reach. Everyone bounces off them.',a:p=>{p.bdhm=1;p.bp+=.25}},
-  {id:'bdcr',r:'e',core:1,b:'bard',n:'College of Creation',t:'Every Power Chord that lands creates a full size, see-through blue copy of the enemy it hit, and it fights for you. Copies have 12 HP and deal 20% less damage. Up to 2 at once, and they vanish if you fall.',a:p=>{p.bdcr=1;p.bp+=.25}},
+  {id:'bdcr',r:'e',core:1,b:'bard',n:'College of Creation',t:'Every Power Chord that lands paints a full size, see-through blue copy of the enemy it hit, and it fights for you. Copies have 12 HP and deal 20% less damage, and burst into paint when they fall, hurting enemies nearby. Up to 2 at once, and they vanish if you fall.',a:p=>{p.bdcr=1;p.bp+=.25}},
   {id:'bdsw',r:'e',core:1,b:'bard',n:'College of Swords',t:'You wield a rapier that can parry. Every Power Chord that lands sends you lunging blade first at the enemy: you cannot be hurt mid-lunge and it hits 5 times as hard. Only your music counts as notes, not your blade.',a:p=>{p.bdsw=1;p.bp+=.25}},
   {id:'bdlo',r:'e',core:1,b:'bard',n:'College of Lore',t:'Magical Secrets: your Power Chord comes every 3 hits instead of 4, and every one that lands also casts a borrowed spell. First flames, then bouncing lightning, then healing, and around again.',a:p=>{p.bdlo=1;p.bp+=.25}},
   {id:'bdff',r:'c',b:'bard',n:'Fortissimo',t:'Your music hits 12% harder.',sum:n=>'Your music hits '+12*n+'% harder.',a:p=>{p.bdFf=(p.bdFf||0)+1;p.bp+=.12},ok:p=>(p.bdFf||0)<4},
@@ -8309,7 +8390,6 @@ function adStat(f){const L=[];
     if(f.msl)L.push('Magic Missile: '+cd(f.mmT));if(f.fbl)L.push('Fireball: '+cd(f.fbT));if(f.tpt)L.push('Teleport: '+cd(f.tpT));
     if(f.arm)L.push('Mage Armor: '+(f.maB>0?Math.ceil(f.maB)+'/'+f.maM+' absorb':'down, back in '+Math.max(0,8*(f.arQ||1)-(f.maT||0)).toFixed(1)+'s'))}
   if(f.hwOn)L.push('Hell Wheel: '+(f.hw===1?'TUMBLING':f.hwT>0?f.hwT.toFixed(1)+'s':'ready'));
-  if(f.rush)L.push('Rushdown: '+(f.rcd<=0?'hunting':'recharging'));
   if(f.pa)L.push('Plot armor: '+(f.pau?'used':'ready'));
   if(f.ff)L.push('Final form: '+(f.ffu?'ACTIVE':'below 30% HP'));
   if(f.pfin)L.push('Finisher in '+(6-(f.pfc||0))+' hits');
@@ -8364,7 +8444,7 @@ function adStat(f){const L=[];
   if(f.mnLd)L.push('Motherlode: '+(f.mnLd-(f.mnG||0)<2?'NEXT GEM!':'in '+(f.mnLd-(f.mnG||0))+' gems'));
   if(f.mnCv)L.push('Cave-In: '+f.mnCv+' rocks per wall dig');
   if(f.mnCt)L.push('Runaway Cart: '+(f.mnCtC>0?f.mnCtC.toFixed(1)+'s':'READY, needs a wall'));
-  s4Stat(f,L);dsStat(f,L);suStat(f,L);lzStat(f,L);rpStat(f,L);njStat(f,L);kzStat(f,L);aeStat(f,L);jzStat(f,L);jz2Stat(f,L);jz3Stat(f,L);jz4Stat(f,L);jz5Stat(f,L);gdStat(f,L);sxStat(f,L);if(f.d.bmb)bmStat(f,L);
+  s4Stat(f,L);dsStat(f,L);suStat(f,L);lzStat(f,L);rpStat(f,L);njStat(f,L);kzStat(f,L);aeStat(f,L);jzStat(f,L);jz2Stat(f,L);jz3Stat(f,L);jz4Stat(f,L);jz5Stat(f,L);jz6Stat(f,L);gdStat(f,L);sxStat(f,L);if(f.d.bmb)bmStat(f,L);
   if(f.stn>0)L.push('STUNNED');
   if(f.bh)L.push('Blackhole: '+Math.max(0,f.bhT).toFixed(1)+'s');
   if(f.sstep)L.push(f.ssr?'BACKSTAB READY':'Shadow Step: '+Math.max(0,f.ssT).toFixed(1)+'s');
@@ -8407,7 +8487,7 @@ function adBallApply(P,g,id){
   if(id==='spaceknight'){P.dmg*=SKP.bm*(1+.12*(g.skSd||0));P.force+=2*(g.skFo||0);P.fcd*=Math.pow(.92,g.skCd||0);P.skRg=1+.25*(g.skWv||0);P.skWl=1+.5*(g.skWl||0);
     if(g.skdf){P.skDf=1;P.col='#3f8fe6';P.sbc='#58b8ff';P.sbcc='#e8f6ff';P.skPf=SKP.dfF;P.skPd=SKP.dfD*(1+.5*(g.skDp||0));P.skSpd=1+.25*(g.skDr||0)}
     if(g.skdk){P.skDk=1;P.col='#7b3fc4';P.sbc='#b36bff';P.sbcc='#f1e2ff';P.fcd=SKP.dkC*Math.pow(.92,g.skCd||0);P.skDm=SKP.dkM*(1+.2*(g.skDs||0));P.steal=(P.steal||0)+.08*(g.skDl||0)}
-    if(g.sknh){P.skNh=1;P.skNm=g.skNm||0;P.skFr=.15*(g.skNf||0)}
+    if(g.sknh){P.skNh=1}
     if(g.skrp){P.skRp=1;P.col='#e8863a';P.skRpX=g.skRr||0;P.skRh=1+.25*(g.skRh||0)}}
   if(id==='delinquent'){P.dmg*=DLP.bm*(1+.12*(g.dlPw||0));P.tsh=2*(g.dlSs||0);P.twX=.3*(g.dlLs||0);P.twCd=Math.pow(.92,g.dlQd||0);P.dlTd=1+.15*(g.dlTd||0);
     if(g.dlor){P.dlOr=1;P.dlOrN=DLP.orN+(g.dlOx||0);P.dlOrK=DLP.orK+.1*(g.dlOh||0)}
@@ -8477,9 +8557,8 @@ function adBallApply(P,g,id){
     if(g.daze||g.crowd)P.onSlam=(o,t,D)=>{if(g.daze&&!t.dead){t.slw=2.5+(g.dzX||0);t.slwK=.5;spark(t.x,t.y,'#ffe14d',14);sim.T.push({x:t.x,y:t.y-t.r-22,v:'DAZED!',l:.8,c:'#ffe14d'})}
       if(g.crowd){o.hp=Math.min(o.max,o.hp+D*(.35+(g.crH||0)));o.dmg+=.6+(g.crP||0);sim.T.push({x:o.x,y:o.y-o.r-22,v:'CROWD GOES WILD!',l:.9,c:'#7dff8a'})}}}
   if(id==='roadrager'){P.uiron=g.uiron||0;P.hdK=g.hdK||1;P.shK=g.shK||1;P.hcK=g.hcK||1;P.abK=g.abK||1;P.cmbX=g.cmbX||0;
-    if(g.shin){P.shin=1;P.fpD=.7*(1+(g.shD||0));P.shinW=1+(g.shW2||0)}
-    if(g.hw){P.hwOn=1;P.hwC=Math.max(1.8,HW.cd-(g.hwQ||0)*.9);P.hwK=HW.dk+(g.hwK||0)}
-    if(g.rush){P.rush=1;P.rushK=1.3+(g.rushS||0)*.25;P.rscK=g.rscK||1}}
+    if(g.shin){P.shin=1;P.fpD=.95*(1+(g.shD||0));P.shinW=1+(g.shW2||0)}
+    if(g.hw){P.hwOn=1;P.hwC=Math.max(1.8,HW.cd-(g.hwQ||0)*.9);P.hwK=HW.dk+(g.hwK||0)}}
   if(id==='sf'){P.hdK=g.hdK||1;P.shK=g.shK||1;P.hcK=g.hcK||1;P.abK=g.abK||1;P.uiron=g.uiron||0;P.cmbX=g.cmbX||0;
     if(g.dk){P.dk=1;P.dkL=g.dkL||1}if(g.shk){P.shk=1;P.shL=g.shL||0;P.shW=g.shW||1}if(g.satK)P.satK=g.satK;if(g.sats&&g.dhad)P.steal=(P.steal||0)+.12;if(g.focus){P.focus=1;P.focK=g.focK||1;P.foc=1;P.focT=0;P.focR=g.focR||.2}if(g.sats)P.sats=1;if(g.denjin){P.den=1;P.col='#ffe97a';P.wwVolt=g.wwVolt||0;P.wwPure=g.wwPure||0;P.wwTri=g.wwTri||0;P.wwZap=g.wwZap||0}if(g.akuma){P.sats=1;P.satK=(g.satK||SATK)*(.55+(g.akHeart||0)*.2);P.akm=1;P.col='#7a1020';P.dk=1;P.dkL=(g.dkL||1)*(1+(g.akAsh||0)*.3);P.akPil=g.akPil||0;P.akTen=g.akTen||0;P.akAsh=g.akAsh||0}}
   if(id==='samurai'){P.hitG=.2;P.psK=g.psK||1;P.psp=g.psp||0;P.psh=g.psh||0;if(g.slen)P.len+=g.slen*(P.sk||1);if(g.sspd)P.spin*=g.sspd;if(g.tri){P.tri=1;P.col='#0b3d1e';if(g.tsp)P.spin*=g.tsp}if(g.bus){P.bus=1;P.lim=0;P.busK=g.busK||1;P.busT=3+(g.busT||0);P.len*=1.5;P.busD=1}}
@@ -8512,7 +8591,7 @@ function adBallApply(P,g,id){
     if(g.mace){P.mace=1;P.maceR=16+(g.mcR||0);P.maceG=1.5+(g.mcG||0)}}
   if(id==='sword'||id==='protagonist')P.dmg+=g.sdmg;else if(id==='bow'){P.volley+=g.arrows;P.fcd*=1-Math.min(.5,g.reload/100);P.ft=P.fcd*.5}
   if(id==='sword'||id==='protagonist'||id==='bow'){P.defl=g.defl;if(g.prh)P.prh=g.prh;if(g.split)P.split=g.split;if(g.splK)P.splK=g.splK;if(g.arK)P.arK=g.arK;if(g.homK)P.homK=g.homK;if(g.hom)P.hom=1;if(g.swing)P.spin*=g.swing;if(g.ksh){P.ksh=1;P.ksz=KSH+(g.kshW||0);if(g.kshR)P.ksr=KSR+g.kshR;P.fkOn=1;P.fkC=Math.max(2.5,FKT.c-(g.fkQ||0)*1.2);P.fkM=FKT.dm+(g.fkM||0);P.fkS=FKT.st+(g.fkS||0);P.fkA=Math.min(.9,FKT.arm+(g.fkA||0))}if(g.icyN)P.icyN=g.proto?3:g.icyN;if(g.icyD)P.icyD=g.icyD;if(g.ishat)P.ishat=1;if(g.cbl)P.cbl=g.cbl;if(g.proto){P.proto=1;P.len+=8*(P.sk||1)}if(g.pa)P.pa=1;if(g.ffm)P.ff=1;if(g.tm)P.tm=g.tm;if(g.pfin)P.pfin=1;if(g.cvp)P.cvp=g.cvp;if(g.icyF)P.icyF=g.icyF;if(g.icyR)P.icyR=1;if(g.icy)P.icy=1}
-  if(['sword','protagonist','bow','scallywag','unarmed','hammer','sniper','spear','boomerang','dagger'].includes(id)){jzApply(P,g);jz2Apply(P,g,id)}else if(['luchador','nunchuck','vampire','sf'].includes(id))jz3Apply(P,g,id);else if(['jester','samurai','scythe','wizard'].includes(id))jz4Apply(P,g,id);else if(['sorcerer','photographer','warlock','druid'].includes(id))jz5Apply(P,g,id);
+  if(['sword','protagonist','bow','scallywag','unarmed','hammer','sniper','spear','boomerang','dagger'].includes(id)){jzApply(P,g);jz2Apply(P,g,id)}else if(['luchador','nunchuck','vampire','sf'].includes(id))jz3Apply(P,g,id);else if(['jester','samurai','scythe','wizard'].includes(id))jz4Apply(P,g,id);else if(['sorcerer','photographer','warlock','druid'].includes(id))jz5Apply(P,g,id);else if(['spaceknight','roadrager','delinquent','paladin','bard'].includes(id))jz6Apply(P,g,id);
   P.adx=adStat}
 function adSim(){
   AD.done=false;$('again').hidden=true;$('back').textContent='Forfeit run';

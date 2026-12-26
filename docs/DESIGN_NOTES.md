@@ -110,3 +110,6 @@ Knobs `JZU`, functions `jz4Apply/Stat/Step/Back/Under/Over/Up`, `jzMorph` (after
 
 ### Subclass swarm, batch five
 Knobs `JZV`, functions `jz5*`. `jzSnap` runs after each photo (Cover Shot, Fatal Frame), `jzHexed` before a Hexblade hit, `jzMad` when the Great Old One causes madness, `jzRise` (Phoenix) right before the fallen are counted. Lists on `sim`: `JZQ2` ghosts, `JZT2` tentacles. `f.jzSv` is the dragon strafe, `f.jzOd` the owlbear in the air (hidden and untouchable through `jzVa`).
+
+### Subclass swarm, batch six
+Knobs `JZ6`, functions `jz6*`; every new field ends in 6 so it cannot collide with older `jz` fields. `jz6Mul` (inside `hit()`) holds the damage bonuses that depend on position or timing (High Ground, Old Master, chain of light). `jz6Push` replaces the old madness of A New Hope. `jz6Steel` runs when a time stop ends. The Bonus Stage car is `f.jzCar6`, drawn from the pixel map `JZCAR`. Lists on `sim`: `JZG6` old masters, `JZB6` steel balls. Road Rager looks are pixel art in `jzRr`, not `DECO` paths.

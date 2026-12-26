@@ -242,3 +242,23 @@ Jester's hats only show in his own form (`jzJs`); forms keep their own look.
 | Druid | Circle of Wildfire (`dcwf`), phoenix | 75 | 67, then burn raised a little |
 
 Bug fixed here: batch four reused the field `jzNt` (the net from Trick Arrows), so Noble's Favors could not swing his sword. Before naming a new `jz` field, grep for it.
+
+**Batch six (last), done 26 December 2026** (knobs `JZ6`, functions `jz6*`).
+
+| Ball | Subclass (id) | Before | After |
+|---|---|---|---|
+| Space Knight | Defensive Style (`skdf`), high ground | 85 | 75 |
+| Space Knight | Dark Arts Control (`skdk`), saber lightning | 80 | 73-76 |
+| Space Knight | A New Hope (`sknh`), the old master shoves the enemy in | 80 | 74 |
+| Space Knight | Rebel Pilot (`skrp`), outfit only | 78 | 71 |
+| Road Rager | Bonus Stage (`rush`, replaces Rushdown) | 72 | 72-77 |
+| Road Rager | Shinryuken (`shinr`), pillar hits harder | 58 | 74 |
+| Delinquent | Star Player (`dlsp`), steel balls | 75 | 77 |
+| Paladin | Oath of Vengeance (`pvng`), chain of light | 57 | 69-79 |
+| Bard | College of Creation (`bdcr`), paint bursts | 69 | 68 |
+| Sorcerer | Storm Soul (`sstm`), aura trimmed | 82 | 80, then trimmed once more |
+| Warlock | The Fiend (`wlfi`), The Archfey (`wlaf`), trimmed | 82, 80 | 72, 74 |
+
+Outfits only: Ora Rush 65, Judge 70, Star Finger 72, Devotion 63, Oathbreaker 75, Crown 72, Heavy Metal 67, Swords 69, Lore 69, Hell Wheel 63, Sho..Ryu? 65.
+
+The approved list is finished. Left over, all optional: extra fifth subclasses from `docs/subclass_swarm/`; plain Hammer still sims at 83 to 88 with any core.
