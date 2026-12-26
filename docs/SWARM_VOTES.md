@@ -117,3 +117,14 @@ Skipped the vote (director's call): Bug Hunter's fixes and Balance Nerd's first 
 ### What happened to the round 2 winners
 
 Shipped: Popup Bouncer, No Take-Backs, Boss card haircut, Wild Magic Wizard, Phase Two you can see, Grudge Ledger. Not shipped: Doffed Hats, stopped halfway to save usage.
+
+## Adventure paths for Axe, Shield and Six Paths, 26 December 2026
+
+A swarm pitched and voted; nobody voted on their own pitch. Numbers are votes / voters allowed to vote.
+
+- **Axe:** Headless Horseman 8/10, Rip and Tear 8/11, Lumberjack 7/12, Balloon Barbarian 7/11, Guillotine 5/12, Pizza Slicer 3, Slasher 3, World Splitter 3, Minotaur 2, Rocket Axe 1, Fee Fi Fo Fum 1. No votes: Firefighter, Moonreaper, Dwarven Forge, Heres Axey.
+- **Shield:** Super Soldier 10/12, Ring Out 9/11, Turtle 8/12, You Shall Not Pass 6/11, Pancake Chef 5/10, Mimic 4, Goalkeeper 3, Gong Master 1, Eclipse 1, Mirror Shield 1. No votes: Spartan, Stained Glass, Shield Surfer, Castle Siege.
+- **Six Paths:** Eight Gates 10/11, Spirit Armor 8/12, Giant Rasengan 6/10, Rasenshuriken 6/12, Six Paths of Pain 6/11, Rasengan Volleyball 4, Talk No Jutsu 2, Rasengan Barrage 2, Truth Orbs 2, Flying Thunder God 1, Rival Clash 1. No votes: the rest.
+- **How the Riot Cop should work** (3, 2 and 1 points / voters): The Riot Line 23/9, Handcuffs 17/11, Shield Buddies 13/10, The Shove 12/7, Paddy Wagon 7/11.
+
+Changed from the vote: Guillotine replaced Balloon Barbarian and Riot Cop replaced Ring Out (the owner asked). Six Paths of Pain, tied with Rasenshuriken, took its place. All 12 were built.

@@ -58,6 +58,10 @@ jobs:
         run: |
           out=$(node tests/rapier_test.js); echo "$out"
           echo "$out" | grep -q '^failures 0$'
+      - name: Axe, Shield and Six Paths builds (expect failures 0)
+        run: |
+          out=$(node tests/axe_shield_six_test.js); echo "$out"
+          echo "$out" | grep -q '^failures 0$'
       - name: Shinobi and Kunoichi builds (expect failures 0)
         run: |
           out=$(node tests/ninja_test.js); echo "$out"

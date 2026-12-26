@@ -38,6 +38,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 | `shuriken_test.js` | Shuriken Adventure paths (ice bursts, caltrops, Fuuma Shuriken, Wind Style), Jester morphing into him, and stacked and team fights with `draw()`. Expect `failures 0`. |
 | `laser_test.js` | Laser Adventure paths (heat, Tesla, hero flight and frost ray, crystal splits), shields, Jester morphing into him, and stacked and team fights with `draw()`. Expect `failures 0`. |
 | `rapier_test.js` | Rapier Adventure paths (Z strokes and mark, cape, skewer, ripostes), Jester morphing into him, and stacked and team fights with `draw()`. Expect `failures 0`. |
+| `axe_shield_six_test.js` | Axe, Shield and Six Paths Adventure paths (all 12), Jester morphing into them, and stacked and team fights with `draw()`. `PART=axe`, `shield` or `sixpaths` runs the stacked fights of one ball only. Expect `failures 0`. |
 | `ninja_test.js` | Shinobi and Kunoichi Adventure paths (toad, fox mode, clone bombs, big clone; teleport, wires, tornadoes, kunai ring), Jester morphing into them, and stacked and team fights with `draw()`. Expect `failures 0`. |
 | `dejavu_test.js` | Deja Vu: echoes, parries and paradoxes, the three Adventure epics, Jester, prints and brawls with `draw()`. Expect `failures 0`. |
 | `berserker_test.js` | Berserker Adventure builds, Jester and photo prints dropping his state, stacked fights and brawls with `draw()`. Expect `failures 0`. |

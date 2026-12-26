@@ -90,10 +90,10 @@ Votes and rejected ideas: `docs/SWARM_VOTES.md`. Per-ball numbers: `SERPENT_NOTE
 - Ricochet perk trim.
 - Optional World Warrior perks: Chain lightning Hadouken, Perfect Focus.
 - Wizard balance: Fireball + Teleport is the weakest pair in the sim; Fireball cooldown 5.5 s (user wanted 2 s, which was far too strong with flat damage, see Fireball above).
-- A new idea list for more Adventure balls: any existing ball not yet in `ADROSTER` (shield, axe, six paths shinobi). `tests/roster.js` prints the current list.
+- Adventure has every normal and special ball now, except Mace, Brute and Thorn. `tests/roster.js` prints the current list.
 
 ## 8. Where things are in this repo
 - `index.html`: the game (source of truth).
-- `docs/DESIGN_NOTES.md`: this file. Other `docs/*_NOTES.md` cover the relic system, Sniper, Miner, Deja Vu, Serpent, Bomber, Berserker, Delinquent, Space Knight, Dark Saber, Shuriken, Laser, Rapier, Shinobi and Kunoichi (`NINJA_NOTES.md`), Photographer, Paladin, Bard and Warlock/Sorcerer/Druid.
+- `docs/DESIGN_NOTES.md`: this file. Other `docs/*_NOTES.md` cover the relic system, Sniper, Miner, Deja Vu, Serpent, Bomber, Berserker, Delinquent, Space Knight, Dark Saber, Shuriken, Laser, Rapier, Shinobi and Kunoichi (`NINJA_NOTES.md`), Axe, Shield and Six Paths (`AXE_SHIELD_SIX_NOTES.md`), Photographer, Paladin, Bard and Warlock/Sorcerer/Druid.
 - `tests/`: the headless harness and test scripts (see `tests/README.md`).
 - `CLAUDE.md`: working rules for Claude Code sessions.
