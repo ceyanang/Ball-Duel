@@ -256,7 +256,7 @@ Bug fixed here: batch four reused the field `jzNt` (the net from Trick Arrows), 
 | Delinquent | Star Player (`dlsp`), steel balls | 75 | 77 |
 | Paladin | Oath of Vengeance (`pvng`), chain of light | 57 | 69-79 |
 | Bard | College of Creation (`bdcr`), paint bursts | 69 | 68 |
-| Sorcerer | Storm Soul (`sstm`), aura trimmed | 82 | 80, then trimmed once more |
+| Sorcerer | Storm Soul (`sstm`), aura trimmed | 82 | 74 |
 | Warlock | The Fiend (`wlfi`), The Archfey (`wlaf`), trimmed | 82, 80 | 72, 74 |
 
 Outfits only: Ora Rush 65, Judge 70, Star Finger 72, Devotion 63, Oathbreaker 75, Crown 72, Heavy Metal 67, Swords 69, Lore 69, Hell Wheel 63, Sho..Ryu? 65.

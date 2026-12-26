@@ -4507,7 +4507,7 @@ function skDraw(s){
   }
 }
 /* ---------- Sorcerer souls (Adventure): Divine, Storm, Clockwork, Draconic ---------- */
-const SOX={dvMu:4.8,vln:.4,vlT:4,ho:1.1,auR:105,auT:.45,auMu:.4,stn:.6,cwS:3,cwC:11,cwV:.4,cwN:8,exR:78,exMu:2.6,bnT:4,bnR:36,bnMu:.6,bnTk:.5,bnMax:12};
+const SOX={dvMu:4.8,vln:.4,vlT:4,ho:1.1,auR:105,auT:.45,auMu:.45,stn:.6,cwS:3,cwC:11,cwV:.4,cwN:8,exR:78,exMu:2.6,bnT:4,bnR:36,bnMu:.6,bnTk:.5,bnMax:12};
 function scVolley(s,f,e,ring){
   const q=scHead(f),n=ring?SOX.cwN+(f.scN||0):(f.scDiv?1:SCX.fN)+(f.scN||0),base=ring?(f.csR=(f.csR||0)+2.4):Math.atan2(e.y-q.y,e.x-q.x);
   for(let i=0;i<n;i++){const a=ring?base+i*6.2832/n:base+(i-(n-1)/2)*SCX.fSp;s.SF.push({o:f,x:q.x,y:q.y,vx:Math.cos(a)*SCX.fV,vy:Math.sin(a)*SCX.fV,l:1.8,tr:[],ph:i,rg:ring?(f.csRg=(f.csRg||0)+(i?0:1)):0})}
