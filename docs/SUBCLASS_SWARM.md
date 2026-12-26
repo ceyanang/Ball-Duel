@@ -153,3 +153,32 @@ Lessons: rooting an enemy HURTS arrow builds (a still target bumps into fewer ar
 Hammer with no subclass is about 83 to 88 in the sim, so the ball itself is strong. That is why Forgemaster hits a third softer.
 
 **Next:** the rest of Unarmed (Parrying Hand 55, Combo Master, Pinball), the rest of Hammer and Sniper, the Bomber Pirate outfit, then Spear, Boomerang, Dagger.
+
+**Batch two, done 26 December 2026** (knobs `JZQ`, functions `jz2*`). Every card below also got its own outfit.
+
+| Ball | Subclass (id) | Before | After |
+|---|---|---|---|
+| Unarmed | Silent Fist (`combo`) | 65 | 73 |
+| Unarmed | Crane Kick (`phand`) | 55 | 65 |
+| Unarmed | Pinball (`pin`), wall charge 22% to 15% | 82 | 79 |
+| Hammer | Ground Crusher (`crush`), damage floor 90% to 85% | 79 | 72 |
+| Hammer | Repairman (`repm`) | 74 | 73 |
+| Sniper | Assault Rifle (`snar`), bullets 94% weaker, plus a grenade | 88 | 74 |
+| Sniper | Cripple Shot (`sncr`), short stun then a limp | 75 | 71 |
+| Sniper | Secret Agent (`snsp`) | 79 | 73 |
+| Scallywag | Bomber Pirate outfit (`sbomb`) | 70 | 70 |
+| Spear | Phalanx (`phalanx`), less growth, plus the kick | 67 | 67 |
+| Spear | Treasury of Kings (`javelin`, was Javelin) | 50 | 69 |
+| Spear | Dragoon (`impale`, replaces Impale) | 45 | 76 |
+| Spear | Monkey King (`whirl`, was Whirlwind) | 80 | 73 |
+| Boomerang | Twin Rang (`twin`) | 77 | 74 |
+| Boomerang | Chakram (`brico`) | 67 | 69 |
+| Boomerang | Night Hunter (`bhom`) | 50 | 72 |
+| Boomerang | Blast Rang (`blast`) | 50 | 71 |
+| Dagger | Double Dagger (`dbl`), shadow soldiers | 72 | 70 |
+| Dagger | Event Horizon (`bh`) | 57 | 78 |
+| Dagger | Slasher (`bedge`) | 67 | 68 |
+| Dagger | Shadow Step (`sstep`) | 70 | 71 |
+| Dagger | Fan of Knives (`fan`) | 69 | 73 |
+
+Nerfed at the owner's request: Rebel Pilot (`skrp`) 95 to 78, Groundhog Day (`dvgd`) 89 to 68, Ora Rush (`dlor`) 89 to 74, Shinku (`shinku`) 87 to 76, Assault Rifle (`snar`) 88 to 74.

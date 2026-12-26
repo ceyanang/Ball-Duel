@@ -75,6 +75,7 @@ Votes and rejected ideas: `docs/SWARM_VOTES.md`. Per-ball numbers: `SERPENT_NOTE
 
 ### Subclass swarm code (`jz*`, 26 December 2026)
 `JZP` holds every number. `jzApply` sets the flags and outfit (`njHat`, `DECO.jz*`), `jzStep` runs timers and effects, `jzUnder`/`jzOver`/`jzBack` draw, `jzArDraw` draws special arrows, `jzArrow` runs when an arrow of a `jzB` archer lands, `jzStat` fills the fight card. Effect damage goes through `jzHit`, so it never grows the ball. Old perk ids were kept (`rico` is Trick Arrows, `pierce` is Dragon Arrow, `eagle` is Apple Shot, `defl` is Blot Out the Sun). For additive light always write `glowAdd?'lighter':'source-over'`.
+- Batch two lives next to it: knobs `JZQ`, `jz2Apply/jz2Stat/jz2Step/jz2Back/jz2Under/jz2Over`. Lists on `sim`: `JZI` (Silent Fist), `JZO` (spear portals), `JZW` (shadow soldiers), `JZF` (hanging knives); `JZM` shards now also carry bricks and grenades (`k`). `f.jzAir` is the Dragoon in the air: `hit()` returns early, `wzFree` is false, and the ball is lifted between `jz2Under` and `jz2Over`. `jzThrow` throws even a stunned fighter. `jzRang` draws the boomerang looks.
 
 ## 6. Conventions, pitfalls and decisions
 - Edit with exact string replacement + assertions. Never retype big blocks from memory.
