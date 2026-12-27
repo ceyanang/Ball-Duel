@@ -3085,8 +3085,8 @@ const JZQ={
   mkC:8,mkT:2.5,mkL:1.3,                    // Monkey King: wait, seconds, length
   twR:75,twD:1,nhK:1.15,blK:1.6,          // Twin Rang burst radius and damage, Night Hunter rang damage, Blast Rang damage
   nhN:4,nhW:.6,nhD:1.5,nhV:1500,nhF:850,nhS:.35, // Night Hunter, Lights Out: rang hits, dark before the kick, damage (share of rang damage), dash speed, throw, stun
-  nhG:3,nhGV:1300,nhGD:.8,                 // Grapple Line: throws, zip speed, kick damage
-  nhP:.35,nhPT:1,nhZ:.3,nhZT:1.2,          // Smoke Pellet: HP share, seconds; Shock Rang: slow, seconds
+  nhG:3,nhGV:1300,nhGD:1.6,                // Grapple Line: throws, zip speed, kick damage
+  nhP:.35,nhPT:1,nhZ:.4,nhZT:1.5,          // Smoke Pellet: HP share, seconds; Shock Rang: slow, seconds
   shN:8,shM:3,shC:1.6,shD:.28,shT:9,        // Double Dagger: hits per shadow, most shadows, strike wait, damage, life
   slC:4,slD:1.6,slV:1200,                  // Slasher lunge: wait, damage, speed
   fnW:.55,fnD:1.1};                        // Fan of Knives: hang time, damage
@@ -3137,7 +3137,7 @@ function jzDashStep(s,f,h,sd){const q=f.jzDs,e=q.e;if(e.dead||f.stn>0||f.frz>0||
 function jzNight(f,t,back,sd){if(back&&f.jznS)niSlow(t,f.jznS,JZQ.nhZT);if(f.jzDs||f.jznZ||t.o||t.dead||f.dead||++f.jznC<JZQ.nhN)return;f.jznC=0;jzDash(f,t,'night',JZQ.nhW);if(f.jzDs){sfx('charge',.6);mnSay(t,'LIGHTS OUT!','#ffe14d','#14161f')}}
 function jzNightKick(s,f,e,a,sd){const free=wzFree(e);jzHit(f,e,sd,(f.bd||1)*JZQ.nhD,'#ffe14d');if(free&&!e.dead){jzThrow(e,a,JZQ.nhF);e.jznW=.5}s.shk=Math.max(s.shk||0,10);sfx('kick');sfx('slam');(s.JZR=s.JZR||[]).push({k:'star',x:e.x,y:e.y,c:'#ffe14d',c2:'#1d2030',t:0,T:.45})}
 function jzNightStep(s,f,h,sd,off){
-  if(f.jznP&&f.hp>0&&f.hp<f.max*JZQ.nhP){f.jznP=0;f.jznV=s.t+JZQ.nhPT;f.pgInv=Math.max(f.pgInv||0,f.jznV);wzFx(f.x,f.y,'#8a93ad',18);sfx('boom',.4);mnSay(f,'VANISHED!','#c9d2e6','#14161f')}
+  if(f.jznP&&f.hp>0&&f.hp<f.max*JZQ.nhP){f.jznP=0;f.jznC=JZQ.nhN-1;f.jznV=s.t+JZQ.nhPT;f.pgInv=Math.max(f.pgInv||0,f.jznV);wzFx(f.x,f.y,'#8a93ad',18);sfx('boom',.4);mnSay(f,'VANISHED!','#c9d2e6','#14161f')}
   const z=f.jznZ;if(!z)return;const p=z.p;z.t+=h;
   if(off||p.dead||f.jzDs||z.t>1){f.jznZ=null;if(!p.dead){p.gz=0;p.ph=2;p.t=0;p.hs=new Set()}return}
   const a=Math.atan2(p.y-f.y,p.x-f.x);f.vx=Math.cos(a)*JZQ.nhGV;f.vy=Math.sin(a)*JZQ.nhGV;f.cd=Math.max(f.cd,.08);if(Math.random()<h*40)s.G.push({x:f.x,y:f.y,r:f.r,c:'#1d2030',l:.2});
@@ -8040,8 +8040,8 @@ const ADP=[
   {id:'bhom',r:'e',core:1,b:'boomerang',n:'Night Hunter',t:'Your night wing locks on and curves toward the enemy, and hits 15% harder. Every 4th hit is LIGHTS OUT: the arena goes black, then you swing in and dropkick the enemy across it. Unlocks Tight curve.',a:p=>{p.bhom=2.5}},
   {id:'blast',r:'e',core:1,b:'boomerang',n:'Blast Rang',t:'A lit fuse. The boomerang counts down where it parks and goes BOOM for 2x its damage, hitting everything nearby before it flies home. Unlocks Bigger blast.',a:p=>{p.blast=1}},
   {id:'nhgr',r:'r',b:'boomerang',n:'Grapple Line',t:'Night Hunter: every 3rd throw you zip to the parked night wing, kick anything in the way and throw again right away.',a:p=>{p.nhGr=1;p.bp+=.12},ok:p=>p.core==='bhom'&&!p.nhGr},
-  {id:'nhsm',r:'r',b:'boomerang',n:'Smoke Pellet',t:'Night Hunter: once per fight, below 35% HP, you vanish in smoke and nothing can hurt you for 1 second.',a:p=>{p.nhSm=1;p.bp+=.12},ok:p=>p.core==='bhom'&&!p.nhSm},
-  {id:'nhsh',r:'r',b:'boomerang',n:'Shock Rang',t:'Night Hunter: the return hit slows the enemy by 30% for 1.2 seconds.',a:p=>{p.nhSh=1;p.bp+=.12},ok:p=>p.core==='bhom'&&!p.nhSh},
+  {id:'nhsm',r:'r',b:'boomerang',n:'Smoke Pellet',t:'Night Hunter: once per fight, below 35% HP, you vanish in smoke and nothing can hurt you for 1 second. Your next hit is Lights Out.',a:p=>{p.nhSm=1;p.bp+=.12},ok:p=>p.core==='bhom'&&!p.nhSm},
+  {id:'nhsh',r:'r',b:'boomerang',n:'Shock Rang',t:'Night Hunter: the return hit slows the enemy by 40% for 1.5 seconds.',a:p=>{p.nhSh=1;p.bp+=.12},ok:p=>p.core==='bhom'&&!p.nhSh},
   {id:'triple',r:'r',b:'boomerang',n:'Triple Rang',t:'Throw a third boomerang.',a:p=>{p.twin=2},ok:p=>p.core==='twin'&&p.twin<2},
   {id:'tcurve',r:'c',b:'boomerang',n:'Tight curve',t:'Homing turns 40% harder.',a:p=>{p.bhom*=1.4},ok:p=>p.core==='bhom'&&p.bhom<5},
   {id:'bblast',r:'c',b:'boomerang',n:'Bigger blast',t:'Blast radius +30.',a:p=>{p.blastR=(p.blastR||0)+30},ok:p=>p.core==='blast'&&(p.blastR||0)<90},
