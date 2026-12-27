@@ -11,6 +11,9 @@ Weapon balls fight automatically on a 600 x 600 arena. The player picks fighters
 
 The fighter select screen shows four star grades per fighter (offense, defense, speed, consistency) from the `RATE` table; keep it clean because the roster is large. Search, filter and sort exist.
 
+### Subpath Battle (menu button `subBtn`)
+The Fight screen with `SB.on` set. Every slot also has a subpath (`SB.p[i]`, an `ADP` entry); `sbPaths(id)` lists all core epics of a ball plus the four Wizard spells (one spell per Wizard here). New balls and new core epics show up by themselves. `sbSim()` gives each fighter only that perk (100 HP, no Adventure hero bonus) through `adApply` and `adBallApply`, adds partners (Commander, Hadou...Ken?, Sho..Ryu?, the King) with the numbers from `adSim`, and runs the shared perk tick `adTickOn(s)`. If a core epic adds a new partner in `adSim`, add it to `sbSim` too. `SBT` overrides perk texts that talk about Adventure. These fights do not count in the grudge ledger.
+
 ## 2. Engine (the core you must understand)
 - **Fixed timestep** `H = 1/120`. `step(h)` advances the whole sim. `draw()` renders. `loop()` runs both with an accumulator. Headless tests call `step(H)` directly.
 - **Globals**: `W = 600` arena size, `RB = 54` base ball radius, `HP0 = 100`, `PXS = 4` (pixel-art grid), `sim` (the current fight state), `ctx` (canvas).

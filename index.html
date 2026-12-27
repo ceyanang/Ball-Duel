@@ -366,6 +366,7 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
 #fightBtn{--tc:#ff7a70;--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20stroke%3D%22%231d1445%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2242%22%20r%3D%2214%22%20fill%3D%22%233b82f6%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2224%22%20r%3D%2214%22%20fill%3D%22%23ffd028%22/%3E%3Cpath%20d%3D%22M32%2033l3-8%203%208%208%203-8%203-3%208-3-8-8-3z%22%20fill%3D%22%23fff%22%20stroke-width%3D%223%22/%3E%3C/svg%3E")}
 #tourBtn{--tc:#ffd028;--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20stroke%3D%22%231d1445%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M20%2010h24v14a12%2012%200%200%201-24%200z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M20%2014h-8v6a8%208%200%200%200%208%208M44%2014h8v6a8%208%200%200%201-8%208%22/%3E%3Cpath%20d%3D%22M32%2036v10M24%2054h16M27%2046h10v8%22%20/%3E%3Cpath%20d%3D%22M32%2016l2%204%204%20.5-3%203%20.8%204.2-3.8-2-3.8%202%20.8-4.2-3-3%204-.5z%22%20fill%3D%22%23ffd028%22%20stroke-width%3D%222.5%22/%3E%3C/svg%3E")}
 #advBtn{--tc:#3ddc97;--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20stroke%3D%22%231d1445%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M4%2056L24%2024l12%2018%208-10%2016%2024z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M24%2024V6%22/%3E%3Cpath%20d%3D%22M24%206h16l-5%206%205%206H24z%22%20fill%3D%22%23ff6b6b%22/%3E%3C/svg%3E")}
+#subBtn{--tc:#4cc9ff;--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20stroke%3D%22%231d1445%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%2058V38M32%2038C32%2028%2014%2030%2014%2018M32%2038C32%2028%2050%2030%2050%2018M32%2038V16%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2213%22%20r%3D%228%22%20fill%3D%22%23ff7a70%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2213%22%20r%3D%228%22%20fill%3D%22%23ffd028%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2212%22%20r%3D%228%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E")}
 #hofBtn{--tc:#b79cff;--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20stroke%3D%22%231d1445%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M8%2048L12%2018l14%2014%206-18%206%2018%2014-14%204%2030z%22%20fill%3D%22%23ffd028%22/%3E%3Cpath%20d%3D%22M8%2054h48%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2238%22%20r%3D%223%22%20fill%3D%22%23e11d48%22%20stroke-width%3D%222.5%22/%3E%3C/svg%3E")}
 @media (min-width:700px){
  #menu .menu{grid-template-columns:1fr 1fr;gap:20px}
@@ -443,6 +444,12 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
 #menu .mbtn:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 10px 0 var(--edge)}
 #menu .mbtn:active{transform:translateY(6px);box-shadow:0 1px 0 var(--edge)}
 }
+#detail{scroll-margin:12px 0 110px}
+.sbp{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.sbp .chip{border:3px solid var(--edge);min-height:44px;box-shadow:0 3px 0 var(--edge)}
+.sbp .chip.on{background:var(--pop);color:var(--onpop)}
+.slot small.sbn{color:var(--mute);font-weight:800}
+.slot.on small.sbn{color:#4b3f86}
 </style>
 </head>
 <body>
@@ -452,6 +459,7 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
   <p class="sub">Choose a mode.</p>
   <div class="menu">
     <button class="mbtn main" id="fightBtn"><b>Fight</b><span>Pick two to six fighters and watch them duel.</span></button>
+    <button class="mbtn" id="subBtn"><b>Subpath Battle</b><span>A Fight where every ball brings one of its Adventure subpaths. All of them are unlocked.</span></button>
     <button class="mbtn" id="tourBtn"><b>Tournament</b><span>A bracket of 4 to 32 fighters. Set the rules first; they lock once it starts.</span></button>
     <button class="mbtn" id="advBtn"><b>Adventure</b><span>A one-life roguelike run. Pick opponents, stack upgrades, see how far you get.</span></button>
     <button class="mbtn" id="hofBtn"><b>Hall of Fame</b><span>Champions of past tournaments.</span></button>
@@ -467,8 +475,8 @@ main:has(#menu:not([hidden])) .logo::after{content:"WEAPON BALL BRAWLS";font-fam
 
 <section id="pick" hidden>
   <div class="row" style="margin-top:0"><button class="btn" id="pickBack">← Menu</button></div>
-  <h1 style="margin-top:12px">Fight</h1>
-  <p class="sub">Pick your fighters and let the physics decide. No controls once the fight starts.</p>
+  <h1 style="margin-top:12px" id="pickH">Fight</h1>
+  <p class="sub" id="pickS">Pick your fighters and let the physics decide. No controls once the fight starts.</p>
   <div class="slots" id="slots"></div>
   <div class="row" style="margin-top:0;margin-bottom:12px"><button class="btn" id="addF">+ Add fighter</button><label class="opt" style="flex-basis:auto"><input type="checkbox" id="teamOn"> Team mode</label><label class="opt" style="flex-basis:auto" id="udLbl" hidden><input type="checkbox" id="udOn"> Underdog boost</label><span class="tcount" id="pickMsg"></span></div>
   <div class="rtools"><input type="search" id="rq" placeholder="Search fighters" aria-label="Search fighters" autocomplete="off"><div class="chips" id="rchips"></div><select id="rsort" aria-label="Sort fighters"><option value="default">Default order</option><option value="az">A to Z</option><option value="dmg">Offense</option><option value="def">Defense</option><option value="spd">Speed</option><option value="con">Consistency</option></select></div>
@@ -655,6 +663,19 @@ const isRetro=f=>f&&f.d&&(f.d.sf||f.d.rr);
 /* ---------- pick screen ---------- */
 const TEAMS=[{n:'Red',c:'#e5484d'},{n:'Blue',c:'#2f6fed'},{n:'Green',c:'#2fa866'},{n:'Yellow',c:'#e0a526'}];
 let pteam=[0,1];
+// Subpath Battle: the Fight screen with SB.on. SB.p[i] is the subpath (an ADP entry) of slot i
+const SB={on:false,p:[]};
+const SBT={nobl:'Your patrons send archers every 6 seconds: 5 arrows rain down on the enemy.',ryu:'TAG TEAM: you bring a mini Street Fighter (75% size). Every 4 seconds you swap places with him and you both hit 80% harder for 3 seconds. If you fall and he wins, it still counts as your win.',ken:'TAG TEAM: you bring a mini Road Rager (75% size). Every 4 seconds you swap places with him and you both hit 80% harder for 3 seconds. If you fall and he wins, it still counts as your win.'};
+const sbTxt=x=>SBT[x.id]||x.t.replace(/ ?(Unlocks|Worth) [^.]*\./,'').replace(/ (who copies|copy) your universal perks( and)?/,'').replace(' every perk you take is 30% more effective, and',' and');
+const sbPaths=id=>ADP.filter(x=>x.b===id&&x.r==='e'&&(x.core||id==='wizard'));
+// the subpath of slot i; a slot whose ball changed gets a random one of the new ball
+function sbOf(i){const L=sbPaths(pick[i].id);if(!L.includes(SB.p[i]))SB.p[i]=L[Math.random()*L.length|0];return SB.p[i]}
+function sbMode(on){SB.on=on;$('pickH').textContent=on?'Subpath Battle':'Fight';$('pickS').textContent=on?'Tap a fighter slot, choose its ball, then choose its subpath.':'Pick your fighters and let the physics decide. No controls once the fight starts.'}
+function sbChips(box){const cur=sbOf(active),w=document.createElement('div');w.className='sbp';
+  for(const x of sbPaths(pick[active].id)){const b=document.createElement('button');b.className='chip'+(x===cur?' on':'');b.textContent=x.n;b.setAttribute('aria-pressed',x===cur);b.onclick=()=>{SB.p[active]=x;renderPick()};w.appendChild(b)}
+  const t=document.createElement('p');t.textContent=sbTxt(cur);box.append(w,t)}
+// name on the result card: a partner that wins alone wins for its owner
+const fName=f=>(f.sbOwn||f).sbn||f.d.name;
 const teamOn=()=>$('teamOn').checked;
 const slotTeams=()=>teamOn()?pteam.slice(0,pick.length):pick.map((_,i)=>i);
 function pickValid(){if(pick.length<2)return'Pick at least two fighters';if(new Set(slotTeams()).size<2)return'Put fighters on at least two different teams';return''}
@@ -666,18 +687,18 @@ function renderPick(){
     const ic=document.createElement('span');ic.className='ic';ic.appendChild(icon(d,36));
     const t=document.createElement('span');const sm=document.createElement('small');sm.textContent='Fighter '+(i+1);const nm=document.createElement('b');nm.textContent=d.name;
     nm.style.color=teamOn()?TEAMS[pteam[i]].c:(i===0?'var(--a)':i===1?'var(--b)':d.col);
-    t.append(sm,nm);b.append(ic,t);
+    t.append(sm,nm);if(SB.on){const q=document.createElement('small');q.className='sbn';q.textContent=sbOf(i).n;t.append(q)}b.append(ic,t);
     if(teamOn()){const c=document.createElement('span');c.className='tchip';c.style.color=TEAMS[pteam[i]].c;c.textContent=TEAMS[pteam[i]].n;
       c.onclick=e=>{e.stopPropagation();pteam[i]=(pteam[i]+1)%TEAMS.length;renderPick()};b.appendChild(c)}
     if(i>=2){const x=document.createElement('span');x.className='x';x.textContent='×';x.title='Remove fighter';
-      x.onclick=e=>{e.stopPropagation();pick.splice(i,1);pteam.splice(i,1);active=Math.min(active,pick.length-1);renderPick()};b.appendChild(x)}
+      x.onclick=e=>{e.stopPropagation();pick.splice(i,1);SB.p.splice(i,1);pteam.splice(i,1);active=Math.min(active,pick.length-1);renderPick()};b.appendChild(x)}
     b.onclick=()=>{active=i;insp=d;renderPick()};sl.appendChild(b);
   });
   $('addF').hidden=pick.length>=6;
   const msg=pickValid();$('go').disabled=!!msg;
   let note='';if(!msg&&teamOn()&&$('udOn').checked){const sz={};for(const t of slotTeams())sz[t]=(sz[t]||0)+1;const v=Object.values(sz);note=Math.max(...v)>Math.min(...v)?'Underdog boost: on for the smaller team':'Underdog boost: teams are even, so no boost'}
   $('pickMsg').textContent=msg||note;lgVs();
-  if(!insp)insp=pick[0];
+  if(!insp||SB.on)insp=pick[active];
   renderRoster();
 }
 function renderRoster(){
@@ -689,7 +710,7 @@ function renderRoster(){
   const dp=document.createElement('p');dp.textContent=d.grow;
   const g=document.createElement('div');g.className='dstats';
   STATK.forEach(([k,l],i)=>{const row=document.createElement('div');row.className='dstat';const s=document.createElement('span');s.textContent=l;row.append(s,starsEl(rate(d)[i]));g.appendChild(row)});
-  body.append(dn,dp,g);dt.append(dic,body);
+  if(SB.on){body.append(dn);sbChips(body)}else body.append(dn,dp,g);dt.append(dic,body);
   const q=rq.trim().toLowerCase(),ki={dmg:0,def:1,spd:2,con:3};
   let list=R.filter(r=>(rflt==='all'||(rflt==='special')===!!r.sp)&&(!q||r.name.toLowerCase().includes(q)));
   if(rsort==='az')list=list.slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -706,7 +727,7 @@ function renderRoster(){
     const n=document.createElement('div');n.className='nmz';n.textContent=r.name;
     b.append(ic,n);
     if(rsort in ki)b.appendChild(starsEl(rate(r)[ki[rsort]]));
-    b.onclick=()=>{pick[active]=r;active=(active+1)%pick.length;insp=r;renderPick()};
+    b.onclick=()=>{pick[active]=r;if(!SB.on)active=(active+1)%pick.length;insp=r;renderPick();if(SB.on)dt.scrollIntoView({block:'nearest',behavior:'smooth'})};
     box.appendChild(b);
   });
 }
@@ -717,7 +738,7 @@ $('udOn').onchange=()=>renderPick();
 {const chips=$('rchips');[['all','All'],['standard','Standard'],['special','Special']].forEach(([v,l])=>{const b=document.createElement('button');b.className='chip'+(v===rflt?' on':'');b.textContent=l;b.onclick=()=>{rflt=v;chips.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));renderRoster()};chips.appendChild(b)})}
 $('rq').oninput=e=>{rq=e.target.value;renderRoster()};
 $('rsort').onchange=e=>{rsort=e.target.value;renderRoster()};
-$('rand').onclick=()=>{pick=pick.map(()=>R[Math.random()*R.length|0]);insp=pick[0];renderPick()};
+$('rand').onclick=()=>{SB.p=[];pick=pick.map(()=>R[Math.random()*R.length|0]);insp=pick[0];renderPick()};
 $('go').onclick=()=>{if(pickValid())return;$('pick').hidden=true;$('fight').hidden=false;start()};
 $('again').onclick=start;
 $('back').onclick=()=>{if(AD.live){flBack();return}flClear();cancelAnimationFrame(raf);sim=null;$('fight').hidden=true;if(TR.live){TR.live=false;TR.lastM=null;$('tRec').hidden=true;$('tScore').hidden=true;$('again').hidden=false;$('again').textContent='Rematch';$('back').textContent='Change fighters';$('tour').hidden=false;tRender();setTrack('select');return}$('pick').hidden=false;setTrack('select')};
@@ -1126,10 +1147,10 @@ function start(){
   const isFinal=AD.live&&AD.card.boss||typeof TR!=='undefined'&&TR.live&&TR.watchM&&TR.rounds&&TR.rounds[TR.rounds.length-1].includes(TR.watchM);
   loadSnd();setTrack(isFinal?'final':BATTLE_TRACKS[Math.random()*BATTLE_TRACKS.length|0]);
   cancelAnimationFrame(raf);
-  sim=AD.live?adSim():TR.live?newSim(pick[0],pick[1]):newSimN(pick.slice(),slotTeams());sim.arena=pickArena(isFinal);buildHud();adCondBadge();
-  for(const f of sim.F)if(f.ud)sim.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,f.y-f.r-26),v:'UNDERDOG ×'+fm(f.udm),l:2,l0:2,sz:26,c:'#ffd34d',oc:'#3a2a00'});
+  sim=AD.live?adSim():TR.live?newSim(pick[0],pick[1]):SB.on?sbSim():newSimN(pick.slice(),slotTeams());sim.arena=pickArena(isFinal);buildHud();adCondBadge();
+  for(const f of sim.F)if(f.ud)sim.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,f.y-f.r-26),v:'UNDERDOG ×'+fm(f.udS||f.udm),l:2,l0:2,sz:26,c:'#ffd34d',oc:'#3a2a00'});
   $('res').hidden=true;$('sd').textContent='';
-  sim.ALL.forEach((f,i)=>{$('hn'+i).textContent=f.d.name+(f.ud?' ⬆':'');$('hb'+i).style.background=sim.teams?TEAMS[f.team].c:f.col;$('hi'+i).replaceChildren(icon(f.d,30));$('st'+i).style.borderLeft='4px solid '+(sim.teams?TEAMS[f.team].c:f.col)});
+  sim.ALL.forEach((f,i)=>{$('hn'+i).textContent=(f.sbp||f.d.name)+(f.ud?' ⬆':'');$('hb'+i).style.background=sim.teams?TEAMS[f.team].c:f.col;$('hi'+i).replaceChildren(icon(f.d,30));$('st'+i).style.borderLeft='4px solid '+(sim.teams?TEAMS[f.team].c:f.col)});
   fit();last=performance.now();acc=0;raf=requestAnimationFrame(loop);
   if(typeof tRecUpdate==='function')tRecUpdate();
 }
@@ -6509,6 +6530,7 @@ function draw(){
       if(Math.random()<.3)sim.P.push({x:f.x+(Math.random()-.5)*f.r*2,y:f.y+(Math.random()-.5)*f.r*2,vx:0,vy:-30,l:.5,c:Math.random()<.5?'#ffffff':'#ffd34d'})}}tint('none');
   tint('none');
   bmOver(s);
+  if(s.sbR&&!s.teams){ctx.save();ctx.lineWidth=5;for(const f of s.F)if(!f.dead&&s.sbR.has(f.team)){ctx.strokeStyle=SBC[f.team];ctx.beginPath();ctx.arc(f.x,f.y,f.r+13,0,6.283);ctx.stroke()}ctx.restore()}
   if(s.teams){ctx.save();for(const f of[...s.F,...s.C])if(!f.dead){ctx.strokeStyle=TEAMS[f.team].c;ctx.lineWidth=f.o?4:6;ctx.globalAlpha=f.o?.55:.95;ctx.beginPath();ctx.arc(f.x,f.y,f.r+(f.o?7:13),0,6.283);ctx.stroke()}ctx.restore()}
   for(const c of s.C){ctx.fillStyle='#fff';ctx.strokeStyle='#14213d';ctx.lineWidth=1.5;for(let i=0;i<(c.hl<10?c.hl:0);i++){ctx.beginPath();ctx.arc(c.x+(i-(c.hl-1)/2)*11,c.y+c.r+9,4,0,6.283);ctx.fill();ctx.stroke()}}
   for(const f of s.F)if(f.d.nck&&f.ch&&f.stk&&!f.dead){
@@ -6665,7 +6687,7 @@ for(const w of s.W){if(w.px){const p=1-w.l/.3,e=1-Math.pow(1-p,3),R=w.r*(.2+.8*e
   ctx.globalAlpha=1;
   (s.ALL||s.F).forEach((f,i)=>{
     const p=Math.max(0,f.hp/f.max);
-    $('hb'+i).style.width=p*100+'%';$('cb'+i).style.width=(f.d.cmb||f.d.sfc)&&f.axT>0?Math.min(100,f.axT/(f.d.sfc?1.5:3)*100)+'%':'0';$('ht'+i).textContent=rh(f.hp);$('st'+i).textContent=(f.ud?'⬆ Underdog: '+f.max+' HP, ×'+fm(f.udm)+' damage\n':'')+(f.jt&&f.jT>0?'Form: '+f.d.name+' ('+Math.max(0,f.jT).toFixed(1)+'s)\nHits: '+fm(f.jn)+'\n'+f.d.st(f).split('\n')[0]:f.d.st(f))+(f.adx?f.adx(f):'');if(f.jt)$('hn'+i).textContent=f.jT>0?'Jester · '+f.d.name:'Jester';
+    $('hb'+i).style.width=p*100+'%';$('cb'+i).style.width=(f.d.cmb||f.d.sfc)&&f.axT>0?Math.min(100,f.axT/(f.d.sfc?1.5:3)*100)+'%':'0';$('ht'+i).textContent=rh(f.hp);$('st'+i).textContent=(f.ud?'⬆ Underdog: '+f.max+' HP, ×'+fm(f.udS||f.udm)+' damage\n':'')+(f.jt&&f.jT>0?'Form: '+f.d.name+' ('+Math.max(0,f.jT).toFixed(1)+'s)\nHits: '+fm(f.jn)+'\n'+f.d.st(f).split('\n')[0]:f.d.st(f))+(f.adx?f.adx(f):'');if(f.jt)$('hn'+i).textContent=f.jT>0?'Jester · '+f.d.name:'Jester';
   });
   if(s.ts>0&&s.tso){
     const D=s.tso,el=TSD-s.ts;
@@ -6772,7 +6794,7 @@ function koBreak(s){const q=s.over&&s.kq;if(!q||s.ko>.02||calm())return;const u=
 // two little victory hops
 function koHop(s){if(!s.over||!s.kq||!s.win||calm()||s.ko<.5||s.ko>1.3)return 0;const u=(s.ko-.5)/.4;return(u<1?18:9)*Math.sin(Math.PI*(u%1))}
 function koText(s){const q=s.over&&s.kq;if(!q||q.t<q.d||s.ko>=1.4)return;
-  const fd=Math.min(1,(1.4-s.ko)/.2),w=s.win,u=calm()?1:Math.min(1,(q.t-q.d)/.16),e=1-(1-u)*(1-u),col=w?(s.teams?TEAMS[w.team].c:w.col):'#ffd34d',nm=w?(s.teams?TEAMS[w.team].n+' team':w.jt?'Jester':w.d.name)+' wins!':'Everyone is down';
+  const fd=Math.min(1,(1.4-s.ko)/.2),w=s.win,u=calm()?1:Math.min(1,(q.t-q.d)/.16),e=1-(1-u)*(1-u),col=w?(s.teams?TEAMS[w.team].c:w.col):'#ffd34d',nm=w?(s.teams?TEAMS[w.team].n+' team':w.jt?'Jester':w.sbOwn?w.sbOwn.d.name:w.d.name)+' wins!':'Everyone is down';
   ctx.save();ctx.setTransform(k,0,0,k,0,0);ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';ctx.globalAlpha=Math.min(1,u*2)*fd;
   const line=(v,sz,o,y,sc)=>{ctx.save();ctx.translate(W/2,y);ctx.rotate(-.045);ctx.scale(sc,sc);ctx.font='900 '+sz+'px system-ui,sans-serif';for(const[wd,c]of[[o*2.1,'#14102e'],[o,col]]){ctx.lineWidth=wd;ctx.strokeStyle=c;ctx.strokeText(v,0,0,540)}ctx.fillStyle='#ffffff';ctx.fillText(v,0,0,540);ctx.restore()};
   line(w?'K.O.!':'DRAW!',116,13,q.ky,1+1.5*(1-e));
@@ -6791,7 +6813,7 @@ function loop(t){
 function finish(){flDisarm();$('skip').hidden=true;finishRes();flCard()}
 function finishRes(){
   const w=sim.win,r=$('res');r.hidden=false;
-  r.textContent=w?(sim.teams?TEAMS[w.team].n+' team wins! '+sim.ALL.filter(f=>f.team===w.team&&f.hp>0).map(f=>f.d.name).join(' & ')+' still standing.':w.d.name+' wins with '+rh(w.hp)+' HP left.'):(sim.ALL.length>2?'Draw. Everyone went down together.':'Draw. Both fighters went down together.');
+  r.textContent=w?(sim.teams?TEAMS[w.team].n+' team wins! '+sim.ALL.filter(f=>f.team===w.team&&f.hp>0).map(f=>f.sbn||f.d.name).join(' & ')+' still standing.':fName(w)+' wins with '+rh(w.hp)+' HP left.'):(sim.ALL.length>2?'Draw. Everyone went down together.':'Draw. Both fighters went down together.');
   r.style.borderColor=w?(sim.teams?TEAMS[w.team].c:w.col):'var(--ink)';
   if(AD.live){
     if(!w){adLive(0);r.textContent='Draw! Replaying the match…';flLater(1500,start);return}
@@ -6859,7 +6881,7 @@ function lgRec(a,b){const e=lgLoad()[[a,b].sort().join('|')]||[0,0,0];return a<b
 // books a decided duel once and returns the line for the winner card. pick holds the fighters as chosen (Jester may finish as somebody else)
 function lgCount(s){
   if(s.ldg!==undefined)return s.ldg;
-  s.ldg='';if(AD.live||TR.live||!s.win||s.ALL.length!==2||pick.length!==2||pick[0].id===pick[1].id)return'';
+  s.ldg='';if(AD.live||TR.live||s.sb||!s.win||s.ALL.length!==2||pick.length!==2||pick[0].id===pick[1].id)return'';
   const w=s.ALL.indexOf(s.win);if(w<0)return'';
   const A=pick[w],B=pick[1-w],k=[A.id,B.id].sort().join('|'),i=A.id<B.id?0:1,e=lgLoad()[k]||[0,0,0],old=i?-e[2]:e[2],run=old>0?old+1:1;
   e[i]++;e[2]=i?-run:run;delete LG[k];LG[k]=e;lgSave();lgVs();
@@ -6867,12 +6889,12 @@ function lgCount(s){
   return s.ldg=x+y===1?'First blood: '+A.name+' 1, '+B.name+' 0':old<=-3?A.name+' stops '+B.name+' at '+-old+' in a row':run>=3?run+' in a row for '+A.name:lgText(pick[0],pick[1],w?y:x,w?x:y)}
 function lgText(a,b,x,y){return x===y?a.name+' and '+b.name+' are tied '+x+' to '+y:x>y?a.name+' leads '+b.name+' '+x+' to '+y:b.name+' leads '+a.name+' '+y+' to '+x}
 // select screen: small score under the VS once two different balls have met
-function lgVs(){const v=$('slots').querySelector('.vs');if(!v)return;const[a,b]=pick,[x,y]=a===b?[0,0]:lgRec(a.id,b.id),t=x+'–'+y;
+function lgVs(){const v=$('slots').querySelector('.vs');if(!v||SB.on)return;const[a,b]=pick,[x,y]=a===b?[0,0]:lgRec(a.id,b.id),t=x+'–'+y;
   if(x+y){v.dataset.r=t;v.title=lgText(a,b,x,y)}else{delete v.dataset.r;v.removeAttribute('title')}v.classList.toggle('lng',t.length>5)}
 // random fights: "Another one!" keeps the number of fighters, "Surprise me" is always a duel
-function flRandom(n){const L=R.slice();pick=Array.from({length:n},()=>L.splice(Math.random()*L.length|0,1)[0]);active=0;insp=pick[0];renderPick()}
+function flRandom(n){SB.p=[];const L=R.slice();pick=Array.from({length:n},()=>L.splice(Math.random()*L.length|0,1)[0]);active=0;insp=pick[0];renderPick()}
 $('anoth').onclick=()=>{if(AD.live||TR.live)return;flRandom(pick.length);start()};
-$('surp').onclick=()=>{pteam=[0,1];flRandom(2);$('menu').hidden=true;$('fight').hidden=false;start()};
+$('surp').onclick=()=>{sbMode(false);pteam=[0,1];flRandom(2);$('menu').hidden=true;$('fight').hidden=false;start()};
 $('tAuto').onchange=()=>{try{localStorage.setItem('bd_tauto',$('tAuto').checked?1:0)}catch(e){}};
 try{$('tAuto').checked=localStorage.getItem('bd_tauto')==='1'}catch(e){}
 // fresh reward, opponent and result screens ignore real taps for 350 ms, so a late tap on the winner card cannot pick something
@@ -8640,6 +8662,9 @@ function adSim(){
   if(rk){const K=s.F[s.F.length-1];K.hp=K.max=Math.round(100+rk.hp*HPS+(m.khp||0));adApply(K,rk);adResize(K,K.r*.75);K.udm=(K.udm||1)*EPX.kdm*(m.kdm||1);if(EPX.tag)O.tagB=[K];K.regen=(K.regen||0)+(m.kreg||0)}
   if(ku){const K=s.F[rn-1];K.hp=K.max=Math.round(100+ku.hp*HPS+(g.khp||0));adApply(K,ku);adResize(K,K.r*.75);K.udm=(K.udm||1)*EPX.kdm*(g.kdm||1);K.regen=(K.regen||0)+(g.kreg||0);K.ken=1;if(EPX.tag)P.tagB=[K]}
   for(const f of s.F)if(f!==P)f.adx=adStat;
+  adTickOn(s);s.grav=false;s.sd=false;adCond(s,C);adPh2(s,C);return s}
+// every frame: stuns, chills, bleeds and all timed perk abilities of both sides
+function adTickOn(s){
   s.tick=h=>{palLink(s);for(const f of s.F){
     if(f.slw>0){f.slw-=h;if(f.slw<=0&&f.frR){f.frR=0;f.chl=1;f.slw=ICYT;f.slwK=1-ICYS}else if(f.slw<=0&&f.chl>0){f.chl--;if(f.chl>0){f.slw=ICYT;f.slwK=1-ICYS*f.chl}}}if(f.frz>0){if(!f.fzV)f.fzV=[f.vx,f.vy];f.frz-=h;f.vx=f.vy=0}else if(f.fzV){f.vx=f.fzV[0];f.vy=f.fzV[1];f.fzV=null}if(f.kc>0)f.kc-=h;
     if(f.bld>0&&f.hp>0){f.bld-=h;f.hp-=f.bldD*h;if(Math.random()<h*6)spark(f.x,f.y,'#b3261e',2)}
@@ -8678,7 +8703,27 @@ function adSim(){
     if(f.tm&&f.hp>0){f.tmT=(f.tmT||0)+h;if(f.tmT>=4){f.tmT-=4;f.dmg+=f.tm;f.spin*=1.02;spark(f.x,f.y,'#ffd34d',6);s.T.push({x:f.x,y:f.y-f.r-26,v:'+TRAINING',l:.7,c:'#ffd34d',oc:'#3a2a00'})}}
     if(f.palLay&&!f.palLu&&f.hp>0&&f.hp<f.max*.3){f.palLu=1;f.hp=Math.min(f.max,f.hp+f.max*.2);sfx('heal');wzFx(f.x,f.y,'#ffe98a',20);s.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,f.y-f.r-30),v:'LAY ON HANDS!',l:1.1,l0:1.1,sz:34,c:'#ffe98a',oc:'#3a2a00'})}
     if(f.wind&&!f.wu&&f.hp<=0){f.wu=1;f.hp=f.max*.35;sfx('heal');spark(f.x,f.y,'#7dff8a',20);s.T.push({x:Math.max(90,Math.min(W-90,f.x)),y:Math.max(50,f.y-f.r-30),v:'SECOND WIND!',l:1.2,l0:1.2,sz:38,c:'#7dff8a',oc:'#0a2a10'})}}};
-  s.grav=false;s.sd=false;adCond(s,C);adPh2(s,C);return s}
+}
+/* ---------- Subpath Battle ---------- */
+const SBC=['#2563eb','#e11d48','#2fa866','#e0a526','#8a4fff','#25b5c2'];
+// perk set of one subpath and nothing else (Akuma and World Warrior have empty perk functions: Adventure grants them through adFate)
+function sbSet(x){const g=adFresh();x.a(g);if(x.core)g.core=x.id;g.taken[x.id]=1;
+  if(x.id==='akuma'){g.akuma=1;g.dmg=1.6;g.tk=1.25}if(x.id==='denjin'){g.denjin=1;g.dmg=1.7}
+  return g.proto?adProto(g):g}
+function sbSim(){
+  const X=pick.map((d,i)=>sbOf(i)),G=X.map(sbSet),s=newSimN(pick.map((d,i)=>adDefFor(d,G[i])),slotTeams());s.sb=1;s.sbR=new Set;
+  s.F.slice().forEach((P,i)=>{
+    const g=G[i],id=pick[i].id,ud=P.udm||1;delete P.udm;
+    adApply(P,g);adBallApply(P,g,id);if(ud!==1)P.udm=(P.udm||1)*ud;if(P.ud)P.udS=ud;
+    P.sbp=X[i].n;P.sbn=pick[i].name+' ('+X[i].n+')';
+    const twin=X.slice(0,i).filter(x=>x===X[i]).length;if(twin)P.col=tone(P.col,.3*twin);
+    // partners: same numbers as in adSim, without universal perks to copy
+    const mate=(d,hp,k,dm,dy)=>{const u=adFresh(),K=mk(adDefFor(d,u),P.x,Math.max(60,Math.min(W-60,P.y+dy)),P.team);K.hp=K.max=hp;adApply(K,u);adResize(K,K.r*k);K.udm=dm*ud;K.adx=adStat;K.sbOwn=P;s.F.push(K);s.ALL.push(K);s.sbR.add(P.team);return K},by=q=>ALL.find(r=>r.id===q);
+    if(g.cmd)P.tagB=[-110,110].map(dy=>Object.assign(mate(by('samurai'),75,.6,EPX.cdm,dy),{hitG:.2,cmini:1,njHat:'jzashi'}));
+    if(g.ken||g.ryu)P.tagB=[Object.assign(mate(by(g.ken?'roadrager':'sf'),100,.75,EPX.kdm,P.y>300?-120:120),{ken:1})];
+    if(g.pcrn){const K=mate({...by('sword'),name:'The King',col:'#ffd34d'},PLP.kHp,PLP.kR,PLP.kD,P.y>300?-120:120);K.kingS=1;K.palOwner=P;P.palKing=K}
+  });
+  adTickOn(s);return s}
 function adLose(){AD.phase='over';AD.left=0;adRunClear();if(AD.wins>AD.best)AD.best=AD.wins;if(AD.score>AD.bestScore)AD.bestScore=AD.score;AD.gain=AD.score;AD.coins+=AD.score;adRelicWear();adNemSet();adSave()}
 function adReroll(){if(((AD.run&&AD.run.frr)|0)>0)AD.run.frr--;else{if(AD.rr<=0)return;AD.rr--;adSave()}
   AD.perks=AD.first?adStartPerks(AD.ball,AD.p):adOffer();renderAdv()}
@@ -8923,7 +8968,8 @@ function hofNavBuild(){
 hofNavBuild();
 $('hofBtn').onclick=()=>{$('menu').hidden=true;$('hof').hidden=false;hofRender(hofIdx)};
 $('hofBack').onclick=()=>{$('hof').hidden=true;$('menu').hidden=false};
-$('fightBtn').onclick=()=>{$('menu').hidden=true;$('pick').hidden=false;renderPick()};
+$('subBtn').onclick=()=>{sbMode(true);$('menu').hidden=true;$('pick').hidden=false;renderPick()};
+$('fightBtn').onclick=()=>{sbMode(false);$('menu').hidden=true;$('pick').hidden=false;renderPick()};
 $('pickBack').onclick=()=>{$('pick').hidden=true;$('menu').hidden=false};
 // saved tournament seasons live in the artifact's database; only the owner can add or remove them
 (async()=>{
