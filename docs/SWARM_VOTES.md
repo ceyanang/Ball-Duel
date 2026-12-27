@@ -128,3 +128,20 @@ A swarm pitched and voted; nobody voted on their own pitch. Numbers are votes / 
 - **How the Riot Cop should work** (3, 2 and 1 points / voters): The Riot Line 23/9, Handcuffs 17/11, Shield Buddies 13/10, The Shove 12/7, Paddy Wagon 7/11.
 
 Changed from the vote: Guillotine replaced Balloon Barbarian and Riot Cop replaced Ring Out (the owner asked). Six Paths of Pain, tied with Rasenshuriken, took its place. All 12 were built.
+
+## New balls for Fight mode, 27 December 2026
+
+Twelve agents pitched two balls each. Duplicates were merged into 20 ballot items, everyone could vote for six, and nobody voted on their own pitch. Shown as votes / voters allowed to vote. Suggestions only: nothing is built or approved yet, and all numbers are untested.
+
+**Passed (majority):**
+
+- **Matryoshka 11/11** (Boss Designer): body slams. At 75, 50 and 25 HP the outer doll bursts into shards and a smaller, faster, angrier one pops out. Hits raise slam and shard damage. Asked for: fewer parryable shards (4 to 8), a speed cap on the last doll, and a rule for one hit that crosses two thresholds.
+- **Damocles 9/11** (Lore Goblin): a huge sword hangs over the enemy on 4 threads. Each scepter hit snaps one, the last drops the sword. Parrying him reties a thread, and it can land on him too. Asked for: a 0.5 to 1 second landing marker, start nearer 10 damage than 14, a sword that never covers HP. The drop looks a little like the Axe path Guillotine in Adventure.
+- **Stargazer 7/10** (Roguelike Addict, Minimalist): each wall bounce pins a star, lines join them, and closing the shape hits everyone inside. A weapon across the newest line snaps it. Asked for: a cap of 5 to 7 stars, old lines fade, no self-crossing shapes.
+- **Shadow Puppeteer 7/11** (Art Snob): a drifting lantern makes the enemy cast a long shadow, and stabbing the shadow hurts them. Touching the lantern snuffs it. Asked for: a crisp shadow with a length cap, one shadow per enemy, weaker shadow stabs. Do not ship next to Eclipse.
+- **Landlord 7/11** (Mobile Player): four floor plots. Hits buy the plot the enemy is on, enemies pay rent there, more hits build houses, and being hit evicts him. Asked for: a rent cap, faint tints, teammates never pay.
+- **Rail Rider 6/11** (Speedrunner): a skateboarder grinds the walls faster and faster, then launches across at the enemy. Any hit knocks him off. Asked for: a visible launch angle and a grind limit of about 2 seconds.
+
+**Rejected:** Eclipse 4/11, Big Mouth 3/10, Origamist 3/11, Bowler 3/11, Flatline 3/11, Speed Trap 3/11, Loan Shark 2/9, Lure 2/11, Headsman 2/11. No votes: Procrastinator, Kintsugi, Judge, Dorian, Hot Potato.
+
+Procrastinator and Kintsugi work almost like Borrowed Time (Deja Vu), and Hot Potato like the Bomber path of that name. Loan Shark was pitched by three agents, so only nine could vote on it.
