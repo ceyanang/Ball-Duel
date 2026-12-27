@@ -10,6 +10,7 @@ Read `CLAUDE.md`, then `docs/DESIGN_NOTES.md`. `docs/AXE_SHIELD_SIX_NOTES.md` co
 
 ## Decisions for the owner
 - Subclass swarm (26 December): APPROVED by the owner and fully built in six batches. The list, the council changes (they win) and the build log with win rates are in `docs/SUBCLASS_SWARM.md`; raw votes with colors and outfits are in `docs/subclass_swarm/`. Done: Sword, Bow, Scallywag, Unarmed, Hammer, Sniper, Spear, Boomerang, Dagger, Luchador, Nunchuck, Vampire, Street Fighter, Jester, Samurai, Scythe, Wizard, Sorcerer, Photographer, Warlock, Druid, and the five too-strong builds were nerfed. The approved list is FINISHED (all balls done, six batches). Plain Hammer still sims at 83-88 with any core (flagged, not touched).
+- Speedster now has full Unarmed speed at half damage (owner's ask, 27 December). It sims at 81-82, above target. A softer thunderclap (0.9x instead of 1.3x, every 8th hit instead of 6th) gives about 77. Trim or leave it?
 - Six Paths of Pain with Black Rods + World Shaker wins about 79%, a touch above target. Trim or leave it?
 - Assassin (Kunoichi) with Backstab + Ambush wins 83%, above target. Nerf or leave it?
 

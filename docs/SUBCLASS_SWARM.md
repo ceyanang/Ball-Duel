@@ -266,3 +266,5 @@ The approved list is finished. Left over, all optional: extra fifth subclasses f
 **Crane Kick (`phand`) follow-up, asked for by the owner:** the small orbiting hand is now a long arm with a wrapped fist that parries along its whole length (`KARM`, `kHit`, `drawHand`). About twice as many parries as before. Kick damage 3x to 2.2x to pay for it. Sim 74.
 
 **Night Hunter (`bhom`) follow-up, 27 December 2026, asked for by the owner:** every 4th rang hit is now Lights Out (blackout, then a dropkick), paid for by cutting the rang bonus from 35% to 15%. New rares Grapple Line, Smoke Pellet and Shock Rang. Sim: 70-72 before, 76 after; with one new rare 73-77, with all three 76.
+
+**God of Thunder (`thor`) and Speedster (`speed`) follow-up, 27 December 2026, asked for by the owner:** God of Thunder got an outfit, a lightning tether on the thrown hammer and a storm on every 3rd catch (3 bolts at 25% of max damage, a tiny jolt on the last). Thunder echo also adds 1 bolt. Sim: 72 before, 76 after; with Thunder echo and Quick throw 52 before, 68 after. Speedster moves at full Unarmed speed for half damage: 74 before, 81 after.
