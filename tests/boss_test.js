@@ -1,6 +1,6 @@
-// Boss Balls (The Sword King, Archangel, Archdemon): rules, every attack, Adventure card, save and reload, fights with draw(). Expect "failures 0".
+// Boss Balls (The Sword King, Archangel, Archdemon, Eclipse Empress, Kaiju Koi, The Drowned Queen): rules, every attack, Adventure card, save and reload, fights with draw(). Expect "failures 0".
 // SECS=<n> SEED=<n> node boss_test.js        win rate in Subpath Battle against random subpaths, for n seconds
-// BOSS=archangel or archdemon picks the boss for both sims (default swordking)
+// BOSS=archangel, archdemon, eclipse, koi or kraken picks the boss for both sims (default swordking)
 // ADV=1 SECS=<n> SEED=<n> node boss_test.js  the same Adventure heroes against the King and against a normal boss, per boss round
 const vm = require('vm'), h = require('./harness.js'), ctx = h.makeContext(+process.env.SEED || 5), SECS = +process.env.SECS || 0;
 const out = vm.runInContext(`(function(){MUTE=true;globalThis.getComputedStyle=()=>({getPropertyValue:()=>""});
@@ -8,7 +8,7 @@ const out = vm.runInContext(`(function(){MUTE=true;globalThis.getComputedStyle=(
 const bad=[],ok=(n,c)=>{if(!c)bad.push(n)},KG=BOSS.find(b=>b.id==='swordking'),AA=BOSS.find(b=>b.id==='archangel'),DD=BOSS.find(b=>b.id==='archdemon'),BB=BOSS.find(b=>b.id==='${process.env.BOSS || 'swordking'}'),all=[];for(const r of R)for(const x of sbPaths(r.id))all.push([r,x]);
 const rnd=()=>all[Math.random()*all.length|0],K=(b=KG)=>[b,sbPaths(b.id)[0]],mkS=L=>{pick=L.map(l=>l[0]);SB.p=L.map(l=>l[1]);SB.on=true;return sim=sbSim()};
 const run=(dr)=>{let n=0;while(!sim.over&&n++<120*150){step(H);if(dr&&n%40===0)draw()}return sim.win?sim.win.team:-1};
-if(${SECS}&&!${+process.env.ADV || 0}){const t0=Date.now();let w=0,n=0,tm=0;const src={};while(Date.now()-t0<${SECS}*1000){const f=n%2,b=rnd();mkS(f?[b,K(BB)]:[K(BB),b]);const t=run();n++;tm+=sim.t;if(t===f)w++;const X=sim.ALL[f].kng||sim.ALL[f].arc||sim.ALL[f].dmn,q={...X.dmg,...(X.healed?{healed:X.healed}:{})};for(const k in q)src[k]=(src[k]||0)+q[k]}
+if(${SECS}&&!${+process.env.ADV || 0}){const t0=Date.now();let w=0,n=0,tm=0;const src={};while(Date.now()-t0<${SECS}*1000){const f=n%2,b=rnd();mkS(f?[b,K(BB)]:[K(BB),b]);const t=run();n++;tm+=sim.t;if(t===f)w++;const X=sim.ALL[f].kng||sim.ALL[f].arc||sim.ALL[f].dmn||sim.ALL[f].bx,q={...X.dmg,...(X.healed?{healed:X.healed}:{})};for(const k in q)src[k]=(src[k]||0)+q[k]}
   for(const k in src)src[k]=+(src[k]/n).toFixed(1);return JSON.stringify({w,n,rate:Math.round(100*w/n)+'%',avg:+(tm/n).toFixed(1),dmgPerFight:src})}
 if(${SECS}){const t0=Date.now(),res={};while(Date.now()-t0<${SECS}*1000)for(const w of[4,9,14,19]){const id=ADROSTER[Math.random()*ADROSTER.length|0];AD.ball=id;AD.run={};AD.wins=w;AD.p=adFresh();AD.lv=null;
     const st=adStartPerks(id,AD.p);adPick(st.find(x=>x.core)||st[0]);for(let i=0;i<w;i++){AD.card={boss:i%5===4,tier:'y',extra:0};const o=adOffer();adPick(o.sort((a,b)=>COST[b.r]-COST[a.r])[0]);if(AD.p.pend)AD.p.pend=null}
@@ -68,9 +68,36 @@ const cast=(k,n)=>{k.dmn.t=0;k.dmn.n=n;step(H)},hold=k=>{k.dmn.t=9};
 {const[s,k,e]=demon();k.hp=40;step(H);for(let i=0;i<90;i++){hold(k);step(H)}cast(k,2);ok('takes off',dmnFly(k));const L=new Set;let g=0;while(k.dmn.q&&g++<1200){step(H);for(const q of s.DFL||[])L.add(q);if(g%10===0)draw()}const P=[...L];ok('+ and X: 4 lines '+P.length,P.length===4);const near=(q,a)=>Math.hypot(q.x1-q.x0-a[0],q.y1-q.y0-a[1])<12;
   ok('+',near(P[0],[480,0])&&near(P[1],[0,480])&&Math.abs(P[0].y0-300)<2&&Math.abs(P[1].x0-300)<2);ok('X',near(P[2],[480,-480])&&near(P[3],[480,480]));for(let i=0;i<120*3;i++){hold(k);step(H)}ok('fires burn out',!s.DFL.length);ok('lands moving',Math.hypot(k.vx,k.vy)>100)}
 {const[s,k,e]=demon();k.hp=40;step(H);for(let i=0;i<90;i++){hold(k);step(H)}cast(k,2);for(let i=0;i<170;i++)step(H);k.stn=.4;step(H);ok('stun stops the flight',!k.dmn.q);for(let i=0;i<360;i++){hold(k);step(H)}ok('cut lines burn out',!s.DFL.length)}
+// the council bosses: shared checks, then what each attack promises
+const EE=BOSS.find(b=>b.id==='eclipse'),KK=BOSS.find(b=>b.id==='koi'),QQ=BOSS.find(b=>b.id==='kraken');
+const duel=D=>{const s=mkS([K(D),[ALL.find(r=>r.id==='sword'),sbPaths('sword')[0]]]),[k,e]=s.F;e.max=e.hp=1e6;s.sd=false;e.d={...e.d,up(){}};step(H);return[s,k,e]},wait=k=>{k.bx.t=9;k.bx.sl=9;k.bx.hit.clear()},go1=(k,n)=>{k.bx.t=0;k.bx.n=n;step(H)},at=(f,x,y)=>{f.x=x;f.y=y;f.vx=f.vy=0};
+for(const D of[EE,KK,QQ]){const id=D.id;ok(id+' is not in the roster',!R.includes(D)&&!ALL.includes(D)&&!ADROSTER.includes(id)&&!DSHOP.some(x=>x.id===id));
+  const[s,k,e]=duel(D),d0=k.dmg;let out=0,air=0;for(let i=0;i<120*70;i++){k.hp=k.max*(i<120*35?1:.3);const h0=k.hp;step(H);if(k.gone===1&&k.hp<h0)air++;if(![k.x,k.y,k.vx,k.vy,e.x,e.y,e.vx].every(isFinite))out++;for(const f of[k,e])if(f.x<f.r-13||f.x>W-f.r+13||f.y<f.r-13||f.y>W-f.r+13)out++;if(i%30===0){draw();bxStat(k)}}
+  ok(id+' stays in the arena '+out,!out);ok(id+' untouchable when gone',!air);ok(id+' does not grow',k.dmg===d0);ok(id+' true form',k.bx.tf===1);for(const n in k.bx.dmg)ok(id+' '+n+' hurts',k.bx.dmg[n]>0);
+  // a stun ends a special and he moves again
+  for(let n=0;n<3;n++){const[s,k]=duel(D);go1(k,n);k.stn=.3;for(let i=0;i<240;i++){wait(k);step(H)}ok(id+' moves after a stun '+n,!k.bx.q&&!k.gone&&Math.hypot(k.vx,k.vy)>90)}
+  {const[s,k]=duel(D);k.hp=k.max*.39;for(let i=0;i<360;i++){step(H);k.hp=Math.max(k.hp,5)}ok(id+' transforms and comes back',k.bx.tf===1&&k.gone!==1)}}
+// Umbra: hits in the cone, misses behind; the true form hits both sides
+for(const tf of[0,1]){const[s,k,e]=duel(EE);k.bx.tf=tf;at(k,300,300);go1(k,0);const d=k.bx.dmg;while(k.bx.q){at(k,300,300);const T=k.bx.q.t;k.bx.hit.set(e,s.t+1);at(e,T<ECG.umT+.1?540:60,300);step(H)}ok('umbra behind '+tf,(d.umbra>0)===!!tf)}
+// Death Line: standing on the line hurts once (twice in the true form), away from it is safe
+for(const tf of[0,1])for(const on of[0,1]){const[s,k,e]=duel(EE);k.bx.tf=tf;at(k,540,540);at(e,60,60);go1(k,1);let g=0;while((s.ecR||[]).length&&g++<900){wait(k);k.bx.hit.set(e,s.t+1);at(k,540,540);const q=s.ecR[0];if(q.t<ECG.rbT)at(e,60+q.t*200,60);else at(e,on?200:60,on?60:400);step(H)}ok('death line '+tf+on+' '+k.bx.dmg.line,Math.abs(k.bx.dmg.line-(on?ECG.rbD*(tf?2:1):0))<.01)}
+// Totality: safe in the moonlight, burned outside; two flares in the true form
+for(const tf of[0,1])for(const safe of[0,1]){const[s,k,e]=duel(EE);k.bx.tf=tf;go1(k,2);let g=0;while((s.ecT||[]).length&&g++<900){wait(k);k.bx.hit.set(e,s.t+1);const q=s.ecT[0];at(e,safe?q.x:q.x<300?540:60,safe?q.y:q.y<300?540:60);at(k,q.x<300?540:60,300);k.bx.hit.set(e,s.t+1);step(H)}ok('totality '+tf+safe,Math.abs(k.bx.dmg.totality-(safe?0:ECG.toD*(tf?2:1)))<.01)}
+// Koi: whirlpool pulls in, one dive or three, waterfall slams once each
+{const[s,k,e]=duel(KK);at(e,480,300);go1(k,0);let far=0,near=1e9;const q=s.koP[0];q.x=300;q.y=300;while(s.koP.length){wait(k);at(k,60,60);step(H);const d=Math.hypot(e.x-300,e.y-300);near=Math.min(near,d)}ok('whirlpool pulls '+near,near<90)}
+for(const tf of[0,1]){const[s,k,e]=duel(KK);k.bx.tf=tf;go1(k,1);let n=0,was=0,un=0,g=0;while(k.bx.q&&g++<2000){step(H);const u=k.gone===1?1:0;if(u&&!was)n++;was=u}ok('dives '+n,n===(tf?3:1)&&!k.gone)}
+for(let d=0;d<4;d++){const[s,k,e]=duel(KK);at(k,60,60);at(e,300,300);go1(k,2);const q=s.koF[0];q.d=d;q.c=300;while(s.koF.length){wait(k);at(k,60,60);if(q.t<KOI.wfT)at(e,300,300);step(H)}const g=[[300,W],[0,300],[300,0],[W,300]][d];ok('waterfall '+d+' '+k.bx.dmg.fall,Math.abs(k.bx.dmg.fall-KOI.wfD-KOI.wfS)<.01)}
+{const[s,k,e]=duel(KK);k.hp=20;step(H);ok('gate',!!(k.bx.q&&k.bx.q.gate));let lost=0;while(k.bx.q){const h0=k.hp;at(e,300,300);step(H);if(k.hp<h0)lost++;draw()}ok('safe during the leap',!lost&&k.bx.tf===1&&!k.gone)}
+// Queen: one safe lane for the Kraken, a hit at most once per lane set, riptide drags to its wall, ink halves damage and wears off
+{const[s,k,e]=duel(QQ);k.bx.tf=1;at(k,300,60);go1(k,0);ok('three lanes',s.qnL.length===3&&s.qnS.length===1);const q=s.qnS[0];while(s.qnL.length){wait(k);k.bx.w.forEach(w=>w.t=9);q.v?at(e,300,q.c):at(e,q.c,300);step(H)}ok('safe lane',!k.bx.dmg.slam);go1(k,0);const l=s.qnL[0];while(s.qnL.length){wait(k);k.bx.w.forEach(w=>w.t=9);l.d%2?at(e,300,l.c):at(e,l.c,300);step(H)}ok('slam hits once '+k.bx.dmg.slam,Math.abs(k.bx.dmg.slam-QNG.wbD)<.01)}
+{const[s,k,e]=duel(QQ);at(e,300,300);go1(k,1);const d=s.qnR[0].d;let m=0;while(s.qnR.length){wait(k);k.bx.w.forEach(w=>w.t=9);at(k,d%2?300:60,d%2?60:300);step(H);m=Math.max(m,[W-e.y,e.x,e.y,W-e.x][d])}ok('riptide drags '+m,m>W-e.r-60&&k.bx.dmg.slam>0)}
+{const[s,k,e]=duel(QQ);const dm=()=>{k.jinv=0;const h0=k.hp;e.crit=0;hit(e,k,1,1,1,6);const v=h0-k.hp;k.hp=k.max;return v},a=dm();e.inkU=s.t+1;const b=dm();ok('ink halves '+a+' '+b,b>0&&Math.abs(b-a*QNG.inK)<.01);e.inkU=s.t-.1;ok('ink wears off',Math.abs(dm()-a)<.01)}
+// a printed copy of a hidden boss is visible, and Luchador can grab again after a grab was slipped
+{const[s,k,e]=duel(QQ);k.gone=1;pgMakePrint(s,e,k);ok('print is visible',!s.F[s.F.length-1].gone)}
+{const[s,k,e]=duel(KK);k.grb={o:e,t:.2,ph:0,y0:0};e.gc=99;bxFree(k);ok('grab released',!k.grb&&e.gc<1)}
 // fights against every ball, a mirror match, brawls
 let fights=0;const go=(L,dr)=>{fights++;try{mkS(L);run(dr);if(!sim.over)bad.push('unfinished '+L.map(l=>l[1].id));for(const f of sim.ALL)if(!isFinite(f.hp+f.x+f.r+f.ang))bad.push('NaN '+L.map(l=>l[1].id))}catch(e){bad.push('crash '+L.map(l=>l[1].id)+' '+String(e.stack).slice(0,300))}};
-for(const r of R){const L=sbPaths(r.id);go([K(),[r,L[Math.random()*L.length|0]]],1)}for(const r of R){const L=sbPaths(r.id);go([K(AA),[r,L[Math.random()*L.length|0]]],1)}for(const r of R){const L=sbPaths(r.id);go([K(DD),[r,L[Math.random()*L.length|0]]],1)}go([K(DD),K(DD)],1);go([K(DD),K(AA)],1);go([K(),K(DD)],1);go([rnd(),K(DD),rnd(),K(DD),rnd()],1);go([K(AA),K(AA)],1);go([K(AA),K()],1);go([rnd(),K(AA),rnd(),K()],1);go([K(),K()],1);go([K(),rnd(),rnd(),rnd()],1);go([rnd(),K(),rnd(),K(),rnd()],1);
+for(const r of R){const L=sbPaths(r.id);go([K(),[r,L[Math.random()*L.length|0]]],1)}for(const r of R){const L=sbPaths(r.id);go([K(AA),[r,L[Math.random()*L.length|0]]],1)}for(const r of R){const L=sbPaths(r.id);go([K(DD),[r,L[Math.random()*L.length|0]]],1)}go([K(DD),K(DD)],1);go([K(DD),K(AA)],1);go([K(),K(DD)],1);go([rnd(),K(DD),rnd(),K(DD),rnd()],1);for(const D of[EE,KK,QQ]){for(const r of R){const L=sbPaths(r.id);go([K(D),[r,L[Math.random()*L.length|0]]],1)}for(const b of BOSS)go([K(D),K(b)],1);go([rnd(),K(D),rnd(),K(D),rnd()],1)}go([K(EE),K(KK),K(QQ)],1);go([K(AA),K(AA)],1);go([K(AA),K()],1);go([rnd(),K(AA),rnd(),K()],1);go([K(),K()],1);go([K(),rnd(),rnd(),rnd()],1);go([rnd(),K(),rnd(),K(),rnd()],1);
 // Adventure
 {AD.ball='sword';AD.p=adFresh();AD.lv=null;AD.nem=null;let n=0,N=600;const seen=new Set;for(let i=0;i<N;i++){AD.run={};AD.wins=4;const c=adCards();if(c[0].d.boss){n++;seen.add(c[0].d.id);ok('comes alone',c.length===1&&c[0].boss);for(let j=0;j<4;j++){const c2=adCards();ok('reroll keeps him',c2.length===1&&c2[0].d===c[0].d)}}else ok('normal round stays normal',c.length===2&&!adCards()[0].d.boss)}
   ok('every boss shows up',seen.size===BOSS.length);ok('1 in 3 '+n,n>N*.25&&n<N*.42);AD.run={};AD.wins=5;ok('only boss rounds',!adCards().some(c=>c.d.boss));
@@ -79,6 +106,7 @@ for(const r of R){const L=sbPaths(r.id);go([K(),[r,L[Math.random()*L.length|0]]]
   const b=adCardIn(JSON.parse(JSON.stringify(adCardOut(c))));ok('survives a reload',b.d===KG&&b.boss&&b.m.hp===c.m.hp&&b.m.dmg===c.m.dmg);
   AD.run={bR:4,bK:true,bI:'archangel'};AD.wins=4;const ca=adCards()[0],ba=adCardIn(JSON.parse(JSON.stringify(adCardOut(ca))));ok('Archangel card',ca.d===AA&&ca.say==='Be not afraid.'&&ba.d===AA&&ba.m.hp===ca.m.hp);
   AD.run={bR:4,bK:true,bI:'archdemon'};const cd=adCards()[0],bd=adCardIn(JSON.parse(JSON.stringify(adCardOut(cd))));ok('Archdemon card',cd.d===DD&&cd.say==='Abandon all hope.'&&bd.d===DD&&bd.m.hp===cd.m.hp);
-  AD.wins=4;for(const c of[ca,cd,c0])for(let i=0;i<3;i++){AD.card=c;sim=adSim();ok('card HP',sim.F[1].max===c.m.hp);sim.F[1].hp=sim.F[1].max*.45;for(let j=0;j<30;j++)step(H);ok('no Phase Two',!sim.F[1].ph2);run(1);ok('adventure fight ends',sim.over)}}
+  AD.wins=4;const cn=[EE,KK,QQ].map(D=>{AD.run={bR:4,bK:true,bI:D.id};const c=adCards()[0],b=adCardIn(JSON.parse(JSON.stringify(adCardOut(c))));ok(D.id+' card',c.d===D&&c.say===BSA[D.id].say&&b.d===D&&b.m.hp===c.m.hp);return c});
+  AD.wins=4;for(const c of[ca,cd,c0,...cn])for(let i=0;i<3;i++){AD.card=c;sim=adSim();ok('card HP',sim.F[1].max===c.m.hp);sim.F[1].hp=sim.F[1].max*.45;for(let j=0;j<30;j++)step(H);ok('no Phase Two',!sim.F[1].ph2);run(1);ok('adventure fight ends',sim.over)}}
 return 'fights '+fights+'\\n'+[...new Set(bad)].join('\\n')+'\\nfailures '+bad.length})()`, ctx);
 console.log(out); process.exit(/failures [1-9]/.test(out) ? 1 : 0);

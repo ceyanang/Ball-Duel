@@ -145,3 +145,21 @@ Twelve agents pitched two balls each. Duplicates were merged into 20 ballot item
 **Rejected:** Eclipse 4/11, Big Mouth 3/10, Origamist 3/11, Bowler 3/11, Flatline 3/11, Speed Trap 3/11, Loan Shark 2/9, Lure 2/11, Headsman 2/11. No votes: Procrastinator, Kintsugi, Judge, Dorian, Hot Potato.
 
 Procrastinator and Kintsugi work almost like Borrowed Time (Deja Vu), and Hot Potato like the Bomber path of that name. Loan Shark was pitched by three agents, so only nine could vote on it.
+
+## Boss Council (2026-12-28)
+
+Six members (Hype Beast, Boss Designer, Art Snob, Chaos Gremlin, Lore Goblin, Balance Nerd) pitched three bosses each without seeing the others, 18 pitches. Near-duplicates were merged into 13, everyone argued, then a blind vote: five ranked picks (5 to 1 points), at most one of your own.
+
+| Points | Boss | Result |
+|---|---|---|
+| 26 | Eclipse Empress | built |
+| 19 | Kaiju Koi | built |
+| 17 | The Drowned Queen (Kraken) | built |
+| 12 | The Loan Shark: bites stick Debt coins on you, Collection Day bursts them; Megalodon form | not built |
+| 6 | The High Judge: laws with a sentence meter, gavel from the sky; Supreme Court form | not built |
+| 4 | Origami Shogun: the floor folds, paper cranes, tiger pounces | not built |
+| 4 | Moira, the Thread Witch: pins threads to the walls, pulls and cuts them | not built |
+| 2 | The Landlord: rents out a quarter of the arena, eviction boot | not built |
+| 0 | The Maestro, The Final Cut, King Karma, Thunder Taiko, Anubis | not built |
+
+Changes the discussion made: no clock-hand for the Empress (Deja Vu has it), her moonlight drifts with a visible countdown, the dragon's body is only a picture (Serpent has the body that hurts), and no pirate parts for the Kraken (Scallywag).
