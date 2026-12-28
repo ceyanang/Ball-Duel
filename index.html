@@ -598,7 +598,7 @@ const ALL=[
 ];
 // Boss Balls: much stronger than the roster on purpose. Kept out of ALL and R, so random picks, Tournament, Jester and the shops never see them. See "Boss Balls" below
 const BOSS=[{id:'swordking',name:'The Sword King',col:'#6a35b8',spin:2.9,len:96,spd:200,w:'kingsw',boss:1,hp0:140,dmg0:5,kb:1.6,grow:'A boss. Every swing winds back, then crashes down. Giant swords rain on random spots, and when he kneels, shockwaves bounce around the arena and stun. Parry him and he spins faster. Below 40% HP he becomes the Dark Sword King with a second sword. He never grows.',up:f=>{f.knH=1},pr:f=>kngParried(f),st:f=>kngStat(f)},
-{id:'archangel',name:'Archangel',col:'#ffd76a',spin:0,len:0,spd:190,w:null,nm:1,boss:1,hp0:125,kb:.3,hcd:.1,grow:'A boss. A ball of light with six wings and far too many eyes. Small swords circle it and cut anyone who comes close, and it never stops healing. Holy Fire lights up the walls one section at a time. Ascension: it leaps away, a laser hunts you, and it crashes down where the laser stopped. Judgment: it hides behind its wings in the middle, then opens them and hits everything. It never grows.',up:f=>{},st:f=>arcStat(f)}];
+{id:'archangel',name:'Archangel',col:'#ffd76a',spin:0,len:0,spd:190,w:null,nm:1,boss:1,hp0:115,kb:.3,hcd:.1,grow:'A boss. A ball of light with six wings and far too many eyes. Small swords circle it and cut anyone who comes close, and it slowly heals. Holy Fire lights up the walls one section at a time. Ascension: it leaps away, a laser hunts you, and it crashes down where the laser stopped. Judgment: it hides behind its wings in the middle, then opens them and hits everything. Below 40% HP its true form opens: no more healing, but Holy Fire runs both ways, two lasers hunt you and Judgment strikes twice. It never grows.',up:f=>{},st:f=>arcStat(f)}];
 const fdef=id=>ALL.find(r=>r.id===id)||BOSS.find(r=>r.id===id);
 const R=ALL.filter(r=>!['mace','brute','thorn'].includes(r.id)).sort((a,b)=>(a.sp?1:0)-(b.sp?1:0));
 const $=id=>document.getElementById(id);
@@ -6092,9 +6092,10 @@ function bossTick(s,h){
 /* ---------- Boss Balls: Archangel ---------- */
 // Specials take turns: pl* Holy Fire (sections per wall, gap, warning, burn time, height, damage, gap between two burns), as* Ascension (rise, laser time, drop, laser speed, radius, damage, gap, landing radius, landing damage)
 // jg* Judgment (glide to the middle, charge, open time, damage, share of damage the wings block). rg: share of max HP healed per second. au* the sword aura (swords, reach, damage, gap, turn speed). spc: seconds between specials
-const ARG={rg:.005,spc:3,auN:9,auR:64,auD:1.2,auG:.4,auV:2.2,jgM:.6,jgT:1.4,jgE:.55,jgD:10,jgA:.5,plN:4,plG:.16,plT:.7,plB:.5,plH:120,plD:5,plC:.5,asU:.45,asT:2.2,asE:.3,asV:190,asR:50,asD:2,asG:.2,asS:135,asL:8};
+// True form: tf share of HP where it opens, tfI safe time, jg2 seconds until the second Judgment, jg2D its damage, as2 speed share of the second laser
+const ARG={rg:.005,spc:3,auN:9,auR:64,auD:1.2,auG:.4,auV:2.2,jgM:.6,jgT:1.4,jgE:.55,jgD:10,jgA:.5,plN:4,plG:.16,plT:.7,plB:.5,plH:120,plD:5,plC:.5,asU:.45,asT:2.2,asE:.3,asV:190,asR:50,asD:2,asG:.2,asS:135,asL:8,tf:.4,tfI:.6,jg2:.9,jg2D:6,as2:.8};
 const ARCN=['Holy Fire','Ascension','Judgment'];
-function arcStat(f){const k=f.arc,q=k&&k.q;return'Heals: '+fm(f.max*ARG.rg)+' HP/s'+(k?'\n'+(q?(q.k==='judge'?'JUDGMENT':'ASCENSION'):ARCN[k.n%3]+': '+Math.max(0,k.t).toFixed(1)+'s'):'')}
+function arcStat(f){const k=f.arc,q=k&&k.q;return(k&&k.tf?'TRUE FORM':'Heals: '+fm(f.max*ARG.rg)+' HP/s')+(k?'\n'+(q?(q.k==='judge'?'JUDGMENT':'ASCENSION'):ARCN[k.n%3]+': '+Math.max(0,k.t).toFixed(1)+'s'):'')}
 const arcUp=f=>!!(f.arc&&f.arc.q&&f.arc.q.k==='asc');
 const arcSay=(s,f,v,z)=>s.T.push({x:Math.max(130,Math.min(W-130,f.x)),y:Math.max(40,f.y-f.r-40),v,l:1,l0:1,sz:z||32,c:'#fff0b0',oc:'#6b3f05'});
 // small ticks (aura, laser) must not freeze the fight on every touch
@@ -6104,12 +6105,17 @@ function arcEnd(f,cut){const k=f.arc,q=k.q;if(!q)return;k.q=null;if(q.k==='judge
   if(!cut){f.vx=x;f.vy=y}else if(f.stn>0||f.frz>0)f.stV=f.fzV=[x,y];k.t=ARG.spc}
 // section i of the walls, clockwise from the top left corner
 function arcRect(i){const N=ARG.plN,S=W/N,H0=ARG.plH,j=i%N,d=i/N|0;return d===0?{d,x:j*S,y:0,w:S,h:H0}:d===1?{d,x:W-H0,y:j*S,w:H0,h:S}:d===2?{d,x:W-(j+1)*S,y:W-H0,w:S,h:H0}:{d,x:0,y:W-(j+1)*S,w:H0,h:S}}
+function arcTrue(s,f){const k=f.arc;k.tf=1;k.tfT=s.t;k.n=0;k.t=1;f.jinv=Math.max(f.jinv||0,ARG.tfI);
+  for(const e of tg(f))if(Math.hypot(e.x-f.x,e.y-f.y)<270+e.r)arcPush(f,e,600);
+  s.W.push({x:f.x,y:f.y,r:f.r+30,v:900,l:.3,c:'#ffb020'},{x:f.x,y:f.y,r:150,v:0,l:.3,c:'#ffffff',disc:1});s.T.push({x:300,y:f.y>300?110:490,v:'BE AFRAID',l:1.6,l0:1.6,sz:50,c:'#ff4a2a',oc:'#2a0a04'});
+  wzFx(f.x,f.y,'#ffd76a',26);s.hs=Math.max(s.hs,.14);s.shk=Math.max(s.shk||0,9);sfx('frenzy');sfx('holy');sfx('boom')}
 function arcTick(s,f,h){
   const k=f.arc||(f.arc={t:2.5,n:0,a:0,o:1,hit:new Map,q:null,healed:0,dmg:{aura:0,fire:0,laser:0,wings:0}}),q=k.q;
-  if(!f.pgPrint){const v=Math.min(f.max-f.hp,f.max*ARG.rg*h);if(v>0){f.hp+=v;k.healed+=v}}
+  if(!f.pgPrint&&!k.tf){const v=Math.min(f.max-f.hp,f.max*ARG.rg*h);if(v>0){f.hp+=v;k.healed+=v}}
   if(q&&q.k==='asc'){delete f.grb;arcSky(s,f,h,k,q);return}
   // stunned, frozen or grabbed: a Judgment is cut short
   if(f.stn>0||f.frz>0||f.grb||f.sj>0){if(q)arcEnd(f,1);return}
+  if(!f.pgPrint&&!k.tf&&f.hp<f.max*ARG.tf){if(q)arcEnd(f);arcTrue(s,f);return}
   k.a+=h*ARG.auV;
   const R=f.r+ARG.auR*sk(f);
   for(const t of tg(f))if(!(k.hit.get(t)>s.t)&&Math.hypot(t.x-f.x,t.y-f.y)<R+t.r-4&&arcHurt(f,t,ARG.auD,'aura',1))k.hit.set(t,s.t+ARG.auG);
@@ -6117,24 +6123,32 @@ function arcTick(s,f,h){
   k.o+=(1-k.o)*Math.min(1,h*6);
   if(f.pgPrint||(k.t-=h)>0)return;
   const n=k.n++%3;
-  if(!n){const m=new Map;k.t=ARG.spc+1;for(let i=0;i<ARG.plN*4;i++)(s.APL=s.APL||[]).push({o:f,...arcRect(i),t:-i*ARG.plG,m});arcSay(s,f,'HOLY FIRE!');sfx('holy')}
+  if(!n){const m=new Map;k.t=ARG.spc+1;for(let i=0;i<ARG.plN*4;i++){(s.APL=s.APL||[]).push({o:f,...arcRect(i),t:-i*ARG.plG,m});if(k.tf)s.APL.push({o:f,...arcRect(ARG.plN*4-1-i),t:-i*ARG.plG,m})}arcSay(s,f,'HOLY FIRE!');sfx('holy')}
   else if(n===1){k.q={k:'asc',t:0,c:0,v:[f.vx,f.vy]};arcSay(s,f,'ASCENSION!');sfx('swing');wzFx(f.x,f.y+f.r,'#fff0b0',12)}
   else{k.q={k:'judge',t:0,v:[f.vx,f.vy],x:f.x,y:f.y,dr:f.dr||0};f.dr=Math.max(f.dr||0,ARG.jgA);arcSay(s,f,'JUDGMENT!',36);sfx('holy')}}
 function arcJudge(s,f,h,k,q){
-  const a=q.t,T=ARG.jgM+ARG.jgT;q.t+=h;f.vx=f.vy=0;
+  const a=q.t,T=ARG.jgM+ARG.jgT,T2=k.tf?T+ARG.jg2:T;q.t+=h;f.vx=f.vy=0;
   const u=Math.min(1,q.t/ARG.jgM),e=u*u*(3-2*u);f.x=q.x+(W/2-q.x)*e;f.y=q.y+(W/2-q.y)*e;
   if(q.t<T){k.o=1-e;if(a>ARG.jgM&&(a*5|0)!==(q.t*5|0))sfx('charge');return}
+  // the true form folds its wings once more for a second, smaller blast
+  if(q.t>T+.3&&q.t<T2){k.o=Math.max(0,k.o-h*5);f.dr=k.o<.5?Math.max(q.dr,ARG.jgA):q.dr;return}
   k.o=Math.min(1.35,k.o+h*14);
-  if(a<T){f.dr=q.dr;s.AFL={t:0,x:f.x,y:f.y};s.shk=Math.max(s.shk||0,10);s.W.push({x:f.x,y:f.y,r:f.r+40,v:1300,l:.3,c:'#ffffff'},{x:f.x,y:f.y,r:f.r+10,v:900,l:.3,c:'#ffb020'});sfx('holy');sfx('boom');
-    for(const t of tg(f)){arcHurt(f,t,ARG.jgD,'wings');arcPush(f,t,500)}}
-  if(q.t>=T+ARG.jgE)arcEnd(f)}
+  if(a<T||a<T2&&q.t>=T2){const D=a<T?ARG.jgD:ARG.jg2D;f.dr=q.dr;s.AFL={t:0,x:f.x,y:f.y};s.shk=Math.max(s.shk||0,10);s.W.push({x:f.x,y:f.y,r:f.r+40,v:1300,l:.3,c:'#ffffff'},{x:f.x,y:f.y,r:f.r+10,v:900,l:.3,c:'#ffb020'});sfx('holy');sfx('boom');
+    for(const t of tg(f)){arcHurt(f,t,D,'wings');arcPush(f,t,500)}}
+  if(q.t>=T2+ARG.jgE)arcEnd(f)}
 // in the air nothing can touch him. The laser starts where he stood and hunts the nearest enemy; he lands where it stopped
 function arcSky(s,f,h,k,q){
   const a=q.t,T=ARG.asU+ARG.asT;q.t+=h;f.vx=f.vy=0;f.jinv=Math.max(f.jinv||0,.05);k.o=1;k.a+=h*ARG.auV;
+  if(!q.L){q.L=[{x:f.x,y:f.y}];if(k.tf)q.L.push({x:f.x<W/2?W-110:110,y:f.y<W/2?W-110:110})}
   if(q.t>=ARG.asU&&q.t<T){if(a<ARG.asU){sfx('shinku');s.shk=Math.max(s.shk||0,6)}
-    const e=foe(f);if(e&&e!==f&&!e.dead){const dx=e.x-f.x,dy=e.y-f.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,ARG.asV*h);f.x+=dx/d*v;f.y+=dy/d*v}
-    f.x=Math.max(f.r,Math.min(W-f.r,f.x));f.y=Math.max(f.r,Math.min(W-f.r,f.y));
-    if((q.c-=h)<=0){q.c=ARG.asG;for(const t of tg(f))if(Math.hypot(t.x-f.x,t.y-f.y)<ARG.asR+t.r*.7)arcHurt(f,t,ARG.asD,'laser',1);wzFx(f.x,f.y,'#ffd34d',3)}}
+    const e=foe(f),go=e&&e!==f&&!e.dead,hot=(q.c-=h)<=0;if(hot)q.c=ARG.asG;
+    // the second laser aims a little ahead of its prey, so the two close in from different sides
+    q.L.forEach((l,i)=>{if(go){const dx=e.x+i*e.vx*.35-l.x,dy=e.y+i*e.vy*.35-l.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,ARG.asV*(i?ARG.as2:1)*h);l.x+=dx/d*v;l.y+=dy/d*v}
+      l.x=Math.max(f.r,Math.min(W-f.r,l.x));l.y=Math.max(f.r,Math.min(W-f.r,l.y));
+      if(hot){for(const t of tg(f))if(Math.hypot(t.x-l.x,t.y-l.y)<ARG.asR+t.r*.7)arcHurt(f,t,ARG.asD,'laser',1);wzFx(l.x,l.y,'#ffd34d',3)}});
+    f.x=q.L[0].x;f.y=q.L[0].y}
+  // it drops on the laser closest to its prey
+  if(a<T&&q.t>=T){const e=foe(f),l=q.L.slice().sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y));if(e)[f.x,f.y]=[l[0].x,l[0].y]}
   if(q.t>=T+ARG.asE){f.jinv=0;s.shk=Math.max(s.shk||0,9);sfx('slam');s.W.push({x:f.x,y:f.y,r:ARG.asS,v:0,l:.3,c:'#ffd34d',disc:1},{x:f.x,y:f.y,r:f.r+20,v:480,l:.3,c:'#ffffff'});wzFx(f.x,f.y,'#fff0b0',18);
     for(const t of tg(f))if(Math.hypot(t.x-f.x,t.y-f.y)<ARG.asS+t.r*.6){arcHurt(f,t,ARG.asL,'laser');arcPush(f,t,350)}
     arcEnd(f)}}
@@ -6152,20 +6166,34 @@ function arcWing(L,t,i){const leaf=(a,l,w,c)=>{ctx.save();ctx.rotate(a);ctx.begi
   for(let j=6;j>=0;j--)leaf((j-2.2)*.13,L*(1-.075*j),L*.12,j%2?'#fff3d0':'#ffffff');
   for(let j=4;j>=0;j--)leaf((j-1.4)*.15,L*(.6-.05*j),L*.1,'#ffe3a0');
   arcEye(L*.42,L*.02,L*.095,.1,Math.abs(Math.sin(t*.7+i*1.3))<.06?.1:1)}
-function arcWings(f,front){const k=f.arc,o=k?k.o:1,t=f.nt?0:sim.t;if(front!==(o<.55))return;const r=f.r,L=r*(1.85-.15*Math.min(1,o)),fl=f.nt?0:Math.sin(t*3.2)*.07*o;
+function arcWings(f,front){const k=f.arc,o=k?k.o:1,t=f.nt?0:sim.t;if(front!==(o<.55))return;const r=f.r,L=r*(1.85+((k&&k.tf?.3:0)-.15)*Math.min(1,o)),fl=f.nt?0:Math.sin(t*3.2)*.07*o;
   // [angle spread, angle folded, root height, length]; folded wings hang higher so they hide the eye
   const Q=[[.72,2.95,.5,.95],[-.02,2.75,.02,1],[-.82,-3.75,-.5,1.06]];
   for(let i=0;i<3;i++)for(const d of[1,-1]){const[a,b,y,l]=Q[i];ctx.save();ctx.translate(f.x,f.y);ctx.scale(d,1);ctx.translate(r*(1.02-.5*Math.min(1,o)),r*(y-.32*Math.max(0,1-o)));ctx.rotate(b+(a-b)*Math.min(1.1,o)+fl*(i-1.4));arcWing(L*l,t,i*2+(d>0?1:0));ctx.restore()}}
-function arcRings(f,front){const r=f.r,t=f.nt?.9:sim.t,b=front?0:Math.PI;
-  for(const[R,tl,sp,n,ph]of[[1.2,.5,.9,8,0],[1.34,-.62,-.7,10,1]]){const A=r*R,B=A*(.3+.22*Math.sin(t*sp*.8+ph)),T=tl+t*.25*Math.sign(sp);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(T);
-    for(const[c,w]of[['#8a5208',r*.17],['#ffcf4a',r*.11]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(0,0,A,B,0,b,b+Math.PI);ctx.stroke()}
-    for(let i=0;i<n;i++){const a=((i*6.283/n+t*sp)%6.283+6.283)%6.283;if((a<Math.PI)===front)arcEye(Math.cos(a)*A,Math.sin(a)*B,r*.11,0,1)}ctx.restore()}}
+// the true form grows them into huge wheels
+function arcRings(f,front){const r=f.r,t=f.nt?.9:sim.t,b=front?0:Math.PI,k=f.arc,G=k&&k.tf?Math.min(1,(t-k.tfT)/.5):0;
+  for(const[R0,tl,sp,n,ph]of G?[[1.2,.5,1.1,12,0],[1.34,-.62,-.9,14,1]]:[[1.2,.5,.9,8,0],[1.34,-.62,-.7,10,1]]){const R=R0*(1+.95*G);const A=r*R,B=A*(.3+.22*Math.sin(t*sp*.8+ph)),T=tl+t*.25*Math.sign(sp);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(T);
+    for(const[c,w]of[['#8a5208',r*(.17+.05*G)],['#ffcf4a',r*(.11+.05*G)]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(0,0,A,B,0,b,b+Math.PI);ctx.stroke()}
+    for(let i=0;i<n;i++){const a=((i*6.283/n+t*sp)%6.283+6.283)%6.283;if((a<Math.PI)===front)arcEye(Math.cos(a)*A,Math.sin(a)*B,r*(.11+.09*G),0,1)}ctx.restore()}}
 function arcBack(f){const t=f.nt?0:sim.t,r=f.r;glow(f.x,f.y,r*2.5,'#ffd76a',.75);
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(t*.3);ctx.fillStyle='rgba(255,226,130,.5)';for(let i=0;i<12;i++){ctx.rotate(6.283/12);const l=r*(i%2?1.55:1.85);ctx.beginPath();ctx.moveTo(r*.8,-r*.1);ctx.lineTo(l,0);ctx.lineTo(r*.8,r*.1);ctx.fill()}ctx.restore();
   arcWings(f,false);arcRings(f,false)}
 // the body: a ball of light with one great eye above the HP number
-function arcFace(f){const r=f.r,g=ctx.createRadialGradient(f.x,f.y,r*.1,f.x,f.y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#fff3c2');g.addColorStop(1,f.fl>0?'#ffffff':'#ffc53a');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,r,0,6.283);ctx.fill();ctx.strokeStyle='#b9801c';ctx.lineWidth=Math.max(2,r*.06);ctx.stroke();
+function arcFace(f){if(f.arc&&f.arc.tf){arcGaze(f);return}const r=f.r,g=ctx.createRadialGradient(f.x,f.y,r*.1,f.x,f.y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#fff3c2');g.addColorStop(1,f.fl>0?'#ffffff':'#ffc53a');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,r,0,6.283);ctx.fill();ctx.strokeStyle='#b9801c';ctx.lineWidth=Math.max(2,r*.06);ctx.stroke();
   arcRings(f,true);if(f.nt)arcEye(f.x,f.y,r*.62,0,1);else arcEye(f.x,f.y-r*.6,r*.34,0,Math.min(1,Math.abs(Math.sin(sim.t*.9))*12))}
+// true form: the shell of light has burst and one giant eye is inside, always looking at its prey
+function arcGaze(f){const r=f.r,t=sim.t,u=Math.min(1,(t-f.arc.tfT)/.45),e=foe(f),a=e&&e!==f?Math.atan2(e.y-f.y,e.x-f.x):0,d=e&&e!==f?Math.min(1,Math.hypot(e.x-f.x,e.y-f.y)/200)*r*.2:0,C=Math.cos,S=Math.sin;ctx.save();ctx.translate(f.x,f.y);
+  ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.fillStyle='#d98a16';ctx.fill();ctx.clip();
+  const blink=Math.min(1,Math.abs(S(t*.8))*14),o=Math.max(.06,u*blink);ctx.save();ctx.beginPath();ctx.ellipse(0,0,r*1.02,r*1.02*o,0,0,6.283);ctx.clip();
+  const g=ctx.createRadialGradient(0,0,r*.3,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(.7,'#fff1dc');g.addColorStop(1,f.fl>0?'#ffffff':'#f0a58a');ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2);
+  ctx.strokeStyle='rgba(205,50,30,.75)';ctx.lineCap='round';for(let i=0;i<11;i++){const b=i*.571+.2,c=b+.13*(i%2?1:-1);ctx.lineWidth=r*(i%3?.03:.045);ctx.beginPath();ctx.moveTo(C(b)*r,S(b)*r);ctx.quadraticCurveTo(C(c)*r*.85,S(c)*r*.85,C(b)*r*.68,S(b)*r*.68);ctx.stroke()}
+  ctx.translate(C(a)*d,S(a)*d);const R=r*.6,q=ctx.createRadialGradient(0,0,R*.2,0,0,R);q.addColorStop(0,'#ffe27a');q.addColorStop(.55,'#ff7a1f');q.addColorStop(1,'#a3170f');ctx.fillStyle=q;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill();
+  ctx.strokeStyle='rgba(120,16,8,.55)';ctx.lineWidth=r*.025;for(let i=0;i<18;i++){const b=i*.349;ctx.beginPath();ctx.moveTo(C(b)*R*.5,S(b)*R*.5);ctx.lineTo(C(b)*R*.92,S(b)*R*.92);ctx.stroke()}
+  ctx.strokeStyle='#4a0a06';ctx.lineWidth=r*.05;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.stroke();ctx.fillStyle='#1a0505';ctx.beginPath();ctx.arc(0,0,R*(.46+.05*S(t*5)),0,6.283);ctx.fill();ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(-R*.42,-R*.5,R*.16,0,6.283);ctx.fill();ctx.restore();
+  ctx.restore();ctx.save();ctx.translate(f.x,f.y);ctx.strokeStyle='#5e3205';ctx.lineWidth=r*.07;ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.stroke();
+  // pieces of the old shell drift around it
+  ctx.rotate(-t*.5);for(let i=0;i<6;i++){ctx.rotate(6.283/6);ctx.save();ctx.translate(r*(1+.16*u+.03*S(t*3+i)),0);ctx.rotate(.25*S(t*2+i*2));kngPoly([[-r*.09,-r*.3],[r*.07,-r*.2],[r*.12,r*.04],[r*.03,r*.27],[-r*.1,r*.2],[-r*.02,0]],'#ffe08a','#8a5208',r*.035);ctx.restore()}ctx.restore();
+  arcRings(f,true)}
 function arcSwords(f){const N=ARG.auN,K=sk(f),a=f.arc?f.arc.a:0;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(a);for(let i=0;i<N;i++){ctx.rotate(6.283/N);const x0=f.r+12*K,x1=f.r+ARG.auR*K,g=x0+13*K;
     kngPoly([[g,-5.5*K],[x1-12*K,-5.5*K],[x1,0],[x1-12*K,5.5*K],[g,5.5*K]],'#cfe4ff','#1f3a66',2*K);kngPoly([[g,-1.2*K],[x1-10*K,0],[g,1.2*K]],'#5d8fd6');kngPoly([[g-3*K,-12*K],[g+3*K,-12*K],[g+3*K,12*K],[g-3*K,12*K]],'#ffc93c','#5e3a05',1.6*K);kngPoly([[x0,-2.5*K],[g-3*K,-2.5*K],[g-3*K,2.5*K],[x0,2.5*K]],'#5e3a05')}ctx.restore()}
 function arcFlame(q){const S=W/ARG.plN,H0=ARG.plH,tt=q.t-ARG.plT,al=Math.max(0,Math.min(1,(ARG.plB+.25-tt)/.25)),u=Math.min(1,tt/.09),t=q.t*9;ctx.save();ctx.translate(q.x+q.w/2,q.y+q.h/2);ctx.rotate(q.d*Math.PI/2);ctx.translate(0,-H0/2);ctx.globalAlpha=al;
@@ -6177,17 +6205,18 @@ function arcUnder(s){
     const g=ctx.createLinearGradient(0,0,0,H0);g.addColorStop(0,'rgba(255,150,30,'+(.35+.45*u)+')');g.addColorStop(1,'rgba(255,190,70,.06)');ctx.fillStyle=g;ctx.fillRect(-S/2,0,S,H0);
     ctx.globalAlpha=.4+.6*u;ctx.strokeStyle='#ff8a1f';ctx.lineWidth=3;ctx.setLineDash([12,8]);ctx.strokeRect(-S/2+3,2,S-6,H0-4);ctx.setLineDash([]);ctx.fillStyle='#fff6d0';ctx.fillRect(-S/2*u,0,S*u,9);ctx.restore()}
   for(const f of s.F){if(f.d.id!=='archangel'||f.dead)continue;const q=f.arc&&f.arc.q,T=ARG.asU+ARG.asT;
-    if(q&&q.k==='judge'&&q.t<ARG.jgM+ARG.jgT){const u=Math.max(0,q.t-ARG.jgM)/ARG.jgT;ctx.save();ctx.strokeStyle='#ffb020';for(let i=0;i<3;i++){const v=1-((u*2+i/3)%1);ctx.globalAlpha=.75*u*(1-v);ctx.lineWidth=3+4*u;ctx.beginPath();ctx.arc(f.x,f.y,f.r+290*v,0,6.283);ctx.stroke()}ctx.restore();glow(f.x,f.y,f.r*(2+2.4*u),'#fff0b0',.9*u)}
+    const J=ARG.jgM+ARG.jgT,b2=q&&f.arc.tf&&q.t>J+.3&&q.t<J+ARG.jg2;
+    if(q&&q.k==='judge'&&(q.t<J||b2)){const u=b2?(q.t-J)/ARG.jg2:Math.max(0,q.t-ARG.jgM)/ARG.jgT;ctx.save();ctx.strokeStyle='#ffb020';for(let i=0;i<3;i++){const v=1-((u*2+i/3)%1);ctx.globalAlpha=.75*u*(1-v);ctx.lineWidth=3+4*u;ctx.beginPath();ctx.arc(f.x,f.y,f.r+290*v,0,6.283);ctx.stroke()}ctx.restore();glow(f.x,f.y,f.r*(2+2.4*u),'#fff0b0',.9*u)}
     if(arcUp(f)){const u=q.t<ARG.asU?q.t/ARG.asU:q.t>T?Math.max(0,1-(q.t-T)/ARG.asE):1,l=u*u*(s.over?Math.max(0,1-s.ko*2.5):1);ctx.save();ctx.globalAlpha=.4;aeE(f.x,f.y,f.r*(1.1-.3*u),f.r*(.9-.3*u),'#3a2406',null,0);
-      ctx.globalAlpha=.85;ctx.strokeStyle='#ff8a1f';ctx.lineWidth=4;ctx.setLineDash([12,9]);ctx.lineDashOffset=-s.t*60;ctx.beginPath();ctx.arc(f.x,f.y,ARG.asS,0,6.283);ctx.stroke();ctx.restore();f.arcY=f.y;f.y-=l*900}
+      ctx.globalAlpha=.85;ctx.strokeStyle='#ff8a1f';ctx.lineWidth=4;ctx.setLineDash([12,9]);ctx.lineDashOffset=-s.t*60;for(const l of q.t<T&&q.L||[f]){ctx.beginPath();ctx.arc(l.x,l.y,ARG.asS,0,6.283);ctx.stroke()}ctx.restore();f.arcY=f.y;f.y-=l*900}
     arcBack(f)}}
 function arcOver(s){
   for(const q of s.APL||[])if(q.t>=ARG.plT)arcFlame(q);
   for(const f of s.F){if(f.d.id!=='archangel'||f.dead)continue;arcSwords(f);arcWings(f,true);if(f.arcY===undefined)continue;f.y=f.arcY;f.arcY=undefined;
     // the laser from above
-    const q=f.arc.q,b=q.t-ARG.asU;if(b<0||b>ARG.asT+.12)continue;const w=ARG.asR*Math.min(1,b/.12)*Math.min(1,Math.max(0,(ARG.asT+.12-b)/.12))*(1+.06*Math.sin(s.t*40))*(s.over?Math.max(0,1-s.ko*3):1);if(w<1)continue;
+    const q=f.arc.q,b=q.t-ARG.asU;if(b<0||b>ARG.asT+.12)continue;for(const f of q.L){const w=ARG.asR*Math.min(1,b/.12)*Math.min(1,Math.max(0,(ARG.asT+.12-b)/.12))*(1+.06*Math.sin(s.t*40))*(s.over?Math.max(0,1-s.ko*3):1);if(w<1)continue;
     ctx.save();for(const[c,k,al]of[['#ff9a1f',1,.55],['#ffd76a',.78,.8],['#ffffff',.45,1]]){ctx.globalAlpha=al;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(f.x-w*k,-60);ctx.lineTo(f.x-w*k,f.y);ctx.ellipse(f.x,f.y,w*k,w*k*.5,0,Math.PI,0,true);ctx.lineTo(f.x+w*k,-60);ctx.fill()}
-    ctx.globalAlpha=.9;ctx.strokeStyle='#ffffff';ctx.lineWidth=4;const z=(s.t*3)%1;ctx.globalAlpha=1-z;ctx.beginPath();ctx.ellipse(f.x,f.y,w*(1+z),w*(.5+.5*z),0,0,6.283);ctx.stroke();ctx.restore();glow(f.x,f.y,w*2.4,'#ffd76a',.7)}
+    ctx.globalAlpha=.9;ctx.strokeStyle='#ffffff';ctx.lineWidth=4;const z=(s.t*3)%1;ctx.globalAlpha=1-z;ctx.beginPath();ctx.ellipse(f.x,f.y,w*(1+z),w*(.5+.5*z),0,0,6.283);ctx.stroke();ctx.restore();glow(f.x,f.y,w*2.4,'#ffd76a',.7)}}
   // Judgment: light over the whole arena
   if(s.AFL){const u=s.AFL.t/.6,a=(1-u)*(1-u);ctx.save();ctx.globalAlpha=a*(calm()?.25:.6);ctx.fillStyle='#fff4c8';ctx.fillRect(0,0,W,W);ctx.globalAlpha=a*.75;ctx.translate(s.AFL.x,s.AFL.y);ctx.fillStyle='#ffc23a';for(let i=0;i<16;i++){ctx.rotate(6.283/16);ctx.beginPath();ctx.moveTo(40,-5);ctx.lineTo(880,-26);ctx.lineTo(880,26);ctx.lineTo(40,5);ctx.fill()}ctx.restore()}}
 
@@ -6196,7 +6225,7 @@ const BSR={odds:1/3,p0:12,hp:160,dmg:1.5}; // tuned so he is a little harder tha
 function bsRoll(w){const Q=AD.run;if(w%5!==4||!Q||(w===4&&AD.nem))return false;if(Q.bR!==w){Q.bR=w;Q.bK=Math.random()<BSR.odds;Q.bI=BOSS[Math.random()*BOSS.length|0].id}return Q.bK}
 // no perks: whatever points a normal boss gained since match 5 go half into HP (+10 each) and half into damage (+10% each)
 // which boss it is (bI) is kept with the roll; runs saved before the second boss came have none and meet the King. BSA: Adventure numbers and line per boss
-const BSA={swordking:{hp:BSR.hp,dmg:BSR.dmg,say:'Kneel, or be made to kneel.'},archangel:{hp:150,dmg:1.5,say:'Be not afraid.'}};
+const BSA={swordking:{hp:BSR.hp,dmg:BSR.dmg,say:'Kneel, or be made to kneel.'},archangel:{hp:135,dmg:1.4,say:'Be not afraid.'}};
 function bsCard(w){const d=BOSS.find(b=>AD.run&&b.id===AD.run.bI)||BOSS[0],A=BSA[d.id],ex=Math.max(0,Math.floor(.9*Math.max(adPts(),Math.round((w+1)*ADT.rate.y)))-9),m=adFresh();m.list=[];m.budget=BSR.p0+ex;m.hp=Math.round(A.hp+5*ex);m.dmg=A.dmg*(1+.05*ex);
   const c={d,tier:'r',boss:true,m,mult:3,extra:0,say:A.say};adRampC(c,w);return c}
 // art: smooth shapes only. x runs along the blade
@@ -8659,7 +8688,7 @@ function adNemTop(all){const i=AD.nem?all.findIndex(r=>r.id===AD.nem.id):-1;if(i
 function adNemMark(c){c.nem=1;c.say='I ended your run at match '+(AD.nem.w+1)+'.'}
 function adNemBeat(){AD.gotNem=!!AD.card.nem;if(AD.gotNem)AD.nem=null;return AD.gotNem?1:0}
 function adNemNote(B){const d=AD.nem&&R.find(r=>r.id===AD.nem.id);if(d)B.append(adEl('p','sub','💀 Nemesis: '+d.name+' waits at match 5. Beat it for an extra 💎.'))}
-function adBossTags(c,tg){if(c.d.boss)tg.append(adEl('span','tag hot','👑 Boss Ball: no perks, full kit'),adEl('span','tag hot',c.d.id==='archangel'?'💛 Heals '+fm(ARG.rg*100)+'% HP every second':'🌑 Dark form below '+Math.round(SKG.dk*100)+'% HP'),adEl('span','tag pay','+1 extra 💎'));if(adPh2Is(c))tg.append(adEl('span','tag hot','⚡ Phase Two: +'+Math.round((PH2.k-1)*100)+'% damage'));if(c.nem)tg.append(adEl('span','tag pay','💀 Nemesis: +1 extra 💎'))}
+function adBossTags(c,tg){if(c.d.boss)tg.append(adEl('span','tag hot','👑 Boss Ball: no perks, full kit'),adEl('span','tag hot',c.d.id==='archangel'?'💛 Heals '+fm(ARG.rg*100)+'% HP every second until its 👁️ true form below '+Math.round(ARG.tf*100)+'% HP':'🌑 Dark form below '+Math.round(SKG.dk*100)+'% HP'),adEl('span','tag pay','+1 extra 💎'));if(adPh2Is(c))tg.append(adEl('span','tag hot','⚡ Phase Two: +'+Math.round((PH2.k-1)*100)+'% damage'));if(c.nem)tg.append(adEl('span','tag pay','💀 Nemesis: +1 extra 💎'))}
 // boss screens: one line with your real numbers (null on normal matches). The mutant boss and the 2v2 boss always carry their extra perk choices in c.extra
 function adBossIntro(L){if(L[0].d.boss)return'You: '+adPts()+' perk points. A Boss Ball blocks the way. There is no other opponent this round.';const c=L[0].boss?L.find(x=>x.extra):L.find(adPh2Is);if(!c)return null;const n=adPts(),pay=c.extra+' extra perk choice'+(c.extra===1?'':'s');
   return'You: '+n+' perk point'+(n===1?'':'s')+'. '+(L[0].boss?'Pick a boss: the mutant is tougher but pays ':'Pick an opponent: green is easiest, red is a 2v2 boss fight that pays ')+pay+'.'}
