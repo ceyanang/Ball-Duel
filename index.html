@@ -596,13 +596,16 @@ const ALL=[
 {id:'scallywag',name:'Scallywag',col:'#e0a526',spin:3.2,len:62,spd:210,w:'scim',grow:'A pirate with a scimitar that grows with every hit. A big treasure X keeps appearing for a short time. Grabbing one gives healing, bonus growth, or a cannon that fires explosive shells in whatever direction it faces. Hits make the cannon hit harder and last longer.',up:f=>{f.dmg+=.5;f.sh=(f.sh||0)+1},st:f=>'Damage: '+fm(f.dmg)+'\nHits: '+(f.sh||0)},
 {id:'shield',name:'Shield',col:'#9db4c8',spin:2.6,len:14,spd:215,w:'shield',shd:1,dmg0:1.5,grow:'Holds a wide shield flat against its body and bashes for a flat 1 damage. Enemy weapons it parries deal their damage to the enemy, and projectiles it catches are sent back as its own. Every parry makes it wider.',up:f=>{f.sw=(f.sw||40)+8},st:f=>'Shield width: '+Math.round(2*(f.sw||40))}
 ];
+// Boss Balls: much stronger than the roster on purpose. Kept out of ALL and R, so random picks, Tournament, Jester and the shops never see them. See "Boss Balls" below
+const BOSS=[{id:'swordking',name:'The Sword King',col:'#6a35b8',spin:2.9,len:96,spd:200,w:'kingsw',boss:1,hp0:140,dmg0:5,kb:1.6,grow:'A boss. Every swing winds back, then crashes down. Giant swords rain on random spots, and when he kneels, shockwaves bounce around the arena and stun. Parry him and he spins faster. Below 40% HP he becomes the Dark Sword King with a second sword. He never grows.',up:f=>{f.knH=1},pr:f=>kngParried(f),st:f=>kngStat(f)}];
+const fdef=id=>ALL.find(r=>r.id===id)||BOSS.find(r=>r.id===id);
 const R=ALL.filter(r=>!['mace','brute','thorn'].includes(r.id)).sort((a,b)=>(a.sp?1:0)-(b.sp?1:0));
 const $=id=>document.getElementById(id);
 const W=600,RB=54,HP0=100,SP=1.8,SPN=2.2,H=1/120,fm=n=>+n.toFixed(2),rh=h=>h>0?Math.max(1,Math.round(h)):0;
 let pick=[R[0],R[3]],active=0,sim=null,speed=1,raf=0,k=1;
 // star grades out of 5, in order: offense, defense, speed, consistency. Re-grade anybody right here.
 const RATE={sword:[4,3,2,3],dagger:[3,3,4,4],spear:[2,3,2,2],axe:[4,2,2,2],unarmed:[5,1,5,4],bow:[2,4,2,1],shuriken:[2,3,5,4],hammer:[2,3,2,4],sniper:[5,3,1,2],shinobi:[4,3,3,5],kunoichi:[1,5,2,2],bomber:[3,2,1,1],vampire:[1,5,2,4],nunchuck:[3,2,5,5],samurai:[1,3,4,1],rapier:[4,4,4,2],luchador:[4,2,4,4],miner:[4,3,2,2],berserker:[4,2,3,5],boomerang:[4,2,2,2],laser:[2,3,5,4],scallywag:[4,4,2,2],shield:[1,4,3,1],sf:[4,1,4,5],roadrager:[5,1,5,4],delinquent:[5,2,5,3],wizard:[3,3,1,2],warlock:[3,2,2,3],druid:[2,3,3,2],photographer:[3,2,3,3],sorcerer:[3,3,3,2],spaceknight:[3,3,4,5],darksaber:[4,1,4,3],paladin:[1,4,2,3],jester:[3,4,3,1],sixpaths:[5,1,4,2],bard:[3,3,3,3],scythe:[2,3,3,4]};
-RATE.dejavu=[3,3,3,3];
+RATE.dejavu=[3,3,3,3];RATE.swordking=[5,5,3,4];
 RATE.serpent=[3,3,3,3];
 const STATK=[['dmg','Offense'],['def','Defense'],['spd','Speed'],['con','Consistency']];
 const rate=d=>RATE[d.id]||[3,3,3,3];
@@ -669,6 +672,8 @@ const SBT={nobl:'Your patrons send archers every 6 seconds: 5 arrows rain down o
 const sbTxt=x=>SBT[x.id]||x.t.replace(/ ?(Unlocks|Worth) [^.]*\./,'').replace(/ (who copies|copy) your universal perks( and)?/,'').replace(' every perk you take is 30% more effective, and',' and');
 // a Wizard learns 2 spells, so each of his subpaths is a pair of spells (w2). Built once: slots and twins compare them by identity
 let sbW2=null;
+// a boss has no subpaths: one stand-in entry with its full kit as text
+const BSP={};for(const d of BOSS)BSP[d.id]={id:'boss_'+d.id,r:'e',b:d.id,n:'Boss',t:d.grow,a:()=>{}};
 // two spells are too strong at full power, so in Subpath Battle only: d spell damage, c spell recharge time (not the ward), a Mage Armor size.
 // Most balls hit for about 1 here, so the ward is small and (maG) enemies still grow while they hit it
 const WZSB={d:.9,c:1.3,a:5};
@@ -676,12 +681,12 @@ const sbWzT=t=>{const m=(n,k)=>+(n*k).toFixed(1);return t.replace(/(Every|Rechar
 function sbWiz(){if(sbW2)return sbW2;const L=ADP.filter(x=>x.b==='wizard'&&x.r==='e');sbW2=[];
   L.forEach((p,i)=>L.slice(i+1).forEach(q=>sbW2.push({id:p.id+'+'+q.id,r:'e',b:'wizard',w2:[p,q],n:[p,q].map(x=>x.n.split(' ').pop()).join(' + '),a:g=>{p.a(g);q.a(g)},
     t:[p,q].map(x=>x.n+': '+sbWzT(x.t).replace(/^Spell\. /,'').replace(/ A wizard can only learn 2 spells\./,'')).join('\n')})));return sbW2}
-const sbPaths=id=>id==='wizard'?sbWiz():ADP.filter(x=>x.b===id&&x.r==='e'&&x.core);
+const sbPaths=id=>BSP[id]?[BSP[id]]:id==='wizard'?sbWiz():ADP.filter(x=>x.b===id&&x.r==='e'&&x.core);
 // tapping a new spell keeps the last one you tapped and drops the other
 function sbSpell(x){const w=SB.p[active].w2;if(!w.includes(x)){const k=w.includes(SB.last)?SB.last:w[1];SB.p[active]=sbWiz().find(q=>q.w2.includes(k)&&q.w2.includes(x))}SB.last=x;renderPick()}
 // the subpath of slot i; a slot whose ball changed gets a random one of the new ball
 function sbOf(i){const L=sbPaths(pick[i].id);if(!L.includes(SB.p[i]))SB.p[i]=L[Math.random()*L.length|0];return SB.p[i]}
-function sbMode(on){SB.on=on;$('pickH').textContent=on?'Subpath Battle':'Fight';$('pickS').textContent=on?'Tap a fighter slot, choose its ball, then choose its subpath.':'Pick your fighters and let the physics decide. No controls once the fight starts.'}
+function sbMode(on){SB.on=on;if(!on&&pick.some(d=>d.boss)){pick=pick.map(d=>d.boss?R[Math.random()*R.length|0]:d);insp=pick[0]}$('pickH').textContent=on?'Subpath Battle':'Fight';$('pickS').textContent=on?'Tap a fighter slot, choose its ball, then choose its subpath.':'Pick your fighters and let the physics decide. No controls once the fight starts.'}
 function sbChips(box){const cur=sbOf(active),w=document.createElement('div');w.className='sbp';
   const L=cur.w2?ADP.filter(x=>x.b==='wizard'&&x.r==='e'):sbPaths(pick[active].id);
   for(const x of L){const on=cur.w2?cur.w2.includes(x):x===cur,b=document.createElement('button');b.className='chip'+(on?' on':'');b.textContent=x.n;b.setAttribute('aria-pressed',on);b.onclick=()=>{if(cur.w2)return sbSpell(x);SB.p[active]=x;renderPick()};w.appendChild(b)}
@@ -726,13 +731,14 @@ function renderRoster(){
   if(SB.on){body.append(dn);sbChips(body)}else body.append(dn,dp,g);dt.append(dic,body);
   const q=rq.trim().toLowerCase(),ki={dmg:0,def:1,spd:2,con:3};
   let list=R.filter(r=>(rflt==='all'||(rflt==='special')===!!r.sp)&&(!q||r.name.toLowerCase().includes(q)));
+  if(SB.on&&rflt==='all')list=BOSS.filter(r=>!q||r.name.toLowerCase().includes(q)).concat(list);
   if(rsort==='az')list=list.slice().sort((a,b)=>a.name.localeCompare(b.name));
   else if(rsort in ki)list=list.slice().sort((a,b)=>rate(b)[ki[rsort]]-rate(a)[ki[rsort]]||a.name.localeCompare(b.name));
   const grouped=rflt==='all'&&rsort==='default'&&!q;
   if(!list.length){const n=document.createElement('div');n.className='rnone';n.textContent='No fighters match that search';box.appendChild(n);return}
   let sec=null;
   list.forEach(r=>{
-    if(grouped){const sc=r.sp?'Special':'Standard';
+    if(grouped){const sc=r.boss?'Boss':r.sp?'Special':'Standard';
       if(sc!==sec){sec=sc;const h=document.createElement('h2');h.className='cat';h.textContent=sc;box.appendChild(h)}}
     const b=document.createElement('button');
     b.className='card'+(pick[0]===r?' selA':'')+(pick[1]===r?' selB':'')+(pick.slice(2).includes(r)?' selX':'')+(r===d?' insp':'');
@@ -1124,7 +1130,7 @@ function icon(d,s){
 }
 function mk(d,x,y,team){
   const a=Math.random()*6.283;
-  return{d,x,y,team,col:d.col,vx:Math.cos(a)*d.spd*SP,vy:Math.sin(a)*d.spd*SP,hp:HP0,max:HP0,ang:Math.random()*6.283,dir:Math.random()<.5?-1:1,cd:0,fl:0,pc:0,dmgMax:1,spdMax:1,cn:1,cq:0,sm:1,rt:0,rm:1,rad:1,force:1,bb:d.bb||3,ab:2.5,uc:0,mode:0,hc:0,ha:0,p6n:0,p6s:0,p6c:3,p6t:0,p6a:0,bn:2,volley:1,lr:1,lgt:1,lgs:0,slm:d.slm0||10,gc:0,rc:0,rcd:0,q:[],jt:d.id==='jester'?1:0,jn:0,jT:0,jc:0,fcd:d.fcd||3,ft:(d.fcd||3)*.5,
+  return{d,x,y,team,col:d.col,vx:Math.cos(a)*d.spd*SP,vy:Math.sin(a)*d.spd*SP,hp:d.hp0||HP0,max:d.hp0||HP0,ang:Math.random()*6.283,dir:Math.random()<.5?-1:1,cd:0,fl:0,pc:0,dmgMax:1,spdMax:1,cn:1,cq:0,sm:1,rt:0,rm:1,rad:1,force:1,bb:d.bb||3,ab:2.5,uc:0,mode:0,hc:0,ha:0,p6n:0,p6s:0,p6c:3,p6t:0,p6a:0,bn:2,volley:1,lr:1,lgt:1,lgs:0,slm:d.slm0||10,gc:0,rc:0,rcd:0,q:[],jt:d.id==='jester'?1:0,jn:0,jT:0,jc:0,fcd:d.fcd||3,ft:(d.fcd||3)*.5,
     r:RB,dmg:d.dmg0||1,...(d.rr?{dmgMax:d.dmg0||1}:{}),len:d.len,spin:d.spin,kb:d.kb||1,steal:d.steal||0,refl:d.thorns?.5:0,hcd:d.hcd||.45};
 }
 function buildHud(){
@@ -5985,7 +5991,7 @@ function step(h){
   s.C=s.C.filter(c=>!c.dead);
   fx(h);
   if(s.tick)s.tick(h);
-  s4Debt(s,h);bkTick(s,h);jzRise(s);
+  bossTick(s,h);s4Debt(s,h);bkTick(s,h);jzRise(s);
   const fallen=s.F.filter(f=>f.hp<=0&&!f.dead);
   if(fallen.length){
     const live=s.F.filter(f=>f.hp>0&&!f.pgPrint),teams=new Set(live.map(f=>f.team));
@@ -6021,6 +6027,96 @@ function step(h){
     }
   }
 }
+
+/* ---------- Boss Balls: The Sword King ---------- */
+// Specials take turns: rn* Rain of Swords (count, gap, warning time, radius, damage), kn* Kneel (time, waves, dark waves, bounces, speed, half width, damage, stun)
+// wd/sl/bk: wind-up time, slam time, swing-back angle. ld: how early he starts one (radians before contact). lg: speed of the step forward. rip/ripK: riposte time and spin. spc: seconds between specials. dk: HP share of the dark form
+const SKG={hp:140,wd:.18,sl:.12,bk:1.15,ld:.45,lg:700,cd:.4,rip:1.5,ripK:1.5,spc:5,rnN:10,rnG:.22,rnT:.8,rnR:75,rnD:7,knT:.75,knE:.35,knN:4,knN2:6,knB:3,knV:340,knL:46,knD:2,knS:.5,dk:.4,dkI:.6};
+const kngNorm=a=>Math.atan2(Math.sin(a),Math.cos(a)),kngHue=f=>f.kng&&f.kng.dk?'#ff2d4a':'#ffd34d';
+function kngStat(f){const k=f.kng;return'Damage: '+fm(f.dmg)+(k?'\n'+(k.kn>0?'KNEELING':(k.n%2?'Kneel':'Rain of Swords')+': '+Math.max(0,k.t).toFixed(1)+'s')+(k.dk?'\nDARK SWORD KING':''):'')}
+function kngParried(f){const k=f.kng;if(!k)return;k.st=null;if(!(k.rip>0))sim.T.push({x:f.x,y:f.y-f.r-26,v:'RIPOSTE!',l:.8,c:kngHue(f),oc:'#1a0f2a'});k.rip=SKG.rip;k.c=Math.min(k.c,.1)}
+// damage from a special: no growth, sword cooldown untouched
+function kngHurt(o,t,d,kind){const cd=o.cd,h0=t.hp;hit(o,t,sdOf(sim),1,1,d);o.cd=cd;if(o.kng)o.kng.dmg[kind]+=Math.max(0,h0-t.hp)}
+function kngWaves(s,f){const n=f.kng.dk?SKG.knN2:SKG.knN,a0=Math.random()*6.283,g=new Set;s.KWV=s.KWV||[];
+  for(let i=0;i<n;i++){const a=a0+i*6.283/n;s.KWV.push({o:f,x:f.x,y:f.y,vx:Math.cos(a)*SKG.knV,vy:Math.sin(a)*SKG.knV,b:SKG.knB,h:new Set,g,t:0,c:kngHue(f)})}
+  s.W.push({x:f.x,y:f.y,r:f.r+40,v:300,l:.3,c:kngHue(f)});s.shk=Math.max(s.shk||0,7);sfx('slam');sfx('boom',.6)}
+function kngDark(s,f){const k=f.kng;k.dk=1;k.st=null;f.dbl=1;f.dblL=1;f.dblK=1;f.col='#1b1420';f.jinv=Math.max(f.jinv||0,SKG.dkI);k.t=.9;k.n=1;
+  for(const e of tg(f)){const dx=e.x-f.x,dy=e.y-f.y,d=Math.hypot(dx,dy)||1;if(d<260+e.r){e.vx+=dx/d*600;e.vy+=dy/d*600}}
+  s.W.push({x:f.x,y:f.y,r:f.r+30,v:700,l:.3,c:'#ff2d4a'},{x:f.x,y:f.y,r:150,v:0,l:.3,c:'#12060c',disc:1});s.T.push({x:300,y:f.y>300?110:490,v:'DARK SWORD KING',l:1.6,l0:1.6,sz:44,c:'#ff2d4a',oc:'#12060c'});
+  wzFx(f.x,f.y,'#ff2d4a',24);s.hs=Math.max(s.hs,.14);s.shk=Math.max(s.shk||0,8);sfx('frenzy');sfx('boom')}
+function kngTick(s,f,h){
+  const k=f.kng||(f.kng={t:3,n:0,c:0,rip:0,kn:0,dk:0,st:null,dmg:{sword:0,rain:0,kneel:0}});
+  f.aeCp=k.dk?['#3a0d18','#0c0508','#5e1222']:['#c2202e','#6e0f18','#e0b23a'];
+  if(k.rip>0)k.rip-=h;if(k.c>0)k.c-=h;
+  if(f.knH){f.knH=0;k.c=SKG.cd;k.dmg.sword+=f.dmg*(f.udm||1);const L=f.r+f.len,x=f.x+Math.cos(f.ang)*L*.8,y=f.y+Math.sin(f.ang)*L*.8;s.W.push({x,y,r:26,v:420,l:.26,c:kngHue(f)},{x,y,r:34,v:0,l:.16,c:'#ffffff',disc:1});s.shk=Math.max(s.shk||0,4);wzFx(x,y,kngHue(f),8);sfx('slam',.45)}
+  const kneelEnd=()=>{k.kn=0;f.vx=k.v[0];f.vy=k.v[1]};
+  // stunned, frozen or grabbed: whatever he was doing is cut short
+  if(f.stn>0||f.frz>0||f.grb||f.sj>0){k.st=null;if(k.kn>0){k.kn=0;if(f.stn>0||f.frz>0)f.stV=f.fzV=k.v}f.rm=1;return}
+  if(!f.pgPrint&&!k.dk&&f.hp<f.max*SKG.dk){if(k.kn>0)kneelEnd();kngDark(s,f)}
+  f.rm=k.rip>0?SKG.ripK:1;
+  if(k.kn>0){const a=k.kn;k.kn-=h;f.vx=f.vy=0;f.rm=0;f.cd=Math.max(f.cd,.05);f.ang+=kngNorm(Math.PI/2-f.ang)*Math.min(1,h*12);
+    if(a>SKG.knE&&k.kn<=SKG.knE)kngWaves(s,f);if(k.kn<=0){kneelEnd();k.t=SKG.spc}return}
+  // the engine may only land a sword hit while he slams, so every hit has its swing back
+  const q=k.st;
+  if(!q){f.cd=Math.max(f.cd,.02);
+    if(!f.pgPrint&&(k.t-=h)<=0){k.t=SKG.spc;
+      if(k.n++%2){k.v=[f.vx,f.vy];k.kn=SKG.knT+SKG.knE;s.T.push({x:f.x,y:Math.max(40,f.y-f.r-34),v:'KNEEL!',l:1,l0:1,sz:34,c:kngHue(f),oc:'#1a0f2a'});sfx('swing');return}
+      s.KSR=s.KSR||[];s.KSR.push({o:f,n:SKG.rnN,t:0});s.T.push({x:f.x,y:Math.max(40,f.y-f.r-34),v:'RAIN OF SWORDS!',l:1,l0:1,sz:28,c:kngHue(f),oc:'#1a0f2a'});sfx('swing')}
+    if(k.c>0||f.pc>0)return;
+    for(const bi of f.dbl?[0,Math.PI]:[0])for(const t of tg(f)){const d=Math.hypot(t.x-f.x,t.y-f.y);if(d>f.r+f.len+t.r*.8)continue;
+      const lead=kngNorm(Math.atan2(t.y-f.y,t.x-f.x)-f.ang-bi)*f.dir,w=Math.asin(Math.min(1,(t.r+12)/Math.max(1,d)));
+      if(lead<w+SKG.ld&&lead>-w*.6){k.st={ph:0,u:0,a:f.ang,bi,e:t};f.rm=0;return}}
+    return}
+  f.rm=0;q.u+=h*(k.rip>0?SKG.ripK:1);
+  if(!q.ph){f.cd=Math.max(f.cd,.05);const u=Math.min(1,q.u/SKG.wd);f.ang=q.a-f.dir*SKG.bk*(1-(1-u)*(1-u));if(u>=1){q.ph=1;q.u=0;q.a=f.ang;f.cd=0;sfx('swing');
+    // a step forward with the swing, so a target that drifts off is still caught
+    const dx=q.e.x-f.x,dy=q.e.y-f.y,d=Math.hypot(dx,dy)||1,v=SKG.lg*Math.min(1,Math.max(0,(d-f.r-q.e.r)/80));if(v>60){f.vx=dx/d*v;f.vy=dy/d*v}}}
+  else{const u=Math.min(1,q.u/SKG.sl);let D=kngNorm(Math.atan2(q.e.y-f.y,q.e.x-f.x)-q.a-q.bi)*f.dir;if(D<-1)D+=6.283;f.ang=q.a+f.dir*(Math.max(.4,D)+.5)*u*u;
+    if(u>=1){k.st=null;k.c=Math.max(k.c,.15)}}}
+function bossTick(s,h){
+  for(const f of s.F)if(f.d.id==='swordking'&&!f.dead&&f.hp>0){kngTick(s,f,h)}
+  if(s.KSR){for(const q of s.KSR){q.t-=h;if(q.t<=0&&q.n>0){q.n--;q.t=SKG.rnG;(s.KSW=s.KSW||[]).push({o:q.o,x:50+Math.random()*(W-100),y:50+Math.random()*(W-100),t:0,c:kngHue(q.o),dk:q.o.kng.dk})}}s.KSR=s.KSR.filter(q=>q.n>0&&!q.o.dead)}
+  if(s.KSW){for(const q of s.KSW){q.t+=h;if(!q.hit&&q.t>=SKG.rnT){q.hit=1;s.W.push({x:q.x,y:q.y,r:SKG.rnR*.7,v:260,l:.24,c:q.c});wzFx(q.x,q.y,'#b9a88a',8);s.shk=Math.max(s.shk||0,5);sfx('slam',.6);
+      for(const t of tg(q.o))if(Math.hypot(t.x-q.x,t.y-q.y)<SKG.rnR+t.r*.7)kngHurt(q.o,t,SKG.rnD,'rain')}}
+    s.KSW=s.KSW.filter(q=>q.t<SKG.rnT+.5&&!(q.o.dead&&!q.hit))}
+  if(s.KWV){for(const q of s.KWV){q.t+=h;q.x+=q.vx*h;q.y+=q.vy*h;let b=0;
+      if(q.x<0||q.x>W){q.x=q.x<0?0:W;q.vx*=-1;b=1}if(q.y<0||q.y>W){q.y=q.y<0?0:W;q.vy*=-1;b=1}
+      if(b){if(--q.b<0){q.x0=1;continue}q.h.clear();s.W.push({x:q.x,y:q.y,r:10,v:200,l:.2,c:q.c})}
+      const nx=-q.vy/SKG.knV*SKG.knL,ny=q.vx/SKG.knV*SKG.knL,p={x:q.x-nx,y:q.y-ny},r={x:q.x+nx,y:q.y+ny};
+      for(const t of tg(q.o)){if(q.h.has(t)||dSeg(t.x,t.y,p,r)>t.r+6)continue;q.h.add(t);const h0=t.hp;kngHurt(q.o,t,SKG.knD,'kneel');
+        if(t.hp<h0&&t.hp>0&&!q.g.has(t)){q.g.add(t);if(!(t.stn>0)&&!(t.frz>0))t.lockA=t.ang;t.stn=Math.max(t.stn||0,SKG.knS);t.rt=0;t.rm=1;wzFx(t.x,t.y,q.c,8)}}}
+    s.KWV=s.KWV.filter(q=>!q.x0&&!q.o.dead)}}
+// Adventure: a boss round (match 5, 10, ...) is a Boss Ball one time in three. The roll is kept with the run, so rerolls and reloads cannot dodge it
+const BSR={odds:1/3,p0:12,hp:160,dmg:1.5}; // tuned so he is a little harder than a normal boss, which gets 1.2x damage and Phase Two on top of its perks
+function bsRoll(w){const Q=AD.run;if(w%5!==4||!Q||(w===4&&AD.nem))return false;if(Q.bR!==w){Q.bR=w;Q.bK=Math.random()<BSR.odds}return Q.bK}
+// no perks: whatever points a normal boss gained since match 5 go half into HP (+10 each) and half into damage (+10% each)
+function bsCard(w){const d=BOSS[Math.random()*BOSS.length|0],ex=Math.max(0,Math.floor(.9*Math.max(adPts(),Math.round((w+1)*ADT.rate.y)))-9),m=adFresh();m.list=[];m.budget=BSR.p0+ex;m.hp=Math.round(BSR.hp+5*ex);m.dmg=BSR.dmg*(1+.05*ex);
+  const c={d,tier:'r',boss:true,m,mult:3,extra:0,say:'Kneel, or be made to kneel.'};adRampC(c,w);return c}
+// art: smooth shapes only. x runs along the blade
+function kngPoly(P,c,o,w){ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=c;ctx.fill();if(o){ctx.strokeStyle=o;ctx.lineWidth=w||2;ctx.lineJoin='round';ctx.stroke()}}
+function kngSword(x0,x1,z,dk){const b=x0+16*z,g=ctx.createLinearGradient(b,0,x1,0),au=dk?'#5c0f1e':'#f0c040',ln=dk?'#19060c':'#7a5208';
+  for(const[u,c]of dk?[[0,'#2a1a24'],[.6,'#15101a'],[1,'#4a0f1e']]:[[0,'#dfe7f5'],[.6,'#ffffff'],[1,'#fff0b8']])g.addColorStop(u,c);
+  kngPoly([[b,-12*z],[x1-30*z,-14*z],[x1,0],[x1-30*z,14*z],[b,12*z]],g,dk?'#ff2d4a':'#8b7a4a',2.5*z);
+  kngPoly([[b,-3.5*z],[x1-34*z,-2*z],[x1-26*z,0],[x1-34*z,2*z],[b,3.5*z]],dk?'#ff2d4a':'#f0c040');
+  // winged guard, jewel and pommel
+  kngPoly([[x0+4*z,-10*z],[x0+20*z,-34*z],[x0+18*z,-18*z],[x0+26*z,0],[x0+18*z,18*z],[x0+20*z,34*z],[x0+4*z,10*z]],au,ln,2*z);
+  ctx.fillStyle=dk?'#0d0508':'#5a2f8e';ctx.fillRect(x0-10*z,-5*z,14*z,10*z);
+  ctx.beginPath();ctx.arc(x0+13*z,0,6*z,0,6.283);ctx.fillStyle=dk?'#ff2d4a':'#e0263c';ctx.fill();ctx.strokeStyle=ln;ctx.lineWidth=1.6*z;ctx.stroke();ctx.beginPath();ctx.arc(x0+11*z,-2*z,1.8*z,0,6.283);ctx.fillStyle='#ffffff';ctx.fill()}
+function kngBlade(f,r0,e){const k=f.kng,q=k&&k.st;if(q||k&&k.rip>0)glowBar(r0+20,e-6,34,kngHue(f),q&&!q.ph?.9:.6);kngSword(r0+2,e,.8,k&&k.dk)}
+function kngCrown(f){const r=f.r,dk=f.kng&&f.kng.dk,w=r*.6,y=f.y-r*.8;ctx.save();ctx.translate(f.x,y);
+  kngPoly([[-w,0],[-w*1.25,-r*.55],[-w*.6,-r*.3],[-w*.35,-r*.72],[0,-r*.36],[w*.35,-r*.72],[w*.6,-r*.3],[w*1.25,-r*.55],[w,0]],dk?'#2a1620':'#ffd34d',dk?'#ff2d4a':'#7a5208',2.5);
+  ctx.fillStyle=dk?'#ff2d4a':'#e0263c';ctx.beginPath();ctx.arc(0,-r*.16,r*.09,0,6.283);ctx.fill();ctx.fillStyle=dk?'#ff2d4a':'#4aa3ff';for(const x of[-.5,.5]){ctx.beginPath();ctx.arc(w*x,-r*.14,r*.06,0,6.283);ctx.fill()}ctx.restore()}
+function bossUnder(s){
+  for(const q of s.KSW||[]){const u=Math.min(1,q.t/SKG.rnT),R=SKG.rnR;ctx.save();ctx.translate(q.x,q.y);const al=q.hit?Math.max(0,1-(q.t-SKG.rnT)/.5):1;
+    ctx.globalAlpha=(.12+.3*u)*al;ctx.fillStyle='#0a0610';ctx.beginPath();ctx.arc(0,0,R*(.35+.65*u),0,6.283);ctx.fill();
+    ctx.globalAlpha=.75*al;ctx.strokeStyle=q.c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.stroke();ctx.restore()}
+  for(const f of s.F)if(f.kng&&f.kng.kn>0&&!f.dead){const u=1-Math.max(0,f.kng.kn-SKG.knE)/SKG.knT;ctx.save();ctx.globalAlpha=.2+.5*u;ctx.strokeStyle=kngHue(f);ctx.lineWidth=3+4*u;ctx.beginPath();ctx.arc(f.x,f.y,f.r+90*(1-u)+14,0,6.283);ctx.stroke();ctx.restore()}}
+function bossOver(s){
+  for(const q of s.KWV||[]){const L=SKG.knL,a=Math.atan2(q.vy,q.vx);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(a);ctx.lineCap='round';
+    for(const[dx,w,c,al]of[[-16,5,q.c,.35],[-7,9,q.c,.7],[0,5,'#ffffff',.95]]){ctx.globalAlpha=al;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(dx-16,-L);ctx.quadraticCurveTo(dx+16,0,dx-16,L);ctx.stroke()}ctx.restore()}
+  // the falling swords: guard as wide as the hit circle, tip in its middle
+  for(const q of s.KSW||[]){const f0=SKG.rnT-.22;if(q.t<f0)continue;const u=Math.min(1,(q.t-f0)/.22),al=q.hit?Math.max(0,1-Math.max(0,q.t-SKG.rnT-.15)/.35):.95;ctx.save();ctx.globalAlpha=al;ctx.translate(q.x,q.y+10-(1-u)*620);ctx.rotate(Math.PI/2);kngSword(-250,0,2.2,q.dk);ctx.restore()}
+  for(const f of s.F){const q=f.kng&&f.kng.st;if(f.dead||!q||!q.ph)continue;const a=q.a+q.bi,b=f.ang+q.bi,R=f.r+f.len*.8;ctx.save();ctx.globalAlpha=.45;ctx.strokeStyle=kngHue(f);ctx.lineWidth=26*sk(f);ctx.beginPath();ctx.arc(f.x,f.y,R,a,b,f.dir<0);ctx.stroke();ctx.restore()}}
 
 /* ---------- drawing ---------- */
 /* ---------- arenas: painted once into an image, with a light animated layer on top for some ---------- */
@@ -6176,6 +6272,7 @@ function drawW(f){
   const ln=(c,w,a,b)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(b,0);ctx.stroke()};
   const wood='#8a6b3f',steel='#cfd8e3',edge='#7f8b9b',P=(a,c)=>{ctx.beginPath();a.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke()};
   if(f.kingS){P([[r0+8,-11],[e-18,-11],[e,0],[e-18,11],[r0+8,11]],'#ffd34d');ln('#fff6c8',4,r0+14,e-18);ctx.fillStyle='#b8860b';ctx.fillRect(r0+2,-22,9,44);ctx.fillStyle='#e5484d';ctx.beginPath();ctx.arc(r0+6.5,0,5,0,6.283);ctx.fill()}
+  else if(d.w==='kingsw')kngBlade(f,r0,e);
   else if(f.palBk&&d.w==='dhammer')palSword(r0,e);
   else if(f.palVn&&d.w==='dhammer'){ln('#4a0f18',8,r0,e-14);ctx.globalAlpha=.3+.4*palMiss(f);ln('#e0263c',58,e-40,e-2);ctx.globalAlpha=1;P([[e-42,-24],[e,-24],[e,24],[e-42,24]],'#c9d0da');ctx.fillStyle='#7a1522';ctx.fillRect(e-26,-24,7,48);ln('#ffffff',3,e-38,e-4)}
   else if(d.w==='sword'&&f.jz7E)jz7Blade(r0,e);
@@ -6615,7 +6712,7 @@ function drawBall(f){
   }
   if(f.ph2)ph2Crack(f);
   if(f.d.bd1)bdCap(f);
-  ballDeco(f);if(f.sxGa&&f.sxG>=1)sxCrack(f);
+  ballDeco(f);if(f.d.id==='swordking')kngCrown(f);if(f.sxGa&&f.sxG>=1)sxCrack(f);
   if(f.d.dv)dvFace(f);
   if(f.d.sr)srFace(f);
   if(f.bkR>0&&f.d.bers)bkRing(f);
@@ -6647,7 +6744,7 @@ function draw(){
   s.anyGold=s.F.some(f=>f.jgldT>0);
   for(const f of s.F)f.bk=1;
   hpQ=[];glowN=0;glowAdd=/^(space|volcano|neon)$/.test(s.arena)||((!s.arena||s.arena==='classic')&&ARCOL&&ARCOL[0].trim()[1]<'8');
-  bdSpkDraw(s);mnUnder(s);s4Under(s);dsUnder(s);suUnder(s);lzUnder(s);rpUnder(s);niUnder(s);aeUnder(s);jzUnder(s);jz2Under(s);jz3Under(s);jz6Under(s);jz5Under(s);jz4Under(s);jz7Under(s);gdUnder(s);dvDraw(s);srDraw(s);if(s.BKW)bkWaves(s);
+  bdSpkDraw(s);mnUnder(s);s4Under(s);dsUnder(s);suUnder(s);lzUnder(s);rpUnder(s);niUnder(s);aeUnder(s);jzUnder(s);jz2Under(s);jz3Under(s);jz6Under(s);jz5Under(s);jz4Under(s);jz7Under(s);bossUnder(s);gdUnder(s);dvDraw(s);srDraw(s);if(s.BKW)bkWaves(s);
   for(const f of s.F)if(f.bmHc&&f.bs>0&&!f.dead)bmTrail(s,f);
   if(s.ph2W)ph2Back(s);
   for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.lzSh)lzCape(f);if(f.njFx0||f.kzTh)niBack(f);if(f.aeCp)lzCape(f,...f.aeCp);if(f.sx)sxBack(f);if(f.jz){jzBack(f);jz2Back(f);jz3Back(f);jz4Back(f);jz5Back(f);jz6Back(f);jz7Back(f)}if(f.rpZ)lzCape(f,'#1c1a26','#6a5a2a','#0c0b12');if(f.pgPrint)pgBack(f);tint(f.pgPrint?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wz)wzSwirl(f);if(f.d.wl)wlDraw(f);if(f.d.sc&&!f.jzSv)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=f.dblL||EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
@@ -6719,7 +6816,7 @@ function draw(){
     let g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,20);g.addColorStop(0,'rgba(255,150,230,.9)');g.addColorStop(1,'rgba(199,125,255,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,20,0,6.283);ctx.fill();
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.x,p.y,5,0,6.283);ctx.fill();
     const a=sim.t*14+p.ph*2;ctx.fillStyle='#7ad7ff';ctx.beginPath();ctx.arc(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,2.4,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-Math.cos(a)*12,p.y-Math.sin(a)*12,2,0,6.283);ctx.fill();ctx.restore()}
-  warDraw(s);palDraw(s);bardDraw(s);mnOver(s);s4Over(s);dsOver(s);suOver(s);rpOver(s);niOver(s);aeOver(s);jz4Over(s);jz5Over(s);jz6Over(s);jz7Over(s);jz3Over(s);jz2Over(s);jzOver(s);gdOver(s);sxOver(s);
+  warDraw(s);palDraw(s);bardDraw(s);mnOver(s);s4Over(s);dsOver(s);suOver(s);rpOver(s);niOver(s);aeOver(s);jz4Over(s);jz5Over(s);jz6Over(s);jz7Over(s);jz3Over(s);jz2Over(s);jzOver(s);bossOver(s);gdOver(s);sxOver(s);
   for(const p of s.BM){adGO(p.o);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(1.4*sk(p.o),1.4*sk(p.o));jzRang(p.o);ctx.restore()}
   for(const p of s.D){adGO(p.o);if(p.bl){bmLetDraw(s,p);continue}if(p.fb){fbDraw(p,s.t);continue}if(p.cb){ctx.fillStyle='#23262e';ctx.beginPath();ctx.arc(p.x,p.y,12,0,6.283);ctx.fill();ctx.fillStyle='#5b6070';ctx.beginPath();ctx.arc(p.x-3,p.y-3,4,0,6.283);ctx.fill();continue}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(sk(p.o),sk(p.o));ctx.fillStyle=p.pink?'#ff5ea8':'#d63a2a';ctx.fillRect(-16,-7,32,14);ctx.fillStyle='#f4d03f';ctx.fillRect(-3,-7,6,14);ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(24,-6);ctx.stroke();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(24,-6,4,0,6.283);ctx.fill();ctx.restore()}
   tint('none');
@@ -6947,7 +7044,7 @@ function finishRes(){
   if(AD.live){
     if(!w){adLive(0);r.textContent='Draw! Replaying the match…';flLater(1500,start);return}
     const won=adResolve(w);
-    r.textContent=won?'Victory! Match '+AD.wins+' cleared. +'+AD.pts+' points.'+(AD.gotDia?AD.gotNem?' Nemesis beaten: +2 💎 diamonds!':' +1 💎 diamond!':'')+(AD.gotRelic?' +1 relic: '+RDEF(AD.gotRelic).n+'!':''):'Defeated by '+AD.card.d.name+'. Your run ends after '+AD.wins+' win'+(AD.wins===1?'':'s')+'.';
+    r.textContent=won?'Victory! Match '+AD.wins+' cleared. +'+AD.pts+' points.'+(AD.gotDia?AD.gotNem?' Nemesis beaten: +2 💎 diamonds!':AD.card.d.boss?' Boss Ball beaten: +2 💎 diamonds!':' +1 💎 diamond!':'')+(AD.gotRelic?' +1 relic: '+RDEF(AD.gotRelic).n+'!':''):'Defeated by '+AD.card.d.name+'. Your run ends after '+AD.wins+' win'+(AD.wins===1?'':'s')+'.';
     $('again').hidden=true;$('back').textContent=won?'Choose reward':'Run results';return}
   if(TR.live){
     const m=tCur();if(!m)return;
@@ -8385,7 +8482,7 @@ function adCond(s,C){const ms=C.mut||[],cs=C.cond||[];if(!ms.length&&!cs.length)
 // Rival duels and fated fights are not bosses and keep one phase.
 // lo is how much softer they start than the old flat damage (bosses: bossX 1.3 became 1.2), k multiplies it after the change, so a whole fight averages out where it was
 const PH2={at:.5,lo:1.2/1.3,k:1.17,inv:.6,rng:260,kb:700,c:'#ff4d2e'};
-const adPh2Is=C=>!!(C&&(C.boss||C.team==='duo'));
+const adPh2Is=C=>!!(C&&!(C.d&&C.d.boss)&&(C.boss||C.team==='duo'));
 // the banner takes the row (top, middle, bottom) that stays furthest from every living fighter over its first moments (straight flight, bouncing off the walls)
 function ph2Y(s){let b=300,bd=-1;for(const y of[95,300,505]){let d=1e9;for(const f of s.F)if(!f.dead)for(const u of[0,.35,.7]){let q=f.y+f.vy*u;if(q<f.r)q=2*f.r-q;if(q>W-f.r)q=2*(W-f.r)-q;d=Math.min(d,Math.abs(q-y))}if(d>bd){bd=d;b=y}}return b}
 function adPh2(s,C){if(!adPh2Is(C))return;const O=s.F[1],tk=s.tick;s.ph2O=O;
@@ -8454,9 +8551,9 @@ function adNemTop(all){const i=AD.nem?all.findIndex(r=>r.id===AD.nem.id):-1;if(i
 function adNemMark(c){c.nem=1;c.say='I ended your run at match '+(AD.nem.w+1)+'.'}
 function adNemBeat(){AD.gotNem=!!AD.card.nem;if(AD.gotNem)AD.nem=null;return AD.gotNem?1:0}
 function adNemNote(B){const d=AD.nem&&R.find(r=>r.id===AD.nem.id);if(d)B.append(adEl('p','sub','💀 Nemesis: '+d.name+' waits at match 5. Beat it for an extra 💎.'))}
-function adBossTags(c,tg){if(adPh2Is(c))tg.append(adEl('span','tag hot','⚡ Phase Two: +'+Math.round((PH2.k-1)*100)+'% damage'));if(c.nem)tg.append(adEl('span','tag pay','💀 Nemesis: +1 extra 💎'))}
+function adBossTags(c,tg){if(c.d.boss)tg.append(adEl('span','tag hot','👑 Boss Ball: no perks, full kit'),adEl('span','tag hot','🌑 Dark form below '+Math.round(SKG.dk*100)+'% HP'),adEl('span','tag pay','+1 extra 💎'));if(adPh2Is(c))tg.append(adEl('span','tag hot','⚡ Phase Two: +'+Math.round((PH2.k-1)*100)+'% damage'));if(c.nem)tg.append(adEl('span','tag pay','💀 Nemesis: +1 extra 💎'))}
 // boss screens: one line with your real numbers (null on normal matches). The mutant boss and the 2v2 boss always carry their extra perk choices in c.extra
-function adBossIntro(L){const c=L[0].boss?L.find(x=>x.extra):L.find(adPh2Is);if(!c)return null;const n=adPts(),pay=c.extra+' extra perk choice'+(c.extra===1?'':'s');
+function adBossIntro(L){if(L[0].d.boss)return'You: '+adPts()+' perk points. A Boss Ball blocks the way. There is no other opponent this round.';const c=L[0].boss?L.find(x=>x.extra):L.find(adPh2Is);if(!c)return null;const n=adPts(),pay=c.extra+' extra perk choice'+(c.extra===1?'':'s');
   return'You: '+n+' perk point'+(n===1?'':'s')+'. '+(L[0].boss?'Pick a boss: the mutant is tougher but pays ':'Pick an opponent: green is easiest, red is a 2v2 boss fight that pays ')+pay+'.'}
 // boss cards: twists first, then Phase Two, up to three epics and the rewards; every other perk and the difficulty wait behind one +N more tag. No tag on a boss card starts the fight
 const ADTAGX=[[/^⚡/,()=>'Phase Two: the first time it drops below half HP it pushes you away, cannot be hit for '+PH2.inv+' seconds and deals '+Math.round((PH2.k-1)*100)+'% more damage for the rest of the fight.'],
@@ -8474,6 +8571,7 @@ function adBossTidy(c,tg,info){
 function adCondBadge(){const el=$('cond'),C=AD.live&&AD.card,n=C?[...(C.nem?['💀 Nemesis']:[]),...(C.rival?['⚔ Rival Duel']:[]),...(C.mut||[]).map(x=>'☠ '+x.n),...(C.cond||[]).map(x=>'⚠ '+x.n)]:[];el.hidden=!n.length;el.textContent=n.join('  ·  ')}
 function adCards(){
   if(AD.p.fate)return[adFateCard()];
+  if(bsRoll(AD.wins))return[bsCard(AD.wins)];
   const w=AD.wins,all=R.filter(r=>r.id!==AD.ball).sort(()=>Math.random()-.5),std=all.filter(r=>!r.sp);
   const mk=(d,tier,boss)=>({d,tier,boss:!!boss,m:adOpp(w,tier,boss,d.id),mult:boss?3:ADTIER[tier].mult});
   if(w%5===4){const nm=w===4&&adNemTop(all),bc=[mk(all[0],'r',true),mk(all[1],'r',true)],e=bc[Math.random()<.5?0:1];e.mut=ADMUT.slice().sort(()=>Math.random()-.5).slice(0,2);e.cond=[ADCOND[Math.random()*ADCOND.length|0]];e.extra=3;if(nm)adNemMark(bc[0]);bc.forEach(c=>adRampC(c,w));return bc}
@@ -8852,7 +8950,7 @@ function sbSim(){
   s.F.slice().forEach((P,i)=>{
     const g=G[i],id=pick[i].id,ud=P.udm||1;delete P.udm;
     adApply(P,g);adBallApply(P,g,id);if(X[i].w2){P.spD*=WZSB.d;P.spC*=WZSB.c;if(P.arm){P.maB=P.maM=WZSB.a;P.maG=1}}if(ud!==1)P.udm=(P.udm||1)*ud;if(P.ud)P.udS=ud;
-    P.sbp=X[i].n;P.sbn=pick[i].name+' ('+X[i].n+')';
+    P.sbp=X[i].n;P.sbn=pick[i].name+' ('+X[i].n+')';if(pick[i].boss)P.sbp=P.sbn=pick[i].name;
     const twin=X.slice(0,i).filter(x=>x===X[i]).length;if(twin)P.col=tone(P.col,.3*twin);
     // partners: same numbers as in adSim, without universal perks to copy
     const mate=(d,hp,k,dm,dy)=>{const u=adFresh(),K=mk(adDefFor(d,u),P.x,Math.max(60,Math.min(W-60,P.y+dy)),P.team);K.hp=K.max=hp;adApply(K,u);adResize(K,K.r*k);K.udm=dm*ud;K.adx=adStat;K.sbOwn=P;s.F.push(K);s.ALL.push(K);s.sbR.add(P.team);return K},by=q=>ALL.find(r=>r.id===q);
@@ -8897,7 +8995,7 @@ function adOpenShop(){AD.from=AD.phase;AD.phase='shop';renderAdv()}
 function adResolve(w){
   if(AD.done)return AD.won;AD.done=true;AD.lv=null;AD.won=!!w&&w.team===0;
   AD.gotDia=false;AD.gotRelic=null;
-  if(AD.won){if(AD.card.fate)AD.p.fate=null;AD.wins++;if(AD.p.pat)AD.rr+=AD.p.pat;AD.pts=Math.round(10*AD.card.mult*(1+AD.wins*.1)*(AD.run&&AD.run.charm?1.5:1)*((AD.run&&AD.run.rsc)||1));AD.score+=AD.pts;if(AD.card.boss){AD.dia+=1+adNemBeat();AD.gotDia=true;adBossDrop();adSave()}AD.phase='perk';adRunSave()}else adLose();
+  if(AD.won){if(AD.card.fate)AD.p.fate=null;AD.wins++;if(AD.p.pat)AD.rr+=AD.p.pat;AD.pts=Math.round(10*AD.card.mult*(1+AD.wins*.1)*(AD.run&&AD.run.charm?1.5:1)*((AD.run&&AD.run.rsc)||1));AD.score+=AD.pts;if(AD.card.boss){AD.dia+=1+adNemBeat()+(AD.card.d&&AD.card.d.boss?1:0);AD.gotDia=true;adBossDrop();adSave()}AD.phase='perk';adRunSave()}else adLose();
   return AD.won}
 function adBack(){
   cancelAnimationFrame(raf);if(sim&&!AD.done)adResolve(sim.over?sim.win:null);
@@ -8913,7 +9011,7 @@ function adRunSave(){try{if(!AD.ball||(AD.phase!=='perk'&&AD.phase!=='cards')){l
 // Leaving once (phones kill background tabs) brings back the same card, leaving the same fight again is a loss. Broken live data falls back to fresh opponent cards.
 function adLive(n){AD.lv={n,on:1};adRunSave()}
 function adFoeOut(o){return{d:o.d.id,m:{...o.m,list:o.m.list.map(x=>x.id)}}}
-function adFoeIn(o){const d=ALL.find(r=>r.id===o.d),m=adFresh(),q=o.m;if(!d||!(q.hp>0)||!(q.dmg>0))throw 0;
+function adFoeIn(o){const d=fdef(o.d),m=adFresh(),q=o.m;if(!d||!(q.hp>0)||!(q.dmg>0))throw 0;
   for(const k in q)if(m[k]===undefined?q[k]!==null:m[k]===null||typeof q[k]===typeof m[k]&&q[k]!==null)m[k]=q[k];
   m.list=q.list.map(id=>ADP.find(x=>x.id===id)).filter(Boolean);return{d,m}}
 function adCardOut(c){const o={...c,...adFoeOut(c)};for(const k of['mate','pair'])if(c[k])o[k]=adFoeOut(c[k]);for(const k of['mut','cond'])if(c[k])o[k]=c[k].map(x=>x.id);return o}
@@ -9001,7 +9099,7 @@ function renderAdv(){
     B.append(adEl('p','sub',AD.lv?'You left mid-fight. Same opponent, one more chance: leave again and it counts as a loss.':adBossIntro(AD.cards)||'Match '+(AD.wins+1)+'. Pick an opponent: green is easiest, red is hardest. Red is a mutant and sometimes adds a match condition, and each of those pays an extra perk choice. Tap a perk to see what it does.'));
     const g=adEl('div','menu');
     for(const c of AD.cards){
-      const m=c.m,T=ADTIER[c.tier],b=adEl('button','mbtn'+(c.boss?' main':'')),x=adRow(c.d,(c.boss?(c.mut?'MUTANT BOSS · ':'BOSS · '):(c.fate?'FATE · ':'')+(c.rival?'RIVAL DUEL · ':'')+(c.mut?'MUTANT · ':''))+(c.team==='duo'?'2v2 · You + '+c.mate.d.name+' vs '+c.d.name:c.team==='pair'?'1v2 · '+(c.pair.d===c.d?c.d.name+' ×2':c.d.name+' + '+c.pair.d.name):c.d.name),'HP '+m.hp+' · '+m.budget+' perk pts'+(m.floor?' (yellow pace)':'')+(Math.abs(m.dmg-1)>.005?' · Damage ×'+fm(m.dmg):'')+(m.size>.05?' · Size +'+fm(m.size):''));
+      const m=c.m,T=ADTIER[c.tier],b=adEl('button','mbtn'+(c.boss?' main':'')),x=adRow(c.d,(c.boss?(c.mut?'MUTANT BOSS · ':'BOSS · '):(c.fate?'FATE · ':'')+(c.rival?'RIVAL DUEL · ':'')+(c.mut?'MUTANT · ':''))+(c.team==='duo'?'2v2 · You + '+c.mate.d.name+' vs '+c.d.name:c.team==='pair'?'1v2 · '+(c.pair.d===c.d?c.d.name+' ×2':c.d.name+' + '+c.pair.d.name):c.d.name),'HP '+m.hp+(c.d.boss?' · worth '+m.budget+' perk pts':' · '+m.budget+' perk pts')+(m.floor?' (yellow pace)':'')+(Math.abs(m.dmg-1)>.005?' · Damage ×'+fm(m.dmg):'')+(m.size>.05?' · Size +'+fm(m.size):''));
       b.style.borderLeft='8px solid '+T.c;
       if(c.nem)x.t.querySelector('b').prepend('💀 NEMESIS · ');
       const tg=adEl('div'),lv=adEl('span','tag',T.n);lv.style.borderColor=T.c;lv.style.color=T.c;tg.append(lv);
@@ -9010,7 +9108,7 @@ function renderAdv(){
       for(const[x,n]of cnt){const ch=adEl('span','tag chip',x.n+(n>1?' ×'+n:''));ch.dataset.r=x.core?'core':x.r;ch.style.borderColor=RAR[x.r].c;ch.style.color=RAR[x.r].c;
         const txt=x.n+(n>1?' ×'+n:'')+': '+(x.sum?x.sum(n):adPt(x,{}));ch.title=txt;
         ch.onclick=e=>{e.stopPropagation();const same=!info.hidden&&info.textContent===txt;info.textContent=txt;info.hidden=same};tg.append(ch)}
-      if(!m.list.length)tg.append(adEl('span','tag','No perks'));
+      if(!m.list.length&&!c.d.boss)tg.append(adEl('span','tag','No perks'));
       if(c.team==='duo'){tg.append(adEl('span','tag hot','Underdog boss: +'+Math.round(UDH*100)+'% HP, +'+Math.round(UDD*100)+'% damage'));tg.append(adEl('span','tag pay','Ally '+c.mate.d.name+': '+c.mate.m.hp+' HP, '+c.mate.m.list.length+' perks'))}
       if(c.team==='pair'){tg.append(adEl('span','tag hot',(c.pair.d===c.d?'Mirror pair':'Mixed pair')+': '+m.hp+' and '+c.pair.m.hp+' HP'));
         const pc=new Map();for(const x of c.pair.m.list)pc.set(x,(pc.get(x)||0)+1);
@@ -9022,7 +9120,7 @@ function renderAdv(){
       tg.append(adEl('span','tag pay',c.boss?'Epic loot guaranteed':T.loot));if(c.say)x.t.append(adEl('p','sub','“'+c.say+'”'));if(adPh2Is(c))adBossTidy(c,tg,info);x.t.append(tg);x.t.append(info);
       b.append(x.r);b.onclick=()=>{AD.rivalLast=!!c.rival;AD.card=c;AD.live=true;adLive(AD.lv?AD.lv.n:0);$('adv').hidden=true;$('fight').hidden=false;start()};g.append(b)}
     B.append(g);if(AD.lv)return;
-    const eb=adEl('button','btn','🔄 Reroll opponents ('+AD.err+' left)');eb.style.marginTop='12px';eb.disabled=AD.err<=0;eb.onclick=adEReroll;B.append(eb);
+    const eb=adEl('button','btn','🔄 Reroll opponents ('+AD.err+' left)');eb.style.marginTop='12px';eb.disabled=AD.err<=0||!!AD.cards[0].d.boss;eb.onclick=adEReroll;B.append(eb);
     return}
   if(ph==='perk'){
     B.append(adBar());
