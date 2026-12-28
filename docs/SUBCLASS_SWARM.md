@@ -217,7 +217,7 @@ Street Fighter outfits are pixel headbands and auras on his own grid (`jzPx`).
 | Samurai | Buster (`bus`), outfit only | 85 | 79 |
 | Samurai | Noble's Favors (`nobl`), archers | 50 | 70-76 without fortunes (fixed in batch five, see below) |
 | Samurai | Judgment Cut (`jcut`), new fifth | new | 66, then damage raised 3.6x to 4x |
-| Scythe | Death Sentence (`wcurse`, replaces Withering Curse) | 47 | 71 |
+| Scythe | Death Sentence (`wcurse`), later replaced by Faultline (batch seven) | 47 | 71 |
 | Scythe | Reaper's Toll (`rmark`) | 60 | 64 |
 | Scythe | Kusarigama (`kusari`), burning chain, looks only | 77 | 69 |
 | Scythe | Creeping Rot (`creep`) | 69 | 69 |
@@ -268,3 +268,12 @@ The approved list is finished. Left over, all optional: extra fifth subclasses f
 **Night Hunter (`bhom`) follow-up, 27 December 2026, asked for by the owner:** every 4th rang hit is now Lights Out (blackout, then a dropkick), paid for by cutting the rang bonus from 35% to 15%. New rares Grapple Line, Smoke Pellet and Shock Rang. Sim: 70-72 before, 76 after; with one new rare 73-77, with all three 76.
 
 **God of Thunder (`thor`) and Speedster (`speed`) follow-up, 27 December 2026, asked for by the owner:** God of Thunder got an outfit, a lightning tether on the thrown hammer and a storm on every 3rd catch (3 bolts at 25% of max damage, a tiny jolt on the last). Thunder echo also adds 1 bolt. Sim: 72 before, 76 after; with Thunder echo and Quick throw 52 before, 68 after. Speedster moves at full Unarmed speed for half damage: 74 before, 81 after.
+
+**Batch seven, done 28 December 2026** (knobs `JZ7`, functions `jz7*`). Original elemental looks: Emberbrand is red with a horned forge mask, Faultline is black cracked obsidian with green light.
+
+| Ball | Subclass (id) | Win rate |
+|---|---|---|
+| Sword | Emberbrand (`ember`), new fifth. Burn stacks tick, the 5th ignites them all and starts a fire trail. No slow or freeze, so it stays apart from Frozen Throne. Rares: White heat, Backdraft, Scorched earth. | 74 |
+| Scythe | Faultline (`wcurse`, replaces Death Sentence, which played too much like Reaper's Toll). A crack on a timer that stays open on the floor. Rares: Deep fissure, Restless earth, Aftershock. | 74 |
+
+Faultline keeps the old ids `wcurse`, `wcdread` and `wcfog` so saved runs still load.
