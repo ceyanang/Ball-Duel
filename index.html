@@ -669,9 +669,13 @@ const SBT={nobl:'Your patrons send archers every 6 seconds: 5 arrows rain down o
 const sbTxt=x=>SBT[x.id]||x.t.replace(/ ?(Unlocks|Worth) [^.]*\./,'').replace(/ (who copies|copy) your universal perks( and)?/,'').replace(' every perk you take is 30% more effective, and',' and');
 // a Wizard learns 2 spells, so each of his subpaths is a pair of spells (w2). Built once: slots and twins compare them by identity
 let sbW2=null;
+// two spells are too strong at full power, so in Subpath Battle only: d spell damage, c spell recharge time (not the ward), a Mage Armor size.
+// Most balls hit for about 1 here, so the ward is small and (maG) enemies still grow while they hit it
+const WZSB={d:.9,c:1.3,a:5};
+const sbWzT=t=>{const m=(n,k)=>+(n*k).toFixed(1);return t.replace(/(Every|Recharges in) ([\d.]+) seconds/g,(q,w,n)=>w+' '+m(n,WZSB.c)+' seconds').replace(/flat ([\d.]+) damage/,(q,n)=>'flat '+m(n,WZSB.d)+' damage').replace(/first ([\d.]+) damage/,(q,n)=>'first '+WZSB.a+' damage').replace(/ \(hits it absorbs[^)]*\)/,'')};
 function sbWiz(){if(sbW2)return sbW2;const L=ADP.filter(x=>x.b==='wizard'&&x.r==='e');sbW2=[];
   L.forEach((p,i)=>L.slice(i+1).forEach(q=>sbW2.push({id:p.id+'+'+q.id,r:'e',b:'wizard',w2:[p,q],n:[p,q].map(x=>x.n.split(' ').pop()).join(' + '),a:g=>{p.a(g);q.a(g)},
-    t:[p,q].map(x=>x.n+': '+x.t.replace(/^Spell\. /,'').replace(/ A wizard can only learn 2 spells\./,'')).join('\n')})));return sbW2}
+    t:[p,q].map(x=>x.n+': '+sbWzT(x.t).replace(/^Spell\. /,'').replace(/ A wizard can only learn 2 spells\./,'')).join('\n')})));return sbW2}
 const sbPaths=id=>id==='wizard'?sbWiz():ADP.filter(x=>x.b===id&&x.r==='e'&&x.core);
 // tapping a new spell keeps the last one you tapped and drops the other
 function sbSpell(x){const w=SB.p[active].w2;if(!w.includes(x)){const k=w.includes(SB.last)?SB.last:w[1];SB.p[active]=sbWiz().find(q=>q.w2.includes(k)&&q.w2.includes(x))}SB.last=x;renderPick()}
@@ -1436,7 +1440,7 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
   if(a.d.cmb&&a.axN>0&&!a.aeQ)big='#ff8a3d';
   if(a.avla||a.oact||a.crnr||b.crnr){const q=duoK(a,b,nu);if(!a.d.sam)sd*=q;else if(fx!==undefined)fx*=q;else mu=(mu||1)*q}
   const ck=a.crit||a.pfin||a.icyD||a.ishat||a.adr||a.wb||a.sats||a.exe||a.bsk||a.opn||a.dzK||a.ssr||a.bhs>0||a.jgldT>0||a.palVn?adK(a,b):1,base0=ck*(fx!==undefined?fx:a.dmg*(mu||1))*(a.d.rap&&a.lgs>0?5*(a.rpM||1):1)*(a.udm||(a.o&&a.o.udm)||1)*(a.bspT>0?2:1)*(a.bk||1)*(a.busD||1)*wkM(a)*exM(a,b),full=(a.d.sfc&&a.axN>0?Math.max(a.dmgMax/2,base0+a.axN*(a.cmbK||1)):base0)*sd,sn=a.d.sam?(a.bus?1:Math.max(1,Math.round(full))):0,dmg=a.d.sam&&!a.bus?sd:full,dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy)||1,kb=160*a.kb;
-  let hd=(b.wlFearU>sim.t&&a.skFr?1+a.skFr:1)*(b.tk||1)*(b.srStU>sim.t?1+b.srStK:1)*(b.vln>0?b.vlk:1)*(a.wlHexU>sim.t?1-WLP.hk-(a.wlHexX||0):1)*(b.wlWardU>sim.t?1-WLP.wardK:1)*(b.palGdU>sim.t?1-PLP.gK:1)*(b.pgSpU>sim.t?1+(b.pgSpK||0):1)*(b.foc?adFoc(b):1)*(b.fk===1?1-(b.fkA||FKT.arm):1)*(b.lst&&b.hp<b.max*.4?1-b.lst:1)*(b.dr?dmg*(1-b.dr):dmg);let arAbs=0;if(b.maB>0){arAbs=1;const ab=Math.min(b.maB,hd);b.maB-=ab;hd-=ab;b.maT=0;wzFx(b.x,b.y,'#9fd8ff',6);if(b.maB<=0)wizBreak(b,a)}if(b.gdSp>0)hd*=GDP.tK;if(b.aeLt>0)hd*=AXP.rA;if(b.sxA>0){const ab=Math.min(b.sxA,hd);b.sxA-=ab;hd-=ab;wzFx(b.x,b.y,'#b08cff',5)}if(b.sxPn&&hd>=1&&sxEat(b))hd=0;if(b.jzPl>0&&hd>=.5)hd=jzIce(b,hd);if((a.jzHg6||a.jzNx6>0||a.jzCx6>0)&&hd>=.5)hd*=jz6Mul(a,b);if(a.jzRv>0&&hd>=.5)hd=jzRev(a,b,hd);if(b.jzGt>0)hd*=JZP.goA;if(a.jzGt>0)hd*=JZP.goD;b.hp-=palGuards(b)?palShare(b,hd):hd;if(b.fk===1){spark(b.x,b.y,'#ffe98a',6);sfx('clank',.5)}b.fl=.12;if(b.rpSt>0&&hd>0)rpOuch(b);a.cd=a.pf&&!(a.thP>0)?a.hcd*8:a.hcd;if(a.bus)busFill(a,3);if(a.d.dl)for(let i=0;i<3;i++)punchFx(b);
+  let hd=(b.wlFearU>sim.t&&a.skFr?1+a.skFr:1)*(b.tk||1)*(b.srStU>sim.t?1+b.srStK:1)*(b.vln>0?b.vlk:1)*(a.wlHexU>sim.t?1-WLP.hk-(a.wlHexX||0):1)*(b.wlWardU>sim.t?1-WLP.wardK:1)*(b.palGdU>sim.t?1-PLP.gK:1)*(b.pgSpU>sim.t?1+(b.pgSpK||0):1)*(b.foc?adFoc(b):1)*(b.fk===1?1-(b.fkA||FKT.arm):1)*(b.lst&&b.hp<b.max*.4?1-b.lst:1)*(b.dr?dmg*(1-b.dr):dmg);let arAbs=0;if(b.maB>0){arAbs=b.maG?0:1;const ab=Math.min(b.maB,hd);b.maB-=ab;hd-=ab;b.maT=0;wzFx(b.x,b.y,'#9fd8ff',6);if(b.maB<=0)wizBreak(b,a)}if(b.gdSp>0)hd*=GDP.tK;if(b.aeLt>0)hd*=AXP.rA;if(b.sxA>0){const ab=Math.min(b.sxA,hd);b.sxA-=ab;hd-=ab;wzFx(b.x,b.y,'#b08cff',5)}if(b.sxPn&&hd>=1&&sxEat(b))hd=0;if(b.jzPl>0&&hd>=.5)hd=jzIce(b,hd);if((a.jzHg6||a.jzNx6>0||a.jzCx6>0)&&hd>=.5)hd*=jz6Mul(a,b);if(a.jzRv>0&&hd>=.5)hd=jzRev(a,b,hd);if(b.jzGt>0)hd*=JZP.goA;if(a.jzGt>0)hd*=JZP.goD;b.hp-=palGuards(b)?palShare(b,hd):hd;if(b.fk===1){spark(b.x,b.y,'#ffe98a',6);sfx('clank',.5)}b.fl=.12;if(b.rpSt>0&&hd>0)rpOuch(b);a.cd=a.pf&&!(a.thP>0)?a.hcd*8:a.hcd;if(a.bus)busFill(a,3);if(a.d.dl)for(let i=0;i<3;i++)punchFx(b);
   if(a.wspl&&!nu&&hd>0)duoMark(a,b,hd*Math.max(1,sn));
   if(a.d.sam)slashFx(b);
   if(b.d.sr&&dmg>=SRX.pop)srPop(b);
@@ -8847,7 +8851,7 @@ function sbSim(){
   const X=pick.map((d,i)=>sbOf(i)),G=X.map(sbSet),s=newSimN(pick.map((d,i)=>adDefFor(d,G[i])),slotTeams());s.sb=1;s.sbR=new Set;
   s.F.slice().forEach((P,i)=>{
     const g=G[i],id=pick[i].id,ud=P.udm||1;delete P.udm;
-    adApply(P,g);adBallApply(P,g,id);if(ud!==1)P.udm=(P.udm||1)*ud;if(P.ud)P.udS=ud;
+    adApply(P,g);adBallApply(P,g,id);if(X[i].w2){P.spD*=WZSB.d;P.spC*=WZSB.c;if(P.arm){P.maB=P.maM=WZSB.a;P.maG=1}}if(ud!==1)P.udm=(P.udm||1)*ud;if(P.ud)P.udS=ud;
     P.sbp=X[i].n;P.sbn=pick[i].name+' ('+X[i].n+')';
     const twin=X.slice(0,i).filter(x=>x===X[i]).length;if(twin)P.col=tone(P.col,.3*twin);
     // partners: same numbers as in adSim, without universal perks to copy
