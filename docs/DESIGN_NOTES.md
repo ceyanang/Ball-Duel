@@ -89,6 +89,7 @@ Universal perks: 24 (Power, Vitality, Big boned, Tough skin, Fleet foot, Regener
 Votes and rejected ideas: `docs/SWARM_VOTES.md`. Per-ball numbers: `SERPENT_NOTES.md`, `DEJAVU_NOTES.md`, `MINER_NOTES.md`, `BOMBER_NOTES.md`, `BERSERKER_NOTES.md`.
 - **Draw order in `draw()`**: camera, arena, wall cracks (`duoDraw`), K.O. wash, ball parts, `drawParts`, impact stars (`imDraw`), then HP numbers (`hpPut` queues them, `hpFlush` paints them), crit popups, K.O. text. Anything drawn after `hpFlush` covers the numbers.
 - **K.O. show**: `koHold`, `camera`, `koWash`, `koBreak`, `koText`. It lives in `loop()` and `draw()` only; `step()` never waits for it. Reduced motion turns it off.
+- **No faces on balls** (owner rule): balls cosplay their role, so no eyes, brows, mouths, fangs or teeth on the ball itself. Hats, hair, beards, moustaches, masks without eyes, goggles and glasses are fine. Decorative or creature eyes stay: Archangel, Koi, the Serpents, animal hats (toad, turtle, owl), the pumpkin, the Warlock emblems, the pirate skull badge.
 - **Costumes**: `DECO` tables drawn by `ballDeco`. A new ball needs a `DECO.x=[...]` line or its own face (Serpent `srFace`, Deja Vu `dvFace`).
 - **Fight flow**: `fl*` functions and `FL` (winner card, Skip to K.O., Another one, tournament autoplay, two-tap forfeit).
 - **Phone speed**: canvas pixel ratio capped at 2, painted arenas cached at canvas size (`arenaFit`), theme colors cached in `ARCOL`.
