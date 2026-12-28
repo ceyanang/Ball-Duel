@@ -6456,6 +6456,7 @@ function koiTick(s,f,h){
   const k=f.bx||bxNew(f,['water','whirl','dive','fall','claws']),q=k.q;k.sl=(k.sl===undefined?1:k.sl)-h;k.fa=k.fa===undefined?0:k.fa;
   // he always looks where he swims
   const sp=Math.hypot(f.vx,f.vy);if(sp>30&&!f.gone)k.fa+=kngNorm(Math.atan2(f.vy,f.vx)-k.fa)*Math.min(1,h*9);
+  if(k.tf)koiTrail(f,k,h);
   if(f.pgPrint)return;
   if(q&&f.gone===1)bxFree(f);
   if(bxOut(f)&&f.gone!==1&&!(q&&q.gate)){if(q)bxEnd(f,1,KOI.spc);return}
@@ -6507,34 +6508,80 @@ function koiFx(s,h){
 function koiFin(L,w,c,o){ctx.beginPath();ctx.moveTo(0,-w*.35);ctx.quadraticCurveTo(L*.5,-w*1.1,L,-w*.9);ctx.quadraticCurveTo(L*.82,-w*.3,L*.93,0);ctx.quadraticCurveTo(L*.8,w*.35,L*.86,w*.95);ctx.quadraticCurveTo(L*.4,w*.95,0,w*.35);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=o;ctx.lineWidth=Math.max(1.2,L*.035);ctx.lineJoin='round';ctx.stroke();
   ctx.lineWidth=Math.max(.8,L*.02);ctx.beginPath();for(const y of[-.55,-.15,.25,.6]){ctx.moveTo(L*.12,y*w*.4);ctx.quadraticCurveTo(L*.5,y*w*.9,L*.82,y*w)}ctx.stroke()}
 const koiAng=f=>f.nt||!f.bx||f.bx.fa===undefined?0:f.bx.fa;
-function koiBack(f){const r=f.r,t=f.nt?.6:sim.t,k=f.bx,tf=k&&k.tf,c=tf?'#ffc23a':'#ff8a4a',o=tf?'#7a3a05':'#7a1a10',w=Math.sin(t*7)*.22+(k&&k.flip>0?Math.sin(k.flip*21)*.8:0);if(tf)glow(f.x,f.y,r*2.3,'#ffc23a',.7);
-  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(koiAng(f));
-  // the dragon's burning mane
-  if(tf)for(const[c,z,p]of[['#a3140f',1,0],['#ff6a14',.76,.8],['#ffd04a',.46,1.6]])for(let i=-6;i<=6;i++){ctx.save();ctx.rotate(Math.PI+i*.3+p*.06);ctx.translate(r*.82,0);dmnTongue(r*(.98-.05*Math.abs(i)+.15*Math.sin(t*8+i*2.2+p))*z,r*.21*z,r*.16*Math.sin(t*5+i),c);ctx.restore()}ctx.save();ctx.translate(-r*.8,0);ctx.rotate(Math.PI+w);koiFin(r*1.35,r*.85,c,o);ctx.restore();
+function koiBack(f){if(f.bx&&f.bx.tf){glow(f.x,f.y,f.r*2.6,'#ff8a1f',.7);koiMane(f);return}const r=f.r,t=f.nt?.6:sim.t,k=f.bx,c='#ff8a4a',o='#7a1a10',w=Math.sin(t*7)*.22+(k&&k.flip>0?Math.sin(k.flip*21)*.8:0);
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(koiAng(f));ctx.save();ctx.translate(-r*.8,0);ctx.rotate(Math.PI+w);koiFin(r*1.35,r*.85,c,o);ctx.restore();
   for(const d of[1,-1]){ctx.save();ctx.scale(1,d);ctx.translate(-r*.05,r*.8);ctx.rotate(2+Math.sin(t*5+d)*.14);koiFin(r*.95,r*.45,c,o);ctx.restore()}ctx.restore()}
-function koiFace(f){const r=f.r,t=f.nt?.6:sim.t,k=f.bx,tf=k&&k.tf,A=koiAng(f);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(A);if(Math.cos(A)<0)ctx.scale(1,-1);
-  const g=ctx.createRadialGradient(r*.1,-r*.2,r*.1,0,0,r);g.addColorStop(0,tf?'#ff6a4a':'#ff5a42');g.addColorStop(1,f.fl>0?'#ffffff':tf?'#8a0f1a':'#c21f22');ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.fillStyle=g;ctx.fill();ctx.save();ctx.clip();
-  // white koi patches, or golden dragon scales
-  if(!tf){ctx.fillStyle='#fff4e6';for(const[x,y,a,b,q]of[[-.55,-.6,.42,.3,.5],[-.35,.72,.5,.24,-.2],[.62,-.72,.3,.2,-.6]]){ctx.beginPath();ctx.ellipse(x*r,y*r,a*r,b*r,q,0,6.283);ctx.fill()}}
-  ctx.strokeStyle=tf?'rgba(255,205,80,.75)':'rgba(120,14,16,.35)';ctx.lineWidth=r*.045;for(let i=0;i<4;i++)for(let j=-3;j<=3;j++){ctx.beginPath();ctx.arc(-r*(.9-i*.24),(j+(i%2)*.5)*r*.3,r*.17,-1.3,1.3);ctx.stroke()}ctx.restore();
+function koiFace(f){if(f.bx&&f.bx.tf){koiHead(f);return}const r=f.r,t=f.nt?.6:sim.t,A=koiAng(f);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(A);if(Math.cos(A)<0)ctx.scale(1,-1);
+  const g=ctx.createRadialGradient(r*.1,-r*.2,r*.1,0,0,r);g.addColorStop(0,'#ff5a42');g.addColorStop(1,f.fl>0?'#ffffff':'#c21f22');ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.fillStyle=g;ctx.fill();ctx.save();ctx.clip();
+  // white koi patches
+  {ctx.fillStyle='#fff4e6';for(const[x,y,a,b,q]of[[-.55,-.6,.42,.3,.5],[-.35,.72,.5,.24,-.2],[.62,-.72,.3,.2,-.6]]){ctx.beginPath();ctx.ellipse(x*r,y*r,a*r,b*r,q,0,6.283);ctx.fill()}}
+  ctx.strokeStyle='rgba(120,14,16,.35)';ctx.lineWidth=r*.045;for(let i=0;i<4;i++)for(let j=-3;j<=3;j++){ctx.beginPath();ctx.arc(-r*(.9-i*.24),(j+(i%2)*.5)*r*.3,r*.17,-1.3,1.3);ctx.stroke()}ctx.restore();
   ctx.lineWidth=r*.08;ctx.strokeStyle='#4a0a0e';ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.stroke();
   // snout, whiskers, eyes
-  ctx.lineCap='round';for(const d of[1,-1]){ctx.strokeStyle=tf?'#ffd34d':'#ffb08a';ctx.lineWidth=r*(tf?.08:.06);ctx.beginPath();ctx.moveTo(r*.9,d*r*.3);ctx.bezierCurveTo(r*1.35,d*r*.35,r*(1.25+.1*Math.sin(t*4)),d*r*(.8+.1*Math.sin(t*5+d)),r*(tf?1.75:1.5),d*r*(.75+.15*Math.sin(t*4+d)));ctx.stroke()}
-  ctx.beginPath();ctx.ellipse(r*.98,0,r*.17,r*.3,0,0,6.283);ctx.fillStyle=tf?'#ffc23a':'#ff9a7a';ctx.fill();ctx.lineWidth=r*.05;ctx.strokeStyle='#4a0a0e';ctx.stroke();ctx.beginPath();ctx.ellipse(r*1.02,0,r*.07,r*.15,0,0,6.283);ctx.fillStyle='#4a0a0e';ctx.fill();
-  for(const d of[1,-1]){ctx.beginPath();ctx.arc(r*.62,d*r*.5,r*.15,0,6.283);ctx.fillStyle=tf?'#ffe14d':'#ffffff';ctx.fill();ctx.lineWidth=r*.045;ctx.stroke();ctx.beginPath();ctx.arc(r*.66,d*r*.5,r*.07,0,6.283);ctx.fillStyle='#1a0508';ctx.fill();
-    // dragon: antlers
-    if(tf){ctx.strokeStyle='#5a2a08';for(const[c,w]of[['#5a2a08',.17],['#ffe08a',.09]]){ctx.strokeStyle=c;ctx.lineWidth=r*w;ctx.beginPath();ctx.moveTo(r*.3,d*r*.82);ctx.quadraticCurveTo(-r*.1,d*r*1.25,-r*.6,d*r*1.45);ctx.moveTo(-r*.05,d*r*1.18);ctx.lineTo(-r*.08,d*r*1.55);ctx.stroke()}ctx.strokeStyle='#4a0a0e'}}
+  ctx.lineCap='round';for(const d of[1,-1]){ctx.strokeStyle='#ffb08a';ctx.lineWidth=r*(.06);ctx.beginPath();ctx.moveTo(r*.9,d*r*.3);ctx.bezierCurveTo(r*1.35,d*r*.35,r*(1.25+.1*Math.sin(t*4)),d*r*(.8+.1*Math.sin(t*5+d)),r*(1.5),d*r*(.75+.15*Math.sin(t*4+d)));ctx.stroke()}
+  ctx.beginPath();ctx.ellipse(r*.98,0,r*.17,r*.3,0,0,6.283);ctx.fillStyle='#ff9a7a';ctx.fill();ctx.lineWidth=r*.05;ctx.strokeStyle='#4a0a0e';ctx.stroke();ctx.beginPath();ctx.ellipse(r*1.02,0,r*.07,r*.15,0,0,6.283);ctx.fillStyle='#4a0a0e';ctx.fill();
+  for(const d of[1,-1]){ctx.beginPath();ctx.arc(r*.62,d*r*.5,r*.15,0,6.283);ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=r*.045;ctx.stroke();ctx.beginPath();ctx.arc(r*.66,d*r*.5,r*.07,0,6.283);ctx.fillStyle='#1a0508';ctx.fill();}
   ctx.restore()}
-// the rest of the dragon coils under the arena: only a shadow, it hurts nobody
-function koiCoil(s,f){const u=Math.min(1,(s.t-f.bx.tfT)/1.2),n=46,P=[];for(let i=0;i<n*u;i++){const a=s.t*.55-i*.15;P.push([300+Math.cos(a)*(205+45*Math.sin(a*3+1)),300+Math.sin(a*1.0)*(205+45*Math.cos(a*2)),1-i/n])}if(P.length<2)return;ctx.save();ctx.lineCap='round';ctx.globalAlpha=.34;
-  ctx.lineJoin='round';for(const[c,w]of[['#5a0f12',60],['#c21f22',50],['#ff9a3a',18]]){ctx.fillStyle=c;ctx.beginPath();for(const d of[1,-1])for(let j=0;j<P.length;j++){const i=d>0?j:P.length-1-j,a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,z=d*w*.5*(.12+.88*P[i][2]);ctx.lineTo(P[i][0]-(b[1]-a[1])/l*z,P[i][1]+(b[0]-a[0])/l*z)}ctx.closePath();ctx.fill()}
-  // back spikes, and a horned head at the front
-  for(let i=2;i<P.length-3;i+=2){const a=P[i-1],b=P[i+1],z=P[i][2];ctx.save();ctx.translate(P[i][0],P[i][1]);ctx.rotate(Math.atan2(a[1]-b[1],a[0]-b[0]));kngPoly([[-10*z,-22*z],[-20*z,-48*z],[12*z,-24*z]],'#ff9a3a');ctx.restore()}
-  const e=P[2]||P[1];ctx.translate(P[0][0],P[0][1]);ctx.rotate(Math.atan2(P[0][1]-e[1],P[0][0]-e[0]));for(const d of[1,-1]){kngPoly([[-8,d*20],[-34,d*40],[-86,d*46],[-40,d*58],[8,d*30]],'#ffd34d');kngPoly([[-14,d*18],[-60,d*24],[-24,d*34]],'#ff9a3a');ctx.lineCap='round';ctx.strokeStyle='#ffd34d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(72,d*12);ctx.quadraticCurveTo(110,d*30,96+8*Math.sin(s.t*4),d*62);ctx.stroke()}
-  ctx.beginPath();ctx.moveTo(-16,-30);ctx.quadraticCurveTo(20,-44,44,-20);ctx.quadraticCurveTo(86,-24,88,0);ctx.quadraticCurveTo(86,24,44,20);ctx.quadraticCurveTo(20,44,-16,30);ctx.closePath();ctx.fillStyle='#8a0f1a';ctx.fill();for(const d of[1,-1])kngPoly([[14,d*12],[36,d*17],[18,d*24]],'#ffe14d');ctx.restore()}
+// the dragon's body follows the way his head went. It is only a picture: touching it does not hurt (that is Serpent's trick)
+// tr: [x, y, distance swum, first point after a wall]. Under water the distance keeps counting, so the body slides into the wall after him
+const KOB={L:540,g:7,w:30,v:900};
+function koiTrail(f,k,h){const T=k.tr||(k.tr=[]);if(k.td===undefined)k.td=0;if(f.gone===1)k.td+=KOB.v*h;else{const l=T[T.length-1],d=l?Math.hypot(f.x-l[0],f.y-l[1]):99;if(!l||d>70)T.push([f.x,f.y,k.td,1]);else if(d>=KOB.g){k.td+=d;T.push([f.x,f.y,k.td,0])}}
+  while(T.length&&k.td-T[0][2]>KOB.L*sk(f)+40)T.shift()}
+// pieces of the body between two walls, head side first. Each point: x, y, distance from the head, normal, half width
+function koiBody(f){const k=f.bx,K=sk(f),L=KOB.L*K*Math.min(1,(sim.t-k.tfT)/.9),T=k.tr||[],G=[];let g=null;
+  for(let i=T.length-1;i>=0;i--){const q=T[i],d=k.td-q[2];if(d>L)break;if(!g)G.push(g=[]);if(!g.length&&f.gone!==1&&G.length===1)g.push({x:f.x,y:f.y,d:0});g.push({x:q[0],y:q[1],d});if(q[3])g=null}
+  return G.filter(p=>p.length>2).map(p=>{for(let n=0;n<4;n++)for(let i=1;i<p.length-1;i++){p[i].x=(p[i-1].x+2*p[i].x+p[i+1].x)/4;p[i].y=(p[i-1].y+2*p[i].y+p[i+1].y)/4}
+    for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],m=Math.hypot(b.x-a.x,b.y-a.y)||1,u=p[i].d/L;p[i].tx=(a.x-b.x)/m;p[i].ty=(a.y-b.y)/m;p[i].u=u;p[i].r=K*(3+KOB.w*Math.pow(Math.max(0,1-u),.7))}
+    for(const q of p){const w=Math.sin(q.d*.03-sim.t*8)*9*K*Math.min(1,Math.max(0,q.d-50)/120);q.x-=q.ty*w;q.y+=q.tx*w}return p})}
+function koiDragon(f){const K=sk(f),t=sim.t,fl=f.fl>0;for(const p of koiBody(f)){const on=(q,g)=>{ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(q.ty,q.tx));g();ctx.restore()},z=p[p.length-1],every=(gap,off,g)=>{let n=Math.ceil((p[0].d-off)/gap);for(const q of p)if(q.d>=off+n*gap){g(q,n);n++}};
+  ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#000000';srTube(p,3*K,6*K,10*K);ctx.globalAlpha=1;
+  // the burning tip of the tail
+  if(z.u>.9)on(z,()=>{ctx.rotate(Math.PI);for(const[c,k]of[['#a3140f',1],['#ff6a14',.7],['#ffd04a',.4]])for(const a of[-.5,.5,0]){ctx.save();ctx.rotate(a+.12*Math.sin(t*9+a*3));dmnTongue((a?52:74)*k*K,13*k*K,9*Math.sin(t*8+a)*K,c);ctx.restore()}});
+  // legs with golden claws, swinging as he swims
+  for(const D of[130,330]){const q=p.find(q=>q.d>=D*K&&q.d<(D+16)*K);if(q&&q.u<.85)for(const d of[1,-1])on(q,()=>{ctx.scale(K,d*K);ctx.translate(0,q.r/K*.7);ctx.rotate(.5+.35*Math.sin(t*7+D+d));ctx.lineCap='round';for(const[c,w]of[['#3a060a',21],['#b81c20',13]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-9,22);ctx.lineTo(8,38);ctx.stroke()}for(const a of[-.75,-.1,.55,1.2]){ctx.save();ctx.translate(9,39);ctx.rotate(a);kngPoly([[2,-5],[24,-1],[2,5]],'#ffe08a','#5a2a08',2);ctx.restore()}})}
+  // fins of flame along both flanks
+  every(27*K,60*K,(q,n)=>{if(q.u>.93)return;for(const d of[1,-1])on(q,()=>{ctx.scale(1,d);ctx.translate(0,q.r*.72);ctx.rotate(2.35+.16*Math.sin(t*8-n*.7));dmnTongue(q.r*1.15,q.r*.34,q.r*.2,'#7a1005');dmnTongue(q.r*.95,q.r*.22,q.r*.16,n%2?'#ffb02e':'#ff7a1a')})});
+  ctx.fillStyle='#3a060a';srTube(p,4*K,0,0);ctx.fillStyle=fl?'#ffffff':'#8a1016';srTube(p,0,0,0);
+  if(!fl){// a lit side, rows of scales, golden plates on the back
+    ctx.fillStyle='#d42a26';ctx.beginPath();for(const q of p){const r=q.r*.72;ctx.moveTo(q.x+r,q.y-q.r*.1);ctx.arc(q.x,q.y-q.r*.1,r,0,6.283)}ctx.fill();
+    ctx.strokeStyle='rgba(70,6,10,.6)';ctx.lineWidth=2*K;ctx.lineCap='round';ctx.beginPath();every(13*K,40*K,(q,n)=>{if(q.r<9*K)return;const A=Math.atan2(q.ty,q.tx)+Math.PI,w=q.r/3;for(const j of n%2?[-2,0,2]:[-1,1]){const x=q.x-q.ty*j*w*.95,y=q.y+q.tx*j*w*.95;ctx.moveTo(x+Math.cos(A-1.35)*w,y+Math.sin(A-1.35)*w);ctx.arc(x,y,w,A-1.35,A+1.35)}});ctx.stroke();
+    every(27*K,46*K,q=>{if(q.u<.95)on(q,()=>{const r=q.r;kngPoly([[r*.42,0],[r*.02,-r*.4],[-r*.95,0],[r*.02,r*.4]],'#ffc23a','#5a2a08',2*K);kngPoly([[r*.26,0],[0,-r*.16],[-r*.6,0]],'#fff0b0')})})}
+  // the water he dives into closes over his neck
+  if(f.gone===1&&p[0].u<.97){const q=p[0],R=q.r+12*K;for(const[k,c]of[[1.25,'#0b4f86'],[1.05,'#2f9be0'],[.75,'#0b3a66']]){ctx.fillStyle=c;ctx.beginPath();for(let i=0;i<=40;i++){const a=i*Math.PI/20,m=R*k*(1+.07*Math.sin(a*6+t*11*(k>1?1:-1)));ctx.lineTo(q.x+Math.cos(a)*m,q.y+Math.sin(a)*m)}ctx.fill()}
+    ctx.strokeStyle='#dff6ff';ctx.lineWidth=3*K;ctx.lineCap='round';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(q.x,q.y,R*(.9+.2*(i%2)),i*1.257+t*5,i*1.257+t*5+.6);ctx.stroke()}}
+  ctx.restore()}}
+// the dragon's head from above, facing right, drawn for a radius of 54. m: how far the jaws are open
+const koiJaw=f=>{const k=f.bx,q=k.q;return q&&q.ph===2?1:Math.max(.25,k.flip>0?Math.sin(Math.min(1,k.flip/.3)*Math.PI):0)};
+function koiMane(f){const t=sim.t;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(koiAng(f));ctx.scale(f.r/54,f.r/54);for(const[c,z,p]of[['#7a0c0c',1,0],['#e8400f',.8,.7],['#ffa01e',.56,1.4],['#fff0a0',.3,2.1]])for(let i=-7;i<=7;i++){ctx.save();ctx.rotate(Math.PI+i*.235+p*.05);ctx.translate(38,0);dmnTongue((84-4.5*Math.abs(i)+(i%2?0:16)+9*Math.sin(t*9+i*2.2+p))*z,13*z,10*Math.sin(t*5+i)-i*1.5,c);ctx.restore()}ctx.restore()}
+function koiHead(f){const t=sim.t,m=koiJaw(f),S=[1,-1],fl=f.fl>0,ln='#3a060a';ctx.save();ctx.translate(f.x,f.y);ctx.rotate(koiAng(f));ctx.scale(f.r/54,f.r/54);ctx.lineJoin=ctx.lineCap='round';
+  // spikes behind the cheeks
+  for(const d of S)for(const[a,l]of[[1.25,30],[1.6,36],[1.95,30]]){ctx.save();ctx.scale(1,d);ctx.rotate(a);ctx.translate(48,0);ctx.rotate(.55);kngPoly([[-4,-10],[l,3],[-4,10]],'#ffb02e',ln,3);ctx.restore()}
+  // lower jaw, burning throat, fangs
+  const J=100+20*m,j=22+17*m;ctx.beginPath();ctx.moveTo(18,-48);ctx.bezierCurveTo(58,-46-8*m,J-18,-j-8,J,-j*.45);ctx.quadraticCurveTo(J+7,0,J,j*.45);ctx.bezierCurveTo(J-18,j+8,58,46+8*m,18,48);ctx.closePath();ctx.fillStyle='#6a0b10';ctx.fill();ctx.strokeStyle=ln;ctx.lineWidth=5;ctx.stroke();
+  const g=ctx.createRadialGradient(64,0,6,74,0,56);g.addColorStop(0,'#fff0a0');g.addColorStop(.45,'#ff8a1f');g.addColorStop(1,'#a3140f');ctx.beginPath();ctx.ellipse(66,0,J-72,j+3,0,0,6.283);ctx.fillStyle=g;ctx.fill();
+  for(const d of S)for(const[x,y,l]of[[50,40,13],[65,35,15],[80,29,14],[93,20,18]]){const Y=d*(y-6+m*7);kngPoly([[x-6,Y-d*7],[x+7,Y-d*8],[x+4,Y+d*l*.75]],'#fff8e2',ln,2)}
+  // skull
+  const c=ctx.createRadialGradient(6,-14,6,0,0,56);c.addColorStop(0,'#f04a32');c.addColorStop(.6,'#b81a1e');c.addColorStop(1,'#6e0a12');ctx.beginPath();ctx.arc(0,0,53,0,6.283);ctx.fillStyle=fl?'#ffffff':c;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=ln;ctx.stroke();
+  if(!fl){ctx.save();ctx.beginPath();ctx.arc(0,0,50,0,6.283);ctx.clip();ctx.strokeStyle='rgba(255,190,70,.6)';ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<5;i++)for(let n=-3;n<=3;n++){const x=-46+i*13,y=(n+(i%2)*.5)*17;ctx.moveTo(x,y-8.5);ctx.arc(x,y,8.5,-1.57,1.57)}ctx.stroke();ctx.restore()}
+  // snout with a golden ridge and flared nostrils
+  const e=J-13,q=ctx.createLinearGradient(20,0,e,0);q.addColorStop(0,'#c41f22');q.addColorStop(1,'#ff5a34');ctx.beginPath();ctx.moveTo(26,-42);ctx.bezierCurveTo(52,-38,58,-22,76,-24);ctx.bezierCurveTo(90,-27,e+4,-16,e,0);ctx.bezierCurveTo(e+4,16,90,27,76,24);ctx.bezierCurveTo(58,22,52,38,26,42);ctx.quadraticCurveTo(40,0,26,-42);ctx.closePath();ctx.fillStyle=fl?'#ffffff':q;ctx.fill();ctx.lineWidth=4.5;ctx.strokeStyle=ln;ctx.stroke();
+  for(const[x,w,l]of[[46,11,15],[62,9,13],[76,7,11]])kngPoly([[x+l,0],[x,-w],[x-l*.5,0],[x,w]],'#ffc23a','#5a2a08',2);
+  for(const d of S){ctx.beginPath();ctx.ellipse(e-11,d*13,7,4.5,d*.5,0,6.283);ctx.fillStyle='#2a0408';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#ffb02e';ctx.stroke()}
+  // narrow burning eyes under heavy golden brows
+  for(const d of S){glow(37,d*32,24,'#ffd34d',.8);ctx.save();ctx.translate(37,d*32);ctx.scale(1,d);ctx.rotate(-.42);ctx.beginPath();ctx.moveTo(-13,2);ctx.quadraticCurveTo(0,-11,15,0);ctx.quadraticCurveTo(0,10,-13,2);ctx.closePath();ctx.fillStyle='#ffe95a';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#2a0408';ctx.stroke();ctx.beginPath();ctx.ellipse(3,-1,2.6,6,0,0,6.283);ctx.fillStyle='#2a0408';ctx.fill();ctx.restore();
+    kngPoly([[56,d*21],[36,d*28],[10,d*46],[-16,d*66],[6,d*56],[34,d*47],[50,d*33]],'#ffc23a',ln,3)}
+  // branching horns swept back
+  for(const d of S){const H=ctx.createLinearGradient(0,0,-104,0);H.addColorStop(0,'#a8641a');H.addColorStop(.5,'#ffd98a');H.addColorStop(1,'#fffbe8');ctx.fillStyle=H;ctx.strokeStyle=ln;ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(-44,d*74);ctx.quadraticCurveTo(-58,d*98,-92,d*108);ctx.quadraticCurveTo(-74,d*88,-64,d*68);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(8,d*36);ctx.bezierCurveTo(-16,d*78,-62,d*84,-122,d*64);ctx.bezierCurveTo(-70,d*62,-38,d*48,-20,d*28);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.lineWidth=2.5;ctx.strokeStyle='rgba(90,42,8,.7)';for(const[x,y,a,b]of[[-4,54,-24,33],[-24,68,-42,46],[-46,75,-60,56]]){ctx.beginPath();ctx.moveTo(x,d*y);ctx.quadraticCurveTo((x+a)/2-6,d*(y+b)/2,a,d*b);ctx.stroke()}}
+  // whiskers that stream behind him
+  for(const d of S)for(const[cl,w]of[[ln,9],['#ffd34d',5]]){ctx.strokeStyle=cl;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(e-16,d*22);ctx.bezierCurveTo(e+4,d*62,46+9*Math.sin(t*5+d),d*(82+7*Math.sin(t*4)),10,d*(98+9*Math.sin(t*5+d)));ctx.quadraticCurveTo(-14,d*(108+8*Math.sin(t*5+1)),-34+8*Math.sin(t*6),d*(100+16*Math.sin(t*5+2+d)));ctx.stroke()}
+  ctx.restore()}
 function koiSwirl(x,y,R,t,al,n){ctx.save();ctx.translate(x,y);ctx.globalAlpha=al;ctx.lineCap='round';for(const[c,w]of[['#0b5a8a',11],['#8fe4ff',4]]){ctx.strokeStyle=c;ctx.lineWidth=w;for(let i=0;i<n;i++){ctx.beginPath();for(let j=0;j<=16;j++){const u=j/16,a=i*6.283/n+t*3.4+u*3.6,q=R*(1-u*.9);j?ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q):ctx.moveTo(Math.cos(a)*q,Math.sin(a)*q)}ctx.stroke()}}ctx.restore()}
 function koiUnder(s){
-  for(const f of s.F)if(f.d.id==='koi'&&!f.dead&&f.bx&&f.bx.tf)koiCoil(s,f);
+  // when the dragon falls his body bursts
+  for(const f of s.ALL||s.F)if(f.d.id==='koi'&&f.dead&&f.bx&&f.bx.tr){if(f.bx.tf)f.bx.tr.forEach((q,i)=>{if(i%4===0)wzFx(q[0],q[1],i%8?'#ffb02e':'#d42a26',4)});f.bx.tr=null}
   for(const q of s.koP||[]){const on=q.t>=KOI.wpT,al=on?Math.min(1,(KOI.wpT+KOI.wpE-q.t)/.4):.25+.35*q.t/KOI.wpT;ctx.save();ctx.globalAlpha=.3*al;ctx.fillStyle='#0b5a8a';ctx.beginPath();ctx.arc(q.x,q.y,KOI.wpR*(on?1:q.t/KOI.wpT),0,6.283);ctx.fill();ctx.globalAlpha=.75*al;ctx.fillStyle='#052a44';ctx.beginPath();ctx.arc(q.x,q.y,KOI.wpI*.75,0,6.283);ctx.fill();ctx.restore();koiSwirl(q.x,q.y,KOI.wpR*(on?1:q.t/KOI.wpT),s.t,.85*al,5)}
   for(const q of s.koF||[]){const u=q.t/KOI.wfT;if(u>=1)continue;ctx.save();ctx.translate(300,300);ctx.rotate(q.d*Math.PI/2);const c=(q.d===1?q.c-300:q.d===2?300-q.c:q.d===3?300-q.c:q.c-300);ctx.fillStyle='rgba(70,190,255,'+(.14+.25*u)+')';ctx.fillRect(c-KOI.wfW/2,-300,KOI.wfW,600);ctx.strokeStyle='#bff0ff';ctx.lineWidth=4;ctx.setLineDash([14,10]);ctx.strokeRect(c-KOI.wfW/2,-298,KOI.wfW,596);ctx.setLineDash([]);
     ctx.lineCap='round';ctx.lineWidth=7;ctx.globalAlpha=.8;for(let i=0;i<4;i++){const y=-250+((i*150+s.t*420)%560);ctx.beginPath();ctx.moveTo(c-24,y-14);ctx.lineTo(c,y+10);ctx.lineTo(c+24,y-14);ctx.stroke()}ctx.restore()}
@@ -6543,7 +6590,7 @@ function koiUnder(s){
     // the ripple where he comes out, and the line he will take
     if(q&&q.ph===1){const u=q.t/KOI.dvT;ctx.save();ctx.translate(q.p[0],q.p[1]);ctx.strokeStyle='#bff0ff';for(let i=0;i<3;i++){const v=(u*2+i/3)%1;ctx.globalAlpha=1-v;ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,20+70*v,0,6.283);ctx.stroke()}if(q.a!==undefined){const lk=q.t>=KOI.dvT-KOI.dvL;ctx.rotate(q.a);ctx.globalAlpha=lk?.5:.28;ctx.fillStyle=lk?'#ff6a4a':'#8fdcff';ctx.fillRect(0,-f.r,860,f.r*2)}ctx.restore()}
     if(q&&q.gate)koiGate(s,q,0);
-    if(f.gone!==1)koiBack(f)}}
+    if(f.bx&&f.bx.tf)koiDragon(f);if(f.gone!==1)koiBack(f)}}
 function koiGate(s,q,front){const u=Math.min(1,q.t/.45),al=Math.min(1,(KOI.gt-q.t)/.12+.2),Y=390+(1-u)*320;ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,al));ctx.translate(300,Y);if(!front){glow(0,-100,260,'#ffc23a',.8);ctx.lineJoin='round';
     for(const x of[-125,125])kngPoly([[x-15,120],[x-11,-130],[x+11,-130],[x+15,120]],'#d0341f','#5a0f12',4);kngPoly([[-150,-70],[150,-70],[150,-48],[-150,-48]],'#d0341f','#5a0f12',4)}
   else{ctx.beginPath();ctx.moveTo(-190,-160);ctx.quadraticCurveTo(0,-118,190,-160);ctx.lineTo(170,-122);ctx.quadraticCurveTo(0,-92,-170,-122);ctx.closePath();ctx.fillStyle='#ffc23a';ctx.fill();ctx.strokeStyle='#7a3a05';ctx.lineWidth=5;ctx.stroke()}ctx.restore()}
