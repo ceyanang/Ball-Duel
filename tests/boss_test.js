@@ -1,6 +1,6 @@
-// Boss Balls (The Sword King, Archangel, Archdemon, Eclipse Empress, Kaiju Koi, The Drowned Queen, Grandmaster Wizard): rules, every attack, Adventure card, save and reload, fights with draw(). Expect "failures 0".
+// Boss Balls (The Sword King, Archangel, Archdemon, Eclipse Empress, Kaiju Koi, The Drowned Queen, Grandmaster Wizard, One Ball Army): rules, every attack, Adventure card, save and reload, fights with draw(). Expect "failures 0".
 // SECS=<n> SEED=<n> node boss_test.js        win rate in Subpath Battle against random subpaths, for n seconds
-// BOSS=archangel, archdemon, eclipse, koi, kraken or grandmaster picks the boss for both sims (default swordking)
+// BOSS=archangel, archdemon, eclipse, koi, kraken, grandmaster or onearmy picks the boss for both sims (default swordking)
 // PART=0/4 (to 3/4) plays only that quarter of the fights, so four runs can go side by side
 // ADV=1 SECS=<n> SEED=<n> node boss_test.js  the same Adventure heroes against the King and against a normal boss, per boss round
 const vm = require('vm'), h = require('./harness.js'), ctx = h.makeContext(+process.env.SEED || 5), SECS = +process.env.SECS || 0;
@@ -117,6 +117,28 @@ for(const w of[0,1]){const[s,k,e]=duel(GG);calmGW(k);gwTurn(s,k);const c=k.gwOut
 // fights against every ball, a mirror match, brawls
 let fights=0;const[P0,PN]='${process.env.PART || '0/1'}'.split('/').map(Number);let gi=0;const go=(L,dr)=>{if(gi++%PN!==P0)return;fights++;try{mkS(L);run(dr);if(!sim.over)bad.push('unfinished '+L.map(l=>l[1].id));for(const f of sim.ALL)if(!isFinite(f.hp+f.x+f.r+f.ang))bad.push('NaN '+L.map(l=>l[1].id))}catch(e){bad.push('crash '+L.map(l=>l[1].id)+' '+String(e.stack).slice(0,300))}};
 for(const r of R){const L=sbPaths(r.id);go([K(),[r,L[Math.random()*L.length|0]]],1)}for(const r of R){const L=sbPaths(r.id);go([K(AA),[r,L[Math.random()*L.length|0]]],1)}for(const r of R){const L=sbPaths(r.id);go([K(DD),[r,L[Math.random()*L.length|0]]],1)}go([K(DD),K(DD)],1);go([K(DD),K(AA)],1);go([K(),K(DD)],1);go([rnd(),K(DD),rnd(),K(DD),rnd()],1);for(const D of[EE,KK,QQ]){for(const r of R){const L=sbPaths(r.id);go([K(D),[r,L[Math.random()*L.length|0]]],1)}for(const b of BOSS)go([K(D),K(b)],1);go([rnd(),K(D),rnd(),K(D),rnd()],1)}go([K(EE),K(KK),K(QQ)],1);for(const r of R)for(const x of sbPaths(r.id))if(r.id!=='wizard'||Math.random()<.4)go([K(GG),[r,x]],1);for(const b of BOSS)go([K(GG),K(b)],1);go([rnd(),K(GG),rnd(),K(GG),rnd()],1);go([K(AA),K(AA)],1);go([K(AA),K()],1);go([rnd(),K(AA),rnd(),K()],1);go([K(),K()],1);go([K(),rnd(),rnd(),rnd()],1);go([rnd(),K(),rnd(),K(),rnd()],1);
+// One Ball Army
+const OO=BOSS.find(b=>b.id==='onearmy'),calmO=k=>{k.bx.t=9;k.bx.g=9;k.bx.sq=0},rug=k=>{k.bx.tf=1;k.bx.tfT=0;k.hp=k.max*.5;k.len=66};
+ok('One Ball Army is not in the roster',!R.includes(OO)&&!ALL.includes(OO)&&!ADROSTER.includes('onearmy')&&!DSHOP.some(x=>x.id==='onearmy'));
+{const[s,k,e]=duel(OO),d0=k.dmg;let out=0,tk=0,cr=0,tu=0;for(let i=0;i<120*90;i++){k.hp=k.max*(i<120*40?1:.4);step(H);if(k.bx.tk)tk++;cr+=(s.vetC||[]).length;tu+=(s.vetU||[]).length;for(const f of s.F){if(![f.x,f.y,f.vx,f.vy,f.ang].every(isFinite))out++;if(f.x<f.r-13||f.x>W-f.r+13||f.y<f.r-13||f.y>W-f.r+13)out++}if(i%30===0){draw();vetStat(k)}}
+  ok('One Ball Army stays in the arena '+out,!out);ok('One Ball Army does not grow',k.dmg===d0);ok('crates, turret and tank',cr&&tu&&tk);for(const n in k.bx.dmg)if(n!=='trail')ok('One Ball Army '+n+' hurts',k.bx.dmg[n]>0)}
+// standing on the trail hurts, but not once per mine
+{const[s,k,e]=duel(OO);calmO(k);at(k,500,500);at(e,120,120);const h=e.hp,m=new Map;s.vetM=[{o:k,L:Array.from({length:10},()=>({x:120,y:120,b:[[120,120],[130,120]],t:0})),t:0,i:0,on:1,w:0,m}];let n=0;while(s.vetM.length&&n++<400){calmO(k);at(e,120,120);step(H)}const d=(h-e.hp)/VET.trD;ok('trail hurts '+d,d>=2&&d<=VET.trN*VET.trG/VET.trC+1.01)}
+// 3 rounds, slow first, then fast
+{const[s,k,e]=duel(OO);calmO(k);at(k,100,500);at(e,500,100);k.bx.g=0;let n=0,seen=new Set,slow=0,fast=0;while(n++<150){k.bx.t=9;step(H);for(const q of s.vetB||[]){seen.add(q);if(q.t<VET.psT)slow=Math.max(slow,q.v);fast=Math.max(fast,q.v)}}ok('3 rounds '+seen.size,seen.size===3);ok('slow, then fast '+slow+' '+fast,slow<60&&fast>1000)}
+// the trail blows up one after another; 3 mines a row in the second form; no target is hit twice in a blink
+for(const w of[0,1]){const[s,k,e]=duel(OO);if(w)rug(k);calmO(k);e.pgInv=1e9;k.bx.n=w?2:0;k.bx.t=0;step(H);const g=s.vetM[0];let n=0,L=[],p=0;while(s.vetM.length&&n++<900){calmO(k);k.hp=Math.max(k.hp,40);step(H);if(g.i>p){L.push(g.i-p);p=g.i}}ok('trail of '+g.L.length,g.L.length===VET.trN&&g.L.every(l=>l.b.length===(w?3:1)));ok('staggered',L.length===VET.trN&&L.every(x=>x===1));ok('trail ends',!s.vetM.length)}
+// crates: healing stops at full HP, the boost adds 50% and runs out, the turret opens by itself
+{const[s,k,e]=duel(OO);const take=w=>{s.vetC=[];k.bx.bag=[w];vetSupply(s,k,k.bx);let n=0;while(s.vetC.length&&n++<1400){calmO(k);at(e,60,60);step(H)}};k.hp=k.max-30;let h=k.hp;e.pgInv=1e9;e.stn=1e9;take(0);ok('crate heals '+(k.hp-h),Math.abs(k.hp-h-VET.crH)<.01);k.hp=k.max-2;take(0);ok('no overheal',k.hp===k.max);
+  take(1);ok('boost',k.bx.bo>0);e.pgInv=0;let a=e.hp;vetHurt(k,e,4,'pistol');ok('boost adds half '+(a-e.hp),Math.abs(a-e.hp-4*VET.bsK)<.01);for(let i=0;i<120*VET.bsT+5;i++){calmO(k);step(H)}a=e.hp;vetHurt(k,e,4,'pistol');ok('boost ends',Math.abs(a-e.hp-4)<.01);
+  take(2);ok('turret opens',s.vetU.length===1);let n=0;while(s.vetU.length&&n++<2000){calmO(k);step(H)}ok('turret ends',!s.vetU.length)}
+// gearing up: invincible, then headband, hair and gatling gun
+{const[s,k,e]=duel(OO);calmO(k);k.hp=k.max*VET.tf-1;step(H);ok('gears up',!!(k.bx.q&&k.bx.q.wake));const h0=k.hp;let g=0;while(k.bx.q&&g++<900){k.jinv=0;at(e,k.x+60,k.y);k.stn=.2;hit(e,k,1,1,1,9);k.bld=1;k.bldD=5;step(H);ok('safe while gearing up',k.hp>=h0-.001);if(g%8===0)draw()}ok('rugged',k.bx.tf===1&&!k.wHide&&Math.hypot(k.vx,k.vy)>90);
+  e.pgInv=1e9;k.bx.g=0;k.bx.t=99;let n=0,seen=new Set;while(n++<200){k.bx.t=99;step(H);for(const q of s.vetR||[])seen.add(q)}ok('gatling burst '+seen.size,seen.size>12)}
+// tank: half damage, shells, over after tkT, damage back to normal; a stun while it falls calls it off
+{const[s,k,e]=duel(OO);rug(k);calmO(k);e.d={...e.d,nm:1};const P=mk(ALL.find(r=>r.id==='sword'),60,60,e.team);k.bx.n=1;k.bx.t=0;let n=0;while(!k.bx.tk&&n++<300)step(H);ok('in the tank',!!k.bx.tk);k.jinv=0;let h=k.hp;hit(P,k,1,1,1,10);ok('half damage '+(h-k.hp),Math.abs(h-k.hp-5)<.01);k.bx.g=0;let sh=0;n=0;while(k.bx.tk&&n++<900){k.bx.t=9;k.hp=k.max*.5;step(H);if((s.vetR||[]).some(q=>q.sh))sh=1}ok('shells',sh);ok('tank time '+n,Math.abs(n/120-VET.tkT)<.1);h=k.hp;hit(P,k,1,1,1,10);ok('full damage again',Math.abs(h-k.hp-10)<.01)}
+{const[s,k]=duel(OO);rug(k);calmO(k);k.bx.n=1;k.bx.t=0;step(H);k.stn=.3;for(let i=0;i<240;i++){calmO(k);step(H)}ok('stun stops the tank',!k.bx.q&&!k.bx.tk&&!k.dr&&Math.hypot(k.vx,k.vy)>90)}
+{const[s,k,e]=duel(OO);rug(k);calmO(k);k.bx.n=0;k.bx.t=0;step(H);let n=0,m=0;while(s.vetN.length&&n++<900){calmO(k);m=Math.max(m,s.vetN.length);step(H)}ok('3 nukes',m===VET.nkN&&n<900)}
 // Adventure
 {AD.ball='sword';AD.p=adFresh();AD.lv=null;AD.nem=null;let n=0,N=600;const seen=new Set;for(let i=0;i<N;i++){AD.run={};AD.wins=4;const c=adCards();if(c[0].d.boss){n++;seen.add(c[0].d.id);ok('comes alone',c.length===1&&c[0].boss);for(let j=0;j<4;j++){const c2=adCards();ok('reroll keeps him',c2.length===1&&c2[0].d===c[0].d)}}else ok('normal round stays normal',c.length===2&&!adCards()[0].d.boss)}
   ok('every boss shows up',seen.size===BOSS.length);ok('1 in 3 '+n,n>N*.25&&n<N*.42);AD.run={};AD.wins=5;ok('only boss rounds',!adCards().some(c=>c.d.boss));
@@ -125,7 +147,7 @@ for(const r of R){const L=sbPaths(r.id);go([K(),[r,L[Math.random()*L.length|0]]]
   const b=adCardIn(JSON.parse(JSON.stringify(adCardOut(c))));ok('survives a reload',b.d===KG&&b.boss&&b.m.hp===c.m.hp&&b.m.dmg===c.m.dmg);
   AD.run={bR:4,bK:true,bI:'archangel'};AD.wins=4;const ca=adCards()[0],ba=adCardIn(JSON.parse(JSON.stringify(adCardOut(ca))));ok('Archangel card',ca.d===AA&&ca.say==='Be not afraid.'&&ba.d===AA&&ba.m.hp===ca.m.hp);
   AD.run={bR:4,bK:true,bI:'archdemon'};const cd=adCards()[0],bd=adCardIn(JSON.parse(JSON.stringify(adCardOut(cd))));ok('Archdemon card',cd.d===DD&&cd.say==='Abandon all hope.'&&bd.d===DD&&bd.m.hp===cd.m.hp);
-  AD.wins=4;const cn=[EE,KK,QQ,GG].map(D=>{AD.run={bR:4,bK:true,bI:D.id};const c=adCards()[0],b=adCardIn(JSON.parse(JSON.stringify(adCardOut(c))));ok(D.id+' card',c.d===D&&c.say===BSA[D.id].say&&b.d===D&&b.m.hp===c.m.hp);return c});
+  AD.wins=4;const cn=[EE,KK,QQ,GG,OO].map(D=>{AD.run={bR:4,bK:true,bI:D.id};const c=adCards()[0],b=adCardIn(JSON.parse(JSON.stringify(adCardOut(c))));ok(D.id+' card',c.d===D&&c.say===BSA[D.id].say&&b.d===D&&b.m.hp===c.m.hp);return c});
   AD.wins=4;for(const c of[ca,cd,c0,...cn])for(let i=0;i<3;i++){AD.card=c;sim=adSim();ok('card HP',sim.F[1].max===c.m.hp);sim.F[1].hp=sim.F[1].max*.45;for(let j=0;j<30;j++)step(H);ok('no Phase Two',!sim.F[1].ph2);run(1);ok('adventure fight ends',sim.over)}}
 return 'fights '+fights+'\\n'+[...new Set(bad)].join('\\n')+'\\nfailures '+bad.length})()`, ctx);
 console.log(out); process.exit(/failures [1-9]/.test(out) ? 1 : 0);
