@@ -5787,7 +5787,7 @@ function tsStep(h){
   fx(h);
 }
 function fx(h){
-  const s=sim;
+  const s=sim;bdyTick(s,h);
   for(const p of s.P){p.x+=p.vx*h;p.y+=p.vy*h;p.l-=h;if(p.sh)partFly(p,h)}
   if(s.shk)s.shk=Math.max(0,s.shk-24*h);if(s.IM){for(const q of s.IM)q.l-=h;s.IM=s.IM.filter(q=>q.l>0)}
   for(const t of s.T){t.y-=30*h;t.l-=h}
@@ -6008,7 +6008,7 @@ function step(h){
       const RF=s.F.filter(f=>!f.pgPrint);if(RF.length===2){const[A,B]=RF;s.win=A.hp>B.hp?A:B.hp>A.hp?B:null}
       else s.win=live.length?live.reduce((m,f)=>f.hp>m.hp?f:m):null;
       s.winTeam=s.win?s.win.team:null;
-      for(const f of fallen){f.dead=true;boom(f);if(f.d.nck&&f.stk)boomStick(f)}
+      for(const f of fallen){f.dead=true;if(bdyAdd(s,f))continue;boom(f);if(f.d.nck&&f.stk)boomStick(f)}
     for(const f of fallen){
       for(const k of['A','S','B','D','H','BM','TU','C'])for(const it of s[k])if(it.o===f&&!it.dead)boom({x:it.ex!==undefined?it.ex:it.x,y:it.ey!==undefined?it.ey:it.y,col:f.col,r:12},.25,true);
       for(const q of s.LB)if(q.o===f&&!q.dead)boom({x:q.ex!==undefined?q.ex:q.x,y:q.ey!==undefined?q.ey:q.y,col:f.col,r:12},.25,true);
@@ -6018,7 +6018,7 @@ function step(h){
       s.A=[];s.S=[];s.B=[];s.C=[];s.D=[];s.H=[];s.L=[];s.K=[];
     }else{
       // a brawl goes on: the fallen pop, take their stuff with them, and leave the fight
-      for(const f of fallen){f.dead=true;boom(f);if(f.d.nck&&f.stk)boomStick(f)}
+      for(const f of fallen){f.dead=true;if(bdyAdd(s,f))continue;boom(f);if(f.d.nck&&f.stk)boomStick(f)}
     for(const f of fallen){
       for(const k of['A','S','B','D','H','BM','TU','C'])for(const it of s[k])if(it.o===f&&!it.dead)boom({x:it.ex!==undefined?it.ex:it.x,y:it.ey!==undefined?it.ey:it.y,col:f.col,r:12},.25,true);
       for(const q of s.LB)if(q.o===f&&!q.dead)boom({x:q.ex!==undefined?q.ex:q.x,y:q.ey!==undefined?q.ey:q.y,col:f.col,r:12},.25,true);
@@ -6995,6 +6995,145 @@ function vetGear(s,f,q){const t=q.t,Z=sk(f),a=Math.min(1,t/.25,(VET.wk-t)/.25);
 const BXK={eclipse:[eclTick,eclBack,eclFace],koi:[koiTick,koiBack,koiFace],kraken:[qnTick,qnBack,qnFace],grandmaster:[gwTick,gwAura,gwFace],onearmy:[vetTick,vetBack,vetFace]};
 function bxTick(s,h){for(const f of s.F)if(BXK[f.d.id]&&!f.dead&&f.hp>0)BXK[f.d.id][0](s,f,h);eclFx(s,h);koiFx(s,h);qnFx(s,h);gwFx(s,h);vetFx(s,h)}
 
+/* ---------- Boss Balls: death animations ---------- */
+// Draw only: a dying boss leaves the fight at once and its death plays from s.BDY under the fighters. The fight never waits for it, except the last knockout:
+// then loop() holds the K.O. show until it is over (bdyHold). T: length. ev: [time, what happens once]. draw: one frame at time t
+const bdyC=u=>u<0?0:u>1?1:u,bdyE=u=>1-Math.pow(1-bdyC(u),3),bdyN=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
+const BDYB={archdemon:f=>dmnBack(f),eclipse:f=>eclBack(f),koi:f=>koiBack(f),kraken:f=>qnBack(f),grandmaster:f=>gwAura(f),onearmy:f=>vetBack(f)};
+// leftovers of a boss fight: with the clock stopped they would hang in the air for the whole death
+const BDYL=['KSW','KWV','APL','AFL','DFB','DFL','DSL','ecR','ecT','ecF','koC','koF','koL','koP','qnR','qnS','qnL','qnI','gwF','gwP','gwG','gwB','gwS','vetU','vetC','vetX','vetB','vetR','vetN','vetP','vetM'];
+function bdyAdd(s,f){
+  if(!BDY[f.d.id]||f.bdCopy||f.pgPrint||f.gwC)return false;
+  const g=Object.assign(Object.create(Object.getPrototypeOf(f)),f,{bdG:1,dead:false,gone:0,gwH:0,fl:0,stn:0,frz:0,bld:0,slw:0,grb:null,ph2:0,x:bxClamp(f.x,f.r),y:bxClamp(f.y,f.r)});
+  if(f.bx)g.bx={...f.bx,q:null,tk:null,tr:null,bo:0,mf:0};if(f.arc)g.arc={...f.arc,q:null,o:1};if(f.dmn)g.dmn={...f.dmn,q:null};if(f.kng)g.kng={...f.kng,st:null,rip:0,kn:0};
+  (s.BDY=s.BDY||[]).push({id:f.d.id,g,x:g.x,y:g.y,r:f.r,t:0,t0:s.t,last:s.over});
+  if(s.over){s.bdF=1;for(const k of BDYL)delete s[k]}
+  sfx('death',1);return true}
+function bdyTick(s,h){if(!s.BDY||!s.BDY.length)return;for(const d of s.BDY){const a=d.t;d.t+=h;for(const[t,fn]of BDY[d.id].ev)if(a<=t&&d.t>t)fn(d,s)}s.BDY=s.BDY.filter(d=>d.t<BDY[d.id].T)}
+// a won Adventure fight is saved the moment the boss falls, so closing the game during the show cannot lose it
+function bdyHold(s,h){if(!s.BDY||!s.BDY.some(d=>d.last))return false;if(!s.bdS){s.bdS=1;if(AD.live&&s.win&&s.win.team===0)adResolve(s.win)}fx(h);return true}
+function bdyDraw(s){if(!s.BDY)return;const t0=s.t;for(const d of s.BDY){const D=BDY[d.id];
+  if(d.last){const a=bdyC(d.t/.3)*bdyC((D.T-d.t)/.3),g=ctx.createRadialGradient(d.x,d.y,60,d.x,d.y,480);g.addColorStop(0,'rgba(16,10,38,.2)');g.addColorStop(1,'rgba(16,10,38,.8)');ctx.save();ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,W+40);ctx.restore()}
+  s.t=d.t0+d.t;ctx.save();ctx.globalAlpha=1;ctx.lineCap=ctx.lineJoin='round';D.draw(d,d.t,d.r,s);ctx.restore()}s.t=t0;ctx.globalAlpha=1}
+function bdyBody(d,dx,dy,sx,sy,rot,wp){const g=d.g;ctx.save();ctx.translate(g.x+dx,g.y+dy);ctx.rotate(rot||0);ctx.scale(sx,sy);ctx.translate(-g.x,-g.y);if(BDYB[d.id])BDYB[d.id](g);if(wp)drawW(g);drawBall(g);ctx.restore()}
+function bdyPop(s,x,y,n,v,cols,up){for(let i=0;i<n;i++){const a=bdyN(i+x)*6.283,u=v*(.3+.7*bdyN(i*3+y));s.P.push({x,y,vx:Math.cos(a)*u,vy:Math.sin(a)*u-(up||0),l:.5+.8*bdyN(i*7),c:cols[i%cols.length],z:5+7*bdyN(i*5)})}}
+function bdyBig(s,d,z){s.shk=Math.max(s.shk||0,d.last?z:Math.min(3,z))}
+function bdyRing(x,y,R,w,c,al,k){if(R<=0||al<=0)return;ctx.save();ctx.globalAlpha=al;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(x,y,R,R*(k||1),0,0,6.283);ctx.stroke();ctx.restore()}
+function bdyFlash(d,u,c){if(u<0||u>=1||!d.last||calm())return;ctx.save();ctx.globalAlpha=.8*(1-u)*(1-u);ctx.fillStyle=c;ctx.fillRect(-20,-20,W+40,W+40);ctx.restore()}
+// glowing cracks that grow from the middle of the ball
+function bdyCrack(x,y,r,u,c){if(u<=0)return;ctx.save();ctx.translate(x,y);ctx.lineCap=ctx.lineJoin='round';for(const[k,w]of[[c,7],['#ffffff',2.6]]){ctx.strokeStyle=k;ctx.lineWidth=w;ctx.beginPath();for(let i=0;i<7;i++){const a=i*.898+.4,m=r*.96*u;ctx.moveTo(0,0);ctx.lineTo(Math.cos(a+.3)*m*.45,Math.sin(a+.3)*m*.45);ctx.lineTo(Math.cos(a-.12)*m*.72,Math.sin(a-.12)*m*.72);ctx.lineTo(Math.cos(a+.1)*m,Math.sin(a+.1)*m)}ctx.stroke()}ctx.restore()}
+// a jet of water along x: wide foot, slim neck, round head
+function bdyJet(l,w,c){if(l<2)return;const q=w*.5;ctx.beginPath();ctx.moveTo(0,-w);ctx.bezierCurveTo(l*.3,-w*.8,l*.55,-q*.45,l*.78,-q*.5);ctx.arc(l-q,0,q,-2,2);ctx.bezierCurveTo(l*.55,q*.45,l*.3,w*.8,0,w);ctx.closePath();ctx.fillStyle=c;ctx.fill()}
+function bdyStar(x,y,R,a,c){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();for(let i=0;i<8;i++){const b=i*.7854,q=i%2?R*.3:R;ctx.lineTo(Math.cos(b)*q,Math.sin(b)*q)}ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.restore()}
+// a sword standing in the floor with its tip at x, y; h: how far above the floor it still is
+function bdySword(x,y,h,z,dk,al){ctx.save();ctx.globalAlpha=.35*al*bdyC(1-h/500);aeE(x,y,30*z,10*z,'#05030a',null,0);ctx.globalAlpha=al;ctx.translate(x,y-h);ctx.rotate(Math.PI/2);kngSword(-112*z,0,z,dk);ctx.restore()}
+const BDYS=[...Array(8)].map((_,i)=>{const a=i*2.356+.39;return[Math.cos(a)*128,Math.sin(a)*66,.45+i*.15]});
+const BDY={
+// he kneels on his sword, giant swords close around him, the last one breaks him; the crown is all that is left
+swordking:{T:3.4,ev:[...BDYS.map(q=>[q[2]+.14,(d,s)=>{sfx('clank',.7);bdyBig(s,d,2);bdyPop(s,d.x+q[0],d.y+q[1]+d.r*.5,5,160,['#d8c8ff','#8a7aa8'],60)}]),
+  [2.1,(d,s)=>{sfx('slam');sfx('death',1);bdyBig(s,d,6);bdyPop(s,d.x,d.y,70,520,[d.g.col,kngHue(d.g),'#ffffff'])}],[2.75,()=>sfx('ting',.7)]],
+  draw(d,t,r,s){const g=d.g,dk=g.kng&&g.kng.dk,c=kngHue(g),kn=bdyE(t/.35),al=bdyC((3.35-t)/.5),fy=d.y+r*.5,sw=b=>{for(const q of BDYS)if((q[1]<0)===b&&t>q[2]){const h=(1-bdyC((t-q[2])/.14))*560;bdySword(d.x+q[0],fy+q[1],h,1.25,dk,al)}};
+    glow(d.x,d.y,r*3,c,.5*al);sw(true);
+    if(t<2.1){bdyBody(d,0,r*.22*kn,1+.05*kn,1-.12*kn,-.1*kn);bdyCrack(d.x,d.y+r*.22,r*.9,bdyC((t-1.3)/.7),c);bdySword(d.x+r*1.02,d.y+r*1.05,(1-kn)*30,.75,dk,1)}
+    sw(false);
+    if(t>1.96){const h=(1-bdyC((t-1.96)/.14))*600;bdySword(d.x,d.y+r*.9,h,2.1,dk,al)}
+    const b=t-2.1;if(b>0){bdyRing(d.x,d.y+r*.5,r+520*bdyE(b/.7),14*(1-bdyC(b/.7)),c,1-bdyC(b/.7),.5);bdyFlash(d,b/.25,'#f4ecff');
+      const u=bdyC(b/.65),x=d.x+r*1.7*u,y=d.y-r*.6-190*u*(1-u)*2+r*1.75*u*u;ctx.save();ctx.translate(x,y);ctx.rotate(u*6.6);ctx.translate(-x,-y);kngCrown({x,y:y+r*1.1,r,kng:g.kng});ctx.restore()}}},
+// the wings burn away one by one, then a pillar of light takes what is left
+archangel:{T:3.4,ev:[...[0,1,2,3,4,5].map(i=>[.3+i*.22,(d,s)=>{sfx('fuse',.6);bdyPop(s,d.x+(i%2?-1:1)*d.r*1.5,d.y+(.6-(i>>1)*.55)*d.r*1.6,9,150,['#ff9a2a','#ffe27a','#ffffff'],80)}]),[1.75,(d,s)=>{sfx('holy');bdyBig(s,d,5)}],[2.55,(d,s)=>{sfx('gem4');bdyPop(s,d.x,d.y,40,300,['#fff6cc','#ffd76a','#ffffff'],160)}]],
+  draw(d,t,r){const g=d.g,L=r*1.9,Q=[[.72,.5,.95],[-.02,.02,1],[-.82,-.5,1.06]],up=bdyE((t-.1)/1.5)*r*.35,rise=bdyC((t-2)/.6),y=d.y-up,w=r*1.35*bdyE((t-1.75)/.22)*(1-bdyC((t-2.7)/.5));
+    glow(d.x,y,r*2.8,'#ffd76a',.8*(1-rise));
+    if(w>1){ctx.save();for(const[c,k,a]of[['#ff9a1f',1.25,.4],['#ffd76a',1,.75],['#ffffff',.62,.95]]){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(d.x-w*k,-60);ctx.lineTo(d.x-w*k,d.y+r*.7);ctx.ellipse(d.x,d.y+r*.7,w*k,w*k*.35,0,Math.PI,0,true);ctx.lineTo(d.x+w*k,-60);ctx.fill()}ctx.restore();
+      for(let i=0;i<3;i++){const v=(t*1.6+i/3)%1;bdyRing(d.x,d.y+r*.7,w*(1+1.6*v),5*(1-v),'#fff0b0',1-v,.35)}}
+    for(let n=0;n<6;n++){const i=n>>1,k=n%2?-1:1,b=t-.3-n*.22,u=bdyC(b/.55);if(u>=1)continue;const[a,yy,l]=Q[i],W0=L*l;ctx.save();ctx.globalAlpha=1-u*u;ctx.translate(d.x,y);ctx.scale(k,1);ctx.translate(r*.52,r*yy);ctx.rotate(a+.06*Math.sin(t*9+n)+u*.5);arcWing(W0*(1-.35*u),t,n);
+      if(u>0)for(let j=0;j<6;j++){ctx.save();ctx.translate(W0*(.15+j*.15),0);ctx.rotate(-1.571-a);const z=Math.sin(Math.PI*u)*(1+.3*Math.sin(t*22+j*2));dmnTongue(52*z,13*z,6*Math.sin(t*15+j),'#ff7a14');dmnTongue(32*z,7*z,4*Math.sin(t*15+j),'#ffe27a');ctx.restore()}ctx.restore()}
+    if(rise<1){const z=1-.75*rise;bdyBody(d,0,-up-rise*rise*(d.y+80),z,z*(1+rise*1.2))}
+    // white feathers float down where it was
+    ctx.save();for(let i=0;i<14;i++){const b=t-1.9-i*.05;if(b<0)continue;const a=bdyC(b/.2)*bdyC((3.35-t)/.5),x=d.x+(bdyN(i)-.5)*r*5+16*Math.sin(b*3+i),yy=d.y-r*2.4+bdyN(i+9)*r*1.6+b*70;ctx.save();ctx.globalAlpha=a;ctx.translate(x,yy);ctx.rotate(.7*Math.sin(b*3+i)+i);aeE(0,0,12,4,'#ffffff','#e0b040',1.5);ctx.restore()}ctx.restore();bdyFlash(d,(t-1.75)/.3,'#fff8dc')}},
+// chains shoot out of a burning pit and pull him down
+archdemon:{T:3.4,ev:[[.35,(d,s)=>{sfx('boom',.6);bdyBig(s,d,4)}],...[.6,.75,.9,1.05].map(t=>[t,(d,s)=>{sfx('clank',.7);bdyBig(s,d,2)}]),[2.35,(d,s)=>{sfx('boom');sfx('slam',.7);bdyBig(s,d,6);bdyPop(s,d.x,d.y+d.r*.8,60,480,['#ff3a14','#ffb02e','#5a0e1a'],240)}]],
+  draw(d,t,r,s){const o=bdyE((t-.3)/.45)*(1-bdyC((t-2.7)/.55)),R=r*2.1*o,py=d.y+r*.85,k=R*.36,sk1=bdyC((t-1.3)/1.05),dn=sk1*sk1*r*3.1,jit=calm()||t>1.3?0:2.5*Math.sin(t*70)*bdyC(t/.5),by=d.y+dn;
+    if(o>0){glow(d.x,py,R*1.6,'#ff3a14',.9*o);for(let i=0;i<13;i++){const a=3.3+i*2.82/12;ctx.save();ctx.translate(d.x+Math.cos(a)*R,py+Math.sin(a)*k);ctx.rotate(-1.571);const z=o*(1+.3*Math.sin(t*13+i*2));dmnTongue(48*z,13*z,7*Math.sin(t*9+i),'#c2200f');dmnTongue(30*z,8*z,5*Math.sin(t*9+i),'#ff9a1f');ctx.restore()}
+      aeE(d.x,py,R,k,'#14020a','#ff5a1f',6);aeE(d.x,py+k*.2,R*.8,k*.66,'#6e1008',null,0);aeE(d.x,py+k*.3,R*.55,k*.42,'#ff6a14',null,0)}
+    if(t<2.4){ctx.save();if(o>0){ctx.beginPath();ctx.rect(-40,-60,W+80,py+60);ctx.ellipse(d.x,py,Math.max(1,R*.98),Math.max(1,k*.96),0,0,Math.PI);ctx.clip()}
+      bdyBody(d,jit,dn,1,1,.12*Math.sin(t*9)*sk1);bdyCrack(d.x+jit,by,r*.95,bdyC(t/.9),'#ff5a14');
+      // four chains, each one from the rim across his body
+      for(let i=0;i<4;i++){const u=bdyC((t-.55-i*.15)/.13);if(u<=0)continue;const m=i%2?-1:1,x0=d.x+m*R*(.92-.2*(i>>1)),y0=py+k*.2,x1=d.x-m*r*(i>1?.95:.62),y1=by-r*(i>1?-.35:.72),n=17;for(let j=0;j<=n*u;j++){const v=j/n,x=x0+(x1-x0)*v,y=y0+(y1-y0)*v-24*Math.sin(Math.PI*v)*(1-sk1);ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(y1-y0,x1-x0));for(const[c,w]of[['#14020a',6],['#ffa04a',2.4]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();if(j%2)ctx.ellipse(0,0,6.5,3.6,0,0,6.283);else{ctx.moveTo(-6,0);ctx.lineTo(6,0)}ctx.stroke()}ctx.restore()}}
+      ctx.restore()}
+    // the pit spits fire when it closes over him
+    const b=t-2.35;if(b>0&&b<.75){const z=Math.sin(Math.PI*bdyC(b/.75));for(const[c,q]of[['#c2200f',1],['#ff7a14',.74],['#ffe27a',.46]])for(const x of[-.5,.5,0]){ctx.save();ctx.translate(d.x+x*r*1.5*q,py+6);ctx.rotate(-1.571);dmnTongue(r*(x?3:4.6)*z*q,r*.6*q*z,16*Math.sin(t*16+x*4),c);ctx.restore()}}
+    if(b>0)bdyRing(d.x,py,r+330*bdyE(b/.6),12*(1-bdyC(b/.6)),'#ff7a2a',1-bdyC(b/.6),.42);bdyFlash(d,b/.22,'#ffb27a')}},
+// she folds into a black hole, one still moment, then a supernova
+eclipse:{T:3.4,ev:[[.05,()=>sfx('blackhole')],[1.6,(d,s)=>{sfx('boom');sfx('thunder',.8);bdyBig(s,d,6);bdyPop(s,d.x,d.y,90,620,['#ffffff','#ffc23a','#ff5a4a','#b46bff'])}]],
+  draw(d,t,r){const u=bdyC(t/1.25),b=t-1.6;
+    if(b<0){const R=r*(3.4-2.4*u);glow(d.x,d.y,R*1.5,'#7a3aff',.8);
+      // streaks of light fall in
+      for(let i=0;i<34;i++){const v=(bdyN(i)+t*(.7+.5*bdyN(i+50)))%1,q=(1-v)*(1-v)*r*6+r*.4*(1-u*.7),a=i*2.4+v*3.4+t*1.4,l=.28*(1-v)+.05;ctx.globalAlpha=bdyC(v*4)*(1-bdyC((t-1.35)/.2));ctx.strokeStyle=['#ffc23a','#ffffff','#b46bff','#ff5a4a'][i%4];ctx.lineWidth=3.4;ctx.beginPath();ctx.arc(d.x,d.y,q,a,a+l);ctx.stroke()}ctx.globalAlpha=1;
+      if(u<1)bdyBody(d,calm()?0:3*u*Math.sin(t*60),0,1-.8*u*u,1-.8*u*u,u*u*5);
+      const h=r*(.2+.75*Math.sin(Math.PI*Math.min(1,u*.62)))*(1-bdyC((t-1.25)/.3)*.85);ctx.save();ctx.globalAlpha=bdyC((t-.45)/.4);ctx.translate(d.x,d.y);ctx.rotate(-.35);aeE(0,0,h*2.3,h*.55,null,'#ffb03a',7);aeE(0,0,h*1.75,h*.36,null,'#fff3c2',3);aeE(0,0,h,h,'#000000','#ffffff',3);ctx.beginPath();ctx.ellipse(0,0,h*2.3,h*.55,0,.25,2.9);ctx.strokeStyle='#ffb03a';ctx.lineWidth=7;ctx.stroke();ctx.restore()}
+    else{const f=1-bdyC((b-.7)/1.05),e=bdyE(b/.9);glow(d.x,d.y,120+430*e,'#ff8a3a',.95*f);glow(d.x,d.y,80+250*e,'#b46bff',.9*f);
+      ctx.save();ctx.translate(d.x,d.y);ctx.rotate(t*.25);for(let i=0;i<18;i++){ctx.rotate(6.283/18);const l=(i%2?430:260)*e;ctx.globalAlpha=.55*f;kngPoly([[20,-7*f],[l,0],[20,7*f]],i%3?'#ffe9b0':'#e0b0ff')}ctx.restore();
+      for(const[c,v,w]of[['#ffffff',560,16],['#ffc23a',400,20],['#ff5a4a',270,16],['#b46bff',170,11]])bdyRing(d.x,d.y,v*e,w*f,c,f);
+      const z=r*1.5*bdyE(b/.12)*f;ctx.globalAlpha=f;aeE(d.x,d.y,z,z,'#ffe27a',null,0);aeE(d.x,d.y,z*.72,z*.72,'#ffffff',null,0);bdyFlash(d,b/.45,'#ffffff')}}},
+// one last leap toward the middle, then he comes down as water
+koi:{T:3.5,ev:[[.28,(d,s)=>{sfx('dash');bdyPop(s,d.x,d.y+d.r*.6,18,260,['#8fe4ff','#ffffff'],160)}],[1.5,(d,s)=>{const[x,y]=bdyLeap(d);sfx('slam');sfx('boom',.8);bdyBig(s,d,6);bdyPop(s,x,y,70,460,['#8fe4ff','#ffffff','#2a9ad8','#ff8a4a'],300)}],[2.1,()=>sfx('chill',.5)]],
+  draw(d,t,r){const[X,Y]=bdyLeap(d),u=bdyC((t-.28)/1.22),m=X>=d.x?1:-1;
+    if(t>.28){const v=bdyC((t-.28)/.8);for(let i=0;i<3;i++)bdyRing(d.x,d.y+r*.6,r*(1+i*.5)*bdyE(v*1.2),6*(1-v),'#bff0ff',1-v,.4)}
+    if(t<1.5){const q=t<.28?bdyC(t/.28):0,x=d.x+(X-d.x)*u,hp=Math.max(60,Math.min(230,(d.y+Y)/2-r*2.4)),hy=4*hp*u*(1-u),y=d.y+(Y-d.y)*u-hy,z=1+.45*Math.sin(Math.PI*u),a=t<.28?0:Math.atan2((Y-d.y)-4*hp*(1-2*u),(X-d.x)||m*60);
+      ctx.save();ctx.globalAlpha=.35;aeE(d.x+(X-d.x)*u,d.y+(Y-d.y)*u+r*.6,r*(1-.35*Math.sin(Math.PI*u)),r*.32,'#04101c',null,0);ctx.restore();
+      // the water he pulls up behind him
+      for(let i=1;i<9;i++){const p=u-i*.035;if(p<=0)continue;ctx.globalAlpha=.6*(1-i/9);const w=r*(.62-.05*i);aeE(d.x+(X-d.x)*p,d.y+(Y-d.y)*p-4*hp*p*(1-p),w,w,i%2?'#8fe4ff':'#2a9ad8',null,0)}ctx.globalAlpha=1;
+      if(d.g.bx)d.g.bx.fa=a;bdyBody(d,x-d.x,y-d.y+r*.2*q,z*(1+.12*q),z*(1-.18*q))}
+    else{const b=t-1.5,f=1-bdyC((b-1.1)/.8),up=Math.sin(Math.PI*bdyC(b/1.15)),py=Y+r*.4;
+      ctx.save();ctx.globalAlpha=.85*f;aeE(X,py,r*3.4*bdyE(b/.5),r*1.25*bdyE(b/.5),'#0b5a8a','#8fe4ff',5);ctx.restore();
+      for(let i=0;i<4;i++){const v=bdyC((b-i*.16)/1.1);if(v>0)bdyRing(X,py,r*(1+6*bdyE(v)),9*(1-v),'#bff0ff',1-v,.4)}
+      // a crown of water: back row, then the tall middle, then the front row
+      ctx.save();ctx.globalAlpha=f;const col=(a,h,w)=>{const x=X+Math.cos(a)*r*1.9*bdyE(b/.4),y=py+Math.sin(a)*r*.7*bdyE(b/.4);ctx.save();ctx.translate(x,y);ctx.rotate(-1.571+Math.cos(a)*.5);for(const[c,z]of[['#1a6fa8',1],['#4ec0f0',.74],['#e8fbff',.4]])bdyJet(h*(.8+.2*z)*up,w*z,c);ctx.restore()};
+      for(let i=0;i<7;i++)col(3.35+i*.445,r*(2+.7*bdyN(i)),r*.36);
+      for(const[c,z]of[['#1a6fa8',1],['#4ec0f0',.76],['#e8fbff',.44]]){ctx.save();ctx.translate(X,py);ctx.rotate(-1.571);bdyJet(r*4.2*(.82+.18*z)*up,r*.8*z,c);ctx.restore()}
+      for(let i=0;i<7;i++)col(.2+i*.455,r*(1.3+.6*bdyN(i+20)),r*.34);ctx.restore();
+      // his scales sink through the spray
+      for(let i=0;i<16;i++){const a=i*2.4,v=b-.1,y=py-Math.sin(i*1.7+2)**2*r*3.6*bdyE(v/.5)+v*v*70,x=X+Math.cos(a)*r*(1+2.4*bdyE(v/.6));if(v<0)continue;ctx.save();ctx.globalAlpha=f;ctx.translate(x,y);ctx.rotate(v*5+i);aeE(0,0,9,9*Math.abs(Math.cos(v*6+i)),i%3?'#e8402a':'#fff4e0','#7a1a10',2);ctx.restore()}}}},
+// her own arms rise out of a whirlpool, close over her and take her down
+kraken:{T:3.4,ev:[[.05,()=>sfx('blackhole',.6)],...[.55,.7,.85].map(t=>[t,(d,s)=>{sfx('slap',.7);bdyBig(s,d,2)}]),[1.35,(d,s)=>{sfx('dash');bdyBig(s,d,3)}],[2.45,(d,s)=>{sfx('slam',.8);sfx('chill',.4);bdyBig(s,d,5);bdyPop(s,d.x,d.y+d.r*.3,55,380,['#8ff0e0','#ffffff','#1f8a88'],260)}]],
+  draw(d,t,r){const o=bdyE(t/.7)*(1-bdyC((t-2.45)/.6)),R=r*2.7*o,py=d.y+r*.3,k=.62,dn=bdyC((t-1.35)/1.05),c=qnCol(d.g),N=8;
+    if(o>0){glow(d.x,py,R*1.35,'#1f8a88',.8*o);ctx.save();ctx.translate(d.x,py);ctx.scale(1,k);aeE(0,0,R,R,'#0a4a5a','#8ff0e0',5);aeE(0,0,R*.7,R*.7,'#06303e',null,0);aeE(0,0,R*.38,R*.38,'#02141c',null,0);koiSwirl(0,0,R*.97,t*1.7,.9,6);ctx.restore()}
+    const arm=(i)=>{const a=i*6.283/N+.2+dn*2.2,u=bdyE((t-.35-i*.06)/.45)*(1-bdyC((t-2.15)/.4));if(u<=0)return;const gr=bdyC((t-.95)/.35),x0=d.x+Math.cos(a)*R*.86*(1-.55*dn),y0=py+Math.sin(a)*R*k*.86*(1-.55*dn),sw=.25*Math.sin(t*5+i),tx=d.x-Math.cos(a+sw)*r*.75*gr+Math.cos(a)*r*1.5*(1-gr),ty=py-r*(.4+.25*Math.sin(i*2))+dn*r*.9-(1-gr)*r*1.7+Math.sin(a)*r*.3,P=qnBez(x0,y0,x0+(d.x-x0)*.1,y0-r*(2.4-1.3*gr)*(1-.5*dn),tx,ty,12),n=Math.max(2,Math.round(13*u));qnArm(P.slice(0,n),r*.5,c,1)};
+    for(let i=0;i<N;i++)if(Math.sin(i*6.283/N+.2+dn*2.2)<0)arm(i);
+    if(dn<1){const z=1-.85*dn*dn;bdyBody(d,Math.sin(dn*9)*r*.5*dn*(1-dn),r*.5*dn,z,z*(1-.15*dn),dn*dn*7)}
+    for(let i=0;i<N;i++)if(Math.sin(i*6.283/N+.2+dn*2.2)>=0)arm(i);
+    // bubbles, then a last ring where the water shuts
+    ctx.save();ctx.strokeStyle='#d8fff6';ctx.lineWidth=2.5;for(let i=0;i<18;i++){const b=t-1.6-i*.07;if(b<0||b>.8)continue;ctx.globalAlpha=1-b/.8;ctx.beginPath();ctx.arc(d.x+(bdyN(i)-.5)*r*2.4+6*Math.sin(b*8+i),py-b*110,4+7*bdyN(i+4),0,6.283);ctx.stroke()}ctx.restore();
+    const b=t-2.45;if(b>0){for(let i=0;i<3;i++){const v=bdyC((b-i*.12)/.7);if(v>0)bdyRing(d.x,py,r*(.5+4.5*bdyE(v)),9*(1-v),'#bffff0',1-v,k)}const z=Math.sin(Math.PI*bdyC(b/.7));for(const[q,m]of[['#1f8a88',1],['#8ff0e0',.68],['#ffffff',.34]]){ctx.save();ctx.translate(d.x,py);ctx.rotate(-1.571);bdyJet(r*3*(.8+.2*m)*z,r*.5*m*z,q);ctx.restore()}}}},
+// the tome runs wild, its pages wrap him in a storm, and he comes apart into stars from the feet up
+grandmaster:{T:3.5,ev:[[.1,()=>sfx('charge')],...[.5,.8,1.1,1.4].map((t,i)=>[t,()=>sfx('gem'+i,.7)]),[1.5,()=>sfx('holy')],[2.75,(d,s)=>{sfx('gem4');sfx('poof',.7);bdyBig(s,d,3);bdyPop(s,d.x,d.y,46,380,['#ffd76a','#ffffff','#c98aff'])}]],
+  draw(d,t,r){const q=bdyC((t-1.35)/1.05),st=bdyC(t/.6),out=bdyC((t-2.75)/.35),by=Math.min(W-34,d.y+r*1.75),cut=d.y+r*1.2-q*r*3.4;
+    glow(d.x,d.y,r*(2.4+1.2*st),'#ffe08a',.8*(1-out));ctx.save();ctx.translate(d.x,d.y);ctx.globalAlpha=.8*st*(1-out);gwRing(r*2.6*bdyE(t/.6),t*2.2,'#a24dff',7,4);gwRing(r*2.05*bdyE(t/.6),-t*3,'#ffc93a',5,3);ctx.restore();
+    const pg=b=>{for(let i=0;i<30;i++){const e=t-.15-i*.035;if(e<=0)continue;const a=i*2.4+t*(4.2+1.8*q),z=Math.sin(a);if((z<0)!==b)continue;const p=bdyC(e/.5),h=(bdyN(i)-.5)*r*3.1,R=r*(1.35+.8*bdyN(i+30))*p*(1+out*2.4);ctx.save();ctx.globalAlpha=1-out;ctx.translate(d.x+Math.cos(a)*R,by+(d.y-by+h)*p+z*r*.35);gwPage(0,0,a*1.3+i,.85+.25*z);ctx.restore()}};
+    pg(true);
+    if(q<1){ctx.save();if(q>0){ctx.beginPath();ctx.rect(-60,-120,W+120,cut+120);ctx.clip()}bdyBody(d,0,-r*.12*Math.sin(t*4)*st,1,1,0,1);ctx.restore()}
+    // each star starts at the edge that eats him and drifts up into a constellation
+    const P=[];for(let i=0;i<40;i++){const v=i/40,e=q*1.05-v;if(e<=0)continue;const m=t-1.35-v*1,hw=Math.sqrt(Math.max(.05,1-Math.pow(1-v*2,2))),e2=bdyE(m/1.3),x=d.x+(bdyN(i)-.5)*2*r*hw+((i%8-3.5)*r*.62+(bdyN(i+7)-.5)*r*.5-(bdyN(i)-.5)*2*r*hw)*e2,y=d.y+r-v*2*r+(-r*(.1+(i*3%5)*.62+.4*bdyN(i+13))-r+v*2*r)*e2,al=bdyC(m/.12)*bdyC((3.45-t)/.5);ctx.globalAlpha=al;const R=(5+11*bdyN(i+70))*(1+.3*Math.sin(t*14+i));glow(x,y,R*2.2,'#ffd76a',.7*al);bdyStar(x,y,R,.4*Math.sin(t*2+i),i%4?'#fff6cc':'#d8b0ff');if(i%5===0)P.push([x,y])}
+    if(P.length>1&&t>2.1){ctx.save();ctx.globalAlpha=.6*bdyC((t-2.1)/.4)*bdyC((3.45-t)/.5);ctx.strokeStyle='#ffe9a8';ctx.lineWidth=2;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.restore()}
+    ctx.globalAlpha=1;pg(false);
+    if(out<1){const sh=bdyC((t-2.45)/.3);glow(d.x,by,70,'#ffd76a',.9*(1-out));ctx.save();ctx.globalAlpha=1-out;ctx.translate(d.x+(calm()?0:3*Math.sin(t*50)*st),by);ctx.rotate(.08*Math.sin(t*11));gwBook(1.25*bdyE(t/.25),1-sh,t*2.4,1);ctx.restore()}
+    else bdyRing(d.x,by,r*4*bdyE((t-3.1)/.4),6*(1-bdyC((t-3.1)/.4)),'#ffd76a',1-bdyC((t-3.1)/.4),.5)}},
+// his ammo cooks off, one mushroom cloud, and the dog tags land where he stood
+onearmy:{T:3.8,ev:[...[0,1,2,3,4,5,6].map(i=>[.2+i*.18,(d,s)=>{const[x,y]=bdyAmmo(d,i);sfx(i%2?'boom':'gun',.55);bdyBig(s,d,2.5);bdyPop(s,x,y,7,300,['#ffe27a','#e0ac3a','#4a3524'],60)}]),[1.65,(d,s)=>{sfx('boom');sfx('thunder',.8);bdyBig(s,d,6);bdyPop(s,d.x,d.y,60,560,['#ffe27a','#ff8a1f','#5a2410','#5f6e38'])}],[2.95,()=>sfx('ting',.8)],[3.15,()=>sfx('ting',.4)]],
+  draw(d,t,r){const b=t-1.65;
+    if(b<.12){const j=calm()?0:3*bdyC(t/.4);glow(d.x,d.y,r*(1.5+1.5*bdyC(t/1.6)),'#ff7a1f',.7);bdyBody(d,j*Math.sin(t*63),j*Math.cos(t*51),1,1,0,1);bdyCrack(d.x,d.y,r*.95,bdyC((t-.5)/1),'#ff7a1f')}
+    // loose rounds fly off in every direction
+    for(let i=0;i<14;i++){const e=t-.2-i*.09;if(e<0||e>.55)continue;const a=i*2.4+.6,q=r*.8+e*620,x=d.x+Math.cos(a)*q,y=d.y+Math.sin(a)*q;ctx.save();ctx.globalAlpha=1-bdyC((e-.35)/.2);ctx.translate(x,y);ctx.rotate(a);for(const[c,l,w]of[['#d8620f',40,7],['#ffe27a',26,3.5]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(-l,0);ctx.lineTo(0,0);ctx.stroke()}ctx.restore()}
+    for(let i=0;i<7;i++){const e=t-.2-i*.18;if(e<0||e>.42)continue;const[x,y]=bdyAmmo(d,i);vetBlast({x,y,R:34+9*(i%3),t:e,nk:0,a:i})}
+    if(b>0){bdyFlash(d,b/.35,'#fffbe0');if(b<1.5)vetBlast({x:d.x,y:d.y-r*.2,R:r*2.6,t:.17+b*.62,nk:1,a:0})}
+    const g=t-2.35;if(g>0){const u=bdyC(g/.6),bn=g>.6?Math.abs(Math.sin((g-.6)*15.7))*16*Math.max(0,1-(g-.6)/.4):0,y=d.y+r*.35-(1-u*u)*260-bn,a=.5*Math.sin(g*9)*Math.max(0,1-g/1.1);ctx.save();ctx.globalAlpha=bdyC(g/.15);ctx.globalAlpha*=bdyC((3.8-t)/.15);glow(d.x,y+14,60,'#ffe27a',.7*u);ctx.translate(d.x,y);ctx.rotate(a);
+      for(const[c,w]of[['#1c1f24',6],['#c8d0da',2.6]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(w<3?[4,4]:[]);ctx.beginPath();ctx.moveTo(-8,4);ctx.bezierCurveTo(-46,-52,46,-52,8,4);ctx.stroke()}ctx.setLineDash([]);
+      for(const[x,q]of[[9,-.3],[-7,.22]]){ctx.save();ctx.translate(x,2);ctx.rotate(q);ctx.beginPath();ctx.roundRect(-14,0,28,44,12);ctx.fillStyle='#b8c2ce';ctx.fill();ctx.strokeStyle='#1c1f24';ctx.lineWidth=3.5;ctx.stroke();aeE(0,8,3,3,'#1c1f24',null,0);ctx.strokeStyle='#5d6876';ctx.lineWidth=2.6;ctx.beginPath();for(const[v,l]of[[18,8],[25,8],[32,5]]){ctx.moveTo(-l,v);ctx.lineTo(l,v)}ctx.stroke();ctx.restore()}ctx.restore()}}}
+};
+const bdyAmmo=(d,i)=>[d.x+Math.cos(i*2.4)*d.r*(.7+.35*(i%3)),d.y+Math.sin(i*2.4)*d.r*(.7+.35*(i%3))];
+// where the koi comes down: toward the middle, never too close to an edge
+const bdyLeap=d=>[Math.max(170,Math.min(W-170,d.x+(d.x<W/2?1:-1)*150)),Math.max(330,Math.min(W-130,d.y+(d.y<W/2?60:-20)))];
+
 // Adventure: a boss round (match 5, 10, ...) is a Boss Ball one time in three. The roll is kept with the run, so rerolls and reloads cannot dodge it
 const BSR={odds:1/3,p0:12,hp:160,dmg:1.5}; // tuned so he is a little harder than a normal boss, which gets 1.2x damage and Phase Two on top of its perks
 function bsRoll(w){const Q=AD.run;if(w%5!==4||!Q||(w===4&&AD.nem))return false;if(Q.bR!==w){Q.bR=w;Q.bK=Math.random()<BSR.odds;Q.bI=BOSS[Math.random()*BOSS.length|0].id}return Q.bK}
@@ -7017,7 +7156,7 @@ function kngBlade(f,r0,e){const k=f.kng,q=k&&k.st;if(q||k&&k.rip>0)glowBar(r0+20
 function kngCrown(f){const r=f.r,dk=f.kng&&f.kng.dk,w=r*.6,y=f.y-r*.8;ctx.save();ctx.translate(f.x,y);
   kngPoly([[-w,0],[-w*1.25,-r*.55],[-w*.6,-r*.3],[-w*.35,-r*.72],[0,-r*.36],[w*.35,-r*.72],[w*.6,-r*.3],[w*1.25,-r*.55],[w,0]],dk?'#2a1620':'#ffd34d',dk?'#ff2d4a':'#7a5208',2.5);
   ctx.fillStyle=dk?'#ff2d4a':'#e0263c';ctx.beginPath();ctx.arc(0,-r*.16,r*.09,0,6.283);ctx.fill();ctx.fillStyle=dk?'#ff2d4a':'#4aa3ff';for(const x of[-.5,.5]){ctx.beginPath();ctx.arc(w*x,-r*.14,r*.06,0,6.283);ctx.fill()}ctx.restore()}
-function bossUnder(s){dmnUnder(s);eclUnder(s);koiUnder(s);qnUnder(s);gwUnder(s);vetUnder(s);
+function bossUnder(s){bdyDraw(s);dmnUnder(s);eclUnder(s);koiUnder(s);qnUnder(s);gwUnder(s);vetUnder(s);
   for(const q of s.KSW||[]){const u=Math.min(1,q.t/SKG.rnT),R=SKG.rnR;ctx.save();ctx.translate(q.x,q.y);const al=q.hit?Math.max(0,1-(q.t-SKG.rnT)/.5):1;
     ctx.globalAlpha=(.12+.3*u)*al;ctx.fillStyle='#0a0610';ctx.beginPath();ctx.arc(0,0,R*(.35+.65*u),0,6.283);ctx.fill();
     ctx.globalAlpha=.75*al;ctx.strokeStyle=q.c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.stroke();ctx.restore()}
@@ -7162,7 +7301,7 @@ function glowBar(x0,x1,h,col,a){glowPut(glowImg(col,1),x0-h,-h,x1-x0+h*2,h*2,a)}
 function glowSeg(p,q,h,col,a){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(q.y-p.y,q.x-p.x));glowBar(0,Math.hypot(q.x-p.x,q.y-p.y),h,col,a);ctx.restore()}
 // HP numbers wait in hpQ while the fight is drawn and go on top of every blast, beam and spark, so they can always be read
 let hpQ=null;
-function hpPut(f){if(f.gwI)return;if(!hpQ)hpNum(f);else if(!hpQ.some(q=>q[0]===f))hpQ.push([f,tintF])}
+function hpPut(f){if(f.gwI||f.bdG)return;if(!hpQ)hpNum(f);else if(!hpQ.some(q=>q[0]===f))hpQ.push([f,tintF])}
 function hpNum(f){
   if(isRetro(f)){const t=pxText(String(rh(f.hp))),sc=2,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
     ctx.drawImage(t,f.x-t.width*sc*PXS/2,f.y-t.height*sc*PXS/2,t.width*sc*PXS,t.height*sc*PXS);ctx.imageSmoothingEnabled=sm;return}
@@ -7909,9 +8048,9 @@ function koSpot(s,q){const w=s.win,up=!!w&&w.y<=W/2,B=s.F.filter(f=>!f.dead);let
 const KOF=.2,KOS=.35,CALM=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion:reduce)'):null,calm=()=>!!(CALM&&CALM.matches===true);
 // loop asks this for every tick after a knockout: true means the picture stays frozen (the freeze, then slow motion that speeds back up)
 function koHold(s,h){
-  if(!s.kq){const L=s.F.filter(f=>f.dead).map(f=>({x:f.x,y:f.y,r:f.r,c:f.col,px:isRetro(f)})),n=L.length||1;
-    s.kq={t:0,a:0,L,d:.1,ky:132,x:L.length?L.reduce((m,q)=>m+q.x,0)/n:W/2,y:L.length?L.reduce((m,q)=>m+q.y,0)/n:W/2};koSpot(s,s.kq);s.IM=[]}
-  const q=s.kq;q.t+=h;if(calm())return false;
+  if(!s.kq){const D=s.F.filter(f=>f.dead),L=(s.bdF?[]:D).map(f=>({x:f.x,y:f.y,r:f.r,c:f.col,px:isRetro(f)})),n=D.length||1;
+    s.kq={t:0,a:0,L,d:.1,ky:132,x:D.length?D.reduce((m,q)=>m+q.x,0)/n:W/2,y:D.length?D.reduce((m,q)=>m+q.y,0)/n:W/2};koSpot(s,s.kq);s.IM=[]}
+  const q=s.kq;q.t+=h;if(calm()||s.bdF)return false; // after a boss death there is no loser left to freeze
   if(q.t<=KOF)return true;
   if(s.ko<KOS){q.a+=.3+.7*(s.ko/KOS)*(s.ko/KOS);if(q.a<1)return true;q.a-=1}
   return false}
@@ -7944,7 +8083,7 @@ function loop(t){
   if(sim)flPre(t);
   if(!sim)return;
   acc+=Math.min(.05,(t-last)/1000)*speed;last=t;
-  while(acc>=H){acc-=H;if(sim.over){if(koHold(sim,H))continue;sim.ko+=H;fx(H)}else if(sim.hs>0)sim.hs-=H;else step(H)}
+  while(acc>=H){acc-=H;if(sim.over){if(bdyHold(sim,H)||koHold(sim,H))continue;sim.ko+=H;fx(H)}else if(sim.hs>0)sim.hs-=H;else step(H)}
   draw();
   if(sim.over&&sim.ko>1.4){finish();return}
   raf=requestAnimationFrame(loop);
@@ -7977,15 +8116,15 @@ function flClear(){clearTimeout(FL.tm);FL.tm=0}
 function flLater(ms,fn){flClear();FL.tm=setTimeout(()=>{FL.tm=0;if(!$('fight').hidden)fn()},ms)}
 function flDisarm(){const b=$('back');if(b.dataset.arm){clearTimeout(+b.dataset.arm);delete b.dataset.arm;b.textContent=b.dataset.lbl}}
 function flReset(){flClear();flDisarm();$('wcard').hidden=true;$('skip').hidden=false;$('skip').classList.remove('on');$('anoth').hidden=AD.live||TR.live}
-// top of every frame: the KO burst never runs faster than 2x, and a skip plays the real fight in 12 ms slices with the sound off
+// top of every frame: the KO burst never runs faster than 2x, the death of a boss always at 1x, and a skip plays the real fight in 12 ms slices with the sound off
 function flPre(t){
-  if(sim.over){lgCount(sim);if(speed>2)last=t-Math.min(50,t-last)*2/speed;return}
+  if(sim.over){lgCount(sim);const v=sim.BDY&&sim.BDY.some(d=>d.last)?1:2;if(speed>v)last=t-Math.min(50,t-last)*v/speed;return}
   if(!sim.skip)return;
   const s=sim,m=MUTE,t0=performance.now();MUTE=true;
   try{while(!s.over&&performance.now()-t0<12)for(let i=0;i<12&&!s.over;i++){s.hs=0;step(H)}}finally{MUTE=m}
   if(s.over){acc=0;last=t;sfx('death',1)}
 }
-$('skip').onclick=()=>{if(!sim)return;if(sim.over){sim.ko=99;return}sim.skip=!sim.skip;$('skip').classList.toggle('on',sim.skip)};
+$('skip').onclick=()=>{if(!sim)return;if(sim.over){sim.BDY=[];sim.ko=99;return}sim.skip=!sim.skip;$('skip').classList.toggle('on',sim.skip)};
 // Adventure: leaving a fight that is not decided yet ends the run, so it takes two taps
 function flBack(){const go=()=>{flClear();adBack()};if(AD.done||sim&&sim.over&&sim.win)go();else twoTap($('back'),'Tap again to end the run',go)}
 // winner card over the bottom of the arena: result text plus the one button you most likely want
