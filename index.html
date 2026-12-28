@@ -598,7 +598,8 @@ const ALL=[
 ];
 // Boss Balls: much stronger than the roster on purpose. Kept out of ALL and R, so random picks, Tournament, Jester and the shops never see them. See "Boss Balls" below
 const BOSS=[{id:'swordking',name:'The Sword King',col:'#6a35b8',spin:2.9,len:96,spd:200,w:'kingsw',boss:1,hp0:140,dmg0:5,kb:1.6,grow:'A boss. Every swing winds back, then crashes down. Giant swords rain on random spots, and when he kneels, shockwaves bounce around the arena and stun. Parry him and he spins faster. Below 40% HP he becomes the Dark Sword King with a second sword. He never grows.',up:f=>{f.knH=1},pr:f=>kngParried(f),st:f=>kngStat(f)},
-{id:'archangel',name:'Archangel',col:'#ffd76a',spin:0,len:0,spd:190,w:null,nm:1,boss:1,hp0:115,kb:.3,hcd:.1,grow:'A boss. A ball of light with six wings and far too many eyes. Small swords circle it and cut anyone who comes close, and it slowly heals. Holy Fire lights up the walls one section at a time. Ascension: it leaps away, a laser hunts you, and it crashes down where the laser stopped. Judgment: it hides behind its wings in the middle, then opens them and hits everything. Below 40% HP its true form opens: no more healing, but Holy Fire runs both ways, two lasers hunt you and Judgment strikes twice. It never grows.',up:f=>{},st:f=>arcStat(f)}];
+{id:'archangel',name:'Archangel',col:'#ffd76a',spin:0,len:0,spd:190,w:null,nm:1,boss:1,hp0:115,kb:.3,hcd:.1,grow:'A boss. A ball of light with six wings and far too many eyes. Small swords circle it and cut anyone who comes close, and it slowly heals. Holy Fire lights up the walls one section at a time. Ascension: it leaps away, a laser hunts you, and it crashes down where the laser stopped. Judgment: it hides behind its wings in the middle, then opens them and hits everything. Below 40% HP its true form opens: no more healing, but Holy Fire runs both ways, two lasers hunt you and Judgment strikes twice. It never grows.',up:f=>{},st:f=>arcStat(f)},
+{id:'archdemon',name:'Archdemon',col:'#8e1420',spin:2.5,len:16,spd:195,w:null,nm:1,nck:1,boss:1,hp0:115,dmg0:2.8,kb:1.3,hcd:.5,grow:'A boss. A horned furnace swinging a huge spiked mace on a long chain. Hell Chain: it throws the mace back, shoots it straight at you, drags you in and spins like mad. Ring of Fire: three waves of flames. It opens its belly and lets out three imps, and every imp that is destroyed heals it for the HP the imp had. Below 40% HP it grows wings and opens a portal in every corner: imps now come through the portals, and it flies across the arena burning a T and then an X into the floor. It never grows stronger.',up:f=>{f.dmnH=1},st:f=>dmnStat(f)}];
 const fdef=id=>ALL.find(r=>r.id===id)||BOSS.find(r=>r.id===id);
 const R=ALL.filter(r=>!['mace','brute','thorn'].includes(r.id)).sort((a,b)=>(a.sp?1:0)-(b.sp?1:0));
 const $=id=>document.getElementById(id);
@@ -606,7 +607,7 @@ const W=600,RB=54,HP0=100,SP=1.8,SPN=2.2,H=1/120,fm=n=>+n.toFixed(2),rh=h=>h>0?M
 let pick=[R[0],R[3]],active=0,sim=null,speed=1,raf=0,k=1;
 // star grades out of 5, in order: offense, defense, speed, consistency. Re-grade anybody right here.
 const RATE={sword:[4,3,2,3],dagger:[3,3,4,4],spear:[2,3,2,2],axe:[4,2,2,2],unarmed:[5,1,5,4],bow:[2,4,2,1],shuriken:[2,3,5,4],hammer:[2,3,2,4],sniper:[5,3,1,2],shinobi:[4,3,3,5],kunoichi:[1,5,2,2],bomber:[3,2,1,1],vampire:[1,5,2,4],nunchuck:[3,2,5,5],samurai:[1,3,4,1],rapier:[4,4,4,2],luchador:[4,2,4,4],miner:[4,3,2,2],berserker:[4,2,3,5],boomerang:[4,2,2,2],laser:[2,3,5,4],scallywag:[4,4,2,2],shield:[1,4,3,1],sf:[4,1,4,5],roadrager:[5,1,5,4],delinquent:[5,2,5,3],wizard:[3,3,1,2],warlock:[3,2,2,3],druid:[2,3,3,2],photographer:[3,2,3,3],sorcerer:[3,3,3,2],spaceknight:[3,3,4,5],darksaber:[4,1,4,3],paladin:[1,4,2,3],jester:[3,4,3,1],sixpaths:[5,1,4,2],bard:[3,3,3,3],scythe:[2,3,3,4]};
-RATE.dejavu=[3,3,3,3];RATE.swordking=[5,5,3,4];RATE.archangel=[5,5,3,5];
+RATE.dejavu=[3,3,3,3];RATE.swordking=[5,5,3,4];RATE.archangel=[5,5,3,5];RATE.archdemon=[5,5,3,5];
 RATE.serpent=[3,3,3,3];
 const STATK=[['dmg','Offense'],['def','Defense'],['spd','Speed'],['con','Consistency']];
 const rate=d=>RATE[d.id]||[3,3,3,3];
@@ -1120,7 +1121,7 @@ function icon(d,s){
   c.width=c.height=Math.round(s*dp);c.style.width=c.style.height=s+'px';
   ctx=c.getContext('2d');ctx.setTransform(c.width/120,0,0,c.width/120,0,0);
   const f={d,col:d.col,x:w?34:60,y:w?86:60,r:w?20:32,len:d.len*(d.w==='scythe'?.36:.85),ang:-.785,fl:0,hp:0,nt:1};
-  if(w&&DECO[d.id]){f.x=d.w==='scythe'||d.w==='nunchuck'?35:44;f.y=84;f.r=24;f.len=Math.min(f.len*.9,{bow:16,hammer:50,dhammer:46,scythe:8,pick:48}[d.w]||58)}else if(DECO[d.id])f.y=66;
+  if(w&&DECO[d.id]){f.x=d.w==='scythe'||d.w==='nunchuck'?35:44;f.y=84;f.r=24;f.len=Math.min(f.len*.9,{bow:16,hammer:50,dhammer:46,scythe:8,pick:48}[d.w]||58)}else if(DECO[d.id]||d.id==='archdemon')f.y=66;
   drawW(f);
   if(d.sc){f.dA=-.9;f.dir=1;scDragon(f)}
   if(d.body&&!d.thorns){ctx.strokeStyle=tone(d.col,-.4);ctx.lineWidth=6;ctx.lineCap='round';for(const o of[0,Math.PI]){ctx.beginPath();ctx.arc(60,60,48,o-.5,o+.5);ctx.stroke()}}
@@ -5914,8 +5915,8 @@ function step(h){
     f.vx*=g;f.vy*=g;
   }
   for(const f of s.F)if(f.d.nck){
-    const ac=Math.cos(f.ang),as=Math.sin(f.ang),ax=f.x+ac*(f.r+16*sk(f)),ay=f.y+as*(f.r+16*sk(f)),N=7,SL=10*sk(f);
-    if(!f.ch){f.ch=[];for(let i=0;i<=N;i++){const x=ax+ac*i*SL,y=ay+as*i*SL;f.ch.push({x,y,px:x,py:y})}}
+    const ac=Math.cos(f.ang),as=Math.sin(f.ang),ax=f.x+ac*(f.r+16*sk(f)),ay=f.y+as*(f.r+16*sk(f)),N=f.chN||7,SL=(f.chS||10)*sk(f);
+    if(!f.ch||f.ch.length!==N+1){f.ch=[];for(let i=0;i<=N;i++){const x=ax+ac*i*SL,y=ay+as*i*SL;f.ch.push({x,y,px:x,py:y})}}
     const c=f.ch;
     for(let i=1;i<=N;i++){
       const n=c[i],vx=(n.x-n.px)*.985,vy=(n.y-n.py)*.985;
@@ -5944,7 +5945,7 @@ function step(h){
   const U=[...s.F,...s.C];
   for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){
     const a=U[i],b=U[j];
-    if(a.team===b.team||a.dead||b.dead||arcUp(a)||arcUp(b))continue;
+    if(a.team===b.team||a.dead||b.dead||arcUp(a)||arcUp(b)||dmnFly(a)||dmnFly(b))continue;
     // a grabbed ball and the Luchador holding it don't shove each other (that pushed balls through walls)
     if((a.grb&&a.grb.o===b)||(b.grb&&b.grb.o===a))continue;
     const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1;
@@ -5988,7 +5989,7 @@ function step(h){
     }
   }
   arrows(h,sd);
-  for(const c of s.C)if(c.hp<=0&&!c.dead){c.dead=true;boom(c,.4);njPop(s,c,sd)}
+  for(const c of s.C)if(c.hp<=0&&!c.dead){c.dead=true;boom(c,.4);njPop(s,c,sd);dmnPop(s,c)}
   s.C=s.C.filter(c=>!c.dead);
   fx(h);
   if(s.tick)s.tick(h);
@@ -6077,7 +6078,9 @@ function kngTick(s,f,h){
 function bossTick(s,h){
   for(const f of s.F)if(f.d.id==='swordking'&&!f.dead&&f.hp>0){kngTick(s,f,h)}
   for(const f of s.F)if(f.d.id==='archangel'&&!f.dead&&f.hp>0)arcTick(s,f,h);
-  arcFires(s,h);
+  for(const f of s.F)if(f.d.id==='archdemon'&&!f.dead&&f.hp>0)dmnTick(s,f,h);
+  for(const c of s.C)if(c.d===IMP&&!c.dead){const e=foe(c.o);if(e&&!e.dead&&e.team!==c.team)niTurn(c,e.x,e.y,DMN.imR*h)}
+  arcFires(s,h);dmnFires(s,h);
   if(s.KSR){for(const q of s.KSR){q.t-=h;if(q.t<=0&&q.n>0){q.n--;q.t=SKG.rnG;(s.KSW=s.KSW||[]).push({o:q.o,x:50+Math.random()*(W-100),y:50+Math.random()*(W-100),t:0,c:kngHue(q.o),dk:q.o.kng.dk})}}s.KSR=s.KSR.filter(q=>q.n>0&&!q.o.dead)}
   if(s.KSW){for(const q of s.KSW){q.t+=h;if(!q.hit&&q.t>=SKG.rnT){q.hit=1;s.W.push({x:q.x,y:q.y,r:SKG.rnR*.7,v:260,l:.24,c:q.c});wzFx(q.x,q.y,'#b9a88a',8);s.shk=Math.max(s.shk||0,5);sfx('slam',.6);
       for(const t of tg(q.o))if(Math.hypot(t.x-q.x,t.y-q.y)<SKG.rnR+t.r*.7)kngHurt(q.o,t,SKG.rnD,'rain')}}
@@ -6220,12 +6223,153 @@ function arcOver(s){
   // Judgment: light over the whole arena
   if(s.AFL){const u=s.AFL.t/.6,a=(1-u)*(1-u);ctx.save();ctx.globalAlpha=a*(calm()?.25:.6);ctx.fillStyle='#fff4c8';ctx.fillRect(0,0,W,W);ctx.globalAlpha=a*.75;ctx.translate(s.AFL.x,s.AFL.y);ctx.fillStyle='#ffc23a';for(let i=0;i<16;i++){ctx.rotate(6.283/16);ctx.beginPath();ctx.moveTo(40,-5);ctx.lineTo(880,-26);ctx.lineTo(880,26);ctx.lineTo(40,5);ctx.fill()}ctx.restore()}}
 
+/* ---------- Boss Balls: Archdemon ---------- */
+// The mace never grows: R its size, cN/cS chain links and their length. Specials take turns, spc seconds apart
+// ch* Hell Chain (wind-up, flight speed, pull speed, damage), spT/spK/spC frenzy after a catch (time, spin, share of the hit cooldown), rg* Ring of Fire (first wave, gap, waves, flames, speed, curve, damage)
+// im* Imps (count, HP, damage, turn rate, most at once), pt Portal gap in seconds. Below tf of his HP: wings, portals and wg* Hellfire Wings (glide speed, pause, flight speed, damage, burn gap, how long a line burns)
+const DMN={R:33,cN:9,cS:12,spc:2.6,chW:.5,chV:1500,chP:900,chD:5,spT:2,spK:2.3,spC:.55,rgT:.45,rgG:.45,rgW:3,rgN:12,rgV:215,rgC:.35,rgD:3,imN:3,imH:4,imD:3,imR:1.5,imM:6,pt:3.5,tf:.4,tfI:.6,wgG:800,wgT:.45,wgV:1300,wgD:4,wgC:.4,wgL:2};
+const DMNN=['Hell Chain','Ring of Fire','Imps','Hellfire Wings'],DMNP=[[52,52],[548,52],[548,548],[52,548]];
+// Hellfire Wings: [x, y, leaves fire]. First a T, then an X
+const DMNW=[[300,300,0],[60,120,0],[540,120,1],[300,120,0],[300,540,1],[60,540,0],[540,60,1],[60,60,0],[540,540,1]];
+const IMP={id:'imp',name:'Imp',col:'#d8402c',spin:0,len:0,spd:205,w:null,body:1,kb:.6,up:c=>{if(c.o&&c.o.dmn)c.o.dmn.dmg.imps+=c.dmg*(c.o.udm||1);if(--c.hl<=0)c.hp=0}};
+function dmnStat(f){const k=f.dmn,q=k&&k.q;return'Damage: '+fm(f.dmg)+(k?'\n'+(k.sp>0?'FRENZY':q?DMNN[q.n].toUpperCase():DMNN[dmnNext(k)]+': '+Math.max(0,k.t).toFixed(1)+'s')+(k.tf?'\nHELL UNLEASHED':''):'')}
+const dmnNext=k=>k.n%3===2&&k.tf?3:k.n%3;
+const dmnFly=f=>!!(f.dmn&&f.dmn.q&&f.dmn.q.n===3);
+const dmnSay=(s,f,v,z)=>s.T.push({x:Math.max(140,Math.min(W-140,f.x)),y:Math.max(40,f.y-f.r-44),v,l:1,l0:1,sz:z||30,c:'#ff8a3a',oc:'#2a0408'});
+function dmnHurt(f,t,d,kind,tick){const h0=t.hp,hs=sim.hs;mnHit(f,t,sdOf(sim),1,d,tick?undefined:'#ff5a2a');if(tick)sim.hs=hs;const v=Math.max(0,h0-t.hp);if(f.dmn)f.dmn.dmg[kind]+=v;return v>0}
+// a dragged ball gets its own speed back when the chain lets go
+function dmnDrop(q){if(q.e&&!q.e.dead&&q.ev){q.e.vx=q.ev[0];q.e.vy=q.ev[1]}q.e=null}
+function dmnEnd(f,cut){const k=f.dmn,q=k.q;if(!q)return;dmnDrop(q);k.q=null;k.t=DMN.spc;let[x,y]=q.v;if(Math.hypot(x,y)<60){const a=Math.random()*6.283;x=Math.cos(a)*f.d.spd*SP;y=Math.sin(a)*f.d.spd*SP}
+  if(!cut){f.vx=x;f.vy=y}else if(f.stn>0||f.frz>0)f.stV=f.fzV=[x,y]}
+// put the chain in a straight line of length L along a, with the mace at its end
+function dmnLay(f,a,L){f.ang=a;const c=f.ch;if(!c)return;const C=Math.cos(a),S=Math.sin(a),d=f.r+16*sk(f),n=c.length-1;c.forEach((p,i)=>{p.x=p.px=f.x+C*(d+L*i/n);p.y=p.py=f.y+S*(d+L*i/n)});const R=f.maceR*sk(f),x=c[n].x+C*R,y=c[n].y+S*R;f.stk=[{x,y},{x:x+C,y:y+S}]}
+function dmnImp(s,f,x,y,a){const c=mk(IMP,x,y,f.team),v=IMP.spd*SP;c.o=f;c.hl=1;c.hp=c.max=DMN.imH;c.dmg=DMN.imD;c.r=RB*.5;c.vx=Math.cos(a)*v;c.vy=Math.sin(a)*v;c.cd=.25;s.C.push(c);wzFx(x,y,'#ff7a2a',8);sfx('poof',.6)}
+const dmnImps=(s,f)=>s.C.filter(c=>c.o===f&&!c.dead).length;
+// a destroyed imp leaves a soul that flies home and heals him for the HP the imp had
+function dmnPop(s,c){const f=c.o;if(c.d!==IMP||!f||f.dead||f.hp<=0)return;(s.DSL=s.DSL||[]).push({o:f,x:c.x,y:c.y,v:c.max,t:0})}
+function dmnTrue(s,f){const k=f.dmn;k.tf=1;k.tfT=s.t;k.n=2;k.t=1;k.pt=1.4;k.pi=Math.random()*4|0;f.jinv=Math.max(f.jinv||0,DMN.tfI);
+  for(const e of tg(f))if(Math.hypot(e.x-f.x,e.y-f.y)<270+e.r)arcPush(f,e,600);
+  s.W.push({x:f.x,y:f.y,r:f.r+30,v:900,l:.3,c:'#ff3a1a'},{x:f.x,y:f.y,r:150,v:0,l:.3,c:'#1a0206',disc:1});s.T.push({x:300,y:f.y>300?110:490,v:'HELL UNLEASHED',l:1.6,l0:1.6,sz:46,c:'#ff4a1a',oc:'#1a0206'});
+  wzFx(f.x,f.y,'#ff5a1a',26);s.hs=Math.max(s.hs,.14);s.shk=Math.max(s.shk||0,9);sfx('frenzy');sfx('blackhole');sfx('boom')}
+function dmnTick(s,f,h){
+  const k=f.dmn||(f.dmn={t:2.5,n:0,q:null,sp:0,tf:0,pt:0,pi:0,mw:0,healed:0,tr:[],dmg:{mace:0,chain:0,fire:0,imps:0,wings:0}}),q=k.q;
+  f.mace=1;f.maceR=DMN.R;f.chN=DMN.cN;f.chS=DMN.cS;f.rt=0;f.spdMax=1;
+  if(f.dmnH){f.dmnH=0;k.dmg.mace+=f.dmg*(f.udm||1);if(f.stk){s.W.push({x:f.stk[0].x,y:f.stk[0].y,r:20,v:360,l:.22,c:'#ff6a2a'});wzFx(f.stk[0].x,f.stk[0].y,'#ff8a3a',7)}sfx('slam',.35)}
+  if(k.sp>0)k.sp-=h;f.spin=f.d.spin*(k.sp>0?DMN.spK:1);f.hcd=f.d.hcd*(k.sp>0?DMN.spC:1);
+  if(f.stk){k.tr.push([f.stk[0].x,f.stk[0].y]);if(k.tr.length>16)k.tr.shift()}
+  k.mw+=((q&&q.n===2||q&&q.n===1?1:0)-k.mw)*Math.min(1,h*9);
+  if(f.pgPrint)return;
+  if(k.tf&&(k.pt-=h)<=0){k.pt=DMN.pt;const p=DMNP[k.pi++%4];if(dmnImps(s,f)<DMN.imM)dmnImp(s,f,p[0],p[1],Math.atan2(300-p[1],300-p[0]))}
+  // stunned, frozen or grabbed: whatever he was doing is cut short
+  if(f.stn>0||f.frz>0||f.grb||f.sj>0){if(q)dmnEnd(f,1);return}
+  if(!k.tf&&f.hp<f.max*DMN.tf){if(q)dmnEnd(f);dmnTrue(s,f);return}
+  if(q){[dmnChain,dmnRing,dmnBelly,dmnWings][q.n](s,f,h,k,q);return}
+  if((k.t-=h)>0)return;
+  const n=dmnNext(k);k.n++;k.q={n,t:0,i:0,ph:0,L:0,v:[f.vx,f.vy],e:null};
+  dmnSay(s,f,['HELL CHAIN!','RING OF FIRE!','RISE, MY IMPS!','HELLFIRE WINGS!'][n]);sfx(n===3?'shinku':n===2?'frenzy':'swing')}
+function dmnChain(s,f,h,k,q){
+  q.t+=h;f.vx=f.vy=0;f.cd=Math.max(f.cd,.05);const full=DMN.cN*DMN.cS*sk(f),d0=f.r+16*sk(f),R=f.maceR*sk(f);
+  // the mace is thrown back, away from the enemy
+  if(!q.ph){const e=foe(f);if(!e||e===f||e.dead){dmnEnd(f);return}if(q.t<DMN.chW-.1||q.a===undefined)q.a=Math.atan2(e.y-f.y,e.x-f.x);
+    const u=Math.min(1,q.t/(DMN.chW*.6)),b=q.a+Math.PI;if(q.b0===undefined)q.b0=f.ang;dmnLay(f,q.b0+kngNorm(b-q.b0)*u,full*(1-.35*Math.sin(u*Math.PI)));
+    if(q.t>=DMN.chW){q.ph=1;q.L=0;sfx('javelin');sfx('clank');s.shk=Math.max(s.shk||0,4)}return}
+  if(q.ph===1){q.L+=DMN.chV*h;dmnLay(f,q.a,q.L);const m=f.stk?f.stk[0]:f;q.hit=q.hit||new Set;
+    for(const t of tg(f)){if(q.hit.has(t)||Math.hypot(t.x-m.x,t.y-m.y)>R+t.r)continue;q.hit.add(t);
+      if(dmnHurt(f,t,DMN.chD,'chain')&&s.F.includes(t)&&t.hp>0&&!t.grb&&!arcUp(t)&&!dmnFly(t)){q.e=t;q.ev=[t.vx,t.vy];q.a=Math.atan2(t.y-f.y,t.x-f.x);q.L=Math.max(0,Math.hypot(t.x-f.x,t.y-f.y)-d0-R);q.ph=2;dmnSay(s,t,'COME HERE!',28);sfx('grab');return}}
+    if(m.x<R*.5||m.x>W-R*.5||m.y<R*.5||m.y>W-R*.5||q.L>900){q.ph=2;wzFx(m.x,m.y,'#ff8a3a',8);sfx('clank')}return}
+  // reel it in, with whoever is on the hook
+  q.L-=DMN.chP*h*(q.e?1:1.5);const e=q.e;
+  if(e){const D=q.L+d0+R,x=f.x+Math.cos(q.a)*D,y=f.y+Math.sin(q.a)*D;
+    if(e.dead||e.hp<=0||e.grb||arcUp(e)||dmnFly(e)||Math.hypot(e.x-x,e.y-y)>70)dmnDrop(q);
+    else{e.x=Math.max(e.r,Math.min(W-e.r,x));e.y=Math.max(e.r,Math.min(W-e.r,y));e.vx=e.vy=0;if(D<=f.r+e.r+34){k.sp=DMN.spT;f.cd=0;dmnLay(f,q.a,Math.max(20,q.L));dmnEnd(f);f.vx*=.35;f.vy*=.35;sfx('frenzy',.7);return}}}
+  dmnLay(f,q.a,Math.max(10,q.L));if(q.L<=full*.6&&!q.e)dmnEnd(f)}
+function dmnRing(s,f,h,k,q){q.t+=h;f.vx=f.vy=0;
+  if(q.i<DMN.rgW&&q.t>=DMN.rgT+q.i*DMN.rgG){if(!q.i)q.a=Math.random()*6.283;const n=DMN.rgN,g=new Set,c=DMN.rgC*(q.i%2?-1:1);
+    for(let j=0;j<n;j++){const a=q.a+(j+q.i*.5)*6.283/n;(s.DFB=s.DFB||[]).push({o:f,x:f.x+Math.cos(a)*f.r,y:f.y+Math.sin(a)*f.r,vx:Math.cos(a)*DMN.rgV,vy:Math.sin(a)*DMN.rgV,c,g,t:0})}
+    q.i++;s.W.push({x:f.x,y:f.y,r:f.r+8,v:DMN.rgV*1.6,l:.3,c:'#ff7a1a'});s.shk=Math.max(s.shk||0,4);sfx('boom',.5);sfx('fuse')}
+  if(q.i>=DMN.rgW&&q.t>=DMN.rgT+DMN.rgW*DMN.rgG)dmnEnd(f)}
+function dmnBelly(s,f,h,k,q){q.t+=h;f.vx=f.vy=0;
+  if(q.i<DMN.imN&&q.t>=.5+q.i*.2){const e=foe(f),a=(e?Math.atan2(e.y-f.y,e.x-f.x):0)+(q.i-1)*1.1;q.i++;dmnImp(s,f,f.x+Math.cos(a)*f.r*.5,f.y+Math.sin(a)*f.r*.5,a)}
+  if(q.t>=.7+DMN.imN*.2)dmnEnd(f)}
+function dmnWings(s,f,h,k,q){q.t+=h;f.vx=f.vy=0;f.cd=Math.max(f.cd,.05);
+  if(q.p>0){q.p-=h;return}
+  const P=DMNW[q.i],dx=P[0]-f.x,dy=P[1]-f.y,d=Math.hypot(dx,dy),v=(q.i?DMN.wgV:DMN.wgG)*h;
+  if(P[2]&&!q.l){q.l={o:f,x0:f.x,y0:f.y,x1:f.x,y1:f.y,t:0,on:1,m:q.m||(q.m=new Map)};(s.DFL=s.DFL||[]).push(q.l);sfx('fuse')}
+  if(d<=v){f.x=P[0];f.y=P[1]}else{f.x+=dx/d*v;f.y+=dy/d*v}
+  if(q.l){q.l.x1=f.x;q.l.y1=f.y}
+  if(d<=v||q.t>7){if(q.l){q.l.on=0;q.l=null;s.shk=Math.max(s.shk||0,3);sfx('dash')}if(!q.i)q.p=DMN.wgT;if(++q.i>=DMNW.length||q.t>7)dmnEnd(f)}}
+// what he leaves in the arena: flames, burning lines and souls
+function dmnFires(s,h){
+  if(s.DFB){for(const q of s.DFB){q.t+=h;const c=Math.cos(q.c*h),n=Math.sin(q.c*h);[q.vx,q.vy]=[q.vx*c-q.vy*n,q.vx*n+q.vy*c];q.x+=q.vx*h;q.y+=q.vy*h;if(q.o.dead)q.x=-99;
+      for(const t of tg(q.o)){if(Math.hypot(t.x-q.x,t.y-q.y)>t.r+9)continue;if(!q.g.has(t)&&dmnHurt(q.o,t,DMN.rgD,'fire'))q.g.add(t);wzFx(q.x,q.y,'#ff9a2a',4);q.x=-99;break}}
+    s.DFB=s.DFB.filter(q=>q.x>-20&&q.x<W+20&&q.y>-20&&q.y<W+20)}
+  if(s.DFL){for(const q of s.DFL){if(!q.on||q.o.dead||!dmnFly(q.o)){q.on=0;q.t+=h}if(q.o.dead||q.t>DMN.wgL)continue;
+      for(const t of tg(q.o))if(!(q.m.get(t)>s.t)&&dSeg(t.x,t.y,{x:q.x0,y:q.y0},{x:q.x1,y:q.y1})<t.r+10&&dmnHurt(q.o,t,DMN.wgD,'wings',1)){q.m.set(t,s.t+DMN.wgC);wzFx(t.x,t.y,'#ff9a2a',6)}}
+    s.DFL=s.DFL.filter(q=>q.t<DMN.wgL+.3)}
+  if(s.DSL){for(const q of s.DSL){q.t+=h;const f=q.o,dx=f.x-q.x,dy=f.y-q.y,d=Math.hypot(dx,dy)||1,v=(150+520*q.t)*h;if(f.dead||f.hp<=0){q.v=0;continue}
+      if(d<f.r+v){const v0=Math.min(q.v,f.max-f.hp);q.v=0;if(v0>0){f.hp+=v0;f.dmn.healed+=v0;s.T.push({x:f.x+f.r*.7,y:f.y-f.r-12,v:'+'+fm(v0),l:.7,c:'#ff9a5a',oc:'#2a0408'});sfx('heal',.4)}}else{q.x+=dx/d*v;q.y+=dy/d*v}}
+    s.DSL=s.DSL.filter(q=>q.v>0)}}
+// art: smooth shapes only. A flame tongue (x runs along it), the bat wings, horns, face, mace and chain
+function dmnTongue(l,w,b,c){ctx.beginPath();ctx.moveTo(0,-w);ctx.bezierCurveTo(l*.35,-w*1.15,l*.6,b-w*.3,l,b);ctx.bezierCurveTo(l*.6,b*.6+w*.55,l*.3,w*1.15,0,w);ctx.closePath();ctx.fillStyle=c;ctx.fill()}
+function dmnWing(L,o,t){const J=[[L*.42,-L*.62],[L*1.12,-L*.72],[L*1.3,-L*.05],[L*1.02,L*.42],[L*.62,L*.62]].map(p=>[p[0]*o,p[1]]),E=J[0];
+  const g=ctx.createLinearGradient(0,-L*.5,L*o,L*.5);g.addColorStop(0,'#2a0510');g.addColorStop(.6,'#7a1018');g.addColorStop(1,'#e0451a');
+  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(L*.12*o,-L*.45,E[0],E[1]);ctx.quadraticCurveTo(L*.8*o,-L*.86,J[1][0],J[1][1]);
+  for(let i=2;i<5;i++){const a=J[i-1],b=J[i];ctx.quadraticCurveTo((a[0]+b[0])/2*.8+E[0]*.2,(a[1]+b[1])/2*.8+E[1]*.12,b[0],b[1])}ctx.quadraticCurveTo(L*.3*o,L*.22,0,L*.2);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#14020a';ctx.lineJoin='round';ctx.lineWidth=L*.03;ctx.stroke();
+  ctx.lineCap='round';for(let i=1;i<5;i++)for(const[c,w]of[['#14020a',.055],['#4a0c18',.025]]){ctx.strokeStyle=c;ctx.lineWidth=L*w;ctx.beginPath();ctx.moveTo(E[0],E[1]);ctx.quadraticCurveTo((E[0]+J[i][0])/2+L*.06*o,(E[1]+J[i][1])/2-L*.04,J[i][0],J[i][1]);ctx.stroke()}
+  for(const[c,w]of[['#14020a',.1],['#5a0e1a',.055]]){ctx.strokeStyle=c;ctx.lineWidth=L*w;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(L*.12*o,-L*.45,E[0],E[1]);ctx.stroke()}
+  kngPoly([[E[0]-L*.05,E[1]+L*.02],[E[0]+L*.02*o,E[1]-L*.24],[E[0]+L*.07,E[1]+L*.02]],'#e8d2a8','#14020a',L*.02)}
+function dmnBack(f){const r=f.r,t=f.nt?.6:sim.t,k=f.dmn,tf=k&&k.tf,u=tf?Math.min(1,(t-k.tfT)/.5):0;glow(f.x,f.y,r*(2.2+.5*u),'#ff3a14',.7);
+  if(u>0){const fly=dmnFly(f),fl=Math.sin(t*(fly?22:5));for(const d of[1,-1]){ctx.save();ctx.translate(f.x,f.y-r*.1);ctx.scale(d,1);ctx.translate(r*.55,0);ctx.rotate(fl*(fly?.22:.09));dmnWing(r*2.05*(.3+.7*u),.82+.18*fl,t);ctx.restore()}}
+  // a mane of fire around the body
+  ctx.save();ctx.translate(f.x,f.y);for(const[c,z,p]of[['#a3140f',1,0],['#ff6a14',.74,.9],['#ffd04a',.45,1.7]])for(let i=0;i<14;i++){const a=i*6.283/14+p*.12;ctx.save();ctx.rotate(a);ctx.translate(r*.86,0);dmnTongue(r*(.62+.16*Math.sin(t*7+i*2.4+p)+.12*u)*z,r*.19*z,r*.13*Math.sin(t*5+i*1.7),c);ctx.restore()}ctx.restore()}
+function dmnFace(f){const r=f.r,t=f.nt?.6:sim.t,k=f.dmn,tf=k&&k.tf,m=k?k.mw:0,hot=.5+.5*Math.sin(t*4);ctx.save();ctx.translate(f.x,f.y);
+  const g=ctx.createRadialGradient(0,-r*.1,r*.15,0,0,r);g.addColorStop(0,tf?'#4a0a12':'#6e1018');g.addColorStop(.65,tf?'#240409':'#4a0a14');g.addColorStop(1,f.fl>0?'#ffb0a0':'#1c0309');ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.fillStyle=g;ctx.fill();
+  // magma cracks
+  ctx.lineCap='round';ctx.lineJoin='round';for(const[c,w]of[['#ff5a14',.07],['#ffd76a',.028]]){ctx.strokeStyle=c;ctx.lineWidth=r*w*(1+.25*hot+(tf?.35:0));ctx.beginPath();for(const s of[1,-1])for(const L of[[[.96,-.1],[.74,-.04],[.66,.14],[.5,.16]],[[.74,.04],[.8,.24]],[[.7,.66],[.6,.5],[.66,.36]],[[.62,-.74],[.54,-.6],[.62,-.5]]])L.forEach((p,i)=>i?ctx.lineTo(s*p[0]*r,p[1]*r):ctx.moveTo(s*p[0]*r,p[1]*r));ctx.stroke()}
+  ctx.strokeStyle='#120207';ctx.lineWidth=Math.max(2,r*.08);ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.stroke();
+  // curled horns with ridges
+  for(const s of[1,-1]){ctx.save();ctx.scale(s,1);ctx.beginPath();ctx.moveTo(r*.28,-r*.9);ctx.bezierCurveTo(r*.5,-r*1.35,r*1.2,-r*1.3,r*1.12,-r*1.95);ctx.bezierCurveTo(r*1.65,-r*1.45,r*1.4,-r*.75,r*.76,-r*.6);ctx.closePath();const q=ctx.createLinearGradient(r*.4,-r*.7,r*1.2,-r*1.9);q.addColorStop(0,'#1c0a10');q.addColorStop(.55,'#5a2a26');q.addColorStop(1,tf?'#ffb03a':'#f0dcb0');ctx.fillStyle=q;ctx.fill();ctx.strokeStyle='#120207';ctx.lineWidth=r*.06;ctx.stroke();
+    ctx.lineWidth=r*.035;for(const[a,b,c,d]of[[.45,-1.1,.88,-.68],[.68,-1.23,1.12,-.84],[.92,-1.35,1.31,-1.1]]){ctx.beginPath();ctx.moveTo(a*r,b*r);ctx.quadraticCurveTo((a+c)/2*r+r*.08,(b+d)/2*r-r*.08,c*r,d*r);ctx.stroke()}ctx.restore()}
+  // slanted burning eyes, with a third one in the true form
+  const B=f.nt?1:Math.min(1,Math.abs(Math.sin(t*.8))*14);for(const s of[1,-1]){ctx.save();ctx.scale(s,1);kngPoly([[r*.13,-r*.36],[r*.62,-r*(.4+.26*B)],[r*.56,-r*.34],[r*.32,-r*.25]],'#ffd84a','#ff4a14',r*.05);if(B>.5)kngPoly([[r*.33,-r*.47],[r*.39,-r*.38],[r*.35,-r*.28],[r*.3,-r*.37]],'#2a0208');ctx.restore()}
+  if(tf){ctx.save();ctx.translate(0,-r*.66);ctx.beginPath();ctx.ellipse(0,0,r*.09,r*.17,0,0,6.283);ctx.fillStyle='#ff5a14';ctx.fill();ctx.strokeStyle='#120207';ctx.lineWidth=r*.03;ctx.stroke();ctx.beginPath();ctx.ellipse(0,0,r*.03,r*.12,0,0,6.283);ctx.fillStyle='#fff0a0';ctx.fill();ctx.restore()}
+  // the grin: opens into a furnace when he breathes fire or lets his imps out
+  const y=r*(.52-.12*m),w=r*(.56+.12*m),o=r*(.1+.34*m);ctx.beginPath();ctx.moveTo(-w,y-r*.1);ctx.quadraticCurveTo(0,y+r*.08-o*.5,w,y-r*.1);ctx.quadraticCurveTo(0,y+r*.24+o*1.5,-w,y-r*.1);ctx.closePath();const q=ctx.createRadialGradient(0,y+o*.4,0,0,y+o*.4,w);q.addColorStop(0,'#fff2a0');q.addColorStop(.45,'#ff8a1f');q.addColorStop(1,'#8a0f0a');ctx.fillStyle=q;ctx.fill();ctx.save();ctx.clip();
+  for(let i=-4;i<=4;i++){const x=i*w*.22,u=1-(i/5)*(i/5),y0=y-r*.1+u*(r*.09-o*.25),y1=y-r*.1+u*(r*.17+o*.75);kngPoly([[x-w*.11,y0-r*.06],[x+w*.11,y0-r*.06],[x,y0+r*(.13+.05*m)]],'#fff0d0');kngPoly([[x,y1+r*.08],[x+w*.22,y1+r*.08],[x+w*.11,y1-r*(.08+.05*m)]],'#e8d2a8')}ctx.restore();ctx.strokeStyle='#120207';ctx.lineWidth=r*.05;ctx.beginPath();ctx.moveTo(-w,y-r*.1);ctx.quadraticCurveTo(0,y+r*.08-o*.5,w,y-r*.1);ctx.quadraticCurveTo(0,y+r*.24+o*1.5,-w,y-r*.1);ctx.stroke();
+  ctx.restore()}
+function dmnImpDraw(c){const r=c.r,t=sim.t+c.x*.01,fl=Math.sin(t*18)*.3;ctx.save();ctx.translate(c.x,c.y);ctx.lineJoin='round';
+  for(const s of[1,-1]){ctx.save();ctx.scale(s,1);ctx.translate(r*.7,-r*.2);ctx.rotate(-.35+fl);kngPoly([[0,0],[r*.5,-r*.75],[r*1.15,-r*.6],[r*.95,-r*.2],[r*.7,-r*.15],[r*.5,r*.2],[r*.2,r*.1]],'#6e1018','#1c0309',2);ctx.restore();
+    kngPoly([[s*r*.3,-r*.85],[s*r*.75,-r*1.5],[s*r*.75,-r*.6]],'#f0dcb0','#1c0309',2)}
+  const g=ctx.createRadialGradient(-r*.2,-r*.3,r*.1,0,0,r);g.addColorStop(0,'#ff7a4a');g.addColorStop(1,c.fl>0?'#ffffff':'#b02418');ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#1c0309';ctx.lineWidth=2.5;ctx.stroke();
+  for(const s of[1,-1])kngPoly([[s*r*.12,-r*.38],[s*r*.62,-r*.68],[s*r*.5,-r*.3]],'#ffe14d');kngPoly([[-r*.5,r*.42],[r*.5,r*.42],[r*.3,r*.68],[r*.1,r*.5],[-r*.1,r*.68],[-r*.3,r*.5]],'#fff0d0','#1c0309',1.5);ctx.restore()}
+function dmnMace(f){const c=f.ch,m=f.stk&&f.stk[0];if(!c||!m)return;const K=sk(f),R=(f.maceR||DMN.R)*K,k=f.dmn,hot=k&&(k.sp>0||k.q&&k.q.n===0),t=sim.t;
+  if(hot&&k.tr.length>2){ctx.save();ctx.lineCap='round';for(const[cl,w]of[['#ff4a14',1.7],['#ffb03a',1]])for(let i=1;i<k.tr.length;i++){const a=k.tr[i-1],b=k.tr[i],u=i/k.tr.length;ctx.globalAlpha=.45*u;ctx.strokeStyle=cl;ctx.lineWidth=R*w*u;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}ctx.restore()}
+  // links every few pixels, so a stretched chain just gets more of them
+  let n=0,left=6*K;ctx.save();for(let i=1;i<c.length;i++){const a=c[i-1],b=c[i],d=Math.hypot(b.x-a.x,b.y-a.y)||1,A=Math.atan2(b.y-a.y,b.x-a.x);let p=left;for(;p<d;p+=13*K){const x=a.x+(b.x-a.x)*p/d,y=a.y+(b.y-a.y)*p/d,o=n++%2;for(const[cl,w]of[['#120207',7],[hot?'#ff8a3a':'#7a6a72',3]]){ctx.strokeStyle=cl;ctx.lineWidth=w*K;ctx.beginPath();ctx.ellipse(x,y,9*K,(o?1.5:5.5)*K,A,0,6.283);ctx.stroke()}}left=p-d}ctx.restore();
+  const b=c[c.length-1];glow(m.x,m.y,R*(hot?2.4:1.7),'#ff4a14',hot?.9:.5);ctx.save();ctx.translate(m.x,m.y);ctx.rotate(Math.atan2(m.y-b.y,m.x-b.x));
+  for(let i=0;i<9;i++){ctx.save();ctx.rotate((i+.5)*6.283/9);const g=ctx.createLinearGradient(R*.8,0,R*1.6,0);g.addColorStop(0,'#1c1016');g.addColorStop(1,hot?'#ffd04a':'#ff6a2a');ctx.beginPath();ctx.moveTo(R*.8,-R*.25);ctx.quadraticCurveTo(R*1.25,-R*.12,R*1.6,R*.14);ctx.quadraticCurveTo(R*1.1,R*.22,R*.8,R*.27);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#120207';ctx.lineWidth=2*K;ctx.stroke();ctx.restore()}
+  const g=ctx.createRadialGradient(-R*.3,-R*.3,R*.1,0,0,R);g.addColorStop(0,'#6a5560');g.addColorStop(.6,'#2e1c26');g.addColorStop(1,'#14080e');ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#120207';ctx.lineWidth=3*K;ctx.stroke();
+  ctx.lineCap='round';for(const[cl,w]of[['#ff4a14',.13],['#ffd76a',.05]]){ctx.strokeStyle=cl;ctx.lineWidth=R*w*(1+.3*Math.sin(t*6));ctx.beginPath();for(let i=0;i<5;i++){const a=i*1.257+.3;ctx.moveTo(Math.cos(a)*R*.2,Math.sin(a)*R*.2);ctx.lineTo(Math.cos(a+.25)*R*.52,Math.sin(a+.25)*R*.52);ctx.lineTo(Math.cos(a)*R*.86,Math.sin(a)*R*.86)}ctx.stroke()}ctx.restore()}
+function dmnUnder(s){
+  for(const f of s.F){if(f.d.id!=='archdemon'||f.dead)continue;const k=f.dmn;
+    if(k&&k.tf){const u=Math.min(1,(s.t-k.tfT)/.8);DMNP.forEach((p,i)=>{const R=50*u,near=k.pi%4===i?Math.max(0,1-k.pt/.8):0;ctx.save();ctx.translate(p[0],p[1]);glow(0,0,R*(1.7+.5*near),'#ff2a4a',.55+.4*near);ctx.beginPath();ctx.arc(0,0,R*.86,0,6.283);ctx.fillStyle='#12020c';ctx.fill();ctx.lineCap='round';
+      for(let j=0;j<4;j++){const r=R*(.88-.2*j),a=s.t*(2.2+j)*(j%2?-1:1)+i;ctx.strokeStyle=['#ff3a1a','#c81e5a','#ff8a2a','#ffd76a'][j];ctx.lineWidth=R*(.16-.03*j);for(let z=0;z<3;z++){ctx.beginPath();ctx.arc(0,0,r,a+z*2.094,a+z*2.094+1.35);ctx.stroke()}}ctx.restore()})}
+    // where the T and the X will burn
+    const q=k&&k.q;if(q&&q.n===3){ctx.save();ctx.strokeStyle='#ff5a2a';ctx.lineWidth=5;ctx.globalAlpha=.5;ctx.setLineDash([14,12]);ctx.lineDashOffset=-s.t*70;for(let i=q.i<5?1:5,e=q.i<5?5:9;i<e;i++)if(DMNW[i][2]&&i>=q.i){ctx.beginPath();ctx.moveTo(DMNW[i-1][0],DMNW[i-1][1]);ctx.lineTo(DMNW[i][0],DMNW[i][1]);ctx.stroke()}ctx.restore()}
+    dmnBack(f)}
+  for(const q of s.DFL||[]){const dx=q.x1-q.x0,dy=q.y1-q.y0,L=Math.hypot(dx,dy);if(L<4)continue;const al=Math.min(1,Math.max(0,(DMN.wgL+.3-q.t)/.4)),n=Math.max(1,L/24|0);ctx.save();ctx.globalAlpha=al;ctx.translate(q.x0,q.y0);ctx.rotate(Math.atan2(dy,dx));ctx.lineCap='round';
+    for(const[c,w,z]of[['#c2200f',30,30],['#ff7a14',20,21],['#ffe27a',9,11]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(L,0);ctx.stroke();for(let i=0;i<=n;i++)for(const d of[1,-1]){ctx.save();ctx.translate(i*L/n,0);ctx.rotate(d*(1.57+.35*Math.sin(s.t*9+i*1.9)));dmnTongue(z*(1.1+.3*Math.sin(s.t*13+i*2.3+d)),z*.34,z*.2*Math.sin(s.t*8+i),c);ctx.restore()}}ctx.restore()}}
+function dmnOver(s){
+  for(const q of s.DFB||[]){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(-q.vy,-q.vx));for(const[c,z]of[['#c2200f',1],['#ff7a14',.72],['#ffe27a',.42]])dmnTongue(38*z,14*z,5*Math.sin(s.t*14+q.t*9)*z,c);ctx.beginPath();ctx.arc(0,0,13,1.57,4.713);ctx.fillStyle='#c2200f';ctx.fill();ctx.beginPath();ctx.arc(0,0,9.5,0,6.283);ctx.fillStyle='#ff7a14';ctx.fill();ctx.beginPath();ctx.arc(0,0,5.5,0,6.283);ctx.fillStyle='#fff0a0';ctx.fill();ctx.restore()}
+  for(const q of s.DSL||[]){const a=Math.atan2(q.y-q.o.y,q.x-q.o.x);glow(q.x,q.y,26,'#ff5a2a',.8);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(a);dmnTongue(26,8,4*Math.sin(s.t*16),'#ffb08a');ctx.beginPath();ctx.arc(0,0,7,0,6.283);ctx.fillStyle='#fff0e0';ctx.fill();ctx.restore()}
+  for(const f of s.F)if(f.d.id==='archdemon'&&!f.dead)dmnMace(f)}
+
 // Adventure: a boss round (match 5, 10, ...) is a Boss Ball one time in three. The roll is kept with the run, so rerolls and reloads cannot dodge it
 const BSR={odds:1/3,p0:12,hp:160,dmg:1.5}; // tuned so he is a little harder than a normal boss, which gets 1.2x damage and Phase Two on top of its perks
 function bsRoll(w){const Q=AD.run;if(w%5!==4||!Q||(w===4&&AD.nem))return false;if(Q.bR!==w){Q.bR=w;Q.bK=Math.random()<BSR.odds;Q.bI=BOSS[Math.random()*BOSS.length|0].id}return Q.bK}
 // no perks: whatever points a normal boss gained since match 5 go half into HP (+10 each) and half into damage (+10% each)
 // which boss it is (bI) is kept with the roll; runs saved before the second boss came have none and meet the King. BSA: Adventure numbers and line per boss
-const BSA={swordking:{hp:BSR.hp,dmg:BSR.dmg,say:'Kneel, or be made to kneel.'},archangel:{hp:135,dmg:1.4,say:'Be not afraid.'}};
+const BSA={swordking:{hp:BSR.hp,dmg:BSR.dmg,say:'Kneel, or be made to kneel.'},archangel:{hp:135,dmg:1.4,say:'Be not afraid.'},archdemon:{hp:145,dmg:1.38,say:'Abandon all hope.'}};
 function bsCard(w){const d=BOSS.find(b=>AD.run&&b.id===AD.run.bI)||BOSS[0],A=BSA[d.id],ex=Math.max(0,Math.floor(.9*Math.max(adPts(),Math.round((w+1)*ADT.rate.y)))-9),m=adFresh();m.list=[];m.budget=BSR.p0+ex;m.hp=Math.round(A.hp+5*ex);m.dmg=A.dmg*(1+.05*ex);
   const c={d,tier:'r',boss:true,m,mult:3,extra:0,say:A.say};adRampC(c,w);return c}
 // art: smooth shapes only. x runs along the blade
@@ -6242,12 +6386,12 @@ function kngBlade(f,r0,e){const k=f.kng,q=k&&k.st;if(q||k&&k.rip>0)glowBar(r0+20
 function kngCrown(f){const r=f.r,dk=f.kng&&f.kng.dk,w=r*.6,y=f.y-r*.8;ctx.save();ctx.translate(f.x,y);
   kngPoly([[-w,0],[-w*1.25,-r*.55],[-w*.6,-r*.3],[-w*.35,-r*.72],[0,-r*.36],[w*.35,-r*.72],[w*.6,-r*.3],[w*1.25,-r*.55],[w,0]],dk?'#2a1620':'#ffd34d',dk?'#ff2d4a':'#7a5208',2.5);
   ctx.fillStyle=dk?'#ff2d4a':'#e0263c';ctx.beginPath();ctx.arc(0,-r*.16,r*.09,0,6.283);ctx.fill();ctx.fillStyle=dk?'#ff2d4a':'#4aa3ff';for(const x of[-.5,.5]){ctx.beginPath();ctx.arc(w*x,-r*.14,r*.06,0,6.283);ctx.fill()}ctx.restore()}
-function bossUnder(s){
+function bossUnder(s){dmnUnder(s);
   for(const q of s.KSW||[]){const u=Math.min(1,q.t/SKG.rnT),R=SKG.rnR;ctx.save();ctx.translate(q.x,q.y);const al=q.hit?Math.max(0,1-(q.t-SKG.rnT)/.5):1;
     ctx.globalAlpha=(.12+.3*u)*al;ctx.fillStyle='#0a0610';ctx.beginPath();ctx.arc(0,0,R*(.35+.65*u),0,6.283);ctx.fill();
     ctx.globalAlpha=.75*al;ctx.strokeStyle=q.c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.stroke();ctx.restore()}
   for(const f of s.F)if(f.kng&&f.kng.kn>0&&!f.dead){const u=1-Math.max(0,f.kng.kn-SKG.knE)/SKG.knT;ctx.save();ctx.globalAlpha=.2+.5*u;ctx.strokeStyle=kngHue(f);ctx.lineWidth=3+4*u;ctx.beginPath();ctx.arc(f.x,f.y,f.r+90*(1-u)+14,0,6.283);ctx.stroke();ctx.restore()}}
-function bossOver(s){
+function bossOver(s){dmnOver(s);
   for(const q of s.KWV||[]){const L=SKG.knL,a=Math.atan2(q.vy,q.vx);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(a);ctx.lineCap='round';
     for(const[dx,w,c,al]of[[-16,5,q.c,.35],[-7,9,q.c,.7],[0,5,'#ffffff',.95]]){ctx.globalAlpha=al;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(dx-16,-L);ctx.quadraticCurveTo(dx+16,0,dx-16,L);ctx.stroke()}ctx.restore()}
   // the falling swords: guard as wide as the hit circle, tip in its middle
@@ -6809,7 +6953,8 @@ function ballDeco(f){
   ctx.restore();
 }
 function drawBall(f){
-  if(f.nt&&f.d.id==='archangel')arcBack(f);
+  if(f.nt&&f.d.id==='archangel')arcBack(f);if(f.nt&&f.d.id==='archdemon')dmnBack(f);
+  if(f.d.id==='imp'){dmnImpDraw(f);hpPut(f);return}
   if(f.bat){jzBat(f.x,f.y,.85*f.r/(RB*.62),((sim&&sim.t)||0)*22+f.x*.03);return}
   if(f.sxFi&&f.o){sxFist(f);hpPut(f);return}
   const r=f.r;
@@ -6849,7 +6994,7 @@ function drawBall(f){
   }
   if(f.ph2)ph2Crack(f);
   if(f.d.bd1)bdCap(f);
-  ballDeco(f);if(f.d.id==='swordking')kngCrown(f);if(f.d.id==='archangel')arcFace(f);if(f.sxGa&&f.sxG>=1)sxCrack(f);
+  ballDeco(f);if(f.d.id==='swordking')kngCrown(f);if(f.d.id==='archangel')arcFace(f);if(f.d.id==='archdemon')dmnFace(f);if(f.sxGa&&f.sxG>=1)sxCrack(f);
   if(f.d.dv)dvFace(f);
   if(f.d.sr)srFace(f);
   if(f.bkR>0&&f.d.bers)bkRing(f);
@@ -6896,7 +7041,7 @@ function draw(){
   if(s.sbR&&!s.teams){ctx.save();ctx.lineWidth=5;for(const f of s.F)if(!f.dead&&s.sbR.has(f.team)){ctx.strokeStyle=SBC[f.team];ctx.beginPath();ctx.arc(f.x,f.y,f.r+13,0,6.283);ctx.stroke()}ctx.restore()}
   if(s.teams){ctx.save();for(const f of[...s.F,...s.C])if(!f.dead){ctx.strokeStyle=TEAMS[f.team].c;ctx.lineWidth=f.o?4:6;ctx.globalAlpha=f.o?.55:.95;ctx.beginPath();ctx.arc(f.x,f.y,f.r+(f.o?7:13),0,6.283);ctx.stroke()}ctx.restore()}
   for(const c of s.C){ctx.fillStyle='#fff';ctx.strokeStyle='#14213d';ctx.lineWidth=1.5;for(let i=0;i<(c.hl<10?c.hl:0);i++){ctx.beginPath();ctx.arc(c.x+(i-(c.hl-1)/2)*11,c.y+c.r+9,4,0,6.283);ctx.fill();ctx.stroke()}}
-  for(const f of s.F)if(f.d.nck&&f.ch&&f.stk&&!f.dead){
+  for(const f of s.F)if(f.d.nck&&f.ch&&f.stk&&!f.dead&&f.d.id!=='archdemon'){
     const c=f.ch;ctx.lineCap='round';
     if(f.gold){ctx.lineJoin='miter';const zz=[];for(let i=0;i<c.length;i++){const n=c[i],m=i&&i<c.length-1?14:0;zz.push([n.x+(Math.random()-.5)*m,n.y+(Math.random()-.5)*m])}
       for(const[wd,col,al]of[[10,'#ffd34d',.35],[5,'#ffe98a',.9],[2,'#ffffff',1]]){ctx.globalAlpha=al;ctx.lineWidth=wd;ctx.strokeStyle=col;ctx.beginPath();zz.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()}
@@ -8688,7 +8833,7 @@ function adNemTop(all){const i=AD.nem?all.findIndex(r=>r.id===AD.nem.id):-1;if(i
 function adNemMark(c){c.nem=1;c.say='I ended your run at match '+(AD.nem.w+1)+'.'}
 function adNemBeat(){AD.gotNem=!!AD.card.nem;if(AD.gotNem)AD.nem=null;return AD.gotNem?1:0}
 function adNemNote(B){const d=AD.nem&&R.find(r=>r.id===AD.nem.id);if(d)B.append(adEl('p','sub','💀 Nemesis: '+d.name+' waits at match 5. Beat it for an extra 💎.'))}
-function adBossTags(c,tg){if(c.d.boss)tg.append(adEl('span','tag hot','👑 Boss Ball: no perks, full kit'),adEl('span','tag hot',c.d.id==='archangel'?'💛 Heals '+fm(ARG.rg*100)+'% HP every second until its 👁️ true form below '+Math.round(ARG.tf*100)+'% HP':'🌑 Dark form below '+Math.round(SKG.dk*100)+'% HP'),adEl('span','tag pay','+1 extra 💎'));if(adPh2Is(c))tg.append(adEl('span','tag hot','⚡ Phase Two: +'+Math.round((PH2.k-1)*100)+'% damage'));if(c.nem)tg.append(adEl('span','tag pay','💀 Nemesis: +1 extra 💎'))}
+function adBossTags(c,tg){if(c.d.boss)tg.append(adEl('span','tag hot','👑 Boss Ball: no perks, full kit'),adEl('span','tag hot',c.d.id==='archangel'?'💛 Heals '+fm(ARG.rg*100)+'% HP every second until its 👁️ true form below '+Math.round(ARG.tf*100)+'% HP':c.d.id==='archdemon'?'😈 Destroyed imps heal it. Wings and portals below '+Math.round(DMN.tf*100)+'% HP':'🌑 Dark form below '+Math.round(SKG.dk*100)+'% HP'),adEl('span','tag pay','+1 extra 💎'));if(adPh2Is(c))tg.append(adEl('span','tag hot','⚡ Phase Two: +'+Math.round((PH2.k-1)*100)+'% damage'));if(c.nem)tg.append(adEl('span','tag pay','💀 Nemesis: +1 extra 💎'))}
 // boss screens: one line with your real numbers (null on normal matches). The mutant boss and the 2v2 boss always carry their extra perk choices in c.extra
 function adBossIntro(L){if(L[0].d.boss)return'You: '+adPts()+' perk points. A Boss Ball blocks the way. There is no other opponent this round.';const c=L[0].boss?L.find(x=>x.extra):L.find(adPh2Is);if(!c)return null;const n=adPts(),pay=c.extra+' extra perk choice'+(c.extra===1?'':'s');
   return'You: '+n+' perk point'+(n===1?'':'s')+'. '+(L[0].boss?'Pick a boss: the mutant is tougher but pays ':'Pick an opponent: green is easiest, red is a 2v2 boss fight that pays ')+pay+'.'}
