@@ -1,17 +1,18 @@
-// Boss Balls (The Sword King): rules, every attack, Adventure card, save and reload, fights with draw(). Expect "failures 0".
+// Boss Balls (The Sword King, Archangel): rules, every attack, Adventure card, save and reload, fights with draw(). Expect "failures 0".
 // SECS=<n> SEED=<n> node boss_test.js        win rate in Subpath Battle against random subpaths, for n seconds
+// BOSS=archangel picks the boss for both sims (default swordking)
 // ADV=1 SECS=<n> SEED=<n> node boss_test.js  the same Adventure heroes against the King and against a normal boss, per boss round
 const vm = require('vm'), h = require('./harness.js'), ctx = h.makeContext(+process.env.SEED || 5), SECS = +process.env.SECS || 0;
 const out = vm.runInContext(`(function(){MUTE=true;globalThis.getComputedStyle=()=>({getPropertyValue:()=>""});
 {const k=${process.env.K || '{}'};for(const n in k)Object.assign(eval(n),k[n])}
-const bad=[],ok=(n,c)=>{if(!c)bad.push(n)},KG=BOSS.find(b=>b.id==='swordking'),all=[];for(const r of R)for(const x of sbPaths(r.id))all.push([r,x]);
-const rnd=()=>all[Math.random()*all.length|0],K=()=>[KG,sbPaths('swordking')[0]],mkS=L=>{pick=L.map(l=>l[0]);SB.p=L.map(l=>l[1]);SB.on=true;return sim=sbSim()};
+const bad=[],ok=(n,c)=>{if(!c)bad.push(n)},KG=BOSS.find(b=>b.id==='swordking'),AA=BOSS.find(b=>b.id==='archangel'),BB=BOSS.find(b=>b.id==='${process.env.BOSS || 'swordking'}'),all=[];for(const r of R)for(const x of sbPaths(r.id))all.push([r,x]);
+const rnd=()=>all[Math.random()*all.length|0],K=(b=KG)=>[b,sbPaths(b.id)[0]],mkS=L=>{pick=L.map(l=>l[0]);SB.p=L.map(l=>l[1]);SB.on=true;return sim=sbSim()};
 const run=(dr)=>{let n=0;while(!sim.over&&n++<120*150){step(H);if(dr&&n%40===0)draw()}return sim.win?sim.win.team:-1};
-if(${SECS}&&!${+process.env.ADV || 0}){const t0=Date.now();let w=0,n=0,tm=0;const src={};while(Date.now()-t0<${SECS}*1000){const f=n%2,b=rnd();mkS(f?[b,K()]:[K(),b]);const t=run();n++;tm+=sim.t;if(t===f)w++;const q=sim.ALL[f].kng.dmg;for(const k in q)src[k]=(src[k]||0)+q[k]}
+if(${SECS}&&!${+process.env.ADV || 0}){const t0=Date.now();let w=0,n=0,tm=0;const src={};while(Date.now()-t0<${SECS}*1000){const f=n%2,b=rnd();mkS(f?[b,K(BB)]:[K(BB),b]);const t=run();n++;tm+=sim.t;if(t===f)w++;const X=sim.ALL[f].kng||sim.ALL[f].arc,q={...X.dmg,...(X.healed?{healed:X.healed}:{})};for(const k in q)src[k]=(src[k]||0)+q[k]}
   for(const k in src)src[k]=+(src[k]/n).toFixed(1);return JSON.stringify({w,n,rate:Math.round(100*w/n)+'%',avg:+(tm/n).toFixed(1),dmgPerFight:src})}
 if(${SECS}){const t0=Date.now(),res={};while(Date.now()-t0<${SECS}*1000)for(const w of[4,9,14,19]){const id=ADROSTER[Math.random()*ADROSTER.length|0];AD.ball=id;AD.run={};AD.wins=w;AD.p=adFresh();AD.lv=null;
     const st=adStartPerks(id,AD.p);adPick(st.find(x=>x.core)||st[0]);for(let i=0;i<w;i++){AD.card={boss:i%5===4,tier:'y',extra:0};const o=adOffer();adPick(o.sort((a,b)=>COST[b.r]-COST[a.r])[0]);if(AD.p.pend)AD.p.pend=null}
-    const p=JSON.stringify(AD.p);for(const kind of ${JSON.stringify((process.env.KIND || 'king,norm').split(','))}){AD.p=JSON.parse(p);AD.run={bR:w,bK:kind==='king'};AD.card=adCards()[0];sim=adSim();const t=run(),q=res[w+1+kind]=res[w+1+kind]||[0,0,0,0,0];q[0]++;if(t===0)q[1]++;q[2]+=AD.card.m.hp;q[3]+=AD.card.m.dmg;q[4]+=sim.t}}
+    const p=JSON.stringify(AD.p);for(const kind of ${JSON.stringify((process.env.KIND || 'king,norm').split(','))}){AD.p=JSON.parse(p);AD.run={bR:w,bK:kind==='king',bI:BB.id};AD.card=adCards()[0];sim=adSim();const t=run(),q=res[w+1+kind]=res[w+1+kind]||[0,0,0,0,0];q[0]++;if(t===0)q[1]++;q[2]+=AD.card.m.hp;q[3]+=AD.card.m.dmg;q[4]+=sim.t}}
   return JSON.stringify(res)}
 // lists
 ok('not in roster',!R.includes(KG)&&!ALL.includes(KG)&&!ADROSTER.includes('swordking')&&!DSHOP.some(x=>x.id==='swordking'));
@@ -29,15 +30,27 @@ const dummy=()=>{const s=mkS([K(),[ALL.find(r=>r.id==='sword'),sbPaths('sword')[
 {const[s,k,e]=dummy();step(H);kngWaves(s,k);for(const q of s.KWV){q.x=e.x-60;q.y=e.y;q.vx=SKG.knV;q.vy=0}let n=0,was=0;for(let i=0;i<240;i++){k.kng.t=9;k.x=k.r;e.x=300;e.y=300;step(H);const on=e.stn>0?1:0;if(on&&!was)n++;was=on}ok('one stun per kneel '+n,n===1);for(let i=0;i<120*20;i++){k.kng.t=9;step(H)}ok('waves end',!s.KWV.length)}
 // a stunned king keeps moving afterwards, a kneel cut short gives his speed back
 {const[s,k]=dummy();k.kng=null;step(H);k.kng.t=0;k.kng.n=1;step(H);ok('kneel starts',k.kng.kn>0);k.stn=.3;for(let i=0;i<120;i++){k.kng.t=9;step(H)}ok('moves again',Math.hypot(k.vx,k.vy)>100&&!(k.kng.kn>0))}
+// Archangel
+ok('Archangel is not in the roster',!R.includes(AA)&&!ALL.includes(AA)&&!ADROSTER.includes('archangel')&&!DSHOP.some(x=>x.id==='archangel'));
+const angel=()=>{const s=mkS([K(AA),[ALL.find(r=>r.id==='sword'),sbPaths('sword')[0]]]),[k,e]=s.F;e.max=e.hp=1e6;s.sd=false;e.d={...e.d,up(){}};step(H);return[s,k,e]};
+{const[s,k,e]=angel(),d0=k.dmg;let up=0,j=0,mid=0,fire=0,hitUp=0,out=0;for(let i=0;i<120*60;i++){const h1=k.hp;step(H);if(arcUp(k)){up++;if(k.hp<h1)hitUp++}const q=k.arc.q;if(q&&q.k==='judge'){j++;if(q.t>ARG.jgM+.05&&Math.hypot(k.x-300,k.y-300)<1)mid++}fire=Math.max(fire,(s.APL||[]).length);if(k.x<k.r-1||k.x>W-k.r+1||k.y<k.r-1||k.y>W-k.r+1)out++;k.hp=k.max;if(i%30===0)draw()}
+  ok('leaps',up>200);ok('nothing hurts him in the air',!hitUp);ok('Judgment in the middle',j>200&&mid>100);ok('16 wall sections '+fire,fire===16);ok('stays in the arena',!out);ok('Archangel does not grow',k.dmg===d0);for(const n in k.arc.dmg)ok(n+' hurts',k.arc.dmg[n]>0)}
+{const L=[...Array(16)].map((_,i)=>arcRect(i));ok('clockwise from the top left',L[0].x===0&&L[0].y===0&&L[3].x===450&&L[4].x+L[4].w===W&&L[4].y===0&&L[8].x===450&&L[8].y+L[8].h===W&&L[12].x===0&&L[12].y===450&&L[15].y===0)}
+{const[s,k,e]=angel();k.hp=50;for(let i=0;i<120*10;i++){k.arc.t=9;k.x=100;k.y=100;e.x=500;e.y=500;step(H)}ok('heals 0.5% a second '+k.hp,Math.abs(k.hp-50-k.max*ARG.rg*10)<.2);k.hp=k.max;step(H);ok('no overheal',k.hp<=k.max)}
+// the laser starts on his spot and he lands where it stops
+{const[s,k,e]=angel();k.x=200;k.y=200;e.x=500;e.y=500;k.arc.t=0;k.arc.n=1;step(H);const x0=k.x,y0=k.y;let x1,y1;while(k.arc.q){if(k.arc.q.t<=ARG.asU)ok('laser starts on his spot',Math.hypot(k.x-x0,k.y-y0)<5);if(k.arc.q.t<ARG.asU+ARG.asT){x1=k.x;y1=k.y}step(H)}ok('lands on the laser',Math.hypot(k.x-x1,k.y-y1)<4);ok('it hunts',Math.hypot(x1-x0,y1-y0)>40);ok('flies on',Math.hypot(k.vx,k.vy)>100)}
+// Judgment reaches everyone; a stun cuts it short, gives the wings' armor back and lets him move again
+{const[s,k,e]=angel();k.arc.t=0;k.arc.n=2;step(H);ok('wings block half',k.dr===ARG.jgA);let w=0;while(k.arc.q){e.x=60;e.y=60;step(H)}ok('reaches the corner',k.arc.dmg.wings>=ARG.jgD-.01&&!k.dr);k.arc.t=0;k.arc.n=2;step(H);const d=k.arc.dmg.wings;k.stn=.3;for(let i=0;i<240;i++){k.arc.t=9;step(H)}ok('stun stops Judgment',!k.arc.q&&!k.dr&&k.arc.dmg.wings===d&&Math.hypot(k.vx,k.vy)>100)}
 // fights against every ball, a mirror match, brawls
 let fights=0;const go=(L,dr)=>{fights++;try{mkS(L);run(dr);if(!sim.over)bad.push('unfinished '+L.map(l=>l[1].id));for(const f of sim.ALL)if(!isFinite(f.hp+f.x+f.r+f.ang))bad.push('NaN '+L.map(l=>l[1].id))}catch(e){bad.push('crash '+L.map(l=>l[1].id)+' '+String(e.stack).slice(0,300))}};
-for(const r of R){const L=sbPaths(r.id);go([K(),[r,L[Math.random()*L.length|0]]],1)}go([K(),K()],1);go([K(),rnd(),rnd(),rnd()],1);go([rnd(),K(),rnd(),K(),rnd()],1);
+for(const r of R){const L=sbPaths(r.id);go([K(),[r,L[Math.random()*L.length|0]]],1)}for(const r of R){const L=sbPaths(r.id);go([K(AA),[r,L[Math.random()*L.length|0]]],1)}go([K(AA),K(AA)],1);go([K(AA),K()],1);go([rnd(),K(AA),rnd(),K()],1);go([K(),K()],1);go([K(),rnd(),rnd(),rnd()],1);go([rnd(),K(),rnd(),K(),rnd()],1);
 // Adventure
-{AD.ball='sword';AD.p=adFresh();AD.lv=null;AD.nem=null;let n=0,N=600;for(let i=0;i<N;i++){AD.run={};AD.wins=4;const c=adCards();if(c[0].d.boss){n++;ok('comes alone',c.length===1&&c[0].boss);const c2=adCards();ok('reroll keeps him',c2.length===1&&c2[0].d===KG)}else ok('normal round stays normal',c.length===2&&!adCards()[0].d.boss)}
-  ok('1 in 3 '+n,n>N*.25&&n<N*.42);AD.run={};AD.wins=5;ok('only boss rounds',!adCards().some(c=>c.d.boss));
+{AD.ball='sword';AD.p=adFresh();AD.lv=null;AD.nem=null;let n=0,N=600;const seen=new Set;for(let i=0;i<N;i++){AD.run={};AD.wins=4;const c=adCards();if(c[0].d.boss){n++;seen.add(c[0].d.id);ok('comes alone',c.length===1&&c[0].boss);for(let j=0;j<4;j++){const c2=adCards();ok('reroll keeps him',c2.length===1&&c2[0].d===c[0].d)}}else ok('normal round stays normal',c.length===2&&!adCards()[0].d.boss)}
+  ok('every boss shows up',seen.size===BOSS.length);ok('1 in 3 '+n,n>N*.25&&n<N*.42);AD.run={};AD.wins=5;ok('only boss rounds',!adCards().some(c=>c.d.boss));
   AD.nem={id:'bow',w:3};let q=0;for(let i=0;i<60;i++){AD.run={};AD.wins=4;if(adCards()[0].d.boss)q=1}ok('Nemesis goes first',!q);AD.nem=null;
-  AD.run={bR:4,bK:true};AD.wins=4;const c=adCards()[0];ok('no perks',c.m.list.length===0&&c.m.budget>=12);AD.wins=14;AD.run={bR:14,bK:true};const l=adCards()[0];ok('grows with the run',l.m.hp>c.m.hp&&l.m.dmg>c.m.dmg);
+  AD.run={bR:4,bK:true};AD.wins=4;const c=adCards()[0],c0=c;ok('no perks',c.m.list.length===0&&c.m.budget>=12);AD.wins=14;AD.run={bR:14,bK:true};const l=adCards()[0];ok('grows with the run',l.m.hp>c.m.hp&&l.m.dmg>c.m.dmg);
   const b=adCardIn(JSON.parse(JSON.stringify(adCardOut(c))));ok('survives a reload',b.d===KG&&b.boss&&b.m.hp===c.m.hp&&b.m.dmg===c.m.dmg);
-  AD.card=c;AD.wins=4;for(let i=0;i<3;i++){sim=adSim();ok('card HP',sim.F[1].max===c.m.hp);sim.F[1].hp=sim.F[1].max*.45;for(let j=0;j<30;j++)step(H);ok('no Phase Two',!sim.F[1].ph2);run(1);ok('adventure fight ends',sim.over)}}
+  AD.run={bR:4,bK:true,bI:'archangel'};AD.wins=4;const ca=adCards()[0],ba=adCardIn(JSON.parse(JSON.stringify(adCardOut(ca))));ok('Archangel card',ca.d===AA&&ca.say==='Be not afraid.'&&ba.d===AA&&ba.m.hp===ca.m.hp);
+  AD.wins=4;for(const c of[ca,c0])for(let i=0;i<3;i++){AD.card=c;sim=adSim();ok('card HP',sim.F[1].max===c.m.hp);sim.F[1].hp=sim.F[1].max*.45;for(let j=0;j<30;j++)step(H);ok('no Phase Two',!sim.F[1].ph2);run(1);ok('adventure fight ends',sim.over)}}
 return 'fights '+fights+'\\n'+[...new Set(bad)].join('\\n')+'\\nfailures '+bad.length})()`, ctx);
 console.log(out); process.exit(/failures [1-9]/.test(out) ? 1 : 0);
