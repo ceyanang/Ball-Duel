@@ -19,7 +19,11 @@ let fails = 0; const ok = (n, c, x) => { if (!c) fails++; console.log((c ? 'ok  
     await p.click('#anoth'); ok(n + ' another one', await p.evaluate(() => sim.sb === 1 && SB.p.every((x, i) => x.b === pick[i].id)));
     await p.click('#back'); for (let i = 0; i < 4; i++) await p.click('#addF'); await p.click('#slots .slot .x >> nth=0');
     await p.evaluate(() => { SB.p[2] = null; pick[2] = ALL.find(r => r.id === 'paladin'); SB.p[2] = sbPaths('paladin').find(x => x.id === 'pcrn'); renderPick() });
-    await p.click('#go'); await p.waitForTimeout(700); await shot('brawl'); ok(n + ' five fighters plus partners', await p.evaluate(() => sim.ALL.length >= 6));
+    const wz = () => p.evaluate(() => [...document.querySelectorAll('.sbp .chip.on')].map(e => e.textContent).join());
+    await p.click('#slots .slot >> nth=0'); await card('Wizard'); ok(n + ' wizard starts with 2 spells', (await wz()).split(',').length === 2);
+    await chip('Magic Missile'); await chip('Teleport'); ok(n + ' wizard picks 2 spells', await wz() === 'Magic Missile,Teleport');
+    await chip('Fireball'); ok(n + ' a third spell replaces the older one', await wz() === 'Fireball,Teleport'); await chip('Fireball'); ok(n + ' tapping a known spell keeps both', await wz() === 'Fireball,Teleport'); await p.waitForTimeout(500); await shot('wizard');
+    await p.click('#go'); await p.waitForTimeout(700); ok(n + ' wizard fights with both', await p.evaluate(() => sim.F[0].sbp === 'Fireball + Teleport')); await shot('brawl'); ok(n + ' five fighters plus partners', await p.evaluate(() => sim.ALL.length >= 6));
     await p.click('#back'); await p.click('#pickBack'); await p.click('#fightBtn'); ok(n + ' plain Fight is back to normal', await p.evaluate(() => !SB.on && !document.querySelector('.sbp,.sbn') && $('pickH').textContent === 'Fight'));
     await p.click('#go'); ok(n + ' plain fight has no subpaths', await p.evaluate(() => !sim.sb && sim.F.every(f => !f.adx)));
     await p.close();

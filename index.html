@@ -667,13 +667,22 @@ let pteam=[0,1];
 const SB={on:false,p:[]};
 const SBT={nobl:'Your patrons send archers every 6 seconds: 5 arrows rain down on the enemy.',ryu:'TAG TEAM: you bring a mini Street Fighter (75% size). Every 4 seconds you swap places with him and you both hit 80% harder for 3 seconds. If you fall and he wins, it still counts as your win.',ken:'TAG TEAM: you bring a mini Road Rager (75% size). Every 4 seconds you swap places with him and you both hit 80% harder for 3 seconds. If you fall and he wins, it still counts as your win.'};
 const sbTxt=x=>SBT[x.id]||x.t.replace(/ ?(Unlocks|Worth) [^.]*\./,'').replace(/ (who copies|copy) your universal perks( and)?/,'').replace(' every perk you take is 30% more effective, and',' and');
-const sbPaths=id=>ADP.filter(x=>x.b===id&&x.r==='e'&&(x.core||id==='wizard'));
+// a Wizard learns 2 spells, so each of his subpaths is a pair of spells (w2). Built once: slots and twins compare them by identity
+let sbW2=null;
+function sbWiz(){if(sbW2)return sbW2;const L=ADP.filter(x=>x.b==='wizard'&&x.r==='e');sbW2=[];
+  L.forEach((p,i)=>L.slice(i+1).forEach(q=>sbW2.push({id:p.id+'+'+q.id,r:'e',b:'wizard',w2:[p,q],n:[p,q].map(x=>x.n.split(' ').pop()).join(' + '),a:g=>{p.a(g);q.a(g)},
+    t:[p,q].map(x=>x.n+': '+x.t.replace(/^Spell\. /,'').replace(/ A wizard can only learn 2 spells\./,'')).join('\n')})));return sbW2}
+const sbPaths=id=>id==='wizard'?sbWiz():ADP.filter(x=>x.b===id&&x.r==='e'&&x.core);
+// tapping a new spell keeps the last one you tapped and drops the other
+function sbSpell(x){const w=SB.p[active].w2;if(!w.includes(x)){const k=w.includes(SB.last)?SB.last:w[1];SB.p[active]=sbWiz().find(q=>q.w2.includes(k)&&q.w2.includes(x))}SB.last=x;renderPick()}
 // the subpath of slot i; a slot whose ball changed gets a random one of the new ball
 function sbOf(i){const L=sbPaths(pick[i].id);if(!L.includes(SB.p[i]))SB.p[i]=L[Math.random()*L.length|0];return SB.p[i]}
 function sbMode(on){SB.on=on;$('pickH').textContent=on?'Subpath Battle':'Fight';$('pickS').textContent=on?'Tap a fighter slot, choose its ball, then choose its subpath.':'Pick your fighters and let the physics decide. No controls once the fight starts.'}
 function sbChips(box){const cur=sbOf(active),w=document.createElement('div');w.className='sbp';
-  for(const x of sbPaths(pick[active].id)){const b=document.createElement('button');b.className='chip'+(x===cur?' on':'');b.textContent=x.n;b.setAttribute('aria-pressed',x===cur);b.onclick=()=>{SB.p[active]=x;renderPick()};w.appendChild(b)}
-  const t=document.createElement('p');t.textContent=sbTxt(cur);box.append(w,t)}
+  const L=cur.w2?ADP.filter(x=>x.b==='wizard'&&x.r==='e'):sbPaths(pick[active].id);
+  for(const x of L){const on=cur.w2?cur.w2.includes(x):x===cur,b=document.createElement('button');b.className='chip'+(on?' on':'');b.textContent=x.n;b.setAttribute('aria-pressed',on);b.onclick=()=>{if(cur.w2)return sbSpell(x);SB.p[active]=x;renderPick()};w.appendChild(b)}
+  if(cur.w2){const h=document.createElement('p');h.textContent='Your Wizard knows 2 spells. Tap another one to swap it in.';box.append(h)}
+  box.append(w);for(const l of sbTxt(cur).split('\n')){const t=document.createElement('p');t.textContent=l;box.append(t)}}
 // name on the result card: a partner that wins alone wins for its owner
 const fName=f=>(f.sbOwn||f).sbn||f.d.name;
 const teamOn=()=>$('teamOn').checked;

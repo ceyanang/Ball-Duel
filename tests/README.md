@@ -55,7 +55,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 | `fightflow.js` | Browser click-through of skip to KO, winner card, random fights, tournament autoplay, Adventure auto-advance, forfeit confirm and Run it back (Playwright). `VP=desk` or `VP=phone` runs one size, about 1 to 2 minutes each. Expect `failures 0`. |
 | `reload_test.js` | No take-backs: reloading during an Adventure fight (same opponent once, then a loss), Second chance, draws, old and broken saves (Playwright, about 40 seconds). Expect `failures 0`. |
 | `ledger_test.js` | Grudge ledger: first meeting, rematch, tie, streaks, draws, mirror matches, Skip, broken, full and blocked storage, and brawls, Tournament and Adventure not counting (Playwright, `SHOTS=<dir>` writes screenshots). Expect `failures 0`. |
-| `subpath_test.js` | Subpath Battle: every subpath builds, does something and finishes a fight with `draw()`, partners join the right side, brawls. Expect `failures 0`. `RUNS=16 SEED=11` prints win rates against random subpaths instead. |
+| `subpath_test.js` | Subpath Battle: every subpath builds, does something and finishes a fight with `draw()`, partners join the right side, brawls. Expect `failures 0`. `RUNS=16 SEED=11` prints win rates against random subpaths instead; add `BALL=wizard` to test one ball only (much faster). |
 | `subpath_ui.js` | Click-through of Subpath Battle on desktop and phone (Playwright, `SHOTS=<dir>` writes screenshots). Expect `failures 0`. |
 | `shots.js`, `flow.js` | Playwright screenshots and click-through of the relic screens (write to `/tmp`). |
 
