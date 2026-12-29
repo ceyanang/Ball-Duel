@@ -576,7 +576,7 @@ const ALL=[
 {id:'miner',name:'Miner',col:'#8d6e4f',spin:3,len:74,spd:210,w:'pick',mi:1,grow:'Swings a pickaxe that digs up a random gem with every hit, and whenever it strikes a wall. Rarer gems add much more damage.',up:f=>{if(REPLAY||f.jt){f.dmg+=1;return}mine(f)},st:f=>'Damage: '+fm(f.dmg)+'\nGems: '+GEMS.map((g,i)=>(f.gmN||[0,0,0,0,0])[i]+' '+g.n).join(', ')},
 {id:'sf',name:'Street Fighter',sp:1,col:'#eef0f4',spin:0,len:0,spd:205,smk:.2,w:null,body:1,ramp:1,sf:1,sfc:1,kb:1.2,grow:'Bare-handed. Damage and speed build between hits, then reset. Alternates between a rising uppercut and a big fireball it charges while its aim spins. Hits that land quickly chain into a combo. Each combo hit adds the combo count to its damage, with a floor at half its max damage.',up:f=>{f.dmgMax+=.4;f.dmg=1;f.sm=1;f.rt=0;f.axN=(f.axN||0)+1;f.axT=1.5},st:f=>'Damage/Speed: '+f.dmg.toFixed(1)+'\nMax: '+fm(f.dmgMax)+'\nNext: '+(f.mode===0?'Uppercut ':(f.dk&&!f.dkDone?'Dragon Kick ':'Hadouken '))+Math.max(0,f.ab).toFixed(1)+'s'+'\nCombo: '+(f.axN||0)+(f.axT>0?' ('+f.axT.toFixed(1)+'s)':'')},
 {id:'roadrager',name:'Road Rager',sp:1,col:'#e3342f',spin:0,len:0,spd:250,w:null,body:1,rr:1,sfc:1,kb:1.2,dmg0:1,grow:'Street Fighter\'s brother. Fast from the start. Damage and speed grow together with every hit. Charges a Shoryuken when the enemy is above him and throws Hadoukens at random. Quick hits chain into combos.',up:f=>{f.dmg+=RRG;f.dmgMax=f.dmg;f.axN=(f.axN||0)+1;f.axT=1.5},st:f=>'Damage/Speed: '+fm(f.dmg)+'\nShoryuken: '+(f.rc>0?'charging':f.rcd>0?f.rcd.toFixed(1)+'s':'ready')+'\nHadouken: '+(f.hc>0?'charging':Math.max(0,f.ab).toFixed(1)+'s')+'\nCombo: '+(f.axN||0)+(f.axT>0?' ('+f.axT.toFixed(1)+'s)':'')},
-{id:'delinquent',name:'Delinquent',sp:1,col:'#26305c',spin:0,len:0,spd:220,w:null,body:1,dl:1,dmg0:1,kb:1.1,grow:'Punches for steady damage and can\'t block. On a timer he stops time and zips around landing blows on the frozen enemy, and they all land at once when time starts again. Every normal hit makes him faster inside stopped time.',up:f=>{f.tsh=(f.tsh||0)+1},st:f=>'Damage: '+fm(f.dmg)+'\nTime stop speed: '+fm(TSB+TSG*(f.tsh||0))+'x\n'+(sim.ts>0&&sim.tso===f?'TIME STOPPED: '+sim.ts.toFixed(1)+'s ('+sim.tsq+' hits)':'Next time stop: '+Math.max(0,f.tsc===undefined?TSI*.6:f.tsc).toFixed(1)+'s')},
+{id:'delinquent',name:'Delinquent',sp:1,col:'#26305c',spin:0,len:0,spd:220,w:null,body:1,dl:1,dmg0:1,kb:1.1,grow:'His stand Star Platinum floats behind him and throws rapid punches at anyone who gets close. He deals steady damage and can\'t block. On a timer he stops time and Star Platinum zips around landing blows on the frozen enemy, and they all land at once when time starts again. Every normal hit makes him faster inside stopped time.',up:f=>{f.tsh=(f.tsh||0)+1},st:f=>'Damage: '+fm(f.dmg)+'\nTime stop speed: '+fm(TSB+TSG*(f.tsh||0))+'x\n'+(sim.ts>0&&sim.tso===f?'TIME STOPPED: '+sim.ts.toFixed(1)+'s ('+sim.tsq+' hits)':'Next time stop: '+Math.max(0,f.tsc===undefined?TSI*.6:f.tsc).toFixed(1)+'s')},
 {id:'druid',name:'Druid',col:'#3f8f3a',spin:3,len:66,spd:210,w:'druidstaff',dr:1,dmg0:1e-6,grow:'Its staff does no damage. Every time its ball hits a wall, a permanent cluster of thorns grows there, pointing straight out into the arena. Thorns hurt anyone who touches them for 1 damage, but slowly, so a ball stuck against them cannot be hit over and over. Every time a thorn hurts someone, thorns that grow after that are taller.',up:()=>{},st:f=>'Thorn height: '+Math.round(DRX.d0+(f.vl||0))+'\nThorns: '+((typeof sim!=='undefined'&&sim&&sim.VN)?sim.VN.filter(v=>v.o===f).length:0)},
 {id:'photographer',name:'Photographer',col:'#e07a5f',spin:2.6,len:56,spd:210,w:'camera',pg:1,dmg0:1e-6,grow:'His camera does no damage. A viewfinder box drifts around the arena, bouncing off the walls. The longer an enemy stays framed inside it, the more it focuses, and once focus is full he snaps a photo: a flash that deals damage and stuns the enemy. Every photo hits harder and makes the box a little bigger.',up:()=>{},st:f=>'Photo damage: '+fm(pgDmg(f))+'\nBox size: '+Math.round(pgHS(f)*2)+'\nFocus: '+pgFocus(f)+'%'},
 {id:'warlock',name:'Warlock',col:'#5b2a86',spin:2.4,len:62,spd:200,w:'wlrod',nm:1,wl:1,kb:.3,dmg0:1,grow:'Charges up, then unleashes a flurry of eldritch blasts along a fixed aim, without turning while it casts. Every burst lasts the same time, but every blast that lands makes its blasts fire faster. After each burst it needs 2 seconds to recover and moves at half speed meanwhile. Its rod can parry.',up:f=>{f.wlh=(f.wlh||0)+1},st:f=>'Fire rate: '+fm(wlRate(f)/(WLX.iv*(f.wliv||1)))+' blasts/s\n'+(f.wlS===2?'Firing':f.wlS===1?'Charging':'Recovering '+Math.max(0,f.wlT||0).toFixed(1)+'s')},
@@ -1807,7 +1807,7 @@ function mnOver(s){
     ctx.strokeStyle='#5c4a38';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(R*.1,-R*.5);ctx.lineTo(R*.3,-R*.05);ctx.lineTo(R*.05,R*.25);ctx.lineTo(R*.3,R*.55);ctx.stroke();ctx.restore()}
 }
 const JKEEP=new Set(['x','y','vx','vy','hp','max','ang','dir','team','cd','fl','pc','jt','jn','jT','jc']);
-const JDYN=['bdI','bdL','bdN','bdK','bdS','bdC','bdM','palSmN','palSoak','snG','snGT','snHot','dlJ','dlJn','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
+const JDYN=['bdI','bdL','bdN','bdK','bdS','bdC','bdM','palSmN','palSoak','snG','snGT','snHot','dlJ','dlJn','dlS','skGun','skRpT','skRpN','skRpI','pnc','skPn','drBt','drBc','drB0','drShN','pgN','csT','csC','csV','auT','vln','vlk','vl','wlS','wlT','wlC','wlD','wlA','wlI','wlh','wlB','wlL','hsp','wHide','dA','scT','scB','scM','scK','ch','stk','sq','bs','sa','nv','axN','axB','axT','pb','wo','fp','sj','sv','sw','bsm','bd','lh','sl','sh','skn','rpC','kg','kgT','fk','fkT'];
 // hit counters some fighters keep outside mk(): a form must start from zero, or replayed hits stack on the last visit
 JDYN.push('tsh','kdmg','dg','wzH');
 JDYN.push('gmN','mnG','mnCtC');
@@ -4562,7 +4562,45 @@ function dlJudge(a,b){a.dlJn=(a.dlJn||0)+1;if(a.dlJn<a.dlJgH)return;a.dlJn=0;
 function dlFinger(f,sd,ox,oy){const s=sim,e=foe(f);if(!e||e.dead||f.dead)return;s.SFB=s.SFB||[];
   const O={x:ox,y:oy};for(let k=0;k<(f.dlSfN||1);k++)s.SFB.push({o:f,t:k*DLP.sfD,l:.4,d:0,sd,ox:O.x,oy:O.y});
   sim.T.push({x:Math.max(90,Math.min(W-90,O.x)),y:Math.max(50,O.y-f.r-26),v:'STAR FINGER!',l:.9,l0:.9,sz:32,c:'#b98cff',oc:'#1a0d3a'})}
+// Star Platinum, his stand. Looks only: the blows still come from body hits, the time stop and Judge. f.dlS = {x,y: where it floats, a: punch direction, e: who it is punching, b, bt: barrage target and the time left on it, a little longer than the blows so short barrages show}
+// It waits behind him, steps in front when an enemy is close, and flies to the target for the ORA barrage after a time stop. No Math.random here, so fights stay the same.
+const SPS={in:60,out:105};
+function spTick(s,h){for(const f of s.F){if(!f.d.dl||f.dead)continue;
+  const k=f.dlS||(f.dlS={x:f.x,y:f.y-f.r,a:0,e:null,b:null,bt:0}),L=s.fly&&s.fly.o===f?(k.bt=.6,k.b=s.fly.t):(k.bt-=h)>0?k.b:null,F=L&&!L.dead?L:null,e=F||foe(f),v=Math.hypot(f.vx,f.vy)||1;
+  if(f.dlJ){k.x=f.dlJ.G.x;k.y=f.dlJ.G.y;k.e=null;continue}
+  const gap=Math.hypot(e.x-f.x,e.y-f.y)-e.r-f.r,ok=e!==f&&!e.dead&&!s.over&&(F||!(f.stn>0||f.frz>0)&&gap<(k.e===e?SPS.out:SPS.in)*sk(f));
+  k.e=ok?e:null;let x=f.x-f.vx/v*f.r*1.5,y=f.y-f.vy/v*f.r*.3-f.r*1.05,sp=8;
+  if(ok){sp=F?34:22;const o=F?k:f;k.a=Math.atan2(e.y-o.y,e.x-o.x);const c=Math.cos(k.a),n=Math.sin(k.a);if(F){const d=e.r+f.r*1.25;x=e.x-c*d;y=e.y-n*d}else{x=f.x+c*f.r*1.05;y=f.y+n*f.r*1.05-f.r*.3}}
+  const u=Math.min(1,h*sp);k.x+=(x-k.x)*u;k.y+=(y-k.y)*u}}
+function spFist(x,y,a,z,al){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(z,z);const A=ctx.globalAlpha*al,o='#2c1470';ctx.lineCap='round';
+  ctx.globalAlpha=A*.5;ctx.strokeStyle='#c9b0ff';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-46,0);ctx.lineTo(-16,0);ctx.stroke();ctx.globalAlpha=A;
+  ctx.beginPath();ctx.roundRect(-20,-10,10,20,3);ctx.fillStyle='#ffd34d';ctx.fill();ctx.strokeStyle='#7a5200';ctx.lineWidth=2.2;ctx.stroke();
+  ctx.beginPath();ctx.roundRect(-12,-12,22,24,6);ctx.fillStyle='#8f62ff';ctx.fill();ctx.strokeStyle=o;ctx.lineWidth=2.6;ctx.stroke();
+  for(let i=0;i<4;i++)aeE(10,-8.6+i*5.7,5,3.6,'#b592ff',o,2);ctx.restore()}
+// dir: null while it floats, or the angle it is punching at. bx, by: which way its mane blows
+function spStand(x,y,z,t,al,dir,bx,by){const o='#2c1470',R=36;ctx.save();ctx.translate(x,y+(dir===null?Math.sin(t*2.6)*3:0));ctx.scale(z,z);ctx.globalAlpha=al;ctx.lineJoin=ctx.lineCap='round';glow(0,0,80,'#8a5cff',.6*al);
+  // wild dark mane, blown back
+  for(let i=0;i<7;i++){const q=-2.75+i*.4,w=Math.sin(t*(dir===null?3:15)+i*1.3)*4,c=Math.cos(q),n=Math.sin(q),L=56+(i%2?0:9);kngPoly([[c*30-n*11,n*30+c*11],[c*L+bx*15+w,n*L+by*15],[c*30+n*11,n*30-c*11]],'#231a52','#0f0a2c',2.6)}
+  const T=ctx.createRadialGradient(-12,-14,3,0,0,R+4);T.addColorStop(0,'#e0d0ff');T.addColorStop(.45,'#9a6cff');T.addColorStop(1,'#5a2fd0');ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fillStyle=T;ctx.fill();
+  // hairline, gold headband with a gem, gold chest strap with his star
+  ctx.save();ctx.clip();kngPoly([[-40,-40],[40,-40],[36,-13],[24,-21],[13,-14],[0,-22],[-13,-14],[-24,-21],[-36,-13]],'#231a52','#0f0a2c',2.4);
+  ctx.beginPath();ctx.moveTo(-40,-14);ctx.quadraticCurveTo(0,-3,40,-14);ctx.strokeStyle='#7a5200';ctx.lineWidth=9;ctx.stroke();ctx.strokeStyle='#ffd34d';ctx.lineWidth=5;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-40,8);ctx.quadraticCurveTo(0,28,40,8);ctx.strokeStyle=o;ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle='#6a3fe0';ctx.lineWidth=5.5;ctx.stroke();ctx.restore();
+  ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.strokeStyle=o;ctx.lineWidth=3.6;ctx.stroke();
+  aeE(0,-9,5.5,5.5,'#5fe0ff','#0f4a78',2.2);
+  {const P=[];for(let i=0;i<10;i++){const q=-1.571+i*.6283,r=i%2?5.6:13;P.push([Math.cos(q)*r,17+Math.sin(q)*r])}kngPoly(P,'#ffd34d','#7a5200',2.4)}
+  for(const d of[1,-1]){if(dir!==null){const j=.5+.5*Math.sin(t*44+d*1.571),c=Math.cos(dir),n=Math.sin(dir),D=26+28*j;spFist(c*D-n*d*24,n*D+c*d*24,dir,1.15,1)}else spFist(d*48,13+3*Math.sin(t*3+d),d>0?.5:2.64,1.05,1)}
+  ctx.restore()}
+// a storm of fists from the stand to e (anything with x, y and r)
+function spFlurry(x,y,e,z,t,N,star){const a=Math.atan2(e.y-y,e.x-x),D=Math.max(34,Math.hypot(e.x-x,e.y-y)-e.r*.45),c=Math.cos(a),n=Math.sin(a);
+  for(let i=0;i<N;i++){const q=t*6.5+i*.618,p=q%1,j=Math.floor(q),w=(bdyN(j*7+i*13)-.5)*e.r*1.6*(.4+.6*p),d=14+(D-14)*Math.min(1,p*1.5);spFist(x+c*d-n*w,y+n*d+c*w,a,z,Math.min(1,p*6)*(p>.75?(1-p)*4:1));if(star&&p>.6&&p<.85)bdyStar(x+c*D-n*w,y+n*D+c*w,18*z,i,'#efe4ff')}}
+// the stand out on its own (time stop, Judge): always punching, at whoever is near or else straight ahead
+function spFly(G,f,t){const v=Math.hypot(G.vx,G.vy)||1,c=G.vx/v,n=G.vy/v,z=G.r/36;let e=null,b=G.r*2.2;for(const q of tg(f)){const d=Math.hypot(q.x-G.x,q.y-G.y)-q.r-G.r;if(d<b){b=d;e=q}}
+  const p=e||{x:G.x+c*G.r*2.7,y:G.y+n*G.r*2.7,r:G.r*.9};adGO(f);spStand(G.x,G.y,z,t,.95,Math.atan2(p.y-G.y,p.x-G.x),-c,-n);spFlurry(G.x,G.y,p,z*.85,t,e?12:7,!!e)}
+function spDraw(f,over){const k=f.dlS;if(!k||f.dlJ||sim.ts>0&&sim.tso===f||!!k.e!==over)return;const t=sim.t,z=f.r/54*1.1,v=Math.hypot(f.vx,f.vy)||1;adGO(f);
+  spStand(k.x,k.y,z,t,.95,k.e?k.a:null,-f.vx/v,-f.vy/v);if(k.e&&Math.hypot(k.e.x-k.x,k.e.y-k.y)<k.e.r+f.r*2.4)spFlurry(k.x,k.y,k.e,z*.95,t,k.bt>0?14:9,true)}
 function dlTick(s,h,sd){
+  spTick(s,h);
   for(const f of s.F){
     if(!f.dlJ||f.dead)continue;const e=foe(f),J=f.dlJ,G=J.G;
     if(!e||e.dead||J.t<=0){f.dlJ=null;continue}
@@ -4594,11 +4632,9 @@ function dlBeamDraw(s){
 function dlDraw(s){
   if(!(s.ts>0))dlBeamDraw(s);
   // Judge: the released stand, drawn like the one in stopped time
-  if(!(s.ts>0))for(const f of s.F){if(!f.dlJ||f.dead)continue;const G=f.dlJ.G,a=Math.atan2(G.vy,G.vx);
-    ctx.save();ctx.globalAlpha=.6;ctx.fillStyle='rgba(138,92,255,.75)';ctx.beginPath();ctx.arc(G.x,G.y,G.r,0,6.283);ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#5b2fd6';ctx.stroke();
-    ctx.globalAlpha=.85;ctx.lineWidth=3;ctx.strokeStyle='#e4d6ff';ctx.beginPath();ctx.arc(G.x,G.y,G.r+7,0,6.283);ctx.stroke();ctx.restore();
-    standFist(G.x,G.y,G.r,a,false)}
-
+  if(!(s.ts>0))for(const f of s.F){if(!f.dlJ||f.dead)continue;spFly(f.dlJ.G,f,s.t)}
+  for(const f of s.F)if(f.d.dl&&!f.dead)spDraw(f,true);
+  tint('none');
 }
 function skParry(f){
   f.skPn=(f.skPn||0)+1;f.force+=f.skPf||SKP.dfF;f.dmg+=f.skPd||SKP.dfD;
@@ -5778,7 +5814,7 @@ function tsStep(h){
     if(D.dlJ){D.dlJ.t-=h;if(D.dlJ.t<=0)D.dlJ=null}
   }
   if(s.ts<=0){
-    if(s.tsg)s.tsgEnd={x:s.tsg.x,y:s.tsg.y};s.ts=0;s.tsAge=0;s.tsg=null;s.tsgX=null;sfx('tresume');D.tsc=TSI*(D.twCd||1);
+    if(s.tsg){s.tsgEnd={x:s.tsg.x,y:s.tsg.y};if(D.dlS){D.dlS.x=s.tsg.x;D.dlS.y=s.tsg.y}}s.ts=0;s.tsAge=0;s.tsg=null;s.tsgX=null;sfx('tresume');D.tsc=TSI*(D.twCd||1);
     const sd=s.sd&&s.t>40?1+(s.t-40)*.12:1;
     for(const c of[...s.C,...s.F]){if(c.tsq>0){for(let i=0;i<c.tsq&&c.hp>0&&!c.dead;i++){D.cd=0;const st0=D.steal;if(D.tw)D.steal=D.twSt;hit(D,c,sd,1,1,(D.tsDmg||D.dmg)*TSM*(D.dlTd||1)*(D.dlOr?D.dlOrK:1));D.steal=st0}}c.tsq=0;c.tsLast=undefined}
     if(s.tsq>0&&!e.dead){s.fly={o:D,t:e,n:s.tsq,c:0};s.T.push({x:W/2,y:Math.max(60,Math.min(W-60,e.y-e.r-30)),v:D.tw?'MUDA MUDA MUDA!':'ORA ORA ORA!',l:1.3,l0:1.3,sz:44,c:D.tw?'#ffd34d':'#b98cff',oc:D.tw?'#3a2a00':'#1a0d3a'})}
@@ -8142,7 +8178,7 @@ function draw(){
   bdSpkDraw(s);mnUnder(s);s4Under(s);dsUnder(s);suUnder(s);lzUnder(s);rpUnder(s);niUnder(s);aeUnder(s);jzUnder(s);jz2Under(s);jz3Under(s);jz6Under(s);jz5Under(s);jz4Under(s);jz7Under(s);bossUnder(s);arcUnder(s);gdUnder(s);dvDraw(s);srDraw(s);if(s.BKW)bkWaves(s);
   for(const f of s.F)if(f.bmHc&&f.bs>0&&!f.dead)bmTrail(s,f);
   if(s.ph2W)ph2Back(s);
-  for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.lzSh)lzCape(f);if(f.njFx0||f.kzTh)niBack(f);if(f.aeCp)lzCape(f,...f.aeCp);if(f.sx)sxBack(f);if(f.jz){jzBack(f);jz2Back(f);jz3Back(f);jz4Back(f);jz5Back(f);jz6Back(f);jz7Back(f)}if(f.rpZ)lzCape(f,'#1c1a26','#6a5a2a','#0c0b12');if(f.pgPrint)pgBack(f);tint(f.pgPrint||f.gwC?pgFilt(f):'none');adGO(f);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wz)wzSwirl(f);if(f.d.wl)wlDraw(f);if(f.d.sc&&!f.jzSv)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=f.dblL||EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
+  for(const f of s.F)if(!f.dead){tint('none');if(f.palVn||f.palBk||f.palKing)palBack(f);if(f.lzSh)lzCape(f);if(f.njFx0||f.kzTh)niBack(f);if(f.aeCp)lzCape(f,...f.aeCp);if(f.sx)sxBack(f);if(f.jz){jzBack(f);jz2Back(f);jz3Back(f);jz4Back(f);jz5Back(f);jz6Back(f);jz7Back(f)}if(f.rpZ)lzCape(f,'#1c1a26','#6a5a2a','#0c0b12');if(f.pgPrint)pgBack(f);tint(f.pgPrint||f.gwC?pgFilt(f):'none');adGO(f);if(f.d.dl)spDraw(f,false);if(f.wkT>0)wkFx(f);if(f.kg)kgDraw(f);if(f.fpT>0)fpDraw(f);if(f.maB>0)maDraw(f);if(f.wzS)spDraw(f);if(f.d.wz)wzSwirl(f);if(f.d.wl)wlDraw(f);if(f.d.sc&&!f.jzSv)scDragon(f);if(f.wfT>0)wfDraw(f);if(f.zb&&f.zb.l>0)zapDraw(f);if(f.hwOn)hwDraw(f);if(f.snLs||f.snG)snDraw(f);if(!f.tri)drawW(f);if(f.dbl){const a0=f.ang,l0=f.len;f.ang+=Math.PI;f.len*=f.dblL||EPX.dl;drawW(f);f.ang=a0;f.len=l0}if(f.tri){const a0=f.ang,x0=f.x,y0=f.y,l0=f.len;for(const b of triBlades(f)){f.x=b.o[0]-Math.cos(b.ang)*f.r;f.y=b.o[1]-Math.sin(b.ang)*f.r;f.ang=b.ang;f.len=b.len;drawW(f)}f.x=x0;f.y=y0;f.ang=a0;f.len=l0}if(f.ksh){if(f.khand)drawHand(f);else drawKS(f)}if(f.fkOn)fkDraw(f);if(f.stn>0){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,rr=f.r+6+(i%2?6:0);i?ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr):ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr)}ctx.stroke();ctx.restore()}if(f.wb>0){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffb02e';for(let i=0;i<f.wb;i++){ctx.beginPath();ctx.arc(f.x+(i-(f.wb-1)/2)*12,f.y+f.r+12,4.5,0,6.283);ctx.fill()}ctx.restore()}if(f.slw>0){ctx.save();ctx.globalAlpha=.35+.25*Math.min(1,f.slw/ICYT);ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3+2*(f.chl||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,6.283);ctx.stroke();
     if(f.chl>0&&!(f.frz>0))chlFx(f);if(f.frz>0)frzFx(f);if(f.frz>0){ctx.globalAlpha=.5;ctx.fillStyle='#d6f3ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r+3,0,6.283);ctx.fill()}ctx.restore()}}
   tint('none');
   for(const f of[...s.C,...s.F])if(!f.dead){tint(f.pgPrint||f.gwC?pgFilt(f):'none');adGO(f.o||f);if(isRetro(f))pxBall(f);else drawBall(f);if(f.bus)busBar(f);if(f.thor&&!(f.thP>0))thBar(f);
@@ -8319,6 +8355,7 @@ for(const w of s.W){if(w.px){const p=1-w.l/.3,e=1-Math.pow(1-p,3),R=w.r*(.2+.8*e
     ctx.restore();
     drawBall(D);
     for(const G of[s.tsg,...(s.tsgX||[])])if(G){
+      if(!D.tw){spFly(G,D,s.t+(s.tsAge||0));tint('none');continue}
       const a=Math.atan2(G.vy,G.vx);
       ctx.save();ctx.globalAlpha=.6;
       ctx.fillStyle=D.tw?'rgba(255,205,40,.75)':'rgba(138,92,255,.75)';ctx.beginPath();ctx.arc(G.x,G.y,G.r,0,6.283);ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=D.tw?'#b08600':'#5b2fd6';ctx.stroke();

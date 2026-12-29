@@ -6,6 +6,11 @@ Delinquent is in the Adventure roster, shop (12 coins), picker, enemy pool, Jest
 - Body fists, time stop on a timer (`TSI` 9 s, first one at 60% of that, `TSD` 4 s), stand ghost bounces around the frozen arena banking blows, they land when time resumes at 1.5x damage (`TSM`). Normal hits make the stand faster (`f.tsh`).
 - Adventure base buff `DLP.bm` = 1.2 damage.
 
+## Star Platinum (the stand)
+- A purple ball with a dark mane, gold headband and star (`spStand`, fists `spFist`, barrage `spFlurry`). He floats behind Delinquent, steps in front and punches when an enemy is close (`SPS.in`/`SPS.out`), and flies to the target for the ORA barrage after a time stop. State `f.dlS`, moved in `spTick`.
+- In stopped time, Ora Rush and Judge he replaces the old flying fist (`spFly`). `standFist` is now only used by Vampire's The World.
+- Looks only: damage still comes from body hits and banked blows, and `spTick` uses no `Math.random`, so `tests/regress.js` output did not change.
+
 ## Epics
 - **Ora Rush** (`dlor`): every stand connection throws `orN` = 2 fists, each at `orK` = 70% damage (first build was 60%, sims showed about 60% win rate, so 70%). The ORA barrage plays twice as fast to keep the same length. Hit effects trigger per fist.
 - **My Stand Will Be The Judge** (`dljg`): every 2 body hits (`dlJn` counter, counted in `hit()` only for normal body hits, not banked or stand blows) Star Platinum is released for 2.4 s (`dlJ` state, stand in `dlJ.G`) and bounces around the arena and hits on contact at `jgK` = 70% damage. It is the SAME stand as in time stop: same fast, non-homing bouncing (speed `TSB+TSG*tsh`). If time stops while it is out, that same stand becomes the stop stand, its clock keeps running, and every blow it banks counts double.
