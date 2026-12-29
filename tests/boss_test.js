@@ -79,12 +79,22 @@ for(const D of[EE,KK,QQ]){const id=D.id;ok(id+' is not in the roster',!R.include
   // a stun ends a special and he moves again
   for(let n=0;n<3;n++){const[s,k]=duel(D);go1(k,n);k.stn=.3;for(let i=0;i<240;i++){wait(k);step(H)}ok(id+' moves after a stun '+n,!k.bx.q&&!k.gone&&Math.hypot(k.vx,k.vy)>90)}
   {const[s,k]=duel(D);k.hp=k.max*.39;for(let i=0;i<360;i++){step(H);k.hp=Math.max(k.hp,5)}ok(id+' transforms and comes back',k.bx.tf===1&&k.gone!==1)}}
-// Umbra: hits in the cone, misses behind; the true form hits both sides
-for(const tf of[0,1]){const[s,k,e]=duel(EE);k.bx.tf=tf;at(k,300,300);go1(k,0);const d=k.bx.dmg;while(k.bx.q){at(k,300,300);const T=k.bx.q.t;k.bx.hit.set(e,s.t+1);at(e,T<ECG.umT+.1?540:60,300);step(H)}ok('umbra behind '+tf,(d.umbra>0)===!!tf)}
-// Death Line: standing on the line hurts once (twice in the true form), away from it is safe
-for(const tf of[0,1])for(const on of[0,1]){const[s,k,e]=duel(EE);k.bx.tf=tf;at(k,540,540);at(e,60,60);go1(k,1);let g=0;while((s.ecR||[]).length&&g++<900){wait(k);k.bx.hit.set(e,s.t+1);at(k,540,540);const q=s.ecR[0];if(q.t<ECG.rbT)at(e,60+q.t*200,60);else at(e,on?200:60,on?60:400);step(H)}ok('death line '+tf+on+' '+k.bx.dmg.line,Math.abs(k.bx.dmg.line-(on?ECG.rbD*(tf?2:1):0))<.01)}
-// Totality: safe in the moonlight, burned outside; two flares in the true form
-for(const tf of[0,1])for(const safe of[0,1]){const[s,k,e]=duel(EE);k.bx.tf=tf;go1(k,2);let g=0;while((s.ecT||[]).length&&g++<900){wait(k);k.bx.hit.set(e,s.t+1);const q=s.ecT[0];at(e,safe?q.x:q.x<300?540:60,safe?q.y:q.y<300?540:60);at(k,q.x<300?540:60,300);k.bx.hit.set(e,s.t+1);step(H)}ok('totality '+tf+safe,Math.abs(k.bx.dmg.totality-(safe?0:ECG.toD*(tf?2:1)))<.01)}
+// Eclipse Empress. Solar Flare: one big hit, a parry turns it around and costs nothing
+{const[s,k,e]=duel(EE);at(k,300,300);at(e,470,300);e.len=0;e.spin=0;go1(k,0);let sun=0;while(k.bx.q){at(e,k.x+160,k.y);step(H);sun=Math.max(sun,k.bx.m)}ok('solar flare '+k.bx.dmg.flare,Math.abs(k.bx.dmg.flare-ECG.flD)<.01);ok('full sun '+sun,sun>.95)}
+{const[s,k,e]=duel(EE);at(k,300,300);go1(k,0);k.bx.d=1;let turned=0;while(k.bx.q){at(e,k.x+180,k.y);e.ang=Math.PI;step(H);if(k.bx.d<0)turned=1}ok('parry turns the flare',turned);ok('parry costs nothing '+k.bx.dmg.flare,!k.bx.dmg.flare)}
+{const[s,k,e]=duel(EE);k.bx.tf=1;let n=0,d=k.bx.d;for(let i=0;i<120*4;i++){wait(k);k.bx.mt=9;at(k,300,300);at(e,300+k.r+e.r+70,300);e.ang=Math.PI;step(H);if(k.bx.d!==d){n++;d=k.bx.d}}ok('corona flares get parried '+n,n>0&&!k.bx.dmg.flare)}
+// Star Storm: every star lands, the rift seals
+{const[s,k,e]=duel(EE);go1(k,1);const q=s.ecS[0],L=new Set;let g=0,moon=0;while(s.ecS.length&&g++<900){wait(k);step(H);q.L.forEach(p=>L.add(p));moon=Math.min(moon,k.bx.m);if(g%10===0)draw()}ok('stars '+L.size,L.size===ECG.stN);ok('rift seals '+g,g<600);ok('full moon '+moon,moon<-.95);for(let i=0;i<120;i++){wait(k);step(H)}ok('half and half again',Math.abs(k.bx.m)<.05)}
+// Totality: safe in the moonlight, burned outside
+for(const safe of[0,1]){const[s,k,e]=duel(EE);go1(k,2);let g=0;while((s.ecT||[]).length&&g++<900){wait(k);const q=s.ecT[0];at(e,safe?q.x:q.x<300?540:60,safe?q.y:q.y<300?540:60);at(k,q.x<300?540:60,300);step(H)}ok('totality '+safe,Math.abs(k.bx.dmg.totality-(safe?0:ECG.toD))<.01)}
+// the transformation: nothing hurts her, and the moon covers the sun
+{const[s,k,e]=duel(EE);k.hp=k.max*ECG.tf-1;step(H);ok('the moon moves',!!(k.bx.q&&k.bx.q.tfm));let lost=0,g=0;while(k.bx.q&&g++<900){const h0=k.hp;at(e,300,300);k.stn=.2;step(H);if(k.hp<h0)lost++;if(g%8===0)draw()}ok('safe while transforming '+g,!lost&&k.bx.tf===1&&!k.gone&&Math.abs(g/120-ECG.tfT)<.1)}
+// Blinding Light: exactly one turn, a stun does not stop it, no corona flares meanwhile
+{const[s,k,e]=duel(EE);k.bx.tf=1;at(e,540,540);go1(k,0);const q=k.bx.q;let g=0,fl=0;while(k.bx.q&&g++<1800){k.bx.mt=9;at(e,540,540);k.stn=g===400?.5:k.stn;step(H);if(q.t>ECG.blI&&eclRays(k).length&&q.t>ECG.blI+.4)fl++;if(g%20===0)draw()}ok('one full turn '+(q.a-q.a0),Math.abs(Math.abs(q.a-q.a0)-6.283)<.05);ok('no flares in the light '+fl,!fl);ok('light hurts',k.bx.dmg.light>0);ok('light ends',k.bx.q!==q&&!k.gone)}
+// Zodiac Ring: safe in the gap, one hit outside it
+for(const safe of[0,1]){const[s,k,e]=duel(EE);k.bx.tf=1;go1(k,1);const q=s.ecZ[0];let g=0;while(s.ecZ.length&&g++<900){wait(k);k.bx.mt=9;k.bx.ct=ECG.cOn;k.bx.cn=0;const a=q.a+(safe?0:Math.PI);at(e,300+Math.cos(a)*200,300+Math.sin(a)*200);at(k,60,60);step(H);if(g%10===0)draw()}ok('zodiac '+safe+' '+k.bx.dmg.zodiac,Math.abs(k.bx.dmg.zodiac-(safe?0:ECG.znD))<.01)}
+// Meteor Shower: only in the eclipse, always left to right
+{const[s,k,e]=duel(EE);for(let i=0;i<600;i++)step(H);ok('no meteors before the eclipse',!(s.ecM||[]).length);k.bx.tf=1;let n=new Set;for(let i=0;i<1200;i++){step(H);for(const q of s.ecM||[]){n.add(q);if(q.vx<=0||q.vy<=0)bad.push('meteor direction')}}ok('meteors '+n.size,n.size>8)}
 // Koi: whirlpool pulls in, one dive or three, waterfall slams once each
 {const[s,k,e]=duel(KK);at(e,480,300);go1(k,0);let far=0,near=1e9;const q=s.koP[0];q.x=300;q.y=300;while(s.koP.length){wait(k);at(k,60,60);step(H);const d=Math.hypot(e.x-300,e.y-300);near=Math.min(near,d)}ok('whirlpool pulls '+near,near<90)}
 for(const tf of[0,1]){const[s,k,e]=duel(KK);k.bx.tf=tf;go1(k,1);let n=0,was=0,un=0,g=0;while(k.bx.q&&g++<2000){step(H);const u=k.gone===1?1:0;if(u&&!was)n++;was=u}ok('dives '+n,n===(tf?3:1)&&!k.gone)}

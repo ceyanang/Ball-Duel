@@ -600,7 +600,7 @@ const ALL=[
 const BOSS=[{id:'swordking',name:'The Sword King',col:'#6a35b8',spin:2.9,len:96,spd:200,w:'kingsw',boss:1,hp0:140,dmg0:5,kb:1.6,grow:'A boss. Every swing winds back, then crashes down. Giant swords rain on random spots, and when he kneels, shockwaves bounce around the arena and stun. Parry him and he spins faster. Below 65% HP he becomes the Dark Sword King with a second sword. He never grows.',up:f=>{f.knH=1},pr:f=>kngParried(f),st:f=>kngStat(f)},
 {id:'archangel',name:'Archangel',col:'#ffd76a',spin:0,len:0,spd:190,w:null,nm:1,boss:1,hp0:115,kb:.3,hcd:.1,grow:'A boss. A ball of light with six wings and far too many eyes. Small swords circle it and cut anyone who comes close, and it slowly heals. Holy Fire lights up the walls one section at a time. Ascension: it leaps away, a laser hunts you, and it crashes down where the laser stopped. Judgment: it hides behind its wings in the middle, then opens them and hits everything. Below 65% HP its true form opens: no more healing, but Holy Fire runs both ways, two lasers hunt you and Judgment strikes twice. It never grows.',up:f=>{},st:f=>arcStat(f)},
 {id:'archdemon',name:'Archdemon',col:'#8e1420',spin:2.5,len:16,spd:195,w:null,nm:1,nck:1,boss:1,hp0:115,dmg0:2.8,kb:1.3,hcd:.5,grow:'A boss. A horned furnace swinging a huge spiked mace on a long chain. Hell Chain: it throws the mace back, shoots it straight at you, drags you in and spins like mad. Ring of Fire: three waves of flames. It opens its belly and lets out three imps, and every imp that is destroyed heals it for the HP the imp had. Below 65% HP it grows wings and opens a portal in every corner: imps now come through the portals, and it flies across the arena burning a + and then an X into the floor. It never grows stronger.',up:f=>{f.dmnH=1},st:f=>dmnStat(f)},
-{id:'eclipse',name:'Eclipse Empress',col:'#1a1030',spin:0,len:0,spd:185,w:null,nm:1,boss:1,hp0:120,kb:.3,hcd:.1,grow:'A boss. A hole punched in the arena, wearing a crown of fire. A long flare sweeps around her and burns whoever it touches. Umbra: a cone hunts you, locks, and goes black. Death Line: the path you take glows behind you, then all of it blows up. Totality: the arena goes dark and a flare burns everything outside the drifting moonlight. Below 65% HP comes the Total Eclipse: three flares, Umbra on both sides, and Death Line and Totality strike twice. She never grows.',up:f=>{},st:f=>bxStat(f)},
+{id:'eclipse',name:'Eclipse Empress',col:'#1a1030',spin:0,len:0,spd:185,w:null,nm:1,boss:1,hp0:140,kb:.3,hcd:.1,grow:'A boss. Half sun, half moon, circled by stars. Solar Flare: she turns into a full sun, rushes you and whips a huge flare around herself. Parry it and it swings the other way. Star Storm: moonlight covers her, a rift to the cosmos tears open in the middle and stars burst out of it. Totality: the arena goes dark and a flare burns everything outside the drifting moonlight. Below 65% HP the moon covers the sun and the Total Eclipse begins: two weaker flares burn almost all the time and meteors streak across the arena. Blinding Light: the moon slides off and a giant beam takes one slow, full turn. Zodiac Ring: a ring of star signs closes in with a single gap. She never grows.',up:f=>{},st:f=>bxStat(f)},
 {id:'koi',name:'Kaiju Koi',col:'#c8262a',spin:0,len:0,spd:215,w:null,nm:1,boss:1,hp0:125,kb:.3,hcd:.1,grow:'A boss. A giant koi whose tail slaps send out water crescents. Whirlpool: a spiral drags you in. Wall Dive: it jumps into one wall and bursts out of another, right at you. Waterfall: a torrent slams you into the wall. Below 65% HP it leaps through the golden gate and becomes a dragon: three crescents at once, three dives in a row, and Dragon Claws instead of the Waterfall. It never grows stronger.',up:f=>{},st:f=>bxStat(f)},
 {id:'kraken',name:'The Drowned Queen',col:'#176e70',spin:0,len:0,spd:180,w:null,nm:1,boss:1,hp0:130,kb:.3,hcd:.1,grow:'A boss. Her tentacles whip whoever comes close. Wallbreakers: a wall boils, then a giant tentacle slams across the arena. Riptide: a current drags you to one wall, right where the next tentacle lands. Ink Bloom: she bursts, and inked balls deal half damage for 3 seconds. Below 65% HP she sinks, a huge eye opens under the arena and the Kraken comes up: more arms, and Wallbreakers leaves only one safe lane. She never grows.',up:f=>{},st:f=>bxStat(f)},
 {id:'grandmaster',name:'Grandmaster Wizard',col:'#fff4d6',spin:2.4,len:58,spd:195,w:'gwstaff',nm:1,boss:1,hp0:110,dmg0:2,kb:.3,hcd:.1,bb:5,grow:'A boss. White robes, a golden staff and a glowing tome. His lightning always bounces 5 times. The four corners take turns bursting into pillars of flame, all fight long. Portal: two gates open on opposite walls and rapid magic darts seal off a lane between them. Transfiguration: he turns into a purple holo copy of another ball in the arena for 5 seconds, with all of its growth and perks. Page Storm: pages tear out of the tome and hunt you. Below 65% HP his own book swallows him and he comes out one with it: 3 huge explosive fireballs instead of lightning, portals that fire full beams and last longer, more pages, and instead of transforming he summons 2 invincible copies of a random ball (in Adventure: of you) for 4 seconds. He never grows.',up:f=>{},st:f=>gwStat(f)},
@@ -6370,9 +6370,9 @@ function dmnOver(s){
 /* ---------- Boss Balls: shared helpers of the council bosses (Eclipse Empress, Kaiju Koi, The Drowned Queen) ---------- */
 // their state lives in f.bx: t seconds to the next special, n which one, q the special that is running, tf true form, dmg per attack
 // f.gone: 1 = out of the arena (untouchable, not drawn), 2 = rushing through (no ball collisions, can still be hit)
-const BXN={eclipse:['Umbra','Death Line','Totality'],koi:['Whirlpool','Wall Dive','Waterfall'],kraken:['Wallbreakers','Riptide','Ink Bloom']};
+const BXN={eclipse:['Solar Flare','Star Storm','Totality'],eclipse2:['Blinding Light','Zodiac Ring'],koi:['Whirlpool','Wall Dive','Waterfall'],kraken:['Wallbreakers','Riptide','Ink Bloom']};
 const BXT={eclipse:'TOTAL ECLIPSE',koi:'DRAGON',kraken:'THE KRAKEN'};
-function bxStat(f){const k=f.bx,N=BXN[f.d.id];return k?(k.q?k.q.v0:(k.tf&&f.d.id==='koi'&&k.n%3===2?'Dragon Claws':N[k.n%3])+': '+Math.max(0,k.t).toFixed(1)+'s')+(k.tf?'\n'+BXT[f.d.id]:''):''}
+function bxStat(f){const k=f.bx,N=k&&k.tf&&BXN[f.d.id+'2']||BXN[f.d.id];return k?(k.q?k.q.v0:(k.tf&&f.d.id==='koi'&&k.n%3===2?'Dragon Claws':N[k.n%N.length])+': '+Math.max(0,k.t).toFixed(1)+'s')+(k.tf?'\n'+BXT[f.d.id]:''):''}
 const bxNew=(f,kinds)=>f.bx={t:2.2,n:0,q:null,tf:0,tfT:0,a:Math.random()*6.283,hit:new Map,dmg:Object.fromEntries(kinds.map(x=>[x,0]))};
 const bxOut=f=>f.stn>0||f.frz>0||f.grb||f.sj>0;
 const bxFree=f=>{if(f.grb){const o=f.grb.o;delete f.grb;o.lsx=0;o.gc=LGC}};
@@ -6392,62 +6392,167 @@ function bxTrue(s,f,v,c,oc){const k=f.bx;k.tf=1;k.tfT=s.t;k.t=1;f.jinv=Math.max(
 const bxAim=(f,l)=>{const e=foe(f);return e&&e!==f&&!e.dead?[e.x+e.vx*(l||0),e.y+e.vy*(l||0),e]:null};
 
 /* ---------- Boss Balls: Eclipse Empress ---------- */
-// flare: v turn speed, L length, D damage, G gap. um* Umbra (tracking, locked, black, half angle, damage)
-// rb* Death Line (recording, pause, burning, half width, damage). to* Totality (countdown, safe radius, drift speed, damage, seconds until the second flare of the true form)
-const ECG={v:1.7,L:130,D:3.8,G:.5,spc:2.2,umT:.75,umL:.35,umE:.35,umA:.42,umD:10,rbT:1.5,rbW:.4,rbE:.4,rbR:34,rbD:9,toT:2.8,toR:140,toV:70,toD:10.5,to2:1.3,tf:.65};
-const eclRays=f=>f.bx&&f.bx.tf?3:1;
+// spc seconds between specials, tf share of HP where the eclipse starts, tfT length of the transformation
+// Half sun, half moon. fl* Solar Flare (charge, swing time, turn speed, reach, damage, dash speed; a parry turns it around). st* Star Storm (rift opens, stars, gap, flight time, radius, damage)
+// to* Totality (countdown, safe radius, drift speed, damage)
+// Eclipse. c* the corona flares (turn speed, reach, damage, gap, seconds on, seconds off), pW how close a weapon must be to parry a flare that reaches its ball. bl* Blinding Light (moon slides off, one full turn, moon comes back, half width, damage, gap)
+// me* Meteor Shower (gap, speed, size, damage). zn* Zodiac Ring (warning, closing time, half angle of the gap, damage)
+const ECG={spc:1.1,tf:.65,tfT:2.4,flC:.65,flS:.85,flV:11,flL:165,flD:15,flX:420,stO:.55,stN:20,stG:.12,stT:.85,stR:34,stD:6.5,toT:2.8,toR:140,toV:70,toD:12,
+  cV:2.4,cL:140,cD:4.7,cG:.5,cOn:4.5,cOff:.9,pW:45,blI:1,blT:6.5,blO:.5,blW:34,blD:3.5,blG:.2,meG:.7,meV:520,meR:20,meD:6.2,znI:.6,znT:3.2,znA:.55,znD:13};
+const ecSm=u=>{u=bdyC(u);return u*u*(3-2*u)},eclStorm=f=>(sim.ecS||[]).some(q=>q.o===f&&!q.end);
+// how far the moon has slid off the sun (Blinding Light)
+const eclMo=k=>{const q=k&&k.q;return q&&q.bl?ecSm(q.t/(ECG.blI*.8))*(1-ecSm((q.t-ECG.blI-ECG.blT)/ECG.blO)):0};
+// the flares that burn right now: [angle, reach, damage]
+function eclRays(f){const k=f.bx,K=sk(f);if(!k)return[];const q=k.q;if(q&&q.fl)return q.t>ECG.flC?[[k.a,ECG.flL*K,ECG.flD]]:[];
+  if(!(k.tf||f.pgPrint)||k.cn<.6)return[];return[0,Math.PI].map(x=>[k.a+x,ECG.cL*K*k.cn,ECG.cD])}
 function eclTick(s,f,h){
-  const k=f.bx||bxNew(f,['flare','umbra','line','totality']),q=k.q;
-  if(bxOut(f)){if(q)bxEnd(f,1,ECG.spc);return}
-  if(!f.pgPrint&&!k.tf&&f.hp<f.max*ECG.tf){if(q)bxEnd(f,0,1);bxTrue(s,f,'TOTAL ECLIPSE','#ff5a4a','#12020c');k.n=2;return}
-  k.a+=h*ECG.v;
-  for(let i=0;i<eclRays(f);i++){const a=k.a+i*2.0944,C=Math.cos(a),S=Math.sin(a),L=f.r+ECG.L*sk(f);
-    for(const t of tg(f))if(!(k.hit.get(t)>s.t)&&dSeg(t.x,t.y,{x:f.x+C*f.r,y:f.y+S*f.r},{x:f.x+C*L,y:f.y+S*L})<t.r+7&&bxHurt(f,t,ECG.D,'flare',1)){k.hit.set(t,s.t+ECG.G);wzFx(t.x-C*t.r*.5,t.y-S*t.r*.5,'#ffd76a',5)}}
+  const k=f.bx||Object.assign(bxNew(f,['flare','stars','totality','light','meteors','zodiac']),{m:0,d:1,cn:0,ct:0,mt:.6,pr:new Map}),B=k.q;
+  if(B&&(B.bl||B.tfm)){bxFree(f);f.stn=f.frz=0} // nothing stops the light or the transformation
+  if(bxOut(f)){if(B)bxEnd(f,1,ECG.spc);return}
+  if(!f.pgPrint&&!k.tf&&!(B&&B.tfm)&&f.hp<f.max*ECG.tf){if(B)bxEnd(f,0,1);k.q={v0:'TOTAL ECLIPSE',tfm:1,t:0,x:f.x,y:f.y,v:[f.vx,f.vy]};f.gone=2;f.jinv=Math.max(f.jinv||0,.05);sfx('charge');sfx('blackhole',.6);return}
+  const q=k.q;k.m+=((q&&(q.fl||q.tfm)?1:eclStorm(f)?-1:0)-k.m)*Math.min(1,h*8);
+  // the corona flares go out for a moment now and then, and during Blinding Light
+  if(k.tf||f.pgPrint){k.ct=(k.ct+h)%(ECG.cOn+ECG.cOff);const on=k.ct<ECG.cOn&&!(q&&q.bl);k.cn=bdyC(k.cn+(on?h:-h)*3.5);k.a+=h*ECG.cV*k.d}
+  if(q&&q.fl&&q.t>ECG.flC)k.a+=h*ECG.flV*k.d;
+  eclBurn(s,f,k);
   if(f.pgPrint)return;
-  if(q){const a=q.t;q.t+=h;f.vx=f.vy=0;const T=ECG.umT+ECG.umL,p=bxAim(f,.12);if(q.t<ECG.umT&&p)q.a=Math.atan2(p[1]-f.y,p[0]-f.x);
-    if(a<T&&q.t>=T){s.shk=Math.max(s.shk||0,8);sfx('blackhole');sfx('slam',.7);for(const t of tg(f)){const d=Math.hypot(t.x-f.x,t.y-f.y)||1,b=Math.atan2(t.y-f.y,t.x-f.x),m=ECG.umA+Math.asin(Math.min(1,t.r*.5/d));if(Math.abs(kngNorm(b-q.a))<m||k.tf&&Math.abs(kngNorm(b-q.a+Math.PI))<m)if(bxHurt(f,t,ECG.umD,'umbra',0,'#c79bff'))bxPush(t,Math.cos(b)*350,Math.sin(b)*350)}}
-    if(q.t>=T+ECG.umE)bxEnd(f,0,ECG.spc);return}
+  if(k.tf&&(k.mt-=h)<=0){k.mt=ECG.meG*(.6+.8*Math.random());const a=.45+Math.random()*.3,C=Math.cos(a),S=Math.sin(a),x=60+Math.random()*(W-120),y=60+Math.random()*(W-120),b=Math.min((x+40)/C,(y+40)/S);(s.ecM=s.ecM||[]).push({o:f,x:x-C*b,y:y-S*b,vx:C*ECG.meV,vy:S*ECG.meV,t:0,z:.8+Math.random()*.5})}
+  if(q){q.t+=h;if(q.tfm)eclTurn(s,f,k,q);else if(q.fl)eclSwing(s,f,k,q,h);else eclLight(s,f,k,q);return}
   if((k.t-=h)>0)return;
-  const n=k.n++%3;
-  if(!n){k.q={v0:'UMBRA',t:0,a:0,v:[f.vx,f.vy]};bxSay(s,f,'UMBRA!','#e2c8ff','#1a0a2a');sfx('charge')}
-  else if(n===1){k.t=ECG.spc+ECG.rbT;for(const e of tg(f))if(s.F.includes(e))(s.ecR=s.ecR||[]).push({o:f,e,p:[[e.x,e.y]],t:0,m:new Set,n:k.tf?2:1});bxSay(s,f,'DEATH LINE!','#ffe08a','#3a1a02');sfx('fuse')}
-  else{k.t=ECG.spc+ECG.toT*.6;const a=Math.random()*6.283;(s.ecT=s.ecT||[]).push({o:f,t:0,x:170+Math.random()*(W-340),y:170+Math.random()*(W-340),vx:Math.cos(a)*ECG.toV,vy:Math.sin(a)*ECG.toV,end:ECG.toT+(k.tf?ECG.to2:0)});bxSay(s,f,'TOTALITY!','#ffffff','#1a0a2a');sfx('holy')}}
+  const n=k.n++%(k.tf?2:3);
+  if(k.tf){if(!n){const p=bxAim(f),d=Math.random()<.5?1:-1;k.q={v0:'BLINDING LIGHT',bl:1,t:0,x:f.x,y:f.y,d,a0:p?Math.atan2(p[1]-300,p[0]-300)+Math.PI:0,a:0,g:new Map,v:[f.vx,f.vy]};k.q.a=k.q.a0;bxSay(s,f,'BLINDING LIGHT!','#fff3c2','#5a3000');sfx('charge');sfx('holy')}
+    else{k.t=ECG.spc+ECG.znI+ECG.znT;(s.ecZ=s.ecZ||[]).push({o:f,t:0,a:Math.random()*6.283,d:Math.random()<.5?1:-1,R:440,m:new Set});bxSay(s,f,'ZODIAC RING!','#bfe0ff','#1a0a3a');sfx('blackhole')}}
+  else if(!n){k.q={v0:'SOLAR FLARE',fl:1,t:0,m:new Set,v:[f.vx,f.vy]};bxSay(s,f,'SOLAR FLARE!','#ffd34d','#5a1a02');sfx('charge')}
+  else if(n===1){k.t=ECG.spc+ECG.stO+ECG.stN*ECG.stG;(s.ecS=s.ecS||[]).push({o:f,t:0,n:0,L:[]});bxSay(s,f,'STAR STORM!','#e8e4ff','#1a0a3a');sfx('blackhole')}
+  else{k.t=ECG.spc+ECG.toT*.6;const a=Math.random()*6.283;(s.ecT=s.ecT||[]).push({o:f,t:0,x:170+Math.random()*(W-340),y:170+Math.random()*(W-340),vx:Math.cos(a)*ECG.toV,vy:Math.sin(a)*ECG.toV,end:ECG.toT});bxSay(s,f,'TOTALITY!','#ffffff','#1a0a2a');sfx('holy')}}
+// a weapon that meets a flare turns it around, and that ball is safe from it (for the whole swing, or half a second in the eclipse)
+function eclBurn(s,f,k){const q=k.q&&k.q.fl?k.q:null;
+  for(const[a,L,D]of eclRays(f)){const C=Math.cos(a),S=Math.sin(a),p={x:f.x+C*f.r,y:f.y+S*f.r},e={x:f.x+C*(f.r+L),y:f.y+S*(f.r+L)};
+    for(const t of tg(f)){if(q?q.m.has(t):k.hit.get(t)>s.t)continue;
+      const on=dSeg(t.x,t.y,p,e)<t.r+(q?14:7),g=!(k.pr.get(t)>s.t)&&s.F.includes(t)&&!t.gone&&segsOf(t).find(g=>segX(p,e,g[0],g[1])||segD(p,e,g[0],g[1])<(on?ECG.pW:12)); // a weapon held out in front of the ball counts too
+      if(g){k.d*=-1;k.pr.set(t,s.t+.5);k.hit.set(t,s.t+.5);if(q)q.m.add(t);t.dir*=-1;t.pc=f.pc=.22;t.ang+=t.dir*.15;sfx('parry');s.hs=Math.max(s.hs,.05);spark(g[1].x,g[1].y,'#ffffff',12);if(t.d.pr)t.d.pr(t);if(t.skDf)skParry(t);if(t.d.shd&&t.gd)gdLand(t,1);return}
+      if(on&&bxHurt(f,t,D,'flare',q?0:1,'#ffb03a')){k.hit.set(t,s.t+ECG.cG);wzFx(t.x-C*t.r*.5,t.y-S*t.r*.5,'#ffd76a',q?16:5);if(q){q.m.add(t);s.shk=Math.max(s.shk||0,8);sfx('slam');const d=Math.hypot(t.x-f.x,t.y-f.y)||1;bxPush(t,(t.x-f.x)/d*420,(t.y-f.y)/d*420)}}}}}
+// she turns into a full sun, then rushes at her enemy while the flare whips around her
+function eclSwing(s,f,k,q,h){const p=bxAim(f,.15);
+  if(q.t<ECG.flC){f.vx=q.v[0]*.25;f.vy=q.v[1]*.25;if(p)k.a=Math.atan2(p[1]-f.y,p[0]-f.x)-k.d*2.4;return}
+  if(!q.go){q.go=1;const a=p?Math.atan2(p[1]-f.y,p[0]-f.x):0;f.vx=Math.cos(a)*ECG.flX;f.vy=Math.sin(a)*ECG.flX;sfx('swing');sfx('boom',.6);s.W.push({x:f.x,y:f.y,r:f.r,v:500,l:.3,c:'#ffc23a'})}
+  if(q.t>=ECG.flC+ECG.flS)bxEnd(f,0,ECG.spc)}
+function eclTurn(s,f,k,q){const u=ecSm(q.t/.8);f.gone=2;f.jinv=Math.max(f.jinv||0,.05);f.vx=f.vy=0;f.x=q.x+(300-q.x)*u;f.y=q.y+(300-q.y)*u;
+  if(!q.s1&&q.t>.8){q.s1=1;sfx('fuse')}
+  if(!q.s2&&q.t>ECG.tfT-.45){q.s2=1;sfx('ting')}
+  if(q.t>=ECG.tfT){bxEnd(f,0,1);bxTrue(s,f,'TOTAL ECLIPSE','#ffc23a','#1a0a3a');k.n=Math.random()*2|0;k.a=Math.random()*6.283;s.ecB={t:0,x:f.x,y:f.y};sfx('thunder',.7)}}
+// the moon slides off and the bare sun fires one beam that takes a full, slow turn
+function eclLight(s,f,k,q){const u=ecSm(q.t/(ECG.blI*.8)),w=q.t-ECG.blI;f.vx=f.vy=0;f.x=q.x+(300-q.x)*u;f.y=q.y+(300-q.y)*u;if(w<0){f.gone=2;return}f.gone=0;
+  if(!q.on){q.on=1;sfx('hado');sfx('boom');s.shk=Math.max(s.shk||0,8)}
+  if(w>=ECG.blT){if(w>=ECG.blT+ECG.blO)bxEnd(f,0,ECG.spc);return}
+  q.a=q.a0+q.d*6.283*w/ECG.blT;const C=Math.cos(q.a),S=Math.sin(q.a);
+  for(const t of tg(f))if(!(q.g.get(t)>s.t)&&dSeg(t.x,t.y,{x:f.x,y:f.y},{x:f.x+C*900,y:f.y+S*900})<t.r*.85+ECG.blW&&(t.x-f.x)*C+(t.y-f.y)*S>0&&bxHurt(f,t,ECG.blD,'light',1)){q.g.set(t,s.t+ECG.blG);wzFx(t.x,t.y,'#fff3c2',5)}}
 function eclFx(s,h){
-  if(s.ecR){for(const q of s.ecR){const a=q.t;q.t+=h;if(q.o.dead)continue;const T=ECG.rbT+ECG.rbW;
-      if(q.t<ECG.rbT&&!q.e.dead&&!q.cut){const l=q.p[q.p.length-1],d=Math.hypot(q.e.x-l[0],q.e.y-l[1]);if(d>150)q.cut=1;else if(d>9)q.p.push([q.e.x,q.e.y])}
-      if(q.t<T)continue;if(a<T){sfx('boom');s.shk=Math.max(s.shk||0,7);for(let i=0;i<q.p.length;i+=4)wzFx(q.p[i][0],q.p[i][1],'#ffb03a',2)}
-      for(const t of tg(q.o))if(!q.m.has(t)&&q.p.some((p,i)=>i?dSeg(t.x,t.y,{x:q.p[i-1][0],y:q.p[i-1][1]},{x:p[0]+.01,y:p[1]})<t.r*.8+ECG.rbR:Math.hypot(t.x-p[0],t.y-p[1])<t.r*.8+ECG.rbR)&&bxHurt(q.o,t,ECG.rbD,'line',0,'#ffb03a'))q.m.add(t);
-      // the true form lights the same line a second time
-      if(q.t>=T+ECG.rbE&&--q.n>0){q.t=ECG.rbT;q.m.clear();sfx('fuse')}}
-    s.ecR=s.ecR.filter(q=>!q.o.dead&&q.t<ECG.rbT+ECG.rbW+ECG.rbE)}
+  if(s.ecS){for(const q of s.ecS){q.t+=h;if(q.o.dead&&!q.end)q.end=q.t;
+      while(!q.end&&q.n<ECG.stN&&q.t>ECG.stO+q.n*ECG.stG){const p=q.n%3===1&&bxAim(q.o,.45),x=bxClamp(p?p[0]:45+Math.random()*(W-90),40),y=bxClamp(p?p[1]:45+Math.random()*(W-90),40);q.L.push({x,y,t:0,i:q.n++});if(q.n%2)sfx('ting',.35)}
+      if(!q.end&&q.n>=ECG.stN&&q.t>ECG.stO+ECG.stN*ECG.stG+.15){q.end=q.t;sfx('poof',.6)}
+      for(const p of q.L){const a=p.t;p.t+=h;if(a>=ECG.stT||p.t<ECG.stT)continue;wzFx(p.x,p.y,p.i%2?'#ffffff':'#c79bff',6);sfx('slash',.25);if(!q.o.dead)for(const t of tg(q.o))if(Math.hypot(t.x-p.x,t.y-p.y)<ECG.stR+t.r*.7)bxHurt(q.o,t,ECG.stD,'stars',0,'#d8c8ff')}
+      q.L=q.L.filter(p=>p.t<ECG.stT+.25)}
+    s.ecS=s.ecS.filter(q=>!q.end||q.L.length||q.t<q.end+.5)}
+  if(s.ecM){for(const q of s.ecM){q.t+=h;q.x+=q.vx*h;q.y+=q.vy*h;if(q.o.dead){q.x=9e3;continue}for(const t of tg(q.o))if(Math.hypot(t.x-q.x,t.y-q.y)<t.r+ECG.meR*q.z*.7){if(bxHurt(q.o,t,ECG.meD,'meteors',0,'#ff9a4a'))bxPush(t,q.vx*.25,q.vy*.25);wzFx(q.x,q.y,'#ffb03a',12);s.W.push({x:q.x,y:q.y,r:10,v:320,l:.2,c:'#ffb03a'});sfx('bomb',.4);q.x=9e3;break}}
+    s.ecM=s.ecM.filter(q=>q.x<W+60&&q.y<W+60)}
+  if(s.ecZ){for(const q of s.ecZ){q.t+=h;q.a+=h*.22*q.d;const v=q.t-ECG.znI;if(v<0||q.o.dead)continue;q.R=440-420*v/ECG.znT;
+      for(const t of tg(q.o)){if(q.m.has(t))continue;const x=t.x-300,y=t.y-300;if(Math.abs(Math.hypot(x,y)-q.R)>=t.r*.6+14||Math.abs(kngNorm(Math.atan2(y,x)-q.a))<ECG.znA)continue;if(bxHurt(q.o,t,ECG.znD,'zodiac',0,'#a8c8ff')){q.m.add(t);wzFx(t.x,t.y,'#bfe0ff',14);s.shk=Math.max(s.shk||0,5)}}
+      if(v>=ECG.znT){s.W.push({x:300,y:300,r:20,v:600,l:.35,c:'#bfe0ff'});wzFx(300,300,'#ffffff',18);sfx('ting')}}
+    s.ecZ=s.ecZ.filter(q=>!q.o.dead&&q.t<ECG.znI+ECG.znT)}
   if(s.ecT){for(const q of s.ecT){const a=q.t;q.t+=h;q.x+=q.vx*h;q.y+=q.vy*h;const R=ECG.toR;if(q.x<R&&q.vx<0||q.x>W-R&&q.vx>0)q.vx*=-1;if(q.y<R&&q.vy<0||q.y>W-R&&q.vy>0)q.vy*=-1;
       if((a*2|0)!==(q.t*2|0)&&q.t<ECG.toT)sfx('ting',.5);
-      for(const T of[ECG.toT,ECG.toT+ECG.to2])if(a<T&&q.t>=T&&T<=q.end+1e-6&&!q.o.dead){s.ecF={t:0,x:q.x,y:q.y};s.shk=Math.max(s.shk||0,10);sfx('holy');sfx('boom');
+      if(a<ECG.toT&&q.t>=ECG.toT&&!q.o.dead){s.ecF={t:0,x:q.x,y:q.y};s.shk=Math.max(s.shk||0,10);sfx('holy');sfx('boom');
         for(const t of tg(q.o)){if(Math.hypot(t.x-q.x,t.y-q.y)<R){if(s.F.includes(t))s.T.push({x:t.x,y:Math.max(40,t.y-t.r-20),v:'SAFE!',l:.9,c:'#bfe9ff',oc:'#0a2a3a'})}else bxHurt(q.o,t,ECG.toD,'totality',0,'#ffb03a')}}}
     s.ecT=s.ecT.filter(q=>!q.o.dead&&q.t<=q.end)}
-  if(s.ecF&&(s.ecF.t+=h)>.5)s.ecF=null}
-// art: a hole punched in the arena, wearing a crown of fire
-function eclBack(f){const r=f.r,t=f.nt?.7:sim.t,tf=f.bx&&f.bx.tf,P=tf?['#8a0f2a','#ff3a3a','#ffb03a']:['#c9781a','#ffc23a','#fff3c2'];glow(f.x,f.y,r*(tf?2.7:2.3),tf?'#ff3a4a':'#ffc23a',.75);ctx.save();ctx.translate(f.x,f.y);
-  for(const[c,z,p]of[[P[0],1,0],[P[1],.72,.8],[P[2],.42,1.6]])for(let i=0;i<16;i++){ctx.save();ctx.rotate(i*.3927+t*.25+p*.1);ctx.translate(r*.88,0);dmnTongue(r*((i%2?.5:.85)+.14*Math.sin(t*4+i*1.9+p)+(tf?.15:0))*z,r*.15*z,r*.12*Math.sin(t*3+i),c);ctx.restore()}
-  ctx.restore()}
-function eclFace(f){const r=f.r,t=f.nt?.7:sim.t,tf=f.bx&&f.bx.tf;ctx.save();ctx.translate(f.x,f.y);ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.fillStyle=f.fl>0?'#4a3a5a':'#07050c';ctx.fill();ctx.lineWidth=r*.07;ctx.strokeStyle=tf?'#ffd0a0':'#ffffff';ctx.stroke();
-  // the thin crescent smile, and a bead of light that runs around the rim
-  ctx.beginPath();ctx.arc(0,-r*.08,r*.72,.42,Math.PI-.42);ctx.quadraticCurveTo(0,r*.62,Math.cos(.42)*r*.72,-r*.08+Math.sin(.42)*r*.72);ctx.closePath();ctx.fillStyle=tf?'#ff5a4a':'#ffe9b0';ctx.fill();const a=t*.9;glow(Math.cos(a)*r,Math.sin(a)*r,r*.45,'#ffffff',.9);ctx.restore()}
-function eclFlare(f){const k=f.bx;if(!k)return;const t=sim.t,L=ECG.L*sk(f)*1.06;for(let i=0;i<eclRays(f);i++){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(k.a+i*2.0944);ctx.translate(f.r*.94,0);for(const[c,z,l]of[[k.tf?'#a3142a':'#d9801a',1,1],[k.tf?'#ff4a3a':'#ffc23a',.68,.9],['#fff6d8',.34,.74]])dmnTongue(L*l,20*z*sk(f),9*Math.sin(t*7+i*2),c);ctx.restore()}}
-function eclPath(q){ctx.beginPath();q.p.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(q.p.length<2)ctx.lineTo(q.p[0][0]+1,q.p[0][1])}
+  if(s.ecF&&(s.ecF.t+=h)>.5)s.ecF=null;
+  if(s.ecB&&(s.ecB.t+=h)>.9)s.ecB=null}
+// art
+function eclStar(x,y,R,a,c){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();for(let i=0;i<10;i++){const m=i%2?R*.45:R,b=i*.6283-1.571;ctx.lineTo(Math.cos(b)*m,Math.sin(b)*m)}ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.restore()}
+// a four pointed sparkle
+function eclSpk(x,y,R,c){ctx.beginPath();for(let i=0;i<8;i++){const m=i%2?R*.16:R,b=i*.7854;ctx.lineTo(x+Math.cos(b)*m,y+Math.sin(b)*m)}ctx.closePath();ctx.fillStyle=c;ctx.fill()}
+// stars that circle her, only for looks. bk: the half behind the ball
+function eclOrbit(f,bk){const r=f.r,t=f.nt?.7:sim.t,tf=f.bx&&f.bx.tf,n=tf?10:7;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(-.38);
+  for(let i=0;i<n;i++){const a=t*(tf?1.5:.9)+i*6.283/n,y=Math.sin(a);if(y<0!==!!bk)continue;const z=r*(.13+.05*y)*(i%3?1:1.5),X=Math.cos(a)*r*1.62,Y=y*r*.5;glow(X,Y,z*3,i%2?'#bfa8ff':'#ffe9b0',.6);eclStar(X,Y,z,t*2+i,i%2?'#f1ecff':'#fff0b8')}ctx.restore()}
+function eclBack(f){const r=f.r,t=f.nt?.7:sim.t,k=f.bx,tf=k&&k.tf,m=k&&k.m||0,mo=eclMo(k);ctx.save();ctx.translate(f.x,f.y);
+  if(tf){const g=1+.45*mo;glow(0,0,r*3.3*g,'#7a3aff',.5);glow(0,0,r*2.6*g,'#ffc23a',.85);
+    for(const[c,z,p]of[['#7a3aff',1.3,2.2],['#c9781a',1.08,0],['#ffc23a',.78,.8],['#fff3c2',.46,1.6]])for(let i=0;i<18;i++){ctx.save();ctx.rotate(i*.3491+t*.35+p*.1);ctx.translate(r*.88,0);dmnTongue(r*((i%2?.55:1.05)+.18*Math.sin(t*5+i*1.9+p))*z*(1+.3*mo),r*.15*z,r*.14*Math.sin(t*3.4+i),c);ctx.restore()}}
+  else{ctx.rotate(-.38);
+    // moon side: a soft white aura
+    const w=1-m;if(w>.05){glow(r*.4*(1+Math.min(0,m)),0,r*(1.75+.08*Math.sin(t*2)),'#a9bcff',.6*Math.min(1,w)+(m<0?.35*-m:0));for(let i=0;i<3;i++){ctx.globalAlpha=(.95-.27*i)*Math.min(1,w);ctx.strokeStyle=i?'#c3d0ff':'#ffffff';ctx.lineWidth=r*.08;const b=m<0?1.571-m*1.571:1.571-m*1.4;ctx.beginPath();ctx.arc(0,0,r*(1.13+i*.13+.02*Math.sin(t*3-i)),-b,b);ctx.stroke()}ctx.globalAlpha=1}
+    // sun side: flares, all the way around while she is a full sun
+    const b=1.571*(1+m);if(b>.1){glow(-r*.35*(1-Math.max(0,m)),0,r*(2+.5*Math.max(0,m)),'#ffb03a',.75*Math.min(1,1+m));
+      for(const[c,z,p]of[['#e0531a',1,0],['#ff9a1f',.74,.8],['#ffe27a',.44,1.6]])for(let i=0;i<18;i++){const a=kngNorm(i*.3491+t*.3+p*.08),e=bdyC((b-Math.abs(a))*4);if(e<=0)continue;ctx.save();ctx.rotate(Math.PI+a);ctx.translate(r*.88,0);dmnTongue(r*((i%2?.45:.8)+.14*Math.sin(t*4.5+i*1.9+p)+.35*Math.max(0,m))*z*e,r*.16*z*e,r*.12*Math.sin(t*3+i),c);ctx.restore()}}}
+  ctx.restore();eclOrbit(f,1)}
+// the sun disc and the moon disc, both around 0,0
+function eclSun(r,t,fl){const g=ctx.createRadialGradient(-r*.25,-r*.25,r*.1,0,0,r);g.addColorStop(0,'#fff6c8');g.addColorStop(.5,'#ffc63a');g.addColorStop(1,'#f0701a');ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.fillStyle=fl?'#ffffff':g;ctx.fill();
+  ctx.save();ctx.clip();ctx.lineCap='round';for(let i=0;i<7;i++){const y=r*(-.78+i*.26);ctx.strokeStyle=i%2?'rgba(255,248,205,.55)':'rgba(220,80,12,.4)';ctx.lineWidth=r*.09;ctx.beginPath();for(let j=0;j<=8;j++){const x=r*(-1+j*.25);ctx.lineTo(x,y+Math.sin(j*1.1+t*1.6+i*2)*r*.07)}ctx.stroke()}ctx.restore()}
+function eclMoon(r,fl){const g=ctx.createRadialGradient(r*.3,-r*.3,r*.1,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#a9b2d2');ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.fillStyle=fl?'#ffffff':g;ctx.fill();
+  for(const[x,y,z]of[[.5,-.42,.2],[.36,.3,.26],[.76,.12,.12],[.2,-.72,.1],[.6,.62,.13],[-.4,-.35,.22],[-.55,.3,.16],[-.15,.66,.14],[.1,-.1,.1]]){ctx.beginPath();ctx.arc(x*r,y*r,z*r,0,6.283);ctx.fillStyle='#98a2c6';ctx.fill();ctx.beginPath();ctx.arc(x*r+z*r*.18,y*r+z*r*.18,z*r*.78,0,6.283);ctx.fillStyle='#c3cae2';ctx.fill()}}
+// the dark moon of the eclipse: a thin crescent of light and a white rim
+function eclDark(r,fl){ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.fillStyle=fl?'#4a3a5a':'#07050c';ctx.fill();ctx.lineWidth=r*.07;ctx.strokeStyle='#ffffff';ctx.stroke();
+  ctx.beginPath();ctx.arc(0,-r*.08,r*.72,.42,Math.PI-.42);ctx.quadraticCurveTo(0,r*.62,Math.cos(.42)*r*.72,-r*.08+Math.sin(.42)*r*.72);ctx.closePath();ctx.fillStyle='#ffe9b0';ctx.fill()}
+function eclFace(f){const r=f.r,t=f.nt?.7:sim.t,k=f.bx,q=k&&k.q,tf=k&&k.tf,m=k&&k.m||0,mo=eclMo(k),fl=f.fl>0;ctx.save();ctx.translate(f.x,f.y);
+  if(tf){if(mo>.01)eclSun(r*1.02,t,fl);const b=q&&q.bl?q.a+Math.PI:0;ctx.save();ctx.translate(Math.cos(b)*r*2.15*mo,Math.sin(b)*r*2.15*mo);const z=1-.25*mo;ctx.scale(z,z);eclDark(r,fl);ctx.restore();
+    if(mo<.05){const a=t*.9,x=Math.cos(a)*r,y=Math.sin(a)*r;glow(x,y,r*.6,'#ffffff',.95);eclSpk(x,y,r*(.42+.08*Math.sin(t*6)),'#ffffff')}}
+  else{ctx.save();ctx.rotate(-.38);eclMoon(r,fl);ctx.save();ctx.beginPath();ctx.arc(0,0,r,1.5708,4.7124);ctx.ellipse(0,0,Math.max(.01,Math.abs(m)*r),r,0,-1.5708,1.5708,m<0);ctx.closePath();ctx.clip();eclSun(r,t,fl);ctx.restore();
+      // the seam between day and night
+      if(Math.abs(m)<.97){ctx.beginPath();ctx.ellipse(0,0,Math.max(.01,Math.abs(m)*r),r,0,-1.5708,1.5708,m<0);ctx.strokeStyle='#fffbe6';ctx.lineWidth=r*.07;ctx.stroke()}
+      ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.lineWidth=r*.06;ctx.strokeStyle='#2a1430';ctx.stroke();ctx.restore();
+    // the transformation: a dark moon slides over the sun
+    if(q&&q.tfm&&q.t>.7){const u=ecSm((q.t-.7)/(ECG.tfT-1.15));ctx.save();ctx.globalAlpha=bdyC((q.t-.7)*4);ctx.translate(r*2.6*(1-u),-r*1.1*(1-u));ctx.beginPath();ctx.arc(0,0,r*1.02,0,6.283);ctx.fillStyle='#07050c';ctx.fill();ctx.lineWidth=r*.05;ctx.strokeStyle='#6a4ab0';ctx.stroke();ctx.restore();
+      const v=(q.t-ECG.tfT+.45)/.45;if(v>0){const z=r*(.5+2.6*v);glow(-r*.7,-r*.7,z,'#ffffff',1);eclSpk(-r*.7,-r*.7,z,'#ffffff')}}}
+  ctx.restore();eclOrbit(f,0)}
+function eclFlare(f){const k=f.bx;if(!k)return;const t=sim.t,q=k.q,sw=q&&q.fl,K=sk(f),d=k.d;let A=[],L,w;
+  if(sw){const c=q.t/ECG.flC,e=Math.min(1,(ECG.flC+ECG.flS-q.t)/.12);A=[k.a];L=ECG.flL*K*1.06*(c<1?.35*ecSm(c):e);w=(c<1?14:30)*K}
+  else if((k.tf||f.pgPrint)&&k.cn>.02){A=[k.a,k.a+Math.PI];L=ECG.cL*K*1.06*k.cn;w=19*K}else return;
+  // the fan of fire behind a hard swing
+  if(sw&&q.t>ECG.flC)for(let i=1;i<9;i++){ctx.save();ctx.globalAlpha=.62*(1-i/9);ctx.beginPath();ctx.arc(f.x,f.y,f.r+L*(1-i*.03),k.a-d*i*.16,k.a-d*(i-1)*.16,d<0);ctx.arc(f.x,f.y,f.r*.9,k.a-d*(i-1)*.16,k.a-d*i*.16,d>0);ctx.closePath();ctx.fillStyle=i<4?'#ffc23a':'#ff6a1f';ctx.fill();ctx.restore()}
+  A.forEach((a,i)=>{ctx.save();ctx.translate(f.x,f.y);ctx.rotate(a);ctx.translate(f.r*.94,0);for(const[c,z,l]of[['#e0531a',1,1],['#ffb02e',.68,.9],['#fff6d8',.34,.74]])dmnTongue(L*l,w*z,-d*(9+7*Math.sin(t*7+i*2)),c);ctx.restore()})}
+// the hole to the cosmos: a jagged tear, o = how far it is open
+function eclRift(q){const o=ecSm(q.t/ECG.stO)*(q.end?1-ecSm((q.t-q.end)/.4):1);if(o<=0)return;const t=sim.t,P=[];for(let i=0;i<=22;i++){const u=i/22,y=-175+350*u,w=(18+62*Math.pow(Math.sin(Math.PI*u),.8))*Math.sin(Math.PI*Math.max(.02,Math.min(.98,u)))*o;P.push([w*(.75+.5*bdyN(i*3))+(i%2?6:-4)*o,y])}
+  const tear=k=>{ctx.beginPath();for(const[x,y]of P)ctx.lineTo(x*k,y*(1+(k-1)*.3));for(let i=P.length-1;i>=0;i--)ctx.lineTo(-P[i][0]*(.8+.4*bdyN(i))*k,P[i][1]*(1+(k-1)*.3));ctx.closePath()};
+  ctx.save();ctx.translate(300,300);glow(0,0,250*o,'#7a3aff',.8);ctx.rotate(.32);ctx.scale(1,.25+.75*o);ctx.lineJoin='round';ctx.globalAlpha=.5;ctx.fillStyle='#b78aff';tear(1.28+.05*Math.sin(t*9));ctx.fill();ctx.globalAlpha=1;tear(1);ctx.fillStyle='#0a0424';ctx.fill();ctx.save();ctx.clip();
+  glow(-10,-60,120,'#ff4ab0',.55);glow(14,60,130,'#2a8aff',.6);for(let i=0;i<46;i++){const v=(bdyN(i)+t*(.25+.3*bdyN(i+9)))%1,a=bdyN(i+70)*6.283,m=v*v*190;ctx.globalAlpha=v;ctx.fillStyle=i%4?'#ffffff':'#ffd9a0';ctx.beginPath();ctx.arc(Math.cos(a)*m*.6,Math.sin(a)*m,1+2.6*v,0,6.283);ctx.fill()}ctx.restore();
+  ctx.globalAlpha=1;tear(1);ctx.strokeStyle='#ffffff';ctx.lineWidth=4;ctx.stroke();ctx.restore()}
 function eclUnder(s){
-  for(const q of s.ecT||[]){const u=Math.min(1,q.t/.5),R=ECG.toR,left=q.t<ECG.toT?1-q.t/ECG.toT:Math.max(0,1-(q.t-ECG.toT)/ECG.to2);ctx.save();ctx.beginPath();ctx.rect(-20,-20,W+40,W+40);ctx.arc(q.x,q.y,R,0,6.283,true);ctx.fillStyle='rgba(12,6,34,'+(.62*u)+')';ctx.fill();
+  for(const f of s.F){if(f.d.id!=='eclipse'||f.dead||!f.bx)continue;const k=f.bx,q=k.q;
+    // the sky goes dark while the moon covers the sun, and stays a starry night in the eclipse
+    const u=q&&q.tfm?ecSm((q.t-.6)/(ECG.tfT-1.1)):k.tf?1:0;if(u>0&&!f.pgPrint){ctx.save();ctx.fillStyle=q&&q.bl?'#2a1a10':'#0c0622';ctx.globalAlpha=(k.tf?q&&q.bl?.4:.55:.72)*u;ctx.fillRect(-20,-20,W+40,W+40);ctx.fillStyle='#ffffff';for(let i=0;i<40;i++){ctx.globalAlpha=u*(.25+.35*Math.sin(s.t*2+i*1.7)**2);ctx.beginPath();ctx.arc(bdyN(i)*W,bdyN(i+200)*W,1+1.6*bdyN(i+90),0,6.283);ctx.fill()}ctx.restore()}}
+  for(const q of s.ecT||[]){const u=Math.min(1,q.t/.5),R=ECG.toR,left=Math.max(0,1-q.t/ECG.toT);ctx.save();ctx.beginPath();ctx.rect(-20,-20,W+40,W+40);ctx.arc(q.x,q.y,R,0,6.283,true);ctx.fillStyle='rgba(12,6,34,'+(.62*u)+')';ctx.fill();
     // the safe zone: moonlight, a crescent, and a ring that runs out with the countdown
     ctx.beginPath();ctx.arc(q.x,q.y,R,0,6.283);ctx.fillStyle='rgba(190,225,255,'+(.3*u)+')';ctx.fill();ctx.globalAlpha=.55*u;ctx.beginPath();ctx.arc(q.x,q.y,R*.9,1.05,5.23);ctx.arc(q.x+R*.42,q.y,R*.78,4.93,1.35,true);ctx.closePath();ctx.fillStyle='#ffffff';ctx.fill();
     ctx.globalAlpha=u;ctx.lineWidth=5;ctx.strokeStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.arc(q.x,q.y,R,0,6.283);ctx.stroke();ctx.lineWidth=8;ctx.strokeStyle=left<.3?'#ff8a3a':'#dff2ff';ctx.beginPath();ctx.arc(q.x,q.y,R,-1.571,-1.571+6.283*left);ctx.stroke();ctx.restore()}
-  for(const q of s.ecR||[]){const T=ECG.rbT+ECG.rbW,u=Math.min(1,q.t/ECG.rbT),hot=q.t>=ECG.rbT&&q.t<T;ctx.save();ctx.lineCap=ctx.lineJoin='round';for(const[c,w,a]of[['#ff8a1f',ECG.rbR*2,.22+.2*u],['#ffd76a',hot?14+10*Math.sin(q.t*40):9,.9],['#ffffff',4,1]]){ctx.globalAlpha=a;ctx.strokeStyle=c;ctx.lineWidth=w;eclPath(q);ctx.stroke()}ctx.restore()}
-  for(const f of s.F){if(f.d.id!=='eclipse'||f.dead)continue;const k=f.bx,q=k&&k.q;
-    if(q){const T=ECG.umT+ECG.umL,on=q.t>=T,al=on?Math.max(0,1-(q.t-T)/ECG.umE):1;for(const b of k.tf?[q.a,q.a+Math.PI]:[q.a]){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(b);ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,880,-ECG.umA,ECG.umA);ctx.closePath();ctx.globalAlpha=al;ctx.fillStyle=on?'#07030f':'rgba(20,8,44,'+(.2+.35*Math.min(1,q.t/T))+')';ctx.fill();ctx.lineWidth=on?9:4;ctx.strokeStyle=on?'#c79bff':q.t>ECG.umT?'#ffffff':'#b07aff';if(!on&&q.t<ECG.umT)ctx.setLineDash([14,10]);ctx.stroke();ctx.restore()}}
-    eclBack(f)}}
+  for(const q of s.ecS||[]){eclRift(q);for(const p of q.L)if(p.t<ECG.stT){const u=p.t/ECG.stT;ctx.save();ctx.globalAlpha=.25+.6*u;ctx.strokeStyle=p.i%2?'#ffffff':'#c79bff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,ECG.stR*(1.5-.5*u),0,6.283);ctx.stroke();ctx.globalAlpha=.22*u;ctx.fillStyle='#0a0424';ctx.fill();ctx.restore()}}
+  for(const f of s.F)if(f.d.id==='eclipse'&&!f.dead)eclBack(f)}
+function eclZodiac(q){const t=q.t,u=bdyC(t/ECG.znI),R=q.R,G=ECG.znA,w=40*Math.min(1,.35+R/200);ctx.save();ctx.translate(300,300);ctx.rotate(q.a);ctx.globalAlpha=u;
+  // moonlight falls through the gap
+  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R+w,-G,G);ctx.closePath();ctx.fillStyle='rgba(190,230,255,.2)';ctx.fill();
+  const arc=(m,c,l)=>{ctx.beginPath();ctx.arc(0,0,Math.max(1,m),G,6.283-G);ctx.strokeStyle=c;ctx.lineWidth=l;ctx.stroke()};
+  arc(R,'rgba(122,74,255,.35)',w*1.7);arc(R,'#120a3c',w);arc(R+w/2,'#ffd98a',4);arc(R-w/2,'#ffd98a',4);
+  // the star signs, drawn as constellations along the band
+  const n=11,S=(6.283-2*G)/n;for(let i=0;i<n;i++){const P=[];for(let j=0;j<4;j++){const a=G+S*(i+.14+j*.24),m=R+w*(bdyN(i*7+j)-.5)*.62;P.push([Math.cos(a)*m,Math.sin(a)*m])}ctx.strokeStyle='#8ab0ff';ctx.lineWidth=2;ctx.beginPath();for(const p of P)ctx.lineTo(p[0],p[1]);ctx.stroke();P.forEach((p,j)=>{ctx.beginPath();ctx.arc(p[0],p[1],(j===1?4.2:2.8)*Math.min(1,.4+R/200),0,6.283);ctx.fillStyle=j===1?'#fff0b8':'#ffffff';ctx.fill()})}
+  // two gate stars mark the way out
+  for(const b of[-G,G]){const x=Math.cos(b)*R,y=Math.sin(b)*R;glow(x,y,46,'#bfe9ff',.95);eclSpk(x,y,26+5*Math.sin(t*9+b),'#ffffff')}
+  ctx.restore()}
 function eclOver(s){
-  for(const q of s.ecR||[]){const T=ECG.rbT+ECG.rbW;if(q.t<T)continue;const u=(q.t-T)/ECG.rbE;ctx.save();ctx.lineCap=ctx.lineJoin='round';for(const[c,w]of[['#ff5a14',ECG.rbR*3.2],['#ffc23a',ECG.rbR*2.1],['#ffffff',ECG.rbR]]){ctx.globalAlpha=(1-u)*.9;ctx.strokeStyle=c;ctx.lineWidth=w*(1-u*.6);eclPath(q);ctx.stroke()}ctx.restore()}
+  for(const q of s.ecZ||[])eclZodiac(q);
   for(const f of s.F)if(f.d.id==='eclipse'&&!f.dead)eclFlare(f);
-  if(s.ecF){const u=s.ecF.t/.5,a=(1-u)*(1-u);ctx.save();ctx.beginPath();ctx.rect(-20,-20,W+40,W+40);ctx.arc(s.ecF.x,s.ecF.y,ECG.toR,0,6.283,true);ctx.globalAlpha=a*(calm()?.25:.75);ctx.fillStyle='#ffd98a';ctx.fill();ctx.restore()}}
+  for(const f of s.F){const k=f.bx,q=f.d.id==='eclipse'&&!f.dead&&k&&k.q;if(!q||!q.bl)continue;const v=q.t-ECG.blI,W2=ECG.blW,on=bdyC(v/.18)*(1-bdyC((v-ECG.blT)/.3)),c=calm()?0:1;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(q.a);
+    if(v<0){const u=bdyC(q.t/ECG.blI);ctx.globalAlpha=.25+.5*u;ctx.strokeStyle='#fff3c2';ctx.lineWidth=2+5*u;ctx.setLineDash([18,12]);ctx.beginPath();ctx.moveTo(f.r,0);ctx.lineTo(900,0);ctx.stroke()}
+    else if(on>0){const p=1+.06*c*Math.sin(s.t*34);glowBar(f.r*.4,900,W2*3.2*on,'#ffb03a',.7);
+      for(const[c,w]of[['#ff9a1f',1.12],['#ffd34d',.92],['#fff3c2',.68],['#ffffff',.4]]){const y=W2*w*on*p;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(f.r*.55,-y*.7);ctx.quadraticCurveTo(f.r*1.3,-y,f.r*2.2,-y);ctx.lineTo(900,-y);ctx.lineTo(900,y);ctx.lineTo(f.r*2.2,y);ctx.quadraticCurveTo(f.r*1.3,y,f.r*.55,y*.7);ctx.closePath();ctx.fill()}
+      // streaks of light race along the beam
+      ctx.strokeStyle='#ffe27a';ctx.lineCap='round';ctx.lineWidth=3;for(let i=0;i<9;i++){const x=f.r*2+(s.t*1100+i*137)%760,y=(bdyN(i)-.5)*W2*1.5*on;ctx.globalAlpha=.8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+46,y);ctx.stroke()}
+      ctx.globalAlpha=1;glow(f.r*.8,0,f.r*1.1*on,'#ffffff',.9)}ctx.restore()}
+  // stars burst out of the rift toward the screen: tiny in the middle, huge when they arrive
+  for(const q of s.ecS||[])for(const p of q.L){const u=p.t/ECG.stT,a0=Math.atan2(p.y-300,p.x-300);if(u>=1){const v=(p.t-ECG.stT)/.25;bdyRing(p.x,p.y,ECG.stR*(.7+.9*v),7*(1-v),p.i%2?'#ffffff':'#c79bff',1-v);ctx.save();ctx.globalAlpha=1-v;eclSpk(p.x,p.y,60*(1-v*.4),'#ffffff');ctx.restore();continue}
+    const e=u*u*(.35+.65*u),x=300+(p.x-300)*e,y=300+(p.y-300)*e,z=4+46*u*u,b=Math.max(0,e-.16),X=300+(p.x-300)*b,Y=300+(p.y-300)*b,cx=Math.cos(a0+1.571)*z*.5,cy=Math.sin(a0+1.571)*z*.5;ctx.save();ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(x+cx,y+cy);ctx.lineTo(x-cx,y-cy);ctx.closePath();ctx.fillStyle=p.i%2?'#ffe9b0':'#c79bff';ctx.fill();ctx.globalAlpha=1;glow(x,y,z*1.9,p.i%2?'#ffd98a':'#b78aff',.8);eclStar(x,y,z*1.12,p.t*5+p.i,p.i%2?'#ffb84a':'#9a6aff');eclStar(x,y,z*.86,p.t*5+p.i,p.i%2?'#fff0b8':'#f1ecff');ctx.restore()}
+  for(const q of s.ecM||[]){const R=ECG.meR*q.z;ctx.save();ctx.translate(q.x,q.y);glow(0,0,R*2.6,'#ff7a1f',.8);ctx.save();ctx.rotate(Math.atan2(-q.vy,-q.vx));for(const[c,k]of[['#7a3aff',1.15],['#e0431a',.95],['#ffb02e',.68],['#fff0b8',.38]])dmnTongue(R*6.4*k,R*k,R*.4*Math.sin(s.t*17+q.t*5),c);ctx.restore();
+    ctx.rotate(q.t*5);ctx.beginPath();for(let i=0;i<9;i++){const m=R*(.82+.3*bdyN(i+q.z*50)),a=i*.698;ctx.lineTo(Math.cos(a)*m,Math.sin(a)*m)}ctx.closePath();ctx.fillStyle='#5a3448';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#ffc27a';ctx.stroke();ctx.fillStyle='#3a1e30';for(const[x,y,z]of[[-.3,-.2,.24],[.35,.25,.18],[.1,-.5,.13]]){ctx.beginPath();ctx.arc(x*R,y*R,z*R,0,6.283);ctx.fill()}ctx.restore()}
+  if(s.ecF){const u=s.ecF.t/.5,a=(1-u)*(1-u);ctx.save();ctx.beginPath();ctx.rect(-20,-20,W+40,W+40);ctx.arc(s.ecF.x,s.ecF.y,ECG.toR,0,6.283,true);ctx.globalAlpha=a*(calm()?.25:.75);ctx.fillStyle='#ffd98a';ctx.fill();ctx.restore()}
+  // the moment the eclipse begins
+  if(s.ecB){const q=s.ecB,u=q.t/.9,v=1-u;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(u*.5);for(let i=0;i<16;i++){ctx.rotate(.3927);const l=(i%2?460:270)*bdyE(u);ctx.globalAlpha=.6*v;kngPoly([[30,-9*v],[l,0],[30,9*v]],i%3?'#ffe9b0':'#c79bff')}ctx.restore();for(const[c,R,w]of[['#ffffff',520,16],['#ffc23a',380,20],['#7a3aff',250,14]])bdyRing(q.x,q.y,R*bdyE(u),w*v,c,v)}}
 
 /* ---------- Boss Balls: Kaiju Koi ---------- */
 // sl* water crescents (gap, speed, damage). wp* Whirlpool (warning, time, reach, pull, eye radius, damage, gap)
@@ -7001,7 +7106,7 @@ function bxTick(s,h){for(const f of s.F)if(BXK[f.d.id]&&!f.dead&&f.hp>0)BXK[f.d.
 const bdyC=u=>u<0?0:u>1?1:u,bdyE=u=>1-Math.pow(1-bdyC(u),3),bdyN=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
 const BDYB={archdemon:f=>dmnBack(f),eclipse:f=>eclBack(f),koi:f=>koiBack(f),kraken:f=>qnBack(f),grandmaster:f=>gwAura(f),onearmy:f=>vetBack(f)};
 // leftovers of a boss fight: with the clock stopped they would hang in the air for the whole death
-const BDYL=['KSW','KWV','APL','AFL','DFB','DFL','DSL','ecR','ecT','ecF','koC','koF','koL','koP','qnR','qnS','qnL','qnI','gwF','gwP','gwG','gwB','gwS','vetU','vetC','vetX','vetB','vetR','vetN','vetP','vetM'];
+const BDYL=['KSW','KWV','APL','AFL','DFB','DFL','DSL','ecS','ecM','ecZ','ecT','ecF','ecB','koC','koF','koL','koP','qnR','qnS','qnL','qnI','gwF','gwP','gwG','gwB','gwS','vetU','vetC','vetX','vetB','vetR','vetN','vetP','vetM'];
 function bdyAdd(s,f){
   if(!BDY[f.d.id]||f.bdCopy||f.pgPrint||f.gwC)return false;
   const g=Object.assign(Object.create(Object.getPrototypeOf(f)),f,{bdG:1,dead:false,gone:0,gwH:0,fl:0,stn:0,frz:0,bld:0,slw:0,grb:null,ph2:0,x:bxClamp(f.x,f.r),y:bxClamp(f.y,f.r)});
