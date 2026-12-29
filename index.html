@@ -605,7 +605,7 @@ const BOSS=[{id:'swordking',name:'The Sword King',col:'#6a35b8',spin:2.9,len:96,
 {id:'kraken',name:'The Drowned Queen',col:'#176e70',spin:0,len:0,spd:180,w:null,nm:1,boss:1,hp0:130,kb:.3,hcd:.1,grow:'A boss. Her tentacles whip whoever comes close. Wallbreakers: a wall boils, then a giant tentacle slams across the arena. Riptide: a current drags you to one wall, right where the next tentacle lands. Ink Bloom: she bursts, and inked balls deal half damage for 3 seconds. Below 65% HP she sinks, a huge eye opens under the arena and the Kraken comes up: more arms, and Wallbreakers leaves only one safe lane. She never grows.',up:f=>{},st:f=>bxStat(f)},
 {id:'grandmaster',name:'Grandmaster Wizard',col:'#fff4d6',spin:2.4,len:58,spd:195,w:'gwstaff',nm:1,boss:1,hp0:110,dmg0:2,kb:.3,hcd:.1,bb:5,grow:'A boss. White robes, a golden staff and a glowing tome. His lightning always bounces 5 times. The four corners take turns bursting into pillars of flame, all fight long. Portal: two gates open on opposite walls and rapid magic darts seal off a lane between them. Transfiguration: he turns into a purple holo copy of another ball in the arena for 5 seconds, with all of its growth and perks. Page Storm: pages tear out of the tome and hunt you. Below 65% HP his own book swallows him and he comes out one with it: 3 huge explosive fireballs instead of lightning, portals that fire full beams and last longer, more pages, and instead of transforming he summons 2 invincible copies of a random ball (in Adventure: of you) for 4 seconds. He never grows.',up:f=>{},st:f=>gwStat(f)},
 {id:'onearmy',name:'One Ball Army',col:'#5f6e38',spin:0,len:46,spd:195,w:'vetgun',nm:1,boss:1,hp0:120,kb:.3,hcd:.1,grow:'A boss. A war veteran who never needed backup. His pistol fires 3 staggered rounds that hang in the air in slow motion, then go supersonic. Mine Trail: he lays a line of bombs behind him and they blow up one after another. Supply Drop: a plane drops him a crate with healing, a damage boost or a machine gun turret. Below 65% HP he throws the pistol away, ties on his headband, lets his hair out and picks up a gatling gun with rounds that curve toward you. Supply crates become nukes, the mine trail is three mines wide, and he calls in a tank: half damage for 5 seconds and explosive shells. He never grows.',up:f=>{},st:f=>vetStat(f)},
-{id:'maffia',name:'Gangstar Delinquent',col:'#e85aa4',spin:0,len:0,spd:200,w:null,nm:1,boss:1,hp0:125,kb:.3,hcd:.1,grow:'A boss. A mob boss in a pink vest, with his golden stand Gilded Time right behind him. Come close and Gilded Time rushes you with a storm of mini fists, and leaving the rush can daze you. Birds of Life: a punch into the floor sends out birds that dash across the arena in straight lines. Beam of Life: if it misses, three scorpions hatch where it lands. Below 65% HP he stabs himself with an arrow and Gilded Time Symphony awakens: stronger rushes and birds, and thorns that burst out of every wall and turn into wolves. Infinite Pain Loop: he dives at you, and if he connects you relive the same punch over and over. Return to Zero: every attack has a 35% chance to never have happened. Everything you have in the arena vanishes, and he is behind you. He never grows.',up:f=>{},st:f=>gldStat(f)}];
+{id:'maffia',name:'Gangstar Delinquent',col:'#e85aa4',spin:0,len:0,spd:200,w:null,nm:1,boss:1,hp0:117,kb:.3,hcd:.1,grow:'A boss. A mob boss in a pink vest, with his golden stand Gilded Time right behind him. Come close and Gilded Time rushes you with a storm of mini fists, and leaving the rush can daze you. Birds of Life: a punch into the floor sends out birds that dash across the arena in straight lines. Beam of Life: if it misses, three scorpions hatch where it lands. Below 65% HP he stabs himself with an arrow and Gilded Time Symphony awakens: stronger rushes and birds, and thorns that burst out of every wall and turn into wolves. Infinite Pain Loop: he dives at you, and if he connects you relive the same punch over and over. Return to Zero: every attack has a 35% chance to never have happened. Everything you have in the arena vanishes, he is behind you, and for 2.5 seconds you move and recharge at less than half speed. He never grows.',up:f=>{},st:f=>gldStat(f)}];
 const fdef=id=>ALL.find(r=>r.id===id)||BOSS.find(r=>r.id===id);
 const R=ALL.filter(r=>!['mace','brute','thorn'].includes(r.id)).sort((a,b)=>(a.sp?1:0)-(b.sp?1:0));
 const $=id=>document.getElementById(id);
@@ -7102,11 +7102,11 @@ function vetGear(s,f,q){const t=q.t,Z=sk(f),a=Math.min(1,t/.25,(VET.wk-t)/.25);
 /* ---------- Boss Balls: Gangstar Delinquent ---------- */
 // ru* Gilded Time rush (reach, gap between fists, damage; 2: Symphony, z: after a Return to Zero). dz* daze when they leave the rush (fists landed first, chance, chance 2, seconds, seconds between two)
 // bd* birds (wind-up, how many, aim time, speed, flights, damage). bm* Beam of Life (charge, how long it still aims, half width, damage). sc* scorpions and wf* wolves (count or most at once, bites, HP, damage, seconds, turn rate)
-// th* thorns (warning, seconds, depth, damage, tick). z* Return to Zero (chance, seconds between two rolls, seconds between two, untouchable, rush seconds)
+// th* thorns (warning, seconds, depth, damage, tick). z* Return to Zero (chance, seconds between two rolls, seconds between two, untouchable, rush seconds, then the slow: seconds, speed left, timer speed left). cs length of the cutscene, the first of a fight and every later one
 // lp* Infinite Pain Loop (aim, dive speed, longest dive, first hit, seconds, gap, damage, last hit). wk length of the change, stab when the arrow goes in, op when the Symphony opens, tf: HP share where it starts
-const GLD={ruR:62,ruG:.11,ruD:.32,ruR2:88,ruG2:.08,ruD2:.5,ruRz:130,ruDz:.7,dzN:4,dzP:.4,dzP2:.55,dzS:.7,dzC:3,bdT:.5,bdN:5,bdN2:7,bdA:.5,bdA2:.4,bdV:820,bdV2:1100,bdF:3,bdF2:4,bdD:.9,bdD2:1.6,
+const GLD={ruR:62,ruG:.11,ruD:.32,ruR2:88,ruG2:.08,ruD2:.5,ruRz:130,ruDz:.7,dzN:4,dzP:.4,dzP2:.55,dzS:.7,dzC:3,bdT:.5,bdN:5,bdN2:7,bdA:.5,bdA2:.4,bdV:820,bdV2:1100,bdF:3,bdF2:4,bdD:.75,bdD2:1.2,
   bmT:.8,bmA:.6,bmW:24,bmD:5,bmD2:6.5,scN:3,scM:6,scB:2,scH:4,scD:1.5,scT:8,scR:2.4,wfM:4,wfB:3,wfH:6,wfD:1.8,wfT:7,wfR:3.4,thT:.7,thS:3,thD:150,thK:1.1,thC:.3,
-  zP:.35,zR:.25,zC:1.8,zI:.35,zT:.85,lpA:.4,lpV:1500,lpL:.7,lpF:2,lpT:1.7,lpG:.07,lpD:.55,lpE:4,spc:2.4,spc2:1.9,wk:3.1,stab:1.25,op:2.3,tf:.65};
+  zP:.35,zR:.25,zC:3,zI:.35,zT:.85,zS:2.5,zSv:.45,zSt:.45,cs:2.7,cs2:1.2,lpA:.4,lpV:1500,lpL:.7,lpF:2,lpT:1.7,lpG:.07,lpD:.55,lpE:4,spc:2.4,spc2:1.9,wk:3.1,stab:1.25,op:2.3,tf:.65};
 const GLDN=['Birds of Life','Beam of Life','Wall of Thorns','Infinite Pain Loop'],GLDO=[0,2,3,1],gldNext=k=>k.tf?GLDO[k.n%4]:k.n%2;
 const gldPet=(id,name,col,spd,kind)=>({id,name,col,spin:0,len:0,spd,w:null,body:1,kb:.4,up:c=>{if(c.o&&c.o.bx&&c.o.bx.dmg)c.o.bx.dmg[kind]+=c.dmg*(c.o.udm||1);if(--c.hl<=0)c.hp=0}});
 const SCORP=gldPet('gldscorp','Scorpion','#d8932a',230,'scorpions'),GWOLF=gldPet('gldwolf','Thorn Wolf','#8a6a48',290,'wolves');
@@ -7117,16 +7117,23 @@ function gldDodge(a,f){const k=f.bx,t=sim.t;if(!k||!k.tf||f.pgPrint||f.gwC||bxOu
   if(t<k.zu)return true;if(t<k.zc)return false;k.zc=t+GLD.zR;if(Math.random()>=GLD.zP)return false;k.zu=t+GLD.zI;k.zc=t+GLD.zC;k.zq=a.o||a;return true}
 // everything his enemies have in the arena goes back to zero: any list entry with an owner on another team, plus printed copies and summons
 const GLDK=new Set(['F','ALL','W','P','T','G','X','K','IM','BDY','gwT','gwS']);
-function gldWipe(s,f){const foeOf=o=>o&&o.team!==undefined&&o.team!==f.team,gone=(x,y)=>{if(isFinite(x+y)&&x>-20&&y>-20&&x<W+20&&y<W+20)wzFx(x,y,'#ffe9a0',3)};let n=0;
+function gldWipe(s,f){const foeOf=o=>o&&o.team!==undefined&&o.team!==f.team,gone=(x,y)=>{if(isFinite(x+y)&&x>-20&&y>-20&&x<W+20&&y<W+20){wzFx(x,y,'#ffe9a0',3);if(f.bx.gh.length<40)f.bx.gh.push([x,y])}};let n=0;
   for(const k in s){const L=s[k];if(!Array.isArray(L)||GLDK.has(k)||!L.length)continue;const M=L.filter(q=>!(q&&foeOf(q.o)));if(M.length===L.length)continue;for(const q of L)if(foeOf(q&&q.o)){gone(q.x,q.y);n++}s[k]=M}
   for(const c of s.F)if(c.pgPrint&&!c.gwI&&c.team!==f.team&&!c.dead){gone(c.x,c.y);c.hp=0;n++}
   for(const q of s.gwS||[])if(q.f.team!==f.team){q.t=0;n++}return n}
 function gldZero(s,f,k){let e=k.zq;k.zq=null;if(!s.F.includes(e)||e.dead||e.gone||e.pgPrint||e.team===f.team)e=foe(f);if(!e||e===f||e.dead)return;
-  const x0=f.x,y0=f.y;k.zn++;gldWipe(s,f);if(k.q)bxEnd(f,0,k.t);k.ru=null;
+  const x0=f.x,y0=f.y;k.zn++;k.gh=[];gldWipe(s,f);if(k.q)bxEnd(f,0,k.t);k.ru=null;
   // behind him: where he is not heading. If that is inside a wall, the next side over
   const a=Math.hypot(e.vx,e.vy)>40?Math.atan2(-e.vy,-e.vx):Math.atan2(e.y-y0,e.x-x0),d=f.r+e.r+22,m=f.r+2;let p;for(const o of[0,.7,-.7,1.5,-1.5,2.3,-2.3,3.14]){p=[e.x+Math.cos(a+o)*d,e.y+Math.sin(a+o)*d];if(p[0]>m&&p[0]<W-m&&p[1]>m&&p[1]<W-m)break}
   f.x=bxClamp(p[0],f.r);f.y=bxClamp(p[1],f.r);f.jinv=Math.max(f.jinv||0,GLD.zI);k.q={v0:'RETURN TO ZERO',zero:1,t:0,e,v:[f.vx,f.vy]};k.sx=f.x;k.sy=f.y;
-  (s.gldZ=s.gldZ||[]).push({o:f,x:x0,y:y0,x1:f.x,y1:f.y,t:0,r:f.r});s.T.push({x:bxClamp(x0,170),y:Math.max(44,y0-f.r-30),v:'RETURN TO ZERO',l:1.1,l0:1.1,sz:34,c:'#fff3b8',oc:'#4a0f30'});s.hs=Math.max(s.hs,.12);s.shk=Math.max(s.shk||0,5);sfx('tresume');sfx('dash')}
+  (s.gldZ=s.gldZ||[]).push({o:f,x:x0,y:y0,x1:f.x,y1:f.y,t:0,r:f.r});gldSlow(s,f,e);
+  if(!s.gldC)s.gldC={f,e,x:x0,y:y0,x1:f.x,y1:f.y,g:k.gh,t:0,full:!s.gldCn,T:s.gldCn?GLD.cs2:GLD.cs};s.gldCn=1;sfx('tstop')}
+// after a Return to Zero his enemy is stuck in slow time: slower on his feet, and every cooldown of his that counts down does so slower
+const GLDX=new Set([...PGSKIP,'wkT','d','o']);GLDX.delete('cd');
+function gldSlow(s,f,e){const L=s.gldS=s.gldS||[],q=L.find(q=>q.e===e);if(q){q.t=0;q.o=f;return}L.push({o:f,e,t:0,p:new Map});e.vx*=GLD.zSv;e.vy*=GLD.zSv;s.T.push({x:bxClamp(e.x,70),y:Math.max(40,e.y-e.r-26),v:'SLOWED!',l:1,l0:1,sz:28,c:'#ffd84a',oc:'#4a0f30'})}
+// a timer is any number that went down by exactly one step since last time. Part of the step is given back, but never on the last one, so nothing fires twice
+function gldDrag(q,h){const P=q.p,N=new Map,see=(o,d)=>{if(N.has(o))return;const p=P.get(o),c={};N.set(o,c);for(const k in o){if(GLDX.has(k))continue;let v=o[k];
+    if(typeof v==='number'){if(p&&v>h&&Math.abs(p[k]-v-h)<1e-7)v=o[k]=v+h*(1-GLD.zSt);c[k]=v}else if(d&&v&&typeof v==='object'&&v.team===undefined&&Object.getPrototypeOf(v)===Object.prototype)see(v,d-1)}};see(q.e,2);q.p=N}
 // fists that must not shove their target out of reach
 function gldHit(f,t,d,kind,kb,big){const b=f.kb;f.kb=kb;const r=bxHurt(f,t,d,kind,!big,big);f.kb=b;return r}
 function gldStun(t,T){if(!(t.stn>0)&&!(t.frz>0))t.lockA=t.ang;t.stn=Math.max(t.stn||0,T);t.rt=0;t.rm=1}
@@ -7139,7 +7146,7 @@ function gldSpawn(s,f,d,x,y,a){const W0=d===GWOLF,n=s.C.filter(c=>c.o===f&&c.d==
 function gldTick(s,f,h){
   const k=f.bx||Object.assign(bxNew(f,['rush','birds','beam','scorpions','thorns','wolves','zero','loop']),{sx:f.x-30,sy:f.y-20,sa:0,ru:null,dz:0,zu:0,zc:0,zq:null,zn:0,pt:9}),q=k.q;k.pt+=h;
   // Gilded Time floats behind him, and steps in front to throw hands
-  {const r=k.ru,v=Math.hypot(f.vx,f.vy)||1;let x=f.x-f.vx/v*f.r*1.25,y=f.y-f.vy/v*f.r*.3-f.r*1.05,sp=7;if(r){const a=Math.atan2(r.e.y-f.y,r.e.x-f.x);x=f.x+Math.cos(a)*f.r*1.05;y=f.y+Math.sin(a)*f.r*1.05-f.r*.35;k.sa=a;sp=20}else if(q&&q.bird){x=f.x;y=f.y-f.r*(q.t<GLD.bdT*.7?1.5:-.4);sp=q.t<GLD.bdT*.7?9:32}else if(q&&(q.wake||q.beam)){x=f.x;y=f.y-f.r*1.7}
+  {const r=k.ru,v=Math.hypot(f.vx,f.vy)||1;let x=f.x-f.vx/v*f.r*1.6,y=f.y-f.vy/v*f.r*.3-f.r*1.15,sp=7;if(r){const a=Math.atan2(r.e.y-f.y,r.e.x-f.x);x=f.x+Math.cos(a)*f.r*1.2;y=f.y+Math.sin(a)*f.r*1.2-f.r*.35;k.sa=a;sp=20}else if(q&&q.bird){x=f.x;y=f.y-f.r*(q.t<GLD.bdT*.7?1.5:-.4);sp=q.t<GLD.bdT*.7?9:32}else if(q&&(q.wake||q.beam)){x=f.x;y=f.y-f.r*1.7}
     const u=Math.min(1,h*sp);k.sx+=(x-k.sx)*u;k.sy+=(y-k.sy)*u}
   if(q&&q.wake){bxFree(f);f.stn=f.frz=0;q.t+=h;f.vx=f.vy=0;f.pgInv=s.t+.05;f.hp=Math.max(f.hp,q.hp);k.ru=null;
     for(const[t,a]of[[.45,'ting'],[GLD.stab,'slash'],[GLD.stab+.02,'shory']])if(q.t-h<t&&q.t>=t){sfx(a);if(a==='shory'){s.hs=Math.max(s.hs,.12);s.shk=Math.max(s.shk||0,8);wzFx(f.x,f.y,'#ffe27a',26);s.W.push({x:f.x,y:f.y,r:f.r,v:620,l:.3,c:'#ffd84a'})}}
@@ -7182,6 +7189,9 @@ function gldLoop(s,f,h,k,q){q.t+=h;f.vx=f.vy=0;const e=q.e;
   if(q.t>=GLD.lpT){gldHit(f,e,GLD.lpE,'loop',.1,'#ff5ad1');jzThrow(e,q.a,460);s.shk=Math.max(s.shk||0,8);s.W.push({x:e.x,y:e.y,r:e.r,v:640,l:.3,c:'#ffd84a'});sfx('slam');gldLoopEnd(s,f,k,q);return}
   gldStun(e,.12);e.vx=e.vy=0;if((q.c-=h)<=0){q.c+=GLD.lpG;const hit1=gldHit(f,e,GLD.lpD,'loop',0);if(hit1&&q.i%2===0){if(!MUTE)punch();s.shk=Math.max(s.shk||0,2)}const b=q.a+(q.i%2?1:-1)*(.25+.2*(q.i%4));(s.gldI=s.gldI||[]).push({o:f,e,x:e.x,y:e.y,a:b,t:0});q.i++}}
 function gldFx(s,h){
+  // loop() holds the fight while the cutscene plays; whoever steps anyway (tests, a skipped fight) just lets it run out
+  if(s.gldC&&(s.gldC.t+=h)>=s.gldC.T)s.gldC=null;
+  if(s.gldS){for(const q of s.gldS){const e=q.e;q.t+=h;if(e.dead||q.o.dead){q.t=99;continue}if(!(e.frz>0)){e.slwK=e.slw>0?Math.min(e.slwK||1,GLD.zSv):GLD.zSv;e.slw=Math.max(e.slw||0,.05)}gldDrag(q,h)}s.gldS=s.gldS.filter(q=>q.t<GLD.zS)}
   for(const c of s.C){if(c.dead||c.lf===undefined||c.d!==SCORP&&c.d!==GWOLF)continue;c.lf-=h;if(c.lf<=0){c.hp=0;continue}const e=foe(c.o);if(e&&!e.dead&&e.team!==c.team&&e.gone!==1)niTurn(c,e.x,e.y,(c.d===GWOLF?GLD.wfR:GLD.scR)*h)}
   if(s.gldB){for(const q of s.gldB){q.t+=h;if(q.t<0||q.o.dead)continue;const T=q.tf?GLD.bdA2:GLD.bdA;
       if(!q.fl){if(q.b===undefined){const p=q.i%2?null:bxAim(q.o,.45),x=p?p[0]:60+Math.random()*(W-120),y=p?p[1]:60+Math.random()*(W-120);q.b=Math.atan2(y-q.y,x-q.x)}q.a+=kngNorm(q.b-q.a)*Math.min(1,h*12);if(q.t>=T){q.a=q.b;q.fl=1;q.t=0;q.m.clear();q.x0=q.x;q.y0=q.y;sfx('swing',.25)}continue}
@@ -7223,23 +7233,23 @@ function gldFace(f){const t=f.nt?.6:sim.t,u=gldFlow(f),k=f.bx,q=k&&k.q,z=f.r/54;
 // the arrow, pointing along x
 function gldArrow(x,y,a,z){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(z,z);glow(10,0,46,'#ffe27a',.9);ctx.strokeStyle='#5a3a08';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-52,0);ctx.lineTo(4,0);ctx.stroke();ctx.strokeStyle='#c98a2a';ctx.lineWidth=4.5;ctx.stroke();kngPoly([[34,0],[4,-15],[9,0],[4,15]],'#ffd84a','#5a3a08',3);kngPoly([[28,0],[10,-7],[13,0]],'#fff6cc');gldLady(4,0,.5,'#c98a2a');for(const s of[1,-1])kngPoly([[-54,0],[-64,s*11],[-48,s*9],[-40,0]],'#ff9fd0','#5a1238',2.4);ctx.restore()}
 function gldFist(x,y,a,z,tf,al){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(z,z);ctx.globalAlpha*=al;const o=tf?'#7a4a9a':'#7a4a06',c=tf?'#fff0c8':'#ffd23a';ctx.lineCap='round';ctx.strokeStyle=tf?'#ffd84a':'#fff0a0';ctx.globalAlpha*=.6;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-46,0);ctx.lineTo(-12,0);ctx.stroke();ctx.globalAlpha/=.6;ctx.beginPath();ctx.roundRect(-13,-11,22,22,6);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=o;ctx.lineWidth=2.6;ctx.stroke();for(let i=0;i<4;i++)aeE(10,-8.2+i*5.5,4.6,3.3,c,o,2);ctx.restore()}
-// Gilded Time from the waist up, its lower half fades like smoke. rush: angle it is punching at. Symphony: paler, crowned, arrow on the brow, a halo of music
-function gldStand(x,y,z,tf,t,al,rush,wind){const o=tf?'#6a3f8a':'#6e4206',A=tf?'#fff4d4':'#ffd84a',B=tf?'#e8b860':'#d8920f',C=tf?'#b46bff':'#3aa86a';ctx.save();ctx.translate(x,y+Math.sin(t*2.6)*3);ctx.scale(z,z);ctx.globalAlpha=al;ctx.lineJoin=ctx.lineCap='round';glow(0,0,tf?112:88,tf?'#ffe9a0':'#ffc928',.6*al);
-  if(tf){ctx.save();ctx.globalAlpha=.75*al;for(let j=0;j<5;j++){ctx.strokeStyle=j%2?'#ffe27a':'#ffffff';ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<=40;i++){const a=i*.157,r=70+j*4+4*Math.sin(a*4+t*3);ctx.lineTo(Math.cos(a)*r,-8+Math.sin(a)*r*.88)}ctx.stroke()}for(let i=0;i<6;i++){const a=i*1.047+t*.9,r=78+4*Math.sin(a*4+t*3),X=Math.cos(a)*r,Y=-8+Math.sin(a)*r*.88;aeE(X,Y,5.4,4.2,'#ffd84a','#6a3f8a',1.6);ctx.strokeStyle='#6a3f8a';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(X+4.5,Y);ctx.lineTo(X+4.5,Y-17);if(i%2)ctx.quadraticCurveTo(X+13,Y-13,X+10,Y-6);ctx.stroke()}ctx.restore()}
-  // smoke tail
-  const G=ctx.createLinearGradient(0,18,0,78);G.addColorStop(0,B);G.addColorStop(1,'rgba(255,216,74,0)');const w=7*Math.sin(t*3.2);ctx.beginPath();ctx.moveTo(-15,16);ctx.bezierCurveTo(-20,40,-12+w,56,w*1.6,80);ctx.bezierCurveTo(14+w,56,20,40,15,16);ctx.closePath();ctx.fillStyle=G;ctx.fill();
-  // arms: raised when winding up, folded back while the flurry does the talking
-  for(const s of[1,-1]){const up=wind?-1:1,ex=s*(rush===null?40:35),ey=rush===null?8*up:-6,hx=s*(rush===null?33:20),hy=rush===null?(wind?-44:28):4;for(const[c,q]of[[o,16],[A,10.5]]){ctx.strokeStyle=c;ctx.lineWidth=q;ctx.beginPath();ctx.moveTo(s*25,-14);ctx.lineTo(ex,ey);ctx.lineTo(hx,hy);ctx.stroke()}if(rush===null)gldFist(hx,hy,wind?-1.57:1.2,.8,tf,.99);gldLady(s*29,-17,.95,tf?'#b46bff':'#2f7bff')}
-  // torso
-  ctx.beginPath();ctx.moveTo(-27,-25);ctx.quadraticCurveTo(0,-34,27,-25);ctx.quadraticCurveTo(25,2,15,20);ctx.quadraticCurveTo(0,26,-15,20);ctx.quadraticCurveTo(-25,2,-27,-25);ctx.closePath();const T=ctx.createLinearGradient(-24,-26,20,22);T.addColorStop(0,'#fffbe0');T.addColorStop(.45,A);T.addColorStop(1,B);ctx.fillStyle=T;ctx.fill();ctx.strokeStyle=o;ctx.lineWidth=3;ctx.stroke();
-  for(const s of[1,-1]){aeE(s*11,-14,8.5,8,A,o,2);aeE(s*11,-14,3.6,3.4,C,null,0);if(tf)aeE(s*9,3,4,4,C,o,1.6)}ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(0,20);for(const Y of[-2,6,14]){ctx.moveTo(-9,Y);ctx.quadraticCurveTo(0,Y+3,9,Y)}ctx.stroke();
-  // helmet: side fins, dome, dark visor with two lights
-  for(const s of[1,-1]){kngPoly([[s*13,-44],[s*(tf?34:24),tf?-72:-60],[s*21,-34]],B,o,2.4);if(tf)kngPoly([[s*8,-56],[s*16,-86],[s*17,-50]],A,o,2.4)}ctx.beginPath();ctx.moveTo(-17,-42);ctx.bezierCurveTo(-19,-68,19,-68,17,-42);ctx.quadraticCurveTo(12,-26,0,-24);ctx.quadraticCurveTo(-12,-26,-17,-42);ctx.closePath();ctx.fillStyle=T;ctx.fill();ctx.strokeStyle=o;ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.roundRect(-13,-46,26,8,4);ctx.fillStyle='#2a1030';ctx.fill();aeE(-6,-42,3.2,1.8,tf?'#ff7ad9':'#8dffb0',null,0);aeE(6,-42,3.2,1.8,tf?'#ff7ad9':'#8dffb0',null,0);
-  if(tf){glow(0,-58,18,'#ffe27a',.9*al);kngPoly([[0,-74],[7,-54],[0,-58],[-7,-54]],'#ffd84a','#5a3a08',2.2)}else kngPoly([[0,-64],[4,-54],[0,-48],[-4,-54]],C,o,1.8);ctx.restore()}
+// Gilded Time: a golden ball with two fists of its own. rush: angle it is punching at. Symphony: paler, crowned, arrow on the front, a halo of music
+function gldStand(x,y,z,tf,t,al,rush,wind){const o=tf?'#6a3f8a':'#6e4206',A=tf?'#ffeebc':'#ffd84a',B=tf?'#e8b04a':'#d8920f',C=tf?'#b46bff':'#3aa86a',R=36,on=rush!==null;ctx.save();ctx.translate(x,y+Math.sin(t*2.6)*3);ctx.scale(z,z);ctx.globalAlpha=al;ctx.lineJoin=ctx.lineCap='round';glow(0,0,tf?108:84,tf?'#ffe9a0':'#ffc928',.6*al);
+  if(tf){ctx.save();ctx.globalAlpha=.75*al;for(let j=0;j<5;j++){ctx.strokeStyle=j%2?'#ffe27a':'#ffffff';ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<=40;i++){const a=i*.157,r=62+j*4+4*Math.sin(a*4+t*3);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.stroke()}for(let i=0;i<6;i++){const a=i*1.047+t*.9,r=70+4*Math.sin(a*4+t*3),X=Math.cos(a)*r,Y=Math.sin(a)*r;aeE(X,Y,5.4,4.2,'#ffd84a','#6a3f8a',1.6);ctx.strokeStyle='#6a3f8a';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(X+4.5,Y);ctx.lineTo(X+4.5,Y-17);if(i%2)ctx.quadraticCurveTo(X+13,Y-13,X+10,Y-6);ctx.stroke()}ctx.restore()}
+  // swept fins, and a crown in the Symphony
+  for(const s of[1,-1]){kngPoly([[s*18,-32],[s*(tf?58:52),tf?-52:-38],[s*35,-6]],B,o,2.8);if(tf)kngPoly([[s*4,-33],[s*17,-70],[s*21,-28]],A,o,2.8)}if(tf)kngPoly([[-8,-33],[0,-62],[8,-33]],'#ffd84a',o,2.8);
+  const T=ctx.createRadialGradient(-12,-14,3,0,0,R+4);T.addColorStop(0,'#fffbe0');T.addColorStop(.45,A);T.addColorStop(1,B);ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fillStyle=T;ctx.fill();
+  // plates: a belt around the middle with ribs above and below
+  ctx.save();ctx.clip();ctx.beginPath();ctx.moveTo(-40,-9);ctx.quadraticCurveTo(0,4,40,-9);ctx.lineTo(40,11);ctx.quadraticCurveTo(0,24,-40,11);ctx.closePath();ctx.fillStyle=B;ctx.fill();ctx.strokeStyle=o;ctx.lineWidth=2.4;ctx.stroke();ctx.lineWidth=2;ctx.beginPath();for(const X of[-20,0,20]){ctx.moveTo(X*.35,-38);ctx.quadraticCurveTo(X*1.1,-20,X,-3);ctx.moveTo(X,18);ctx.quadraticCurveTo(X*.9,28,X*.4,38)}ctx.stroke();aeE(-13,-22,9,5,'rgba(255,255,255,.75)',null,0);ctx.restore();
+  ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.strokeStyle=o;ctx.lineWidth=3.6;ctx.stroke();
+  aeE(0,5,15,15,A,o,2.6);if(tf){glow(0,5,24,'#ffe27a',.9*al);kngPoly([[0,-8],[9,14],[0,9],[-9,14]],C,o,2)}else gldLady(0,6,.95,C);
+  // its fists: floating at its sides, raised to smash the floor, or jabbing in turns
+  for(const s of[1,-1]){if(on){const j=.5+.5*Math.sin(t*(tf?44:34)+s*1.571),c=Math.cos(rush),n=Math.sin(rush),d=26+26*j;gldFist(c*d-n*s*24,n*d+c*s*24,rush,1.1,tf,.99)}else gldFist(s*(wind?27:47),wind?-50:12+3*Math.sin(t*3+s),wind?-1.571:s>0?.5:2.64,1.05,tf,.99)}
+  ctx.restore()}
 function gldFlurry(f,k,t){const r=k.ru;if(!r||f.nt||f.bdG||!r.e)return;const e=r.e,a=Math.atan2(e.y-k.sy,e.x-k.sx),D=Math.max(30,Math.hypot(e.x-k.sx,e.y-k.sy)-e.r*.45),N=k.tf?13:8,c=Math.cos(a),n=Math.sin(a),z=sk(f)*(k.tf?1.05:.85);
   for(let i=0;i<N;i++){const p=(t*(k.tf?6.5:5)+i*.618)%1,j=Math.floor(t*(k.tf?6.5:5)+i*.618),w=(bdyN(j*7+i*13)-.5)*e.r*1.5*(.4+.6*p),d=12+(D-12)*Math.min(1,p*1.5);gldFist(k.sx+c*d-n*w,k.sy+n*d+c*w,a,z,k.tf,Math.min(1,p*6)*(p>.75?(1-p)*4:1));if(p>.6&&p<.85)bdyStar(k.sx+c*D-n*w,k.sy+n*D+c*w,17*z,i,'#fff6cc')}}
 function gldBack(f){const k=f.bx,t=f.nt?.6:sim.t,z=f.r/54,q=k&&k.q,wk=q&&q.wake,tf=k&&k.tf;if(tf)glow(f.x,f.y,f.r*2.2,'#ffd84a',.6);
-  const x=k&&!f.nt?k.sx:f.x-f.r*1.15,y=k&&!f.nt?k.sy:f.y-f.r*.2;let al=.92;if(wk)al*=q.t<GLD.stab?1:q.t<GLD.op?Math.max(0,1-(q.t-GLD.stab)/.4):Math.min(1,(q.t-GLD.op)/.3);if(al>.02)gldStand(x,y,z*(f.nt?.8:tf?1.08:.98),tf,t,al,k&&k.ru&&!f.nt?0:null,q&&q.bird&&q.t<GLD.bdT*.75)}
+  const x=k&&!f.nt?k.sx:f.x-f.r*.95,y=k&&!f.nt?k.sy:f.y+f.r*.62;let al=.92;if(wk)al*=q.t<GLD.stab?1:q.t<GLD.op?Math.max(0,1-(q.t-GLD.stab)/.4):Math.min(1,(q.t-GLD.op)/.3);if(al>.02)gldStand(x,y,z*(f.nt?.62:tf?1.18:1.1),tf,t,al,k&&k.ru&&!f.nt?k.sa:null,q&&q.bird&&q.t<GLD.bdT*.75)}
 function gldBird(x,y,a,z,t,tf){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(z,z);const o=tf?'#7a2a06':'#1c3a5a',c=tf?'#ffc928':'#f4fbff',d=tf?'#ff7a1a':'#7ab8e8',fl=.35+.65*Math.abs(Math.sin(t*22));kngPoly([[-9,0],[-25,-8],[-21,0],[-25,8]],d,o,2.2);for(const s of[1,-1]){ctx.beginPath();ctx.moveTo(8,s*3);ctx.quadraticCurveTo(4,s*26*fl,-12,s*32*fl);ctx.quadraticCurveTo(-7,s*14*fl,-8,s*3);ctx.closePath();ctx.fillStyle=d;ctx.fill();ctx.strokeStyle=o;ctx.lineWidth=2.4;ctx.stroke()}aeE(0,0,14,6.5,c,o,2.4);aeE(13,0,6.5,5.6,c,o,2.2);kngPoly([[18,-3],[27,0],[18,3]],'#ff9a2a',o,1.8);ctx.restore()}
 function gldScorp(c){const r=c.r,t=sim.t+c.x*.01,o='#4a2406';ctx.save();ctx.translate(c.x,c.y);ctx.rotate(Math.atan2(c.vy,c.vx));ctx.scale(r/22,r/22);ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=o;ctx.lineWidth=3.4;ctx.beginPath();for(const s of[1,-1])for(let i=0;i<4;i++){const x=6-i*6,w=3*Math.sin(t*22+i*1.6+s);ctx.moveTo(x,s*7);ctx.lineTo(x+w,s*17);ctx.lineTo(x-4+w,s*24)}ctx.stroke();
   for(const s of[1,-1]){for(const[k,w]of[[o,8],['#e8a52a',4.4]]){ctx.strokeStyle=k;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(11,s*6);ctx.lineTo(20,s*15);ctx.lineTo(27,s*12);ctx.stroke()}const q=.25*Math.sin(t*9);ctx.save();ctx.translate(29,s*11);ctx.rotate(-s*.4);kngPoly([[-5,-6],[14,-7-4*q],[4,0],[14,6+4*q],[-5,6]],'#ffc23a',o,2.4);ctx.restore()}
@@ -7270,6 +7280,8 @@ function gldUnder(s){
     for(const q of s.gldT)if(q.t>GLD.thT){const L=GLD.thT+GLD.thS-q.t,p=drXY(q.w,q.c,50);glow(p[0],p[1],130,'#ffd84a',L<.6?.9:.35)}
     drDraw({VN:s.gldT.filter(q=>q.t>GLD.thT).flatMap(q=>gldCells(q).map(c=>({...c,a:Math.min(1,(q.t-GLD.thT)*5)})))})}}
 function gldOver(s){
+  for(const q of s.gldS||[]){const e=q.e,R=e.r+17,a=Math.min(1,q.t*5,(GLD.zS-q.t)*3),u=q.t/GLD.zS;if(a<=0||e.dead||e.gone===1)continue;ctx.save();ctx.translate(e.x,e.y);ctx.globalAlpha=.22*a;ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill();ctx.globalAlpha=a;ctx.lineCap='round';
+    for(const[c,w]of[['#4a0f30',9],['#ffd84a',5]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,R,-1.571,-1.571+6.283*(1-u));ctx.stroke();ctx.lineWidth=w*.8;ctx.beginPath();for(let i=0;i<12;i++){const b=i*.5236,r=i%3?7:12;ctx.moveTo(Math.cos(b)*(R+6),Math.sin(b)*(R+6));ctx.lineTo(Math.cos(b)*(R+r),Math.sin(b)*(R+r))}ctx.stroke()}ctx.restore()}
   for(const q of s.gldL||[]){const u=q.t/.45,al=1-u,w=GLD.bmW*(1.15-.6*u);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a);ctx.globalAlpha=al;ctx.lineCap='round';for(const[c,k]of[['#1f8a3a',2.3],['#8dff7a',1.6],['#ffffe0',.8]]){ctx.strokeStyle=c;ctx.lineWidth=w*k;ctx.beginPath();ctx.moveTo(30,0);ctx.lineTo(q.L,0);ctx.stroke()}
     for(const d of[1,-1]){ctx.strokeStyle='#ffd84a';ctx.lineWidth=5;ctx.beginPath();for(let x=30;x<q.L;x+=10)ctx.lineTo(x,d*w*1.25*Math.sin(x*.035-q.t*18));ctx.stroke()}for(let x=60,i=0;x<q.L;x+=44,i++){ctx.save();ctx.translate(x,(i%2?1:-1)*w*1.35);ctx.rotate(i%2?.7:-.7);aeE(8,0,12,5,'#c8f08a','#1f5a2a',2);ctx.restore()}ctx.restore()}
   for(const q of s.gldB||[]){if(q.t<0)continue;if(q.fl){const l=Math.min(120,Math.hypot(q.x-q.x0,q.y-q.y0));ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a);ctx.globalAlpha=.6;kngPoly([[0,-8],[-l,0],[0,8]],q.tf?'#ff9a2a':'#bfe6ff');ctx.globalAlpha=.8;kngPoly([[0,-3.5],[-l*.7,0],[0,3.5]],'#ffffff');ctx.restore()}if(q.tf)glow(q.x,q.y,34,'#ffb02e',.8);gldBird(q.x,q.y,q.a,q.tf?1.15:1,s.t+q.i,q.tf)}
@@ -7280,6 +7292,37 @@ function gldOver(s){
     if(q&&q.beam&&q.t<GLD.bmT){const u=q.t/GLD.bmT;glow(f.x+Math.cos(q.a||0)*f.r,f.y+Math.sin(q.a||0)*f.r,20+36*u,'#8dff7a',.95)}}
   // Return to Zero: the moment runs backwards. A clock without numbers winds down to nothing where he stood
   for(const q of s.gldZ||[]){const u=q.t/.8,e=bdyE(u*1.3),R=(1-e)*230+4;ctx.save();if(q.t<.2&&!calm()){ctx.globalAlpha=.45*(1-q.t/.2);ctx.fillStyle='#fff6d0';ctx.fillRect(-20,-20,W+40,W+40)}ctx.globalAlpha=1-u*u;ctx.lineCap='round';ctx.save();ctx.strokeStyle='#ffd84a';ctx.lineWidth=5*(1-u);ctx.setLineDash([10,14]);ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x1,q.y1);ctx.stroke();ctx.restore();ctx.translate(q.x,q.y);ctx.rotate(-u*7);for(const[c,w]of[['#4a0f30',13],['#ffd84a',7],['#ffffff',2.5]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(0,0,R*.78,R,0,0,6.283);ctx.stroke()}ctx.strokeStyle='#ffe9a0';ctx.lineWidth=4;ctx.beginPath();for(let i=0;i<12;i++){const a=i*.5236;ctx.moveTo(Math.cos(a)*R*.5,Math.sin(a)*R*.6);ctx.lineTo(Math.cos(a)*R*.66,Math.sin(a)*R*.82)}ctx.stroke();ctx.restore()}}
+// Return to Zero, the cutscene. Plays in loop() and draw() only: the fight stands still and step() never waits for it. Later ones in a fight skip the first act
+function gldHold(s,h){const c=s.gldC;if(!c||s.skip)return false;const a=c.t;c.t+=h*Math.min(1,2/speed);const at=t=>a<t&&c.t>=t;
+  if(c.full)for(let i=0;i<5;i++)if(at(.3+i*.2))sfx('ting',.35);if(at(c.T-(c.full?1.25:.95)))sfx('dash');if(at(c.T-(c.full?1.1:.85))){sfx('slam');sfx('holy',.7)}
+  if(c.t>=c.T){s.gldC=null;s.shk=Math.max(s.shk||0,8);s.W.push({x:c.x1,y:c.y1,r:40,v:760,l:.35,c:'#ffd84a'});sfx('tresume')}return true}
+function gldActor(f,x,y,z,rot,al,fl){const g=Object.assign(Object.create(Object.getPrototypeOf(f)),f,{bdG:1,gone:0,gwH:0,fl:fl||0,stn:0,frz:0,slw:0,jinv:0,grb:null,x:0,y:0});if(g.bx)g.bx={...g.bx,q:null,ru:null};z*=54/f.r;ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.rotate(rot);ctx.scale(z,z);if(isRetro(g))pxBall(g);else{if(!g.tri&&!g.d.nck)drawW(g);drawBall(g)}ctx.restore()}
+function gldScene(s,c){const t=c.t,T=c.T,cm=calm(),p=c.full?t:t+GLD.cs-T,I=bdyE(t/.28),O=bdyC((t-T+.32)/.32),w=t*(cm?.2:1),f=c.f,e=c.e;
+  ctx.save();ctx.setTransform(k,0,0,k,0,0);ctx.lineCap=ctx.lineJoin='round';
+  // it swallows the arena from where he was about to be hit, and lets go from where he stands now
+  if(cm)ctx.globalAlpha=Math.min(I,1-O);else{ctx.beginPath();ctx.arc(c.x,c.y,860*I,0,6.283);ctx.clip();if(O>0){ctx.beginPath();ctx.rect(0,0,W,W);ctx.arc(c.x1,c.y1,860*O*O,0,6.283);ctx.clip('evenodd')}}
+  const A0=ctx.globalAlpha,G=ctx.createRadialGradient(300,300,20,300,300,430);G.addColorStop(0,'#6a1f58');G.addColorStop(.5,'#2c0a2e');G.addColorStop(1,'#0a0212');ctx.fillStyle=G;ctx.fillRect(0,0,W,W);
+  const a2=bdyC((p-1.4)/.2),a1=1-a2; // act one: the attack is unmade. Act two: he arrives
+  ctx.save();ctx.translate(300,300);ctx.rotate(-w*.5);ctx.globalAlpha=A0*(.16+.3*a2);for(let i=0;i<18;i++){ctx.rotate(.3491);kngPoly([[60,-3],[640,-34],[640,34],[60,3]],i%2?'#ffd84a':'#ff7abf')}ctx.restore();
+  // the clock runs backwards, faster and faster, then closes into a zero
+  {const z=bdyE((p-1.55)/.45),R=232-(232-150)*z,sq=1-.32*z,wd=1+2.4*z,sp=-(p*p*5.5)*(cm?.15:1);ctx.save();ctx.translate(300-155*z,300-26*z);for(const[q,b]of[['#4a0f30',17],['#ffd84a',9],['#fffbe0',3]]){ctx.strokeStyle=q;ctx.lineWidth=b*wd;ctx.beginPath();ctx.ellipse(0,0,R*sq,R,0,0,6.283);ctx.stroke()}
+    ctx.globalAlpha=A0*(1-z);ctx.strokeStyle='#ffe9a0';for(let i=0;i<60;i++){const a=i*.10472,l=i%5?8:24;ctx.lineWidth=i%5?2:6;ctx.beginPath();ctx.moveTo(Math.cos(a)*(R-16),Math.sin(a)*(R-16));ctx.lineTo(Math.cos(a)*(R-16-l),Math.sin(a)*(R-16-l));ctx.stroke()}
+    for(const[m,l,b]of[[1,178,8],[.083,118,13]])for(let i=cm?0:5;i>=0;i--){const a=sp*m-1.571+i*.09*m*p;ctx.globalAlpha=A0*(1-z)*(i?.12:1);ctx.strokeStyle='#ffd84a';ctx.lineWidth=b;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*l,Math.sin(a)*l);ctx.stroke()}ctx.restore()}
+  // act one: whatever he threw flies back to him and is gone, his own steps too
+  if(a1>0&&c.full){const u=bdyC((p-.25)/1.05),b=Math.atan2(e.vy,e.vx),x=300+Math.cos(b)*90*(1-u),y=300+Math.sin(b)*90*(1-u);
+    for(let i=4;i>0;i--)gldActor(e,300+Math.cos(b)*(90*(1-u)+i*46*(1-u)),300+Math.sin(b)*(90*(1-u)+i*46*(1-u)),1.35,0,A0*a1*.16*(1-u));
+    const L=c.g.length?c.g:[];for(let i=0;i<Math.max(26,L.length);i++){const g=L[i]||[300+Math.cos(i*2.4)*(170+i*7),300+Math.sin(i*2.4)*(170+i*7)],v=bdyC((u-bdyN(i)*.35)/.65),q=v*v,a=q*1.5,dx=g[0]-300,dy=g[1]-300,X=300+(dx*Math.cos(a)-dy*Math.sin(a))*(1-q),Y=300+(dx*Math.sin(a)+dy*Math.cos(a))*(1-q);if(v>=1)continue;ctx.globalAlpha=A0*a1;glow(X,Y,L[i]?34:20,'#ffd84a',.8*A0*a1);bdyStar(X,Y,(L[i]?20:10)*(1-.5*q),i-w*6,i%3?'#fff6cc':'#ff9fd0')}
+    gldActor(e,x,y,1.35,-.5*Math.sin(u*3.14),A0*a1)}
+  // act two: he glides in, larger than life, his stand at his shoulder, the enemy small and helpless in front of him
+  if(a2>0){const u=bdyE((p-1.4)/.35),d=(p-1.75)*10;ctx.globalAlpha=A0;const bx=448+(1-u)*420-d,by=300;glow(bx,by,250,'#ffd84a',.55*A0*u);gldActor(f,bx,by,1.95,-.06,A0*u);
+    gldActor(e,145-(1-u)*240,274,.9,-.18+d*.02,A0*u);gldStand(bx-158+(1-u)*160,142,1.25,1,w*1.5,A0*u,null,1)}
+  // the name
+  {const u=bdyC((p-1.6)/.16);if(u>0){const z=cm?1:1+1.6*(1-bdyE(u)),y=505;ctx.save();ctx.globalAlpha=A0*u;kngPoly([[0,y-62],[600,y-86],[600,y+34],[0,y+58]],'rgba(20,4,24,.82)','#ffd84a',4);ctx.translate(300,y);ctx.rotate(-.04);ctx.scale(z,z);ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='900 62px system-ui,sans-serif';for(const[b,q]of[[18,'#4a0f30'],[8,'#ffd84a']]){ctx.lineWidth=b;ctx.strokeStyle=q;ctx.strokeText('RETURN TO ZERO',0,8,540)}ctx.fillStyle='#ffffff';ctx.fillText('RETURN TO ZERO',0,8,540);ctx.font='800 20px system-ui,sans-serif';ctx.fillStyle='#ffe9a0';ctx.fillText('That attack never happened.',0,40,520);ctx.restore()}}
+  // film bars, and a flash on the way in and on the stamp
+  ctx.globalAlpha=A0;ctx.fillStyle='#000000';ctx.fillRect(0,0,W,40*I);ctx.fillRect(0,W-40*I,W,40*I);
+  if(!cm)for(const v of[t/.2,(p-1.76)/.22])if(v>=0&&v<1){ctx.globalAlpha=.55*(1-v)*(1-v);ctx.fillStyle='#fff6d0';ctx.fillRect(0,0,W,W)}
+  ctx.restore();
+  if(!cm&&O>0&&O<1)bdyRing(c.x1,c.y1,860*O*O,12*(1-O)+3,'#ffd84a',1)}
 const BXK={eclipse:[eclTick,eclBack,eclFace],koi:[koiTick,koiBack,koiFace],kraken:[qnTick,qnBack,qnFace],grandmaster:[gwTick,gwAura,gwFace],onearmy:[vetTick,vetBack,vetFace],maffia:[gldTick,gldBack,gldFace]};
 function bxTick(s,h){for(const f of s.F)if(BXK[f.d.id]&&!f.dead&&f.hp>0)BXK[f.d.id][0](s,f,h);eclFx(s,h);koiFx(s,h);qnFx(s,h);gwFx(s,h);vetFx(s,h);gldFx(s,h)}
 
@@ -7289,7 +7332,7 @@ function bxTick(s,h){for(const f of s.F)if(BXK[f.d.id]&&!f.dead&&f.hp>0)BXK[f.d.
 const bdyC=u=>u<0?0:u>1?1:u,bdyE=u=>1-Math.pow(1-bdyC(u),3),bdyN=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
 const BDYB={archdemon:f=>dmnBack(f),eclipse:f=>eclBack(f),koi:f=>koiBack(f),kraken:f=>qnBack(f),grandmaster:f=>gwAura(f),onearmy:f=>vetBack(f),maffia:f=>gldBack(f)};
 // leftovers of a boss fight: with the clock stopped they would hang in the air for the whole death
-const BDYL=['KSW','KWV','APL','AFL','DFB','DFL','DSL','ecS','ecM','ecZ','ecT','ecF','ecB','koC','koF','koL','koP','qnR','qnS','qnL','qnI','gwF','gwP','gwG','gwB','gwS','vetU','vetC','vetX','vetB','vetR','vetN','vetP','vetM','gldB','gldT','gldL','gldZ','gldI'];
+const BDYL=['KSW','KWV','APL','AFL','DFB','DFL','DSL','ecS','ecM','ecZ','ecT','ecF','ecB','koC','koF','koL','koP','qnR','qnS','qnL','qnI','gwF','gwP','gwG','gwB','gwS','vetU','vetC','vetX','vetB','vetR','vetN','vetP','vetM','gldB','gldT','gldL','gldZ','gldI','gldS','gldC'];
 function bdyAdd(s,f){
   if(!BDY[f.d.id]||f.bdCopy||f.pgPrint||f.gwC)return false;
   const g=Object.assign(Object.create(Object.getPrototypeOf(f)),f,{bdG:1,dead:false,gone:0,gwH:0,fl:0,stn:0,frz:0,bld:0,slw:0,grb:null,ph2:0,x:bxClamp(f.x,f.r),y:bxClamp(f.y,f.r)});
@@ -7438,7 +7481,7 @@ const BSR={odds:1/3,p0:12,hp:160,dmg:1.5}; // tuned so he is a little harder tha
 function bsRoll(w){const Q=AD.run;if(w%5!==4||!Q||(w===4&&AD.nem))return false;if(Q.bR!==w){Q.bR=w;Q.bK=Math.random()<BSR.odds;Q.bI=BOSS[Math.random()*BOSS.length|0].id}return Q.bK}
 // no perks: whatever points a normal boss gained since match 5 go half into HP (+10 each) and half into damage (+10% each)
 // which boss it is (bI) is kept with the roll; runs saved before the second boss came have none and meet the King. BSA: Adventure numbers and line per boss
-const BSA={swordking:{hp:BSR.hp,dmg:BSR.dmg,say:'Kneel, or be made to kneel.'},archangel:{hp:135,dmg:1.4,say:'Be not afraid.'},archdemon:{hp:145,dmg:1.38,say:'Abandon all hope.'},eclipse:{hp:145,dmg:1.4,say:'Look at me. It is the last thing you will see.'},koi:{hp:145,dmg:1.4,say:'I swam up the sky. You are just rain.'},kraken:{hp:150,dmg:1.4,say:'The arena was always my mouth.'},grandmaster:{hp:125,dmg:1.08,say:'I have read how this ends.'},onearmy:{hp:135,dmg:1.35,say:'You brought a weapon. I brought the whole army.'},maffia:{hp:135,dmg:1.35,say:'You will never arrive at the truth. You will only arrive at zero.'}};
+const BSA={swordking:{hp:BSR.hp,dmg:BSR.dmg,say:'Kneel, or be made to kneel.'},archangel:{hp:135,dmg:1.4,say:'Be not afraid.'},archdemon:{hp:145,dmg:1.38,say:'Abandon all hope.'},eclipse:{hp:145,dmg:1.4,say:'Look at me. It is the last thing you will see.'},koi:{hp:145,dmg:1.4,say:'I swam up the sky. You are just rain.'},kraken:{hp:150,dmg:1.4,say:'The arena was always my mouth.'},grandmaster:{hp:125,dmg:1.08,say:'I have read how this ends.'},onearmy:{hp:135,dmg:1.35,say:'You brought a weapon. I brought the whole army.'},maffia:{hp:125,dmg:1.2,say:'You will never arrive at the truth. You will only arrive at zero.'}};
 function bsCard(w){const d=BOSS.find(b=>AD.run&&b.id===AD.run.bI)||BOSS[0],A=BSA[d.id],ex=Math.max(0,Math.floor(.9*Math.max(adPts(),Math.round((w+1)*ADT.rate.y)))-9),m=adFresh();m.list=[];m.budget=BSR.p0+ex;m.hp=Math.round(A.hp+5*ex);m.dmg=A.dmg*(1+.05*ex);
   const c={d,tier:'r',boss:true,m,mult:3,extra:0,say:A.say};adRampC(c,w);return c}
 // art: smooth shapes only. x runs along the blade
@@ -8262,6 +8305,7 @@ for(const w of s.W){if(w.px){const p=1-w.l/.3,e=1-Math.pow(1-p,3),R=w.r*(.2+.8*e
   ctx.globalAlpha=1;
   ctx.textAlign='center';
   popDraw(s);
+  if(s.gldC&&!s.over&&!s.skip)gldScene(s,s.gldC);
   ctx.globalAlpha=1;
   (s.ALL||s.F).forEach((f,i)=>{
     const p=Math.max(0,f.hp/f.max);
@@ -8383,7 +8427,7 @@ function loop(t){
   if(sim)flPre(t);
   if(!sim)return;
   acc+=Math.min(.05,(t-last)/1000)*speed;last=t;
-  while(acc>=H){acc-=H;if(sim.over){if(bdyHold(sim,H)||koHold(sim,H))continue;sim.ko+=H;fx(H)}else if(sim.hs>0)sim.hs-=H;else step(H)}
+  while(acc>=H){acc-=H;if(sim.over){if(bdyHold(sim,H)||koHold(sim,H))continue;sim.ko+=H;fx(H)}else if(gldHold(sim,H))continue;else if(sim.hs>0)sim.hs-=H;else step(H)}
   draw();
   if(sim.over&&sim.ko>1.4){finish();return}
   raf=requestAnimationFrame(loop);
