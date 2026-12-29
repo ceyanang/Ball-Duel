@@ -600,7 +600,7 @@ const ALL=[
 const BOSS=[{id:'swordking',name:'The Sword King',col:'#6a35b8',spin:2.9,len:96,spd:200,w:'kingsw',boss:1,hp0:140,dmg0:5,kb:1.6,grow:'A boss. Every swing winds back, then crashes down. Giant swords rain on random spots, and when he kneels, shockwaves bounce around the arena and stun. Parry him and he spins faster. Below 65% HP he becomes the Dark Sword King with a second sword. He never grows.',up:f=>{f.knH=1},pr:f=>kngParried(f),st:f=>kngStat(f)},
 {id:'archangel',name:'Archangel',col:'#ffd76a',spin:0,len:0,spd:190,w:null,nm:1,boss:1,hp0:115,kb:.3,hcd:.1,grow:'A boss. A ball of light with six wings and far too many eyes. Small swords circle it and cut anyone who comes close, and it slowly heals. Holy Fire lights up the walls one section at a time. Ascension: it leaps away, a laser hunts you, and it crashes down where the laser stopped. Judgment: it hides behind its wings in the middle, then opens them and hits everything. Below 65% HP its true form opens: no more healing, but Holy Fire runs both ways, two lasers hunt you and Judgment strikes twice. It never grows.',up:f=>{},st:f=>arcStat(f)},
 {id:'archdemon',name:'Archdemon',col:'#8e1420',spin:2.5,len:16,spd:195,w:null,nm:1,nck:1,boss:1,hp0:115,dmg0:2.8,kb:1.3,hcd:.5,grow:'A boss. A horned furnace swinging a huge spiked mace on a long chain. Hell Chain: it throws the mace back, shoots it straight at you, drags you in and spins like mad. Ring of Fire: three waves of flames. It opens its belly and lets out three imps, and every imp that is destroyed heals it for the HP the imp had. Below 65% HP it grows wings and opens a portal in every corner: imps now come through the portals, and it flies across the arena burning a + and then an X into the floor. It never grows stronger.',up:f=>{f.dmnH=1},st:f=>dmnStat(f)},
-{id:'eclipse',name:'Eclipse Empress',col:'#1a1030',spin:0,len:0,spd:185,w:null,nm:1,boss:1,hp0:140,kb:.3,hcd:.1,grow:'A boss. Half sun, half moon, circled by stars. Solar Flare: she turns into a full sun, rushes you and whips a huge flare around herself. Parry it and it swings the other way. Star Storm: moonlight covers her, a rift to the cosmos tears open in the middle and stars burst out of it. Totality: the arena goes dark and a flare burns everything outside the drifting moonlight. Below 65% HP the moon covers the sun and the Total Eclipse begins: two weaker flares burn almost all the time and meteors streak across the arena. Blinding Light: the moon slides off and a giant beam takes one slow, full turn. Zodiac Ring: a ring of star signs closes in with a single gap. She never grows.',up:f=>{},st:f=>bxStat(f)},
+{id:'eclipse',name:'Eclipse Empress',col:'#1a1030',spin:0,len:0,spd:185,w:null,nm:1,boss:1,hp0:140,kb:.3,hcd:.1,grow:'A boss. Half sun, half moon, circled by stars. Solar Flare: she turns into a full sun, rushes you and whips a huge flare around herself. Parry it and it swings the other way. Star Storm: moonlight covers her, a rift to the cosmos tears open in the middle and stars burst out of it. Totality: the arena goes dark and a flare burns everything outside the drifting moonlight. Below 65% HP the moon covers the sun and the Total Eclipse begins: two weaker flares burn almost all the time and meteors streak across the arena. Blinding Light: the moon slides off and a giant beam sweeps across the arena and slows down on whoever it burns. Zodiac Ring: a ring of star signs closes in with a single gap. She never grows.',up:f=>{},st:f=>bxStat(f)},
 {id:'koi',name:'Kaiju Koi',col:'#c8262a',spin:0,len:0,spd:215,w:null,nm:1,boss:1,hp0:125,kb:.3,hcd:.1,grow:'A boss. A giant koi whose tail slaps send out water crescents. Whirlpool: a spiral drags you in. Wall Dive: it jumps into one wall and bursts out of another, right at you. Waterfall: a torrent slams you into the wall. Below 65% HP it leaps through the golden gate and becomes a dragon: three crescents at once, three dives in a row, and Dragon Claws instead of the Waterfall. It never grows stronger.',up:f=>{},st:f=>bxStat(f)},
 {id:'kraken',name:'The Drowned Queen',col:'#176e70',spin:0,len:0,spd:180,w:null,nm:1,boss:1,hp0:130,kb:.3,hcd:.1,grow:'A boss. Her tentacles whip whoever comes close. Wallbreakers: a wall boils, then a giant tentacle slams across the arena. Riptide: a current drags you to one wall, right where the next tentacle lands. Ink Bloom: she bursts, and inked balls deal half damage for 3 seconds. Below 65% HP she sinks, a huge eye opens under the arena and the Kraken comes up: more arms, and Wallbreakers leaves only one safe lane. She never grows.',up:f=>{},st:f=>bxStat(f)},
 {id:'grandmaster',name:'Grandmaster Wizard',col:'#fff4d6',spin:2.4,len:58,spd:195,w:'gwstaff',nm:1,boss:1,hp0:110,dmg0:2,kb:.3,hcd:.1,bb:5,grow:'A boss. White robes, a golden staff and a glowing tome. His lightning always bounces 5 times. The four corners take turns bursting into pillars of flame, all fight long. Portal: two gates open on opposite walls and rapid magic darts seal off a lane between them. Transfiguration: he turns into a purple holo copy of another ball in the arena for 5 seconds, with all of its growth and perks. Page Storm: pages tear out of the tome and hunt you. Below 65% HP his own book swallows him and he comes out one with it: 3 huge explosive fireballs instead of lightning, portals that fire full beams and last longer, more pages, and instead of transforming he summons 2 invincible copies of a random ball (in Adventure: of you) for 4 seconds. He never grows.',up:f=>{},st:f=>gwStat(f)},
@@ -6395,13 +6395,13 @@ const bxAim=(f,l)=>{const e=foe(f);return e&&e!==f&&!e.dead?[e.x+e.vx*(l||0),e.y
 // spc seconds between specials, tf share of HP where the eclipse starts, tfT length of the transformation
 // Half sun, half moon. fl* Solar Flare (charge, swing time, turn speed, reach, damage, dash speed; a parry turns it around). st* Star Storm (rift opens, stars, gap, flight time, radius, damage)
 // to* Totality (countdown, safe radius, drift speed, damage)
-// Eclipse. c* the corona flares (turn speed, reach, damage, gap, seconds on, seconds off), pW how close a weapon must be to parry a flare that reaches its ball. bl* Blinding Light (moon slides off, one full turn, moon comes back, half width, damage, gap)
+// Eclipse. c* the corona flares (turn speed, reach, damage, gap, seconds on, seconds off), pW how close a weapon must be to parry a flare that reaches its ball. bl* Blinding Light (moon slides off, sweep in radians, turn speed, share of that speed while it burns someone, longest time, moon comes back, half width, damage, gap)
 // me* Meteor Shower (gap, speed, size, damage). zn* Zodiac Ring (warning, closing time, half angle of the gap, damage)
 const ECG={spc:1.1,tf:.65,tfT:2.4,flC:.65,flS:.85,flV:11,flL:165,flD:15,flX:420,stO:.55,stN:20,stG:.12,stT:.85,stR:34,stD:6.5,toT:2.8,toR:140,toV:70,toD:12,
-  cV:2.4,cL:140,cD:4.7,cG:.5,cOn:4.5,cOff:.9,pW:45,blI:1,blT:6.5,blO:.5,blW:34,blD:3.5,blG:.2,meG:.7,meV:520,meR:20,meD:6.2,znI:.6,znT:3.2,znA:.55,znD:13};
+  cV:2.4,cL:140,cD:4.7,cG:.5,cOn:4.5,cOff:.9,pW:45,blI:1,blA:3.6,blV:1.5,blS:.35,blT:4.5,blO:.5,blW:34,blD:3.5,blG:.2,meG:.7,meV:520,meR:20,meD:6.2,znI:.6,znT:3.2,znA:.55,znD:13};
 const ecSm=u=>{u=bdyC(u);return u*u*(3-2*u)},eclStorm=f=>(sim.ecS||[]).some(q=>q.o===f&&!q.end);
 // how far the moon has slid off the sun (Blinding Light)
-const eclMo=k=>{const q=k&&k.q;return q&&q.bl?ecSm(q.t/(ECG.blI*.8))*(1-ecSm((q.t-ECG.blI-ECG.blT)/ECG.blO)):0};
+const eclMo=k=>{const q=k&&k.q;return q&&q.bl?ecSm(q.t/(ECG.blI*.8))*(q.off?1-ecSm((q.t-q.off)/ECG.blO):1):0};
 // the flares that burn right now: [angle, reach, damage]
 function eclRays(f){const k=f.bx,K=sk(f);if(!k)return[];const q=k.q;if(q&&q.fl)return q.t>ECG.flC?[[k.a,ECG.flL*K,ECG.flD]]:[];
   if(!(k.tf||f.pgPrint)||k.cn<.6)return[];return[0,Math.PI].map(x=>[k.a+x,ECG.cL*K*k.cn,ECG.cD])}
@@ -6417,10 +6417,10 @@ function eclTick(s,f,h){
   eclBurn(s,f,k);
   if(f.pgPrint)return;
   if(k.tf&&(k.mt-=h)<=0){k.mt=ECG.meG*(.6+.8*Math.random());const a=.45+Math.random()*.3,C=Math.cos(a),S=Math.sin(a),x=60+Math.random()*(W-120),y=60+Math.random()*(W-120),b=Math.min((x+40)/C,(y+40)/S);(s.ecM=s.ecM||[]).push({o:f,x:x-C*b,y:y-S*b,vx:C*ECG.meV,vy:S*ECG.meV,t:0,z:.8+Math.random()*.5})}
-  if(q){q.t+=h;if(q.tfm)eclTurn(s,f,k,q);else if(q.fl)eclSwing(s,f,k,q,h);else eclLight(s,f,k,q);return}
+  if(q){q.t+=h;if(q.tfm)eclTurn(s,f,k,q);else if(q.fl)eclSwing(s,f,k,q,h);else eclLight(s,f,k,q,h);return}
   if((k.t-=h)>0)return;
   const n=k.n++%(k.tf?2:3);
-  if(k.tf){if(!n){const p=bxAim(f),d=Math.random()<.5?1:-1;k.q={v0:'BLINDING LIGHT',bl:1,t:0,x:f.x,y:f.y,d,a0:p?Math.atan2(p[1]-300,p[0]-300)+Math.PI:0,a:0,g:new Map,v:[f.vx,f.vy]};k.q.a=k.q.a0;bxSay(s,f,'BLINDING LIGHT!','#fff3c2','#5a3000');sfx('charge');sfx('holy')}
+  if(k.tf){if(!n){const p=bxAim(f),d=Math.random()<.5?1:-1;k.q={v0:'BLINDING LIGHT',bl:1,t:0,x:f.x,y:f.y,d,a0:(p?Math.atan2(p[1]-300,p[0]-300):0)-d*ECG.blA/2,p:0,a:0,g:new Map,v:[f.vx,f.vy]};k.q.a=k.q.a0;bxSay(s,f,'BLINDING LIGHT!','#fff3c2','#5a3000');sfx('charge');sfx('holy')}
     else{k.t=ECG.spc+ECG.znI+ECG.znT;(s.ecZ=s.ecZ||[]).push({o:f,t:0,a:Math.random()*6.283,d:Math.random()<.5?1:-1,R:440,m:new Set});bxSay(s,f,'ZODIAC RING!','#bfe0ff','#1a0a3a');sfx('blackhole')}}
   else if(!n){k.q={v0:'SOLAR FLARE',fl:1,t:0,m:new Set,v:[f.vx,f.vy]};bxSay(s,f,'SOLAR FLARE!','#ffd34d','#5a1a02');sfx('charge')}
   else if(n===1){k.t=ECG.spc+ECG.stO+ECG.stN*ECG.stG;(s.ecS=s.ecS||[]).push({o:f,t:0,n:0,L:[]});bxSay(s,f,'STAR STORM!','#e8e4ff','#1a0a3a');sfx('blackhole')}
@@ -6441,12 +6441,12 @@ function eclTurn(s,f,k,q){const u=ecSm(q.t/.8);f.gone=2;f.jinv=Math.max(f.jinv||
   if(!q.s1&&q.t>.8){q.s1=1;sfx('fuse')}
   if(!q.s2&&q.t>ECG.tfT-.45){q.s2=1;sfx('ting')}
   if(q.t>=ECG.tfT){bxEnd(f,0,1);bxTrue(s,f,'TOTAL ECLIPSE','#ffc23a','#1a0a3a');k.n=Math.random()*2|0;k.a=Math.random()*6.283;s.ecB={t:0,x:f.x,y:f.y};sfx('thunder',.7)}}
-// the moon slides off and the bare sun fires one beam that takes a full, slow turn
-function eclLight(s,f,k,q){const u=ecSm(q.t/(ECG.blI*.8)),w=q.t-ECG.blI;f.vx=f.vy=0;f.x=q.x+(300-q.x)*u;f.y=q.y+(300-q.y)*u;if(w<0){f.gone=2;return}f.gone=0;
+const eclLit=(f,a,t)=>{const C=Math.cos(a),S=Math.sin(a);return!t.gone&&dSeg(t.x,t.y,{x:f.x,y:f.y},{x:f.x+C*900,y:f.y+S*900})<t.r*.85+ECG.blW&&(t.x-f.x)*C+(t.y-f.y)*S>0};
+// the moon slides off and the bare sun fires one beam. It sweeps across the side her enemy is on, and slows down while it burns someone
+function eclLight(s,f,k,q,h){const u=ecSm(q.t/(ECG.blI*.8)),w=q.t-ECG.blI;f.vx=f.vy=0;f.x=q.x+(300-q.x)*u;f.y=q.y+(300-q.y)*u;if(w<0){f.gone=2;return}f.gone=0;
   if(!q.on){q.on=1;sfx('hado');sfx('boom');s.shk=Math.max(s.shk||0,8)}
-  if(w>=ECG.blT){if(w>=ECG.blT+ECG.blO)bxEnd(f,0,ECG.spc);return}
-  q.a=q.a0+q.d*6.283*w/ECG.blT;const C=Math.cos(q.a),S=Math.sin(q.a);
-  for(const t of tg(f))if(!(q.g.get(t)>s.t)&&dSeg(t.x,t.y,{x:f.x,y:f.y},{x:f.x+C*900,y:f.y+S*900})<t.r*.85+ECG.blW&&(t.x-f.x)*C+(t.y-f.y)*S>0&&bxHurt(f,t,ECG.blD,'light',1)){q.g.set(t,s.t+ECG.blG);wzFx(t.x,t.y,'#fff3c2',5)}}
+  if(!q.off&&(q.p>=ECG.blA||w>=ECG.blT))q.off=q.t;if(q.off){if(q.t>=q.off+ECG.blO)bxEnd(f,0,ECG.spc);return}
+  const L=tg(f).filter(t=>eclLit(f,q.a,t));q.p=Math.min(ECG.blA,q.p+h*ECG.blV*(L.length?ECG.blS:1));q.a=q.a0+q.d*q.p; for(const t of L)if(!(q.g.get(t)>s.t)&&bxHurt(f,t,ECG.blD,'light',1)){q.g.set(t,s.t+ECG.blG);wzFx(t.x,t.y,'#fff3c2',5)}}
 function eclFx(s,h){
   if(s.ecS){for(const q of s.ecS){q.t+=h;if(q.o.dead&&!q.end)q.end=q.t;
       while(!q.end&&q.n<ECG.stN&&q.t>ECG.stO+q.n*ECG.stG){const p=q.n%3===1&&bxAim(q.o,.45),x=bxClamp(p?p[0]:45+Math.random()*(W-90),40),y=bxClamp(p?p[1]:45+Math.random()*(W-90),40);q.L.push({x,y,t:0,i:q.n++});if(q.n%2)sfx('ting',.35)}
@@ -6538,7 +6538,7 @@ function eclZodiac(q){const t=q.t,u=bdyC(t/ECG.znI),R=q.R,G=ECG.znA,w=40*Math.mi
 function eclOver(s){
   for(const q of s.ecZ||[])eclZodiac(q);
   for(const f of s.F)if(f.d.id==='eclipse'&&!f.dead)eclFlare(f);
-  for(const f of s.F){const k=f.bx,q=f.d.id==='eclipse'&&!f.dead&&k&&k.q;if(!q||!q.bl)continue;const v=q.t-ECG.blI,W2=ECG.blW,on=bdyC(v/.18)*(1-bdyC((v-ECG.blT)/.3)),c=calm()?0:1;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(q.a);
+  for(const f of s.F){const k=f.bx,q=f.d.id==='eclipse'&&!f.dead&&k&&k.q;if(!q||!q.bl)continue;const v=q.t-ECG.blI,W2=ECG.blW,on=bdyC(v/.18)*(q.off?1-bdyC((q.t-q.off)/.3):1),c=calm()?0:1;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(q.a);
     if(v<0){const u=bdyC(q.t/ECG.blI);ctx.globalAlpha=.25+.5*u;ctx.strokeStyle='#fff3c2';ctx.lineWidth=2+5*u;ctx.setLineDash([18,12]);ctx.beginPath();ctx.moveTo(f.r,0);ctx.lineTo(900,0);ctx.stroke()}
     else if(on>0){const p=1+.06*c*Math.sin(s.t*34);glowBar(f.r*.4,900,W2*3.2*on,'#ffb03a',.7);
       for(const[c,w]of[['#ff9a1f',1.12],['#ffd34d',.92],['#fff3c2',.68],['#ffffff',.4]]){const y=W2*w*on*p;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(f.r*.55,-y*.7);ctx.quadraticCurveTo(f.r*1.3,-y,f.r*2.2,-y);ctx.lineTo(900,-y);ctx.lineTo(900,y);ctx.lineTo(f.r*2.2,y);ctx.quadraticCurveTo(f.r*1.3,y,f.r*.55,y*.7);ctx.closePath();ctx.fill()}
