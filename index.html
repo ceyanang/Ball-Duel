@@ -4607,8 +4607,35 @@ function spFly(G,f,t){const v=Math.hypot(G.vx,G.vy)||1,c=G.vx/v,n=G.vy/v,z=G.r/3
   const p=e||{x:G.x+c*G.r*2.7,y:G.y+n*G.r*2.7,r:G.r*.9};adGO(f);spStand(G.x,G.y,z,t,.95,Math.atan2(p.y-G.y,p.x-G.x),-c,-n,f.tw);spFlurry(G.x,G.y,p,z*.85,t,e?12:7,!!e,f.tw)}
 function spDraw(f,over){const k=f.dlS;if(!k||f.dlJ||sim.ts>0&&sim.tso===f||!!k.e!==over)return;const t=sim.t,z=f.r/54*1.1,v=Math.hypot(f.vx,f.vy)||1;adGO(f);
   spStand(k.x,k.y,z,t,.95,k.e?k.a:null,-f.vx/v,-f.vy/v,f.tw);if(k.e&&Math.hypot(k.e.x-k.x,k.e.y-k.y)<k.e.r+f.r*2.4)spFlurry(k.x,k.y,k.e,z*.95,t,k.bt>0?14:9,true,f.tw)}
+// The World's knives (s.TWK): in stopped time the stand throws one every c seconds (sooner with Stand Rush). It glides g px, hangs in the air pointing where it was aimed, and flies straight that way when time resumes.
+// Each deals k times a stand blow and heals like one. No homing, one target, gone at the wall. The stop sign is only looks: 14 px more reach was worth about 17 points of win rate. sp = aim spread, v = flying speed
+const TWP={k:.5,c:.45,cq:.06,sp:.3,g:90,v:1000};
+function twThrow(s,D,e,G,h){
+  D.twK=(D.twK===undefined?.15:D.twK)-h;if(D.twK>0)return;
+  const d=Math.hypot(e.x-G.x,e.y-G.y)-e.r;if(d<G.r+50)return;
+  D.twK=TWP.c/(1+TWP.cq*(D.tsh||0));const a=Math.atan2(e.y-G.y,e.x-G.x)+(Math.random()-.5)*2*TWP.sp,c=Math.cos(a),n=Math.sin(a);
+  (s.TWK=s.TWK||[]).push({o:D,x:G.x+c*G.r*.6,y:G.y+n*G.r*.6,vx:c*TWP.v,vy:n*TWP.v,g:Math.min(TWP.g,d-40)});sfx('shuriken',.5)}
+function twHang(s,h){for(const p of s.TWK||[])if(p.o===s.tso&&p.g>0){const m=Math.min(p.g,p.g*h*9+h*20);p.g-=m;p.x+=p.vx/TWP.v*m;p.y+=p.vy/TWP.v*m}}
+function twFly(s,h,sd){if(!s.TWK||!s.TWK.length)return;
+  for(const p of s.TWK){if(p.dead)continue;const o=p.o;if(o.dead){p.dead=1;continue}
+    p.x+=p.vx*h;p.y+=p.vy*h;
+    for(const t of tg(o))if(Math.hypot(t.x-p.x,t.y-p.y)<t.r+8){p.dead=1;p.d=p.d||(o.tsDmg||o.dmg)*TSM*TWP.k;const st0=o.steal;o.steal=o.tw?o.twSt:0;jzHit(o,t,sd,p.d);o.steal=st0;break}
+    if(!p.dead&&(p.x<0||p.x>W||p.y<0||p.y>W)){p.dead=1;spark(Math.max(4,Math.min(W-4,p.x)),Math.max(4,Math.min(W-4,p.y)),'#dfe6ef',4)}}
+  s.TWK=s.TWK.filter(p=>!p.dead)}
+function twDraw(s,still){for(const p of s.TWK||[]){if((s.ts>0&&s.tso===p.o)!==still)continue;
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.lineCap='round';ctx.lineJoin='round';
+  if(still){ctx.strokeStyle='rgba(255,226,122,.45)';ctx.lineWidth=2;ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(30,0);ctx.lineTo(74,0);ctx.stroke();ctx.setLineDash([])}
+  else{const g=ctx.createLinearGradient(-90,0,0,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,.7)');ctx.strokeStyle=g;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-90,0);ctx.lineTo(-20,0);ctx.stroke()}
+  ctx.strokeStyle='#1c1622';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-24,0);ctx.lineTo(-9,0);ctx.stroke();ctx.strokeStyle='#7b1e3a';ctx.lineWidth=5;ctx.stroke();
+  kngPoly([[-5,-6],[14,-6],[27,0],[14,6],[-5,6]],'#eef3f9','#2b313c',2.2);kngPoly([[-8,-8],[-4,-8],[-4,8],[-8,8]],'#ffd34d','#6a4a00',1.6);
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-1,-2.5);ctx.lineTo(14,-2.5);ctx.stroke();ctx.restore()}}
+// The World's weapon: a road stop sign, top edge pointing away from him
+function twSign(r0,e){const R=29,x=e-R*.92,O=k=>{const L=[];for(let i=0;i<8;i++){const q=.3927+i*.7854;L.push([x+Math.cos(q)*k,Math.sin(q)*k])}return L};
+  ctx.lineCap='round';ctx.strokeStyle='#3b424d';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(r0,0);ctx.lineTo(x,0);ctx.stroke();ctx.strokeStyle='#aab4c1';ctx.lineWidth=5.5;ctx.stroke();
+  kngPoly(O(R),'#ffffff','#3a0a0e',2.6);kngPoly(O(R-4.5),'#d3202c');
+  ctx.save();ctx.translate(x,0);ctx.rotate(Math.PI/2);ctx.fillStyle='#ffffff';ctx.font='900 18px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('STOP',0,1,43);ctx.restore()}
 function dlTick(s,h,sd){
-  spTick(s,h);
+  spTick(s,h);twFly(s,h,sd);
   for(const f of s.F){
     if(!f.dlJ||f.dead)continue;const e=foe(f),J=f.dlJ,G=J.G;
     if(!e||e.dead||J.t<=0){f.dlJ=null;continue}
@@ -4638,6 +4665,7 @@ function dlBeamDraw(s){
     ctx.globalAlpha=k;ctx.strokeStyle='#f1e6ff';ctx.lineWidth=DLP.sfW*.35*(.4+.6*k);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x2,b.y2);ctx.stroke();ctx.restore()}
 }
 function dlDraw(s){
+  twDraw(s,false);
   if(!(s.ts>0))dlBeamDraw(s);
   // Judge: the released stand, drawn like the one in stopped time
   if(!(s.ts>0))for(const f of s.F){if(!f.dlJ||f.dead)continue;spFly(f.dlJ.G,f,s.t)}
@@ -4670,6 +4698,7 @@ function skDeflect(s,f,rng){
   for(const p of s.SF||[])flip(p,0);
   for(const p of s.MM||[])flip(p,0);
   for(const p of s.WO||[])flip(p,0);
+  for(const p of s.TWK||[])flip(p,0);
   if(n){s.T.push({x:Math.max(60,Math.min(W-60,f.x)),y:Math.max(40,f.y-f.r-24),v:'DEFLECT!',l:.8,c:'#58b8ff',oc:'#0a2a44'});sfx('parry',.7)}
 }
 function skTick(s,h,sd){
@@ -5815,6 +5844,7 @@ function tsStep(h){
       }
     }
     s.G.push({x:G.x,y:G.y,r:G.r,c:D.tw?'#e0b000':'#8a5cff',l:.15})}
+    if(D.tw){twThrow(s,D,e,s.tsg,h);twHang(s,h)}
     // Star Finger: in the last moments of the stop the stand thrusts a finger through the enemy
     if(D.dlSf&&!s.sfDone&&s.ts<=DLP.sfT&&s.tsg){s.sfDone=1;dlFinger(D,s.sd&&s.t>40?1+(s.t-40)*.12:1,s.tsg.x,s.tsg.y)}
     dlBeams(s,h);
@@ -5826,6 +5856,7 @@ function tsStep(h){
     const sd=s.sd&&s.t>40?1+(s.t-40)*.12:1;
     for(const c of[...s.C,...s.F]){if(c.tsq>0){for(let i=0;i<c.tsq&&c.hp>0&&!c.dead;i++){D.cd=0;const st0=D.steal;if(D.tw)D.steal=D.twSt;hit(D,c,sd,1,1,(D.tsDmg||D.dmg)*TSM*(D.dlTd||1)*(D.dlOr?D.dlOrK:1));D.steal=st0}}c.tsq=0;c.tsLast=undefined}
     if(s.tsq>0&&!e.dead){s.fly={o:D,t:e,n:s.tsq,c:0};s.T.push({x:W/2,y:Math.max(60,Math.min(W-60,e.y-e.r-30)),v:D.tw?'MUDA MUDA MUDA!':'ORA ORA ORA!',l:1.3,l0:1.3,sz:44,c:D.tw?'#ffd34d':'#b98cff',oc:D.tw?'#3a2a00':'#1a0d3a'})}
+    if(D.tw){D.twK=undefined;if((s.TWK||[]).some(p=>p.o===D))sfx('knives')}
     if(D.jzSb6)jz6Steel(s,D,e);
     if(D.dlSb&&!D.dead){D.hp=Math.min(D.max,D.hp+D.max*D.dlSb);s.T.push({x:D.x,y:D.y-D.r-14,v:'+'+Math.round(D.max*D.dlSb),l:.7,c:'#6fe39a'})}
     s.tsq=0;
@@ -7825,6 +7856,7 @@ function drawW(f){
   }
   else if(d.w==='bstaff'){ln('#3b4236',9,r0,e);ln('#7c8571',2,r0+6,e-6)}
   else if(d.w==='staff'){ln('#6b4a2b',8,r0,e);ctx.fillStyle='#bfb3ff';ctx.strokeStyle='#4b3fbf';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e,0,15,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(e,0,6,0,6.283);ctx.fill()}
+  else if(d.w==='stake'&&f.tw)twSign(r0,e);
   else if(d.w==='stake'){P([[r0+4,-7],[e-30,-10],[e,0],[e-30,10],[r0+4,7]],'#a9754a');ln('#7b4f2c',2,r0+14,e-14)}
   else if(d.w==='dynamite'){ln('#6b1f14',20,r0+4,e);ln('#d63a2a',15,r0+4,e);ln('#f4d03f',15,r0+22,r0+27);ln('#f4d03f',15,e-27,e-22);ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(e,0);ctx.quadraticCurveTo(e+8,-10,e+16,-8);ctx.stroke();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(e+16,-8,4,0,6.283);ctx.fill()}
   else if(d.w==='saber'||d.w==='dsaber'){
@@ -8340,7 +8372,7 @@ for(const w of s.W){if(w.px){const p=1-w.l/.3,e=1-Math.pow(1-p,3),R=w.r*(.2+.8*e
     ctx.globalCompositeOperation='source-over';ctx.fillStyle=D.tw?'rgba(150,110,0,.22)':'rgba(70,40,140,.22)';ctx.fillRect(0,0,W,W);
     for(const q of[el,s.ts])if(q<.45){const k=q/.45;ctx.globalCompositeOperation='difference';ctx.fillStyle='rgba(255,255,255,'+(.85*(1-k)).toFixed(2)+')';ctx.beginPath();ctx.arc(D.x,D.y,30+k*W*1.3,0,6.283);ctx.fill()}
     ctx.restore();
-    drawBall(D);
+    if(D.tw)drawW(D);drawBall(D);twDraw(s,true);
     for(const G of[s.tsg,...(s.tsgX||[])])if(G){
       spFly(G,D,s.t+(s.tsAge||0));tint('none');
     }
@@ -8976,12 +9008,12 @@ const ADP=[
   {id:'sumo',r:'e',core:1,b:'luchador',n:'Sumo Wrestling',t:'Every few seconds, when his spinning hand swings toward the enemy, he lunges along it and his fist opens into a huge palm that slaps for 95% of your slam power. You also hit 30% harder.',a:p=>{p.sumo=1;p.bp+=.2}},
   {id:'vfang',r:'c',b:'vampire',n:'Sharp fangs',t:'+0.4 starting damage.',a:p=>{p.sdmg+=.4;p.bp+=.12},ok:p=>p.sdmg<2},
   {id:'vthirst',r:'r',b:'vampire',n:'Bloodthirst',t:'+0.15 extra damage per hit.',a:p=>{p.sgrow+=.15;p.bp+=.2},ok:p=>p.sgrow<.6},
-  {id:'world',r:'e',core:1,b:'vampire',n:'The World',t:'A golden stand: on a timer you stop time and it bashes the frozen enemy. Every blow lands when time resumes and heals you for half its damage. Unlocks stand upgrades.',a:p=>{p.tw=1;p.bp+=.25}},
-  {id:'muda',r:'c',b:'vampire',n:'Muda Muda',t:'Stand blows deal 0.5 more damage.',a:p=>{p.twD=(p.twD||0)+.33},ok:p=>p.tw&&(p.twD||0)<1.3},
+  {id:'world',r:'e',core:1,b:'vampire',n:'The World',t:'You swing a stop sign. On a timer you stop time: your golden stand bashes the frozen enemy and hangs knives in the air. When time resumes every blow lands and the knives fly wherever they point. Both heal you for half their damage. Unlocks stand upgrades.',a:p=>{p.tw=1;p.bp+=.25}},
+  {id:'muda',r:'c',b:'vampire',n:'Muda Muda',t:'Stand blows deal 0.5 more damage and knives 0.25 more.',a:p=>{p.twD=(p.twD||0)+.33},ok:p=>p.tw&&(p.twD||0)<1.3},
   {id:'zawa',r:'c',b:'vampire',n:'Za Warudo',t:'Time stays stopped 0.5 seconds longer.',a:p=>{p.twX=(p.twX||0)+.5},ok:p=>p.tw&&(p.twX||0)<2},
-  {id:'vrush',r:'r',b:'vampire',n:'Stand Rush',t:'Your stand moves 25% faster in stopped time, landing more blows.',a:p=>{p.twS=(p.twS||0)+4},ok:p=>p.tw&&(p.twS||0)<12},
+  {id:'vrush',r:'r',b:'vampire',n:'Stand Rush',t:'Your stand moves 25% faster in stopped time and throws knives 24% faster.',a:p=>{p.twS=(p.twS||0)+4},ok:p=>p.tw&&(p.twS||0)<12},
   {id:'vskip',r:'r',b:'vampire',n:'Time Skip',t:'Stop time 20% more often.',a:p=>{p.twCd=(p.twCd||1)*.8},ok:p=>p.tw&&(p.twCd||1)>.55},
-  {id:'vstake',r:'c',b:'vampire',n:'Long stake',t:'+12 stake length.',a:p=>{p.vlen=(p.vlen||0)+12;p.bp+=.1},ok:p=>(p.vlen||0)<36},
+  {id:'vstake',r:'c',b:'vampire',n:'Long reach',t:'+12 weapon length.',a:p=>{p.vlen=(p.vlen||0)+12;p.bp+=.1},ok:p=>(p.vlen||0)<36},
   {id:'vbleed',r:'r',b:'vampire',n:'Hemorrhage',t:'Hits make the enemy bleed for 1 damage per second for 3 seconds.',a:p=>{p.vbleed=(p.vbleed||0)+1;p.bp+=.15},ok:p=>(p.vbleed||0)<3},
   {id:'bats',r:'e',core:1,b:'vampire',n:'Bat Swarm',t:'Every 4 seconds a bat flies out and attacks the enemy (up to 3 at once). Each bat bites twice for 2.5, then vanishes. Every 8 seconds you turn into a swarm yourself: nothing can touch you, and you bite the enemy 3 times and drink the damage.',a:p=>{p.bats=1;p.bp+=.2}},
   {id:'bmoon',r:'e',core:1,b:'vampire',n:'Blood Moon',t:'Below half HP you swing 50% faster, hit 50% harder and heal 2.5 times as much from your hits.',a:p=>{p.bmoon=1;p.bp+=.2}},
@@ -10094,7 +10126,7 @@ function adStat(f){const L=[];
   if(f.cmbT)L.push('Combo: '+(f.axN||0)+(f.axT>0?' ('+f.axT.toFixed(1)+'s)':''));
   if(f.pin)L.push('Wall charges: '+(f.wb||0)+'/'+(f.pinM||PINM)+' (+'+Math.round((f.pinK||PINK)*100*(f.wb||0))+'%)');
   if(f.sumo)L.push('Sumo lunge: '+(f.sumD>0?'LUNGING':f.sumT>0?f.sumT.toFixed(1)+'s':'ready'));
-  if(f.tw)L.push(sim&&sim.ts>0&&sim.tso===f?'TIME STOPPED: '+sim.ts.toFixed(1)+'s ('+sim.tsq+' blows)':'The World: '+Math.max(0,f.tsc===undefined?TSI*.6:f.tsc).toFixed(1)+'s');
+  if(f.tw)L.push(sim&&sim.ts>0&&sim.tso===f?'TIME STOPPED: '+sim.ts.toFixed(1)+'s ('+sim.tsq+' blows, '+(sim.TWK||[]).filter(p=>p.o===f).length+' knives)':'The World: '+Math.max(0,f.tsc===undefined?TSI*.6:f.tsc).toFixed(1)+'s');
   if(f.dlOr)L.push('Ora Rush: '+f.dlOrN+' fists per blow, '+Math.round(f.dlOrK*100)+'% each');
   if(f.dlJg)L.push('Judge: '+(f.dlJ?'OUT '+f.dlJ.t.toFixed(1)+'s':(f.dlJn||0)+'/'+f.dlJgH+' hits'));
   if(f.dlSf)L.push('Star Finger: '+fm(f.dmg*f.dlSfK*(f.dlTd||1))+' damage x'+(f.dlSfN||1));
