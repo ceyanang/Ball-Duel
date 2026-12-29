@@ -8,7 +8,8 @@ Delinquent is in the Adventure roster, shop (12 coins), picker, enemy pool, Jest
 
 ## Star Platinum (the stand)
 - A purple ball with a dark mane, gold headband and star (`spStand`, fists `spFist`, barrage `spFlurry`). He floats behind Delinquent, steps in front and punches when an enemy is close (`SPS.in`/`SPS.out`), and flies to the target for the ORA barrage after a time stop. State `f.dlS`, moved in `spTick`.
-- In stopped time, Ora Rush and Judge he replaces the old flying fist (`spFly`). `standFist` is now only used by Vampire's The World.
+- In stopped time, Ora Rush and Judge he replaces the old flying fist (`spFly`). Ora Rush's old floating fists beside his body are gone.
+- Vampire's The World (`f.tw`) uses the same code with `tw` set: a golden stand with a pointed helmet, two back tanks and a green heart. It floats behind him and only punches in stopped time and in the MUDA barrage, because it does no damage outside of those.
 - Looks only: damage still comes from body hits and banked blows, and `spTick` uses no `Math.random`, so `tests/regress.js` output did not change.
 
 ## Epics
