@@ -1,4 +1,4 @@
-// Boss Balls (The Sword King, Archangel, Archdemon, Eclipse Empress, Kaiju Koi, The Drowned Queen, Grandmaster Wizard, One Ball Army, Maffia Delinquent): rules, every attack, Adventure card, save and reload, fights with draw(). Expect "failures 0".
+// Boss Balls (The Sword King, Archangel, Archdemon, Eclipse Empress, Kaiju Koi, The Drowned Queen, Grandmaster Wizard, One Ball Army, Gangstar Delinquent): rules, every attack, Adventure card, save and reload, fights with draw(). Expect "failures 0".
 // SECS=<n> SEED=<n> node boss_test.js        win rate in Subpath Battle against random subpaths, for n seconds
 // BOSS=archangel, archdemon, eclipse, koi, kraken, grandmaster, onearmy or maffia picks the boss for both sims (default swordking)
 // PART=0/4 (to 3/4) plays only that quarter of the fights, so four runs can go side by side
@@ -150,11 +150,11 @@ for(const w of[0,1]){const[s,k,e]=duel(OO);if(w)rug(k);calmO(k);e.pgInv=1e9;k.bx
 {const[s,k,e]=duel(OO);rug(k);calmO(k);e.d={...e.d,nm:1};const P=mk(ALL.find(r=>r.id==='sword'),60,60,e.team);k.bx.n=1;k.bx.t=0;let n=0;while(!k.bx.tk&&n++<300)step(H);ok('in the tank',!!k.bx.tk);k.jinv=0;let h=k.hp;hit(P,k,1,1,1,10);ok('half damage '+(h-k.hp),Math.abs(h-k.hp-5)<.01);k.bx.g=0;let sh=0;n=0;while(k.bx.tk&&n++<900){k.bx.t=9;k.hp=k.max*.5;step(H);if((s.vetR||[]).some(q=>q.sh))sh=1}ok('shells',sh);ok('tank time '+n,Math.abs(n/120-VET.tkT)<.1);h=k.hp;hit(P,k,1,1,1,10);ok('full damage again',Math.abs(h-k.hp-10)<.01)}
 {const[s,k]=duel(OO);rug(k);calmO(k);k.bx.n=1;k.bx.t=0;step(H);k.stn=.3;for(let i=0;i<240;i++){calmO(k);step(H)}ok('stun stops the tank',!k.bx.q&&!k.bx.tk&&!k.dr&&Math.hypot(k.vx,k.vy)>90)}
 {const[s,k,e]=duel(OO);rug(k);calmO(k);k.bx.n=0;k.bx.t=0;step(H);let n=0,m=0;while(s.vetN.length&&n++<900){calmO(k);m=Math.max(m,s.vetN.length);step(H)}ok('3 nukes',m===VET.nkN&&n<900)}
-// Maffia Delinquent
+// Gangstar Delinquent
 const MM=BOSS.find(b=>b.id==='maffia'),calmM=k=>{k.bx.t=9},sym=k=>{k.bx.tf=1;k.bx.tfT=0;k.hp=k.max*.5;k.bx.zc=1e9};
-ok('Maffia is not in the roster',!R.includes(MM)&&!ALL.includes(MM)&&!ADROSTER.includes('maffia')&&!DSHOP.some(x=>x.id==='maffia'));
+ok('Gangstar is not in the roster',!R.includes(MM)&&!ALL.includes(MM)&&!ADROSTER.includes('maffia')&&!DSHOP.some(x=>x.id==='maffia'));
 {const[s,k,e]=duel(MM),d0=k.dmg;let out=0,p1=0;for(let i=0;i<120*110;i++){k.hp=k.max*(i<120*40?1:.4);step(H);if(i===120*40-1)p1=k.bx.zn+k.bx.dmg.loop+k.bx.dmg.thorns+k.bx.dmg.zero;for(const f of s.F){if(![f.x,f.y,f.vx,f.vy,f.ang].every(isFinite))out++;if(f.x<f.r-13||f.x>W-f.r+13||f.y<f.r-13||f.y>W-f.r+13)out++}if(i%30===0){draw();gldStat(k)}}
-  ok('Maffia stays in the arena '+out,!out);ok('Maffia does not grow',k.dmg===d0);ok('no Symphony tricks in the first form',!p1);for(const n in k.bx.dmg)if(n!=='scorpions')ok('Maffia '+n+' hurts',k.bx.dmg[n]>0);ok('returned to zero '+k.bx.zn,k.bx.zn>0)}
+  ok('Gangstar stays in the arena '+out,!out);ok('Gangstar does not grow',k.dmg===d0);ok('no Symphony tricks in the first form',!p1);for(const n in k.bx.dmg)if(n!=='scorpions')ok('Gangstar '+n+' hurts',k.bx.dmg[n]>0);ok('returned to zero '+k.bx.zn,k.bx.zn>0)}
 // the rush needs reach, and leaving it can daze
 {const[s,k,e]=duel(MM);let dz=0;for(let r=0;r<30;r++){calmM(k);k.bx.dz=0;e.stn=0;for(let i=0;i<80;i++){calmM(k);at(k,200,300);at(e,340,300);step(H)}const d=k.bx.dmg.rush;for(let i=0;i<20;i++){calmM(k);at(k,100,300);at(e,500,300);step(H)}if(e.stn>0)dz++;ok('no rush from afar',k.bx.dmg.rush-d<GLD.ruD+.01)}ok('rush hits',k.bx.dmg.rush>5);ok('dazes sometimes '+dz,dz>3&&dz<27)}
 // birds fly straight lines and leave; more of them in the Symphony
