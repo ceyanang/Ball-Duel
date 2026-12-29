@@ -8367,7 +8367,8 @@ for(const w of s.W){if(w.px){const p=1-w.l/.3,e=1-Math.pow(1-p,3),R=w.r*(.2+.8*e
     $('hb'+i).style.width=p*100+'%';$('cb'+i).style.width=(f.d.cmb||f.d.sfc)&&f.axT>0?Math.min(100,f.axT/(f.d.sfc?1.5:3)*100)+'%':'0';$('ht'+i).textContent=rh(f.hp);$('st'+i).textContent=(f.ud?'⬆ Underdog: '+f.max+' HP, ×'+fm(f.udS||f.udm)+' damage\n':'')+(f.jt&&f.jT>0?'Form: '+f.d.name+' ('+Math.max(0,f.jT).toFixed(1)+'s)\nHits: '+fm(f.jn)+'\n'+f.d.st(f).split('\n')[0]:f.d.st(f))+(f.adx?f.adx(f):'');if(f.jt)$('hn'+i).textContent=f.jT>0?'Jester · '+f.d.name:'Jester';
   });
   if(s.ts>0&&s.tso){
-    const D=s.tso,el=TSD-s.ts;
+    const D=s.tso,el=TSD+(D.twX||0)-s.ts; // twX: this fighter stops time for longer or shorter. Without it el is negative, arc() throws and the loop dies
+
     ctx.save();ctx.globalCompositeOperation='saturation';ctx.fillStyle='hsl(0,0%,50%)';ctx.fillRect(0,0,W,W);
     ctx.globalCompositeOperation='source-over';ctx.fillStyle=D.tw?'rgba(150,110,0,.22)':'rgba(70,40,140,.22)';ctx.fillRect(0,0,W,W);
     for(const q of[el,s.ts])if(q<.45){const k=q/.45;ctx.globalCompositeOperation='difference';ctx.fillStyle='rgba(255,255,255,'+(.85*(1-k)).toFixed(2)+')';ctx.beginPath();ctx.arc(D.x,D.y,30+k*W*1.3,0,6.283);ctx.fill()}
