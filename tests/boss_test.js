@@ -1,6 +1,6 @@
-// Boss Balls (The Sword King, Archangel, Archdemon, Eclipse Empress, Kaiju Koi, The Drowned Queen, Grandmaster Wizard, One Ball Army): rules, every attack, Adventure card, save and reload, fights with draw(). Expect "failures 0".
+// Boss Balls (The Sword King, Archangel, Archdemon, Eclipse Empress, Kaiju Koi, The Drowned Queen, Grandmaster Wizard, One Ball Army, Maffia Delinquent): rules, every attack, Adventure card, save and reload, fights with draw(). Expect "failures 0".
 // SECS=<n> SEED=<n> node boss_test.js        win rate in Subpath Battle against random subpaths, for n seconds
-// BOSS=archangel, archdemon, eclipse, koi, kraken, grandmaster or onearmy picks the boss for both sims (default swordking)
+// BOSS=archangel, archdemon, eclipse, koi, kraken, grandmaster, onearmy or maffia picks the boss for both sims (default swordking)
 // PART=0/4 (to 3/4) plays only that quarter of the fights, so four runs can go side by side
 // ADV=1 SECS=<n> SEED=<n> node boss_test.js  the same Adventure heroes against the King and against a normal boss, per boss round
 const vm = require('vm'), h = require('./harness.js'), ctx = h.makeContext(+process.env.SEED || 5), SECS = +process.env.SECS || 0;
@@ -150,6 +150,29 @@ for(const w of[0,1]){const[s,k,e]=duel(OO);if(w)rug(k);calmO(k);e.pgInv=1e9;k.bx
 {const[s,k,e]=duel(OO);rug(k);calmO(k);e.d={...e.d,nm:1};const P=mk(ALL.find(r=>r.id==='sword'),60,60,e.team);k.bx.n=1;k.bx.t=0;let n=0;while(!k.bx.tk&&n++<300)step(H);ok('in the tank',!!k.bx.tk);k.jinv=0;let h=k.hp;hit(P,k,1,1,1,10);ok('half damage '+(h-k.hp),Math.abs(h-k.hp-5)<.01);k.bx.g=0;let sh=0;n=0;while(k.bx.tk&&n++<900){k.bx.t=9;k.hp=k.max*.5;step(H);if((s.vetR||[]).some(q=>q.sh))sh=1}ok('shells',sh);ok('tank time '+n,Math.abs(n/120-VET.tkT)<.1);h=k.hp;hit(P,k,1,1,1,10);ok('full damage again',Math.abs(h-k.hp-10)<.01)}
 {const[s,k]=duel(OO);rug(k);calmO(k);k.bx.n=1;k.bx.t=0;step(H);k.stn=.3;for(let i=0;i<240;i++){calmO(k);step(H)}ok('stun stops the tank',!k.bx.q&&!k.bx.tk&&!k.dr&&Math.hypot(k.vx,k.vy)>90)}
 {const[s,k,e]=duel(OO);rug(k);calmO(k);k.bx.n=0;k.bx.t=0;step(H);let n=0,m=0;while(s.vetN.length&&n++<900){calmO(k);m=Math.max(m,s.vetN.length);step(H)}ok('3 nukes',m===VET.nkN&&n<900)}
+// Maffia Delinquent
+const MM=BOSS.find(b=>b.id==='maffia'),calmM=k=>{k.bx.t=9},sym=k=>{k.bx.tf=1;k.bx.tfT=0;k.hp=k.max*.5;k.bx.zc=1e9};
+ok('Maffia is not in the roster',!R.includes(MM)&&!ALL.includes(MM)&&!ADROSTER.includes('maffia')&&!DSHOP.some(x=>x.id==='maffia'));
+{const[s,k,e]=duel(MM),d0=k.dmg;let out=0,p1=0;for(let i=0;i<120*110;i++){k.hp=k.max*(i<120*40?1:.4);step(H);if(i===120*40-1)p1=k.bx.zn+k.bx.dmg.loop+k.bx.dmg.thorns+k.bx.dmg.zero;for(const f of s.F){if(![f.x,f.y,f.vx,f.vy,f.ang].every(isFinite))out++;if(f.x<f.r-13||f.x>W-f.r+13||f.y<f.r-13||f.y>W-f.r+13)out++}if(i%30===0){draw();gldStat(k)}}
+  ok('Maffia stays in the arena '+out,!out);ok('Maffia does not grow',k.dmg===d0);ok('no Symphony tricks in the first form',!p1);for(const n in k.bx.dmg)if(n!=='scorpions')ok('Maffia '+n+' hurts',k.bx.dmg[n]>0);ok('returned to zero '+k.bx.zn,k.bx.zn>0)}
+// the rush needs reach, and leaving it can daze
+{const[s,k,e]=duel(MM);let dz=0;for(let r=0;r<30;r++){calmM(k);k.bx.dz=0;e.stn=0;for(let i=0;i<80;i++){calmM(k);at(k,200,300);at(e,340,300);step(H)}const d=k.bx.dmg.rush;for(let i=0;i<20;i++){calmM(k);at(k,100,300);at(e,500,300);step(H)}if(e.stn>0)dz++;ok('no rush from afar',k.bx.dmg.rush-d<GLD.ruD+.01)}ok('rush hits',k.bx.dmg.rush>5);ok('dazes sometimes '+dz,dz>3&&dz<27)}
+// birds fly straight lines and leave; more of them in the Symphony
+for(const tf of[0,1]){const[s,k,e]=duel(MM);if(tf)sym(k);e.pgInv=1e9;go1(k,0);const seen=new Set,dir=new Map;let n=0,bend=0;while((k.bx.q||s.gldB.length)&&n++<1500){calmM(k);step(H);for(const q of s.gldB||[]){seen.add(q);if(q.fl){const w=dir.get(q);if(w&&w[0]===q.n&&w[1]!==q.a)bend++;dir.set(q,[q.n,q.a])}}}ok('birds '+seen.size,seen.size===(tf?GLD.bdN2:GLD.bdN)&&!bend&&n<1500)}
+// a beam that hits makes no scorpions, one that misses makes three, and they go away
+for(const miss of[0,1]){const[s,k,e]=duel(MM);at(k,120,300);at(e,450,300);go1(k,1);while(k.bx.q){at(k,120,300);if(miss&&k.bx.q&&k.bx.q.t>GLD.bmA+.02)at(e,120,80);else at(e,450,300);step(H)}const n=s.C.filter(c=>c.d===SCORP).length;ok('scorpions '+miss+' '+n,n===(miss?3:0)&&(k.bx.dmg.beam>0)===!miss);for(let i=0;i<120*GLD.scT+60;i++){calmM(k);step(H);if(i%60===0)draw()}ok('scorpions leave',!s.C.length)}
+// thorns on all four walls, each one becomes a wolf
+{const[s,k,e]=duel(MM);sym(k);e.pgInv=1e9;go1(k,1);let w=new Set,m=0;for(let i=0;i<120*5;i++){calmM(k);step(H);for(const q of s.gldT||[])w.add(q.w);m=Math.max(m,s.C.filter(c=>c.d===GWOLF).length);if(i%30===0)draw()}ok('thorns on 4 walls',w.size===4);ok('wolves '+m,m===GLD.wfM);for(let i=0;i<120*GLD.wfT;i++){calmM(k);step(H)}ok('wolves leave',!s.C.length)}
+// the arrow: he stops, nothing hurts him, then the Symphony
+{const[s,k,e]=duel(MM);calmM(k);k.hp=k.max*GLD.tf-1;step(H);ok('takes the arrow',!!(k.bx.q&&k.bx.q.wake));const h0=k.hp,x0=k.x,y0=k.y;let g=0;while(k.bx.q&&g++<900){k.jinv=0;at(e,500,500);k.stn=.2;hit(e,k,1,1,1,9);k.bld=1;k.bldD=5;step(H);ok('safe with the arrow',k.hp>=h0-.001);if(g%8===0)draw()}ok('Symphony',k.bx.tf===1&&!k.gone&&Math.abs(g/120-GLD.wk)<.1&&Math.hypot(k.vx,k.vy)>90)}
+// Return to Zero: 35% of separate attacks, none before the Symphony, the enemy's things vanish and his own stay
+for(const tf of[0,1]){const[s,k,e]=duel(MM);if(tf)sym(k);let n=0,N=1500;for(let i=0;i<N;i++){k.bx.zc=k.bx.zu=0;k.bx.zq=null;k.bx.q=null;k.jinv=0;const h0=k.hp;hit(e,k,1,1,1,.001);if(k.hp===h0)n++}ok('avoids '+tf+' '+n/N,tf?Math.abs(n/N-GLD.zP)<.05:!n)}
+{const[s,k,e]=duel(MM);sym(k);calmM(k);at(k,100,100);at(e,400,300);e.vx=200;e.vy=0;const c=mk(IMP,300,500,e.team);c.o=e;c.hl=9;c.hp=c.max=9;s.C.push(c);s.A.push({o:e,x:300,y:200,vx:1,vy:0,a:0,l:9});s.vetU=[{o:e,x:9,y:9,t:0,g:9,a:0}];gldSpawn(s,k,GWOLF,500,500,0);k.bx.zq=e;const h=k.bx.dmg.zero;gldTick(s,k,H);
+  ok('all gone',!s.A.length&&!s.vetU.length&&s.C.length===1&&s.C[0].o===k);ok('behind him',k.x<e.x&&Math.abs(k.y-e.y)<5&&k.x>e.x-160);for(let i=0;i<120*GLD.zT+5;i++){calmM(k);step(H);if(i%9===0)draw()}ok('rushes him',k.bx.dmg.zero-h>GLD.ruDz*5&&!k.bx.q)}
+// Infinite Pain Loop: held and hit many times, free afterwards; a miss does nothing
+for(const miss of[0,1]){const[s,k,e]=duel(MM);sym(k);at(k,100,300);at(e,450,300);go1(k,2);let n=0,h=e.hp,hits=0,held=0;while(k.bx.q&&n++<900){calmM(k);if(k.bx.q.ph!==2)at(e,450,miss&&k.bx.q.t>GLD.lpA-.05|k.bx.q.ph===1&&miss?60:300);step(H);if(e.hp<h)hits++;h=e.hp;if(k.bx.q&&k.bx.q.ph===2){held++;if(n%5===0)draw()}}ok('loop '+miss+' '+hits,miss?!hits:hits>=20&&Math.abs(held/120-GLD.lpT)<.4);ok('loop is over',!k.gone&&n<900);for(let i=0;i<60;i++){calmM(k);at(k,60,60);step(H)}ok('target is free',!(e.stn>0))}
+{const[s,k,e]=duel(MM);sym(k);at(k,200,300);at(e,400,300);go1(k,2);let g=0;while(k.bx.q&&k.bx.q.ph!==2&&g++<200)step(H);k.stn=.3;step(H);ok('a stun breaks the loop',!k.bx.q&&!k.gone)}
+for(const r of R)for(const x of sbPaths(r.id))if(r.id!=='wizard'||Math.random()<.4)go([K(MM),[r,x]],1);for(const b of BOSS)go([K(MM),K(b)],1);go([rnd(),K(MM),rnd(),K(MM),rnd()],1);
 // Adventure
 {AD.ball='sword';AD.p=adFresh();AD.lv=null;AD.nem=null;let n=0,N=600;const seen=new Set;for(let i=0;i<N;i++){AD.run={};AD.wins=4;const c=adCards();if(c[0].d.boss){n++;seen.add(c[0].d.id);ok('comes alone',c.length===1&&c[0].boss);for(let j=0;j<4;j++){const c2=adCards();ok('reroll keeps him',c2.length===1&&c2[0].d===c[0].d)}}else ok('normal round stays normal',c.length===2&&!adCards()[0].d.boss)}
   ok('every boss shows up',seen.size===BOSS.length);ok('1 in 3 '+n,n>N*.25&&n<N*.42);AD.run={};AD.wins=5;ok('only boss rounds',!adCards().some(c=>c.d.boss));
@@ -158,7 +181,7 @@ for(const w of[0,1]){const[s,k,e]=duel(OO);if(w)rug(k);calmO(k);e.pgInv=1e9;k.bx
   const b=adCardIn(JSON.parse(JSON.stringify(adCardOut(c))));ok('survives a reload',b.d===KG&&b.boss&&b.m.hp===c.m.hp&&b.m.dmg===c.m.dmg);
   AD.run={bR:4,bK:true,bI:'archangel'};AD.wins=4;const ca=adCards()[0],ba=adCardIn(JSON.parse(JSON.stringify(adCardOut(ca))));ok('Archangel card',ca.d===AA&&ca.say==='Be not afraid.'&&ba.d===AA&&ba.m.hp===ca.m.hp);
   AD.run={bR:4,bK:true,bI:'archdemon'};const cd=adCards()[0],bd=adCardIn(JSON.parse(JSON.stringify(adCardOut(cd))));ok('Archdemon card',cd.d===DD&&cd.say==='Abandon all hope.'&&bd.d===DD&&bd.m.hp===cd.m.hp);
-  AD.wins=4;const cn=[EE,KK,QQ,GG,OO].map(D=>{AD.run={bR:4,bK:true,bI:D.id};const c=adCards()[0],b=adCardIn(JSON.parse(JSON.stringify(adCardOut(c))));ok(D.id+' card',c.d===D&&c.say===BSA[D.id].say&&b.d===D&&b.m.hp===c.m.hp);return c});
+  AD.wins=4;const cn=[EE,KK,QQ,GG,OO,MM].map(D=>{AD.run={bR:4,bK:true,bI:D.id};const c=adCards()[0],b=adCardIn(JSON.parse(JSON.stringify(adCardOut(c))));ok(D.id+' card',c.d===D&&c.say===BSA[D.id].say&&b.d===D&&b.m.hp===c.m.hp);return c});
   AD.wins=4;for(const c of[ca,cd,c0,...cn])for(let i=0;i<3;i++){AD.card=c;sim=adSim();ok('card HP',sim.F[1].max===c.m.hp);sim.F[1].hp=sim.F[1].max*.45;for(let j=0;j<30;j++)step(H);ok('no Phase Two',!sim.F[1].ph2);run(1);ok('adventure fight ends',sim.over)}}
 return 'fights '+fights+'\\n'+[...new Set(bad)].join('\\n')+'\\nfailures '+bad.length})()`, ctx);
 console.log(out); process.exit(/failures [1-9]/.test(out) ? 1 : 0);
