@@ -606,7 +606,7 @@ const BOSS=[{id:'swordking',name:'The Sword King',col:'#6a35b8',spin:2.9,len:96,
 {id:'grandmaster',name:'Grandmaster Wizard',col:'#fff4d6',spin:2.4,len:58,spd:195,w:'gwstaff',nm:1,boss:1,hp0:110,dmg0:2,kb:.3,hcd:.1,bb:5,grow:'A boss. White robes, a golden staff and a glowing tome. His lightning always bounces 5 times. The four corners take turns bursting into pillars of flame, all fight long. Portal: two gates open on opposite walls and rapid magic darts seal off a lane between them. Transfiguration: he turns into a purple holo copy of another ball in the arena for 5 seconds, with all of its growth and perks. Page Storm: pages tear out of the tome and hunt you. Below 65% HP his own book swallows him and he comes out one with it: 3 huge explosive fireballs instead of lightning, portals that fire full beams and last longer, more pages, and instead of transforming he summons 2 invincible copies of a random ball (in Adventure: of you) for 4 seconds. He never grows.',up:f=>{},st:f=>gwStat(f)},
 {id:'onearmy',name:'One Ball Army',col:'#5f6e38',spin:0,len:46,spd:195,w:'vetgun',nm:1,boss:1,hp0:120,kb:.3,hcd:.1,grow:'A boss. A war veteran who never needed backup. His pistol fires 3 staggered rounds that hang in the air in slow motion, then go supersonic. Mine Trail: he lays a line of bombs behind him and they blow up one after another. Supply Drop: a plane drops him a crate with healing, a damage boost or a machine gun turret. Below 65% HP he throws the pistol away, ties on his headband, lets his hair out and picks up a gatling gun with rounds that curve toward you. Supply crates become nukes, the mine trail is three mines wide, and he calls in a tank: half damage for 5 seconds and explosive shells. He never grows.',up:f=>{},st:f=>vetStat(f)},
 {id:'maffia',name:'Gangstar Delinquent',col:'#e85aa4',spin:0,len:0,spd:200,w:null,nm:1,boss:1,hp0:117,kb:.3,hcd:.1,grow:'A boss. A mob boss in a pink vest, with his golden stand Gilded Time right behind him. Come close and Gilded Time rushes you with a storm of mini fists, and leaving the rush can daze you. Birds of Life: a punch into the floor sends out birds that dash across the arena in straight lines. Beam of Life: if it misses, three scorpions hatch where it lands. Below 65% HP he stabs himself with an arrow and Gilded Time Symphony awakens: stronger rushes and birds, and thorns that burst out of every wall and turn into wolves. Infinite Pain Loop: he dives at you, and if he connects you relive the same punch over and over. Return to Zero: every attack has a 35% chance to never have happened. Everything you have in the arena vanishes, he is behind you, and for 2.5 seconds you move and recharge at less than half speed. He never grows.',up:f=>{},st:f=>gldStat(f)},
-{id:'chessking',name:'Chess King',col:'#3b3947',spin:0,len:0,spd:195,w:null,nm:1,boss:1,hp0:120,kb:.3,hcd:.1,grow:'A boss. A living chess board with a crown. Four pawns guard his corners and strike any enemy on their diagonals. Pawns that attacked or got destroyed come back one by one, in the order they fell. Rooks: four rooks shoot out in a +, then slide along the walls they reach. Bishops: four bishops cut through the arena in an X. Knights: knights rain down on all eight squares a knight could jump to. Below 70% HP he castles: he sacrifices his rooks for a castle armor that blocks 25% of all damage, and two of his pawns become Queens that circle him and slash everything in front of them. Hit the armor and he lunges at you in a straight line. He never grows.',up:f=>{},st:f=>chkStat(f)}];
+{id:'chessking',name:'Chess King',col:'#3b3947',spin:0,len:0,spd:195,w:null,nm:1,boss:1,hp0:120,kb:.3,hcd:.1,grow:'A boss. A living chess board with a crown. Four pawns guard his corners and strike any enemy on their diagonals. Pawns that attacked or got destroyed come back one by one, in the order they fell. Rooks: four rooks shoot out in a +, then slide along the walls they reach. Bishops: four bishops cut through the arena in an X. Knights: knights rain down on all eight squares a knight could jump to. Below 70% HP he castles: he sacrifices his rooks for a castle armor that blocks 25% of all damage, and two of his pawns become Queens. They take turns leaping onto the enemy, and every landing makes the board erupt in all eight directions a queen can move. Hit the armor and he lunges at you in a straight line. He never grows.',up:f=>{},st:f=>chkStat(f)}];
 const fdef=id=>ALL.find(r=>r.id===id)||BOSS.find(r=>r.id===id);
 const R=ALL.filter(r=>!['mace','brute','thorn'].includes(r.id)).sort((a,b)=>(a.sp?1:0)-(b.sp?1:0));
 const $=id=>document.getElementById(id);
@@ -7404,12 +7404,15 @@ function gldScene(s,c){const t=c.t,T=c.T,cm=calm(),p=c.full?t:t+GLD.cs-T,I=bdyE(
 // rk* rooks (warning, speed, speed along the wall, size, damage). bs* bishops (warning, speed, size, damage). kn* knights (width of a square, warning, gap, radius, damage)
 // qn* queens (orbit distance, turn speed, gap between slashes, reach, half angle, damage). lg* lunge (wind-up, speed, longest time, damage, seconds between two)
 // spc seconds between specials (2: castled), arm share of damage the castle blocks, tf HP share where he castles, slam/prom/wk: when the rooks crash in, when the pawns promote, when it is over
-const CHK={pwO:21,pwS:13,pwR:120,pwV:760,pwD:2,pwT:1.1,pwG:.22,rkT:.4,rkV:560,rkV2:430,rkS:21,rkD:5,bsT:.35,bsV:640,bsS:18,bsD:4.5,knW:64,knT:.75,knG:.06,knR:44,knD:4.5,
-  qnO:54,qnV:1.7,qnG:.16,qnL:165,qnA:.5,qnD:.9,lgT:.22,lgV:1150,lgL:.5,lgD:5,lgC:1.5,spc:2.3,spc2:1.9,arm:.25,tf:.7,slam:1.25,prom:2.15,wk:2.8};
+const CHK={pwO:21,pwS:13,pwR:120,pwV:1100,pwW:.16,pwE:.24,pwD:3,pwT:1.1,pwG:.22,rkT:.5,rkV:900,rkV2:760,rkE:.6,rkP:.2,rkS:21,rkD:5,bsT:.45,bsV:1050,bsE:.5,bsS:18,bsD:4.5,knW:64,knT:.75,knG:.06,knR:44,knD:5.5,
+  qnO:54,qnV:1.7,qnC:1.7,qnUp:.3,qnLk:.5,qnT:1,qnR:62,qnD:6,qnS:46,qnW:.12,qnE:.65,qnF:3.5,qnB:.5,lgT:.3,lgV:1600,lgE:.3,lgL:.8,lgD:5,lgC:1.5,spc:2.3,spc2:1.9,arm:.25,tf:.7,slam:1.25,prom:2.15,wk:2.8};
 const CHKN=['Rooks','Bishops','Knights'],chkNext=k=>k.tf?1+k.n%2:k.n%3,CHKX=[[.7071,-.7071],[.7071,.7071],[-.7071,.7071],[-.7071,-.7071]];
+// heavy pieces: a slow start, then full speed after T seconds
+const chkE=(t,T)=>{const u=Math.min(1,Math.max(0,t)/T);return .06+.94*u*u};
+const CHKD=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
 // the 8 squares a knight can jump to, clockwise from the top
 const CHKL=[[1,-2],[2,-1],[2,1],[1,2],[-1,2],[-2,1],[-2,-1],[-1,-2]];
-function chkStat(f){const k=f.bx;return k?(k.q?k.q.v0:CHKN[chkNext(k)]+': '+Math.max(0,k.t).toFixed(1)+'s')+'\nPawns: '+k.pw.filter(x=>x>0).length+'/'+(k.tf?2:4)+(k.dq.length?' (next '+Math.max(0,CHK.pwT-k.rf).toFixed(1)+'s)':'')+(k.tf?'\nCASTLED':''):''}
+function chkStat(f){const k=f.bx;return k?(k.q?k.q.v0:CHKN[chkNext(k)]+': '+Math.max(0,k.t).toFixed(1)+'s')+'\nPawns: '+k.pw.filter(x=>x>0).length+'/'+(k.tf?2:4)+(k.dq.length?' (next '+Math.max(0,CHK.pwT-k.rf).toFixed(1)+'s)':'')+(k.tf?'\nCASTLED, Queen: '+Math.max(0,k.qc).toFixed(1)+'s':''):''}
 const chkSay=(s,f,v)=>bxSay(s,f,v,'#ffffff','#14131a'),chkPawn=(f,i)=>{const d=f.r+CHK.pwO*sk(f);return{x:f.x+CHKX[i][0]*d,y:f.y+CHKX[i][1]*d}},chkQueen=(f,i)=>{const a=f.bx.qa+i*Math.PI,d=f.r+CHK.qnO*sk(f);return{x:f.x+Math.cos(a)*d,y:f.y+Math.sin(a)*d,a}};
 // a pawn is gone: it waits in line, and the line refreshes in the order they fell
 function chkLose(k,i){k.pw[i]=0;k.dq.push(i)}
@@ -7418,11 +7421,22 @@ function chkPawns(s,f,h,k){const K=sk(f),T=tg(f).filter(t=>t.gone!==1);k.pg-=h;
   if(k.dq.length){k.rf+=h;if(k.rf>=CHK.pwT){k.rf=0;const i=k.dq.shift();k.pw[i]=1;const p=chkPawn(f,i);wzFx(p.x,p.y,'#ffffff',5)}}else k.rf=0;
   for(let i=0;i<4;i++){if(!(k.pw[i]>0))continue;const p=chkPawn(f,i);let u=null;
     if(k.pg<=0)for(const t of T){for(const d of CHKX){if(d[0]*CHKX[i][0]+d[1]*CHKX[i][1]<-.5)continue;const x=t.x-p.x,y=t.y-p.y,l=x*d[0]+y*d[1];if(l>0&&l<CHK.pwR*K+t.r&&Math.abs(x*d[1]-y*d[0])<t.r*.5){u=d;break}}if(u)break}
-    if(u){k.pg=CHK.pwG;chkLose(k,i);(s.chkP=s.chkP||[]).push({o:f,x:p.x,y:p.y,u,l:0,i});sfx('swing',.4);continue}
+    if(u){k.pg=CHK.pwG;chkLose(k,i);(s.chkP=s.chkP||[]).push({o:f,x:p.x,y:p.y,x0:p.x,y0:p.y,u,l:0,t:0,i});sfx('swing',.4);continue}
     const S=CHK.pwS*K;if(T.some(t=>t.d.body&&Math.hypot(t.x-p.x,t.y-p.y)<t.r+S*.6||segsOf(t).some(g=>dSeg(p.x,p.y,g[0],g[1])<S))||['A','S'].some(n=>s[n].some(q=>q.o&&q.o.team!==f.team&&Math.hypot(q.x-p.x,q.y-p.y)<S+6))){chkLose(k,i);wzFx(p.x,p.y,i%2?'#2a2833':'#f6f3ea',9);sfx('clank',.4)}}}
-function chkQueens(s,f,h,k){k.qa+=CHK.qnV*h;k.qc-=h;if(k.qc>0)return;k.qc+=CHK.qnG;
-  for(let i=0;i<2;i++){const p=chkQueen(f,i);for(const t of tg(f)){if(t.gone===1)continue;const x=t.x-p.x,y=t.y-p.y,d=Math.hypot(x,y)||1;
-      if(d<CHK.qnL*sk(f)+t.r&&(d<t.r||Math.abs(kngNorm(Math.atan2(y,x)-p.a))<CHK.qnA+Math.asin(t.r/d)*.8)&&chkHit(f,t,CHK.qnD,'queen',.05,1))wzFx(t.x-x/d*t.r*.7,t.y-y/d*t.r*.7,i?'#8a8796':'#ffffff',2)}}}
+// the two queens circle him and take turns: one leaps off the board, comes down on the enemy, and the board erupts along all 8 lines a queen can move on
+const chkOut=(s,f,i)=>(s.chkQ||[]).some(q=>q.o===f&&q.i===i);
+function chkQueens(s,f,h,k){k.qa+=CHK.qnV*h;if((k.qc-=h)>0)return;const i=k.qi=k.qi?0:1;if(chkOut(s,f,i)||!bxAim(f,0)){k.qi=1-i;return}
+  k.qc=CHK.qnC;const p=chkQueen(f,i);(s.chkQ=s.chkQ||[]).push({o:f,i,t:0,x0:p.x,y0:p.y,x:p.x,y:p.y,m:new Set});chkSay(s,f,'QUEEN!');sfx('dash',.8)}
+// how far the eruption has come, in squares
+const chkWave=q=>{const u=(q.t-CHK.qnT-CHK.qnW)/CHK.qnE;return u<=0?0:u*u*13},chkQT=()=>CHK.qnT+CHK.qnW+CHK.qnE+CHK.qnB;
+function chkStar(s,h){for(const q of s.chkQ){const o=q.o,t0=q.t;q.t+=h;if(o.dead){q.x9=1;continue}
+    if(q.t<CHK.qnLk||!q.lk){const p=bxAim(o,.3);if(p){q.x=bxClamp(p[0],34);q.y=bxClamp(p[1],34)}if(q.t>=CHK.qnLk){q.lk=1;sfx('charge',.7)}}
+    if(t0<CHK.qnT&&q.t>=CHK.qnT){s.shk=Math.max(s.shk||0,11);s.hs=Math.max(s.hs,.07);sfx('slam');sfx('boom',.9);wzFx(q.x,q.y,'#ffd84a',26);wzFx(q.x,q.y,q.i?'#2a2833':'#f6f3ea',16);s.W.push({x:q.x,y:q.y,r:CHK.qnR*.6,v:520,l:.34,c:'#ffd84a'});
+      for(const t of tg(o))if(t.gone!==1&&Math.hypot(t.x-q.x,t.y-q.y)<CHK.qnR+t.r*.7){q.m.add(t);if(chkHit(o,t,CHK.qnD,'queen',.5,0)){const x=t.x-q.x,y=t.y-q.y,d=Math.hypot(x,y)||1;bxPush(t,x/d*480,y/d*480)}}}
+    const w=chkWave(q);if(w>0&&w<14){if(w>1&&!q.r1){q.r1=1;s.shk=Math.max(s.shk||0,6);sfx('heavy',.7)}
+      for(const t of tg(o)){if(q.m.has(t)||t.gone===1)continue;const x=t.x-q.x,y=t.y-q.y;for(const d of CHKD){const n=Math.hypot(d[0],d[1])*CHK.qnS,l=(x*d[0]+y*d[1])/Math.hypot(d[0],d[1]);if(l<CHK.qnS*.5||Math.abs(l/n-w)>1||Math.abs(x*d[1]-y*d[0])/Math.hypot(d[0],d[1])>CHK.qnS*.42+t.r*.6)continue;q.m.add(t);if(chkHit(o,t,CHK.qnF,'queen',.5,0))bxPush(t,d[0]*260,d[1]*260);break}}}
+    if(q.t>=chkQT())q.x9=1}
+  s.chkQ=s.chkQ.filter(q=>!q.x9)}
 function chkHit(f,t,d,kind,kb,tick){const b=f.kb;f.kb=kb;const r=bxHurt(f,t,d,kind,tick,'#ffffff');f.kb=b;return r}
 function chkCast(s,f,k){const n=chkNext(k);k.n++;k.t=k.tf?CHK.spc2:CHK.spc;chkSay(s,f,CHKN[n].toUpperCase()+'!');sfx(n===2?'charge':'swing');
   if(n===2){CHKL.forEach((d,i)=>{const x=f.x+d[0]*CHK.knW,y=f.y+d[1]*CHK.knW;if(x>8&&x<W-8&&y>8&&y<W-8)(s.chkN=s.chkN||[]).push({o:f,x,y,x0:f.x,y0:f.y,d,t:-i*CHK.knG,i})});return}
@@ -7434,7 +7448,7 @@ function chkTick(s,f,h){
     if(at(.3))sfx('dash');
     if(at(CHK.slam)){f.dr=CHK.arm;k.ar=s.t;s.hs=Math.max(s.hs,.14);s.shk=Math.max(s.shk||0,10);sfx('slam');sfx('boom');wzFx(f.x,f.y,'#b9b4a8',34);s.W.push({x:f.x,y:f.y,r:f.r,v:700,l:.3,c:'#ffffff'})}
     if(at(CHK.slam+.15))sfx('charge');
-    if(at(CHK.prom)){k.pw=[-1,1,-1,1];k.dq=[];k.rf=0;k.qa=-Math.PI/4;bxTrue(s,f,'CASTLED!','#ffffff','#14131a');f.jinv=0;for(const i of[0,2]){const p=chkPawn(f,i);wzFx(p.x,p.y,'#ffd84a',16)}sfx('holy')}
+    if(at(CHK.prom)){k.pw=[-1,1,-1,1];k.dq=[];k.rf=0;k.qa=-Math.PI/4;k.qc=1;k.qi=1;bxTrue(s,f,'CASTLED!','#ffffff','#14131a');f.jinv=0;for(const i of[0,2]){const p=chkPawn(f,i);wzFx(p.x,p.y,'#ffd84a',16)}sfx('holy')}
     if(q.t>=CHK.wk){bxEnd(f,0,.8);k.n=0}return}
   if(bxOut(f)){if(q)bxEnd(f,1,k.t);return}
   if(!f.pgPrint&&!f.gwC&&!k.tf&&f.hp<f.max*CHK.tf){if(q)bxEnd(f,0,1);k.q={v0:'CASTLING',wake:1,t:0,hp:f.hp,v:[f.vx,f.vy]};sfx('tstop');chkSay(s,f,'CASTLING...');return}
@@ -7444,25 +7458,26 @@ function chkTick(s,f,h){
   if(k.tf&&hurt>.2&&k.lc<=0){const p=bxAim(f,.15);if(p){const x=p[0]-f.x,y=p[1]-f.y,v=[f.vx,f.vy];k.lc=CHK.lgC;k.q={v0:'LUNGE',t:0,ph:0,v,u:Math.abs(x)>Math.abs(y)?[Math.sign(x),0]:[0,Math.sign(y)||1]};sfx('clank',.8);return}}
   if(f.pgPrint||(k.t-=h)>0)return;
   chkCast(s,f,k)}
-function chkLunge(s,f,h,k,q){q.t+=h;f.vx=f.vy=0;if(!q.ph){if(q.t>=CHK.lgT){q.ph=1;q.t=0;f.gone=2;sfx('dash')}return}
-  f.x+=q.u[0]*CHK.lgV*h;f.y+=q.u[1]*CHK.lgV*h;s.G.push({x:f.x,y:f.y,r:f.r,c:'#b9b4a8',l:.16});
+function chkLunge(s,f,h,k,q){q.t+=h;f.vx=f.vy=0;if(!q.ph){const b=46*h/CHK.lgT*Math.max(0,1-q.t/CHK.lgT);f.x=bxClamp(f.x-q.u[0]*b,f.r);f.y=bxClamp(f.y-q.u[1]*b,f.r);if(q.t>=CHK.lgT){q.ph=1;q.t=0;f.gone=2;sfx('dash')}return}
+  const v=CHK.lgV*chkE(q.t,CHK.lgE)*h;f.x+=q.u[0]*v;f.y+=q.u[1]*v;s.G.push({x:f.x,y:f.y,r:f.r,c:'#b9b4a8',l:.16});
   const t=tg(f).find(t=>t.gone!==1&&Math.hypot(t.x-f.x,t.y-f.y)<f.r+t.r+6);
-  if(t&&chkHit(f,t,CHK.lgD,'lunge',.2,0)){bxPush(t,q.u[0]*520,q.u[1]*520);s.shk=Math.max(s.shk||0,7);sfx('slam',.8)}
-  const w=f.x<f.r||f.x>W-f.r||f.y<f.r||f.y>W-f.r;f.x=bxClamp(f.x,f.r);f.y=bxClamp(f.y,f.r);if(w&&!t){s.shk=Math.max(s.shk||0,4);sfx('heavy',.5);wzFx(f.x+q.u[0]*f.r,f.y+q.u[1]*f.r,'#b9b4a8',10)}
+  if(t&&chkHit(f,t,CHK.lgD,'lunge',.2,0)){bxPush(t,q.u[0]*560,q.u[1]*560);s.shk=Math.max(s.shk||0,10);s.hs=Math.max(s.hs,.06);sfx('slam');s.W.push({x:t.x,y:t.y,r:f.r*.7,v:420,l:.28,c:'#ffffff'})}
+  const w=f.x<f.r||f.x>W-f.r||f.y<f.r||f.y>W-f.r;f.x=bxClamp(f.x,f.r);f.y=bxClamp(f.y,f.r);if(w&&!t){s.shk=Math.max(s.shk||0,8);sfx('heavy',.9);wzFx(f.x+q.u[0]*f.r,f.y+q.u[1]*f.r,'#b9b4a8',10)}
   if(t||w||q.t>=CHK.lgL){q.v=[-q.u[0]*f.d.spd*SP*.8+(Math.random()-.5)*200,-q.u[1]*f.d.spd*SP*.8+(Math.random()-.5)*200];bxEnd(f,0,Math.max(.4,k.t))}}
 function chkFx(s,h){
-  if(s.chkP){for(const q of s.chkP){if(q.o.dead){q.x9=1;continue}const v=CHK.pwV*h;q.x+=q.u[0]*v;q.y+=q.u[1]*v;q.l+=v;
-      for(const t of tg(q.o))if(t.gone!==1&&Math.hypot(t.x-q.x,t.y-q.y)<t.r+CHK.pwS*sk(q.o)){q.x9=1;chkHit(q.o,t,CHK.pwD,'pawn',.3,0);wzFx(q.x,q.y,q.i%2?'#2a2833':'#f6f3ea',8);break}
+  if(s.chkP){for(const q of s.chkP){if(q.o.dead){q.x9=1;continue}q.t+=h;if(q.t<CHK.pwW){const b=11*Math.sin(q.t/CHK.pwW*1.571);q.x=q.x0-q.u[0]*b;q.y=q.y0-q.u[1]*b;continue}const v=CHK.pwV*chkE(q.t-CHK.pwW,CHK.pwE)*h;q.x+=q.u[0]*v;q.y+=q.u[1]*v;q.l+=v;
+      for(const t of tg(q.o))if(t.gone!==1&&Math.hypot(t.x-q.x,t.y-q.y)<t.r+CHK.pwS*sk(q.o)){q.x9=1;if(chkHit(q.o,t,CHK.pwD,'pawn',.3,0))s.shk=Math.max(s.shk||0,3);wzFx(q.x,q.y,q.i%2?'#2a2833':'#f6f3ea',8);break}
       if(q.l>(CHK.pwR+40)*sk(q.o)||q.x<0||q.x>W||q.y<0||q.y>W)q.x9=1}
     s.chkP=s.chkP.filter(q=>!q.x9)}
   // rooks (b 0) fly in a + and then slide along the wall they reached, toward the enemy. Bishops (b 1) fly in an X
-  if(s.chkR){for(const q of s.chkR){const o=q.o,B=q.b;q.t+=h;if(o.dead){q.x9=1;continue}if(!q.ph){const T=B?CHK.bsT:CHK.rkT,d=(o.r+26)*Math.min(1,q.t/T*1.6);q.x=o.x+q.u[0]*d;q.y=o.y+q.u[1]*d;if(q.t>=T){q.ph=1;if(!q.i)sfx('dash',.7)}else continue}
-      const S=B?CHK.bsS:CHK.rkS,v=(B?CHK.bsV:q.ph===2?CHK.rkV2:CHK.rkV)*h;q.x+=q.u[0]*v;q.y+=q.u[1]*v;
-      for(const t of tg(o))if(!q.m.has(t)&&t.gone!==1&&Math.hypot(t.x-q.x,t.y-q.y)<t.r+S){q.m.add(t);chkHit(o,t,B?CHK.bsD:CHK.rkD,B?'bishop':'rook',.6,0)}
+  if(s.chkR){for(const q of s.chkR){const o=q.o,B=q.b;q.t+=h;if(o.dead){q.x9=1;continue}if(!q.ph){const T=B?CHK.bsT:CHK.rkT,g=Math.min(1,q.t/T*2),d=(o.r+26)*(1-(1-g)*(1-g))-20*Math.sin(Math.max(0,q.t/T*2-1)*1.571);q.x=o.x+q.u[0]*d;q.y=o.y+q.u[1]*d;if(q.t>=T){q.ph=1;q.t=0;if(!q.i)sfx('dash',.7)}else continue}
+      const S=B?CHK.bsS:CHK.rkS,v=(B?CHK.bsV*chkE(q.t,CHK.bsE):q.ph===2?q.t<CHK.rkP?0:CHK.rkV2*chkE(q.t-CHK.rkP,CHK.rkE):CHK.rkV*chkE(q.t,CHK.rkE))*h;q.x+=q.u[0]*v;q.y+=q.u[1]*v;
+      for(const t of tg(o))if(!q.m.has(t)&&t.gone!==1&&Math.hypot(t.x-q.x,t.y-q.y)<t.r+S){q.m.add(t);if(chkHit(o,t,B?CHK.bsD:CHK.rkD,B?'bishop':'rook',.6,0)){s.shk=Math.max(s.shk||0,7);sfx('slam',.6);s.W.push({x:q.x,y:q.y,r:16,v:260,l:.24,c:'#ffffff'})}}
       if(!(q.u[0]<0&&q.x<=S||q.u[0]>0&&q.x>=W-S||q.u[1]<0&&q.y<=S||q.u[1]>0&&q.y>=W-S))continue;q.x=bxClamp(q.x,S);q.y=bxClamp(q.y,S);
-      if(B||q.ph===2){q.x9=1;wzFx(q.x,q.y,q.i%2?'#2a2833':'#f6f3ea',8);sfx('clank',.3);continue}
-      const e=foe(o),z=q.u[0]?(e.y<q.y?-1:1):(e.x<q.x?-1:1);q.u=q.u[0]?[0,z]:[z,0];q.ph=2;q.m.clear();s.shk=Math.max(s.shk||0,3);sfx('heavy',.3);wzFx(q.x,q.y,'#b9b4a8',5)}
+      if(B||q.ph===2){q.x9=1;wzFx(q.x,q.y,q.i%2?'#2a2833':'#f6f3ea',14);s.shk=Math.max(s.shk||0,5);sfx('slam',.35);s.W.push({x:q.x,y:q.y,r:12,v:220,l:.22,c:'#b9b4a8'});continue}
+      const e=foe(o),z=q.u[0]?(e.y<q.y?-1:1):(e.x<q.x?-1:1);q.u=q.u[0]?[0,z]:[z,0];q.ph=2;q.t=0;q.m.clear();s.shk=Math.max(s.shk||0,7);sfx('slam',.45);wzFx(q.x,q.y,'#b9b4a8',10);s.W.push({x:q.x,y:q.y,r:14,v:260,l:.24,c:'#ffffff'})}
     s.chkR=s.chkR.filter(q=>!q.x9)}
+  if(s.chkQ)chkStar(s,h);
   if(s.chkN){for(const q of s.chkN){q.t+=h;if(q.hit||q.t<CHK.knT)continue;q.hit=1;if(q.o.dead){q.t=99;continue}s.W.push({x:q.x,y:q.y,r:CHK.knR*.6,v:220,l:.22,c:q.i%2?'#8a8796':'#ffffff'});wzFx(q.x,q.y,'#b9b4a8',7);s.shk=Math.max(s.shk||0,4);sfx('slam',.4);
       for(const t of tg(q.o))if(t.gone!==1&&Math.hypot(t.x-q.x,t.y-q.y)<CHK.knR+t.r*.7)chkHit(q.o,t,CHK.knD,'knight',.4,0)}
     s.chkN=s.chkN.filter(q=>q.t<CHK.knT+.45)}}
@@ -7506,24 +7521,28 @@ function chkUnder(s){if(s.over)return;
   for(const f of s.F){const q=f.d.id==='chessking'&&!f.dead&&f.bx&&f.bx.q;if(!q||!q.wake)continue;
     // the floor around him turns into a board while he castles
     const a=bdyC(q.t/.35)*bdyC((CHK.wk-q.t)/.4),c=50;ctx.save();ctx.globalAlpha=.55*a;ctx.fillStyle='#08070c';ctx.fillRect(0,0,W,W);for(let j=0;j<12;j++)for(let i=0;i<12;i++){const d=Math.hypot(i*c+25-f.x,j*c+25-f.y),v=bdyC(q.t*700/Math.max(60,d)-.4);if(!v)continue;ctx.globalAlpha=.5*a*v*Math.max(.15,1-d/560);ctx.fillStyle=(i+j)%2?'#2a2833':'#f6f3ea';ctx.fillRect(i*c+25-c*v/2,j*c+25-c*v/2,c*v,c*v)}ctx.restore()}
+  // the queen's landing square, her 8 lines, and the squares that erupt along them
+  for(const q of s.chkQ||[]){const c=CHK.qnS,u=bdyC(q.t/CHK.qnT),w=chkWave(q),hit=q.t>=CHK.qnT,al=bdyC((chkQT()-q.t)/.4),sq=(x,y,v,b,a,e)=>{ctx.globalAlpha=a;ctx.fillStyle=b?'#1d1c26':'#f6f3ea';ctx.fillRect(x-c*v/2,y-c*v/2,c*v,c*v);ctx.strokeStyle=e;ctx.lineWidth=3;ctx.strokeRect(x-c*v/2,y-c*v/2,c*v,c*v)};ctx.save();
+    for(const[j,d]of CHKD.entries()){const n=Math.hypot(d[0],d[1]);if(!hit&&q.lk){const a=bdyC((q.t-CHK.qnLk)/.2);ctx.globalAlpha=.22*a;ctx.strokeStyle='#ffd84a';ctx.lineWidth=c*.8;ctx.beginPath();ctx.moveTo(q.x+d[0]*c*.6,q.y+d[1]*c*.6);ctx.lineTo(q.x+d[0]/n*900*a,q.y+d[1]/n*900*a);ctx.stroke()}
+      for(let i=1;i<14;i++){const x=q.x+d[0]*c*i,y=q.y+d[1]*c*i,g=w-i+1;if(g<=0||x<-c/2||x>W+c/2||y<-c/2||y>W+c/2)break;const p=Math.min(1,g),f=bdyC(1-(g-1)/4);if(f>0)sq(x,y-16*Math.sin(Math.min(1,g/2)*3.14),.35+.65*p*(2-p),(i+(j%2?0:1)+q.i)%2,.9*f*al,g<1.6?'#ffd84a':'#8a8578')}}
+    const R=CHK.qnR*(1.5-.5*u);ctx.globalAlpha=(hit?.9*al:.3+.5*u);ctx.fillStyle=q.i?'#1d1c26':'#f6f3ea';ctx.fillRect(q.x-c*.72,q.y-c*.72,c*1.44,c*1.44);ctx.strokeStyle=hit?'#ffffff':'#ffd84a';ctx.lineWidth=4;ctx.strokeRect(q.x-c*.72,q.y-c*.72,c*1.44,c*1.44);if(!hit){ctx.beginPath();ctx.arc(q.x,q.y,R,0,6.283);ctx.stroke();ctx.globalAlpha=.5*u;ctx.fillStyle='#000000';ctx.beginPath();ctx.ellipse(q.x,q.y+24,34*u,13*u,0,0,6.283);ctx.fill()}ctx.restore()}
   // where the knights come down: a square each, and the L that leads there
   for(const q of s.chkN||[]){if(q.t<0)continue;const u=bdyC(q.t/CHK.knT),al=q.hit?bdyC((CHK.knT+.45-q.t)/.45):1,c=CHK.knW,b=q.i%2;ctx.save();ctx.globalAlpha=.35*al*(1-.6*u);ctx.strokeStyle='#ffd84a';ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(q.x0,q.y0);if(Math.abs(q.d[0])>1)ctx.lineTo(q.x,q.y0);else ctx.lineTo(q.x0,q.y);ctx.lineTo(q.x,q.y);ctx.stroke();
     ctx.translate(q.x,q.y);ctx.globalAlpha=(.25+.4*u)*al;ctx.fillStyle=b?'#1d1c26':'#f6f3ea';ctx.fillRect(-c*.46,-c*.46,c*.92,c*.92);ctx.globalAlpha=.9*al;ctx.strokeStyle=q.hit?'#ffffff':'#ffd84a';ctx.lineWidth=3;ctx.strokeRect(-c*.46,-c*.46,c*.92,c*.92);ctx.globalAlpha=.4*u*al;ctx.fillStyle='#000000';ctx.beginPath();ctx.ellipse(0,18,20*u,8*u,0,0,6.283);ctx.fill();ctx.restore()}
   for(const f of s.F){const k=f.d.id==='chessking'&&!f.dead&&f.bx;if(!k)continue;const q=k.q;
-    if(k.tf)for(let i=0;i<2;i++){const p=chkQueen(f,i),L=CHK.qnL*sk(f),c=i?'60,56,78':'255,206,70';ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);const g=ctx.createRadialGradient(0,0,8,0,0,L);g.addColorStop(0,'rgba('+c+',.6)');g.addColorStop(1,'rgba('+c+',.08)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,L,-CHK.qnA,CHK.qnA);ctx.closePath();ctx.fill();
-      // rapid slashes inside the cone
-      ctx.lineCap='round';for(let j=0;j<5;j++){const v=(s.t*4.5+j*.2)%1,a=Math.sin(j*2.4+Math.floor(s.t*4.5+j*.2)*1.7)*CHK.qnA*.8,R=L*(.25+.7*v);ctx.globalAlpha=(1-v)*.9;for(const[m,w]of[['#14131a',6],[i?'#c9c4dc':'#ffe9a0',3]]){ctx.strokeStyle=m;ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,R,a-.16,a+.16);ctx.stroke()}}ctx.restore()}
     if(q&&q.u){ctx.save();ctx.globalAlpha=.5*(q.ph?1:bdyC(q.t/CHK.lgT));ctx.strokeStyle='#ffd84a';ctx.lineWidth=f.r*1.1;ctx.setLineDash([26,18]);ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(q.u[0]?(q.u[0]>0?W:0):f.x,q.u[1]?(q.u[1]>0?W:0):f.y);ctx.globalAlpha*=.4;ctx.stroke();ctx.restore()}
     chkBack(f)}}
 function chkOver(s){if(s.over)return;
   for(const q of s.chkR||[]){const B=q.b,z=(B?1:1.15)*(q.ph?1:bdyC(q.t/.2)),n=B?'bishop':'rook';if(q.ph)for(let i=3;i>0;i--){ctx.globalAlpha=.3-.07*i;chkPiece(n,q.x-q.u[0]*i*17,q.y-q.u[1]*i*17,z*(1-.08*i),q.i%2)}ctx.globalAlpha=1;chkPiece(n,q.x,q.y,z,q.i%2)}
+  for(const q of s.chkQ||[]){const o=q.o,T=CHK.qnT,K=sk(o),z=2.4;if(q.t<CHK.qnUp){const u=q.t/CHK.qnUp,e=u*u*u;for(let i=2;i>=0;i--){ctx.globalAlpha=i?.25:1;chkPiece('queen',q.x0,q.y0+8*Math.sin(u*3.14)-Math.max(0,e-i*.06)*680,(1.08+.9*u)*K,q.i)}}
+    else if(q.t>=T-.24){const u=bdyC((q.t-T+.24)/.24),b=bdyC((q.t-chkQT()+CHK.qnB*.7)/(CHK.qnB*.7)),e=b*b*(3-2*b),p=chkQueen(o,q.i),x=q.x+(p.x-q.x)*e,y=q.y+(p.y-q.y)*e-70*Math.sin(e*3.14),Z=z+(1.08*K-z)*e,g=q.t-T,f=g>0&&g<.25?.3*(1-g/.25):0;if(u<1)for(let i=4;i>0;i--){ctx.globalAlpha=.3-.06*i;chkPiece('queen',x,y-12-(1-u*u)*620-i*34*u,Z,q.i)}ctx.globalAlpha=1;glow(x,y,60*Z/2,'#ffd84a',.6);ctx.save();ctx.translate(x,y-12*(1-e)-(1-u*u)*620+20*Z);ctx.scale(1+f,1-f);chkPiece('queen',0,-20*Z,Z,q.i);ctx.restore()}ctx.globalAlpha=1}
   for(const q of s.chkP||[]){ctx.globalAlpha=.35;chkPiece('pawn',q.x-q.u[0]*18,q.y-q.u[1]*18,.7*sk(q.o),q.i%2);ctx.globalAlpha=1;chkPiece('pawn',q.x,q.y,.9*sk(q.o),q.i%2)}
   for(const q of s.chkN||[]){const f0=CHK.knT-.28;if(q.t<f0)continue;const u=bdyC((q.t-f0)/.28);ctx.globalAlpha=q.hit?bdyC((CHK.knT+.45-q.t)/.3):1;chkPiece('knight',q.x,q.y-4-(1-u*u)*520,1.35,q.i%2);ctx.globalAlpha=1}
   for(const f of s.F){const k=f.d.id==='chessking'&&!f.dead&&f.bx;if(!k)continue;const q=k.q,K=sk(f);
     if(q&&q.wake&&q.t<CHK.slam){
       // his two rooks slide in from both walls
       const u=bdyC((q.t-.3)/(CHK.slam-.3)),e=u*u*u;if(u>0)for(const x of[-1,1]){const X=f.x+x*(f.r*1.03+(1-e)*(x<0?f.x:W-f.x));for(let i=3;i>=0;i--){ctx.globalAlpha=i?.3-.07*i:1;chkPiece('rook',X+x*i*26*u,f.y,2.5-1.1*e,x>0)}}ctx.globalAlpha=1}
-    if(k.tf)for(let i=0;i<2;i++){const p=chkQueen(f,i);glow(p.x,p.y,34*K,'#ffd84a',.55);chkPiece('queen',p.x,p.y,1.08*K,i)}
+    if(k.tf)for(let i=0;i<2;i++){if(chkOut(s,f,i))continue;const p=chkQueen(f,i);glow(p.x,p.y,34*K,'#ffd84a',.55);chkPiece('queen',p.x,p.y,1.08*K,i)}
     // the refresh meter: one pawn at a time, with a pip for everyone still waiting
     if(k.dq.length&&!(q&&q.wake)){const w=58,x=bxClamp(f.x,w/2+14)-w/2,y=f.y+f.r+32<W?f.y+f.r+22:f.y-f.r-60;ctx.fillStyle='#14131a';ctx.fillRect(x-3,y-3,w+6,12);ctx.fillStyle='#55525f';ctx.fillRect(x,y,w,6);ctx.fillStyle='#ffffff';ctx.fillRect(x,y,w*bdyC(k.rf/CHK.pwT),6);for(let i=0;i<k.dq.length;i++)chkPiece('pawn',x+6+i*15,y+17,.28,k.dq[i]%2)}}}
 const BXK={eclipse:[eclTick,eclBack,eclFace],koi:[koiTick,koiBack,koiFace],kraken:[qnTick,qnBack,qnFace],grandmaster:[gwTick,gwAura,gwFace],onearmy:[vetTick,vetBack,vetFace],maffia:[gldTick,gldBack,gldFace],chessking:[chkTick,chkBack,chkFace]};
@@ -7535,7 +7554,7 @@ function bxTick(s,h){for(const f of s.F)if(BXK[f.d.id]&&!f.dead&&f.hp>0)BXK[f.d.
 const bdyC=u=>u<0?0:u>1?1:u,bdyE=u=>1-Math.pow(1-bdyC(u),3),bdyN=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
 const BDYB={archdemon:f=>dmnBack(f),eclipse:f=>eclBack(f),koi:f=>koiBack(f),kraken:f=>qnBack(f),grandmaster:f=>gwAura(f),onearmy:f=>vetBack(f),maffia:f=>gldBack(f),chessking:f=>chkBack(f)};
 // leftovers of a boss fight: with the clock stopped they would hang in the air for the whole death
-const BDYL=['KSW','KWV','APL','AFL','DFB','DFL','DSL','ecS','ecM','ecZ','ecT','ecF','ecB','koC','koF','koL','koP','qnR','qnS','qnL','qnI','gwF','gwP','gwG','gwB','gwS','vetU','vetC','vetX','vetB','vetR','vetN','vetP','vetM','gldB','gldT','gldL','gldZ','gldI','gldS','gldC','chkP','chkR','chkN'];
+const BDYL=['KSW','KWV','APL','AFL','DFB','DFL','DSL','ecS','ecM','ecZ','ecT','ecF','ecB','koC','koF','koL','koP','qnR','qnS','qnL','qnI','gwF','gwP','gwG','gwB','gwS','vetU','vetC','vetX','vetB','vetR','vetN','vetP','vetM','gldB','gldT','gldL','gldZ','gldI','gldS','gldC','chkP','chkR','chkN','chkQ'];
 function bdyAdd(s,f){
   if(!BDY[f.d.id]||f.bdCopy||f.pgPrint||f.gwC)return false;
   const g=Object.assign(Object.create(Object.getPrototypeOf(f)),f,{bdG:1,dead:false,gone:0,gwH:0,fl:0,stn:0,frz:0,bld:0,slw:0,grb:null,ph2:0,x:bxClamp(f.x,f.r),y:bxClamp(f.y,f.r)});
