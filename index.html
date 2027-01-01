@@ -605,7 +605,8 @@ const BOSS=[{id:'swordking',name:'The Sword King',col:'#6a35b8',spin:2.9,len:96,
 {id:'kraken',name:'The Drowned Queen',col:'#176e70',spin:0,len:0,spd:180,w:null,nm:1,boss:1,hp0:130,kb:.3,hcd:.1,grow:'A boss. Her tentacles whip whoever comes close. Wallbreakers: a wall boils, then a giant tentacle slams across the arena. Riptide: a current drags you to one wall, right where the next tentacle lands. Ink Bloom: she bursts, and inked balls deal half damage for 3 seconds. Below 65% HP she sinks, a huge eye opens under the arena and the Kraken comes up: more arms, and Wallbreakers leaves only one safe lane. She never grows.',up:f=>{},st:f=>bxStat(f)},
 {id:'grandmaster',name:'Grandmaster Wizard',col:'#fff4d6',spin:2.4,len:58,spd:195,w:'gwstaff',nm:1,boss:1,hp0:110,dmg0:2,kb:.3,hcd:.1,bb:5,grow:'A boss. White robes, a golden staff and a glowing tome. His lightning always bounces 5 times. The four corners take turns bursting into pillars of flame, all fight long. Portal: two gates open on opposite walls and rapid magic darts seal off a lane between them. Transfiguration: he turns into a purple holo copy of another ball in the arena for 5 seconds, with all of its growth and perks. Page Storm: pages tear out of the tome and hunt you. Below 65% HP his own book swallows him and he comes out one with it: 3 huge explosive fireballs instead of lightning, portals that fire full beams and last longer, more pages, and instead of transforming he summons 2 invincible copies of a random ball (in Adventure: of you) for 4 seconds. He never grows.',up:f=>{},st:f=>gwStat(f)},
 {id:'onearmy',name:'One Ball Army',col:'#5f6e38',spin:0,len:46,spd:195,w:'vetgun',nm:1,boss:1,hp0:120,kb:.3,hcd:.1,grow:'A boss. A war veteran who never needed backup. His pistol fires 3 staggered rounds that hang in the air in slow motion, then go supersonic. Mine Trail: he lays a line of bombs behind him and they blow up one after another. Supply Drop: a plane drops him a crate with healing, a damage boost or a machine gun turret. Below 65% HP he throws the pistol away, ties on his headband, lets his hair out and picks up a gatling gun with rounds that curve toward you. Supply crates become nukes, the mine trail is three mines wide, and he calls in a tank: half damage for 5 seconds and explosive shells. He never grows.',up:f=>{},st:f=>vetStat(f)},
-{id:'maffia',name:'Gangstar Delinquent',col:'#e85aa4',spin:0,len:0,spd:200,w:null,nm:1,boss:1,hp0:117,kb:.3,hcd:.1,grow:'A boss. A mob boss in a pink vest, with his golden stand Gilded Time right behind him. Come close and Gilded Time rushes you with a storm of mini fists, and leaving the rush can daze you. Birds of Life: a punch into the floor sends out birds that dash across the arena in straight lines. Beam of Life: if it misses, three scorpions hatch where it lands. Below 65% HP he stabs himself with an arrow and Gilded Time Symphony awakens: stronger rushes and birds, and thorns that burst out of every wall and turn into wolves. Infinite Pain Loop: he dives at you, and if he connects you relive the same punch over and over. Return to Zero: every attack has a 35% chance to never have happened. Everything you have in the arena vanishes, he is behind you, and for 2.5 seconds you move and recharge at less than half speed. He never grows.',up:f=>{},st:f=>gldStat(f)}];
+{id:'maffia',name:'Gangstar Delinquent',col:'#e85aa4',spin:0,len:0,spd:200,w:null,nm:1,boss:1,hp0:117,kb:.3,hcd:.1,grow:'A boss. A mob boss in a pink vest, with his golden stand Gilded Time right behind him. Come close and Gilded Time rushes you with a storm of mini fists, and leaving the rush can daze you. Birds of Life: a punch into the floor sends out birds that dash across the arena in straight lines. Beam of Life: if it misses, three scorpions hatch where it lands. Below 65% HP he stabs himself with an arrow and Gilded Time Symphony awakens: stronger rushes and birds, and thorns that burst out of every wall and turn into wolves. Infinite Pain Loop: he dives at you, and if he connects you relive the same punch over and over. Return to Zero: every attack has a 35% chance to never have happened. Everything you have in the arena vanishes, he is behind you, and for 2.5 seconds you move and recharge at less than half speed. He never grows.',up:f=>{},st:f=>gldStat(f)},
+{id:'chessking',name:'Chess King',col:'#3b3947',spin:0,len:0,spd:195,w:null,nm:1,boss:1,hp0:120,kb:.3,hcd:.1,grow:'A boss. A living chess board with a crown. Four pawns guard his corners and strike any enemy on their diagonals. Pawns that attacked or got destroyed come back one by one, in the order they fell. Rooks: four rooks shoot out in a +, then slide along the walls they reach. Bishops: four bishops cut through the arena in an X. Knights: knights rain down on all eight squares a knight could jump to. Below 70% HP he castles: he sacrifices his rooks for a castle armor that blocks 25% of all damage, and two of his pawns become Queens that circle him and slash everything in front of them. Hit the armor and he lunges at you in a straight line. He never grows.',up:f=>{},st:f=>chkStat(f)}];
 const fdef=id=>ALL.find(r=>r.id===id)||BOSS.find(r=>r.id===id);
 const R=ALL.filter(r=>!['mace','brute','thorn'].includes(r.id)).sort((a,b)=>(a.sp?1:0)-(b.sp?1:0));
 const $=id=>document.getElementById(id);
@@ -613,7 +614,7 @@ const W=600,RB=54,HP0=100,SP=1.8,SPN=2.2,H=1/120,fm=n=>+n.toFixed(2),rh=h=>h>0?M
 let pick=[R[0],R[3]],active=0,sim=null,speed=1,raf=0,k=1;
 // star grades out of 5, in order: offense, defense, speed, consistency. Re-grade anybody right here.
 const RATE={sword:[4,3,2,3],dagger:[3,3,4,4],spear:[2,3,2,2],axe:[4,2,2,2],unarmed:[5,1,5,4],bow:[2,4,2,1],shuriken:[2,3,5,4],hammer:[2,3,2,4],sniper:[5,3,1,2],shinobi:[4,3,3,5],kunoichi:[1,5,2,2],bomber:[3,2,1,1],vampire:[1,5,2,4],nunchuck:[3,2,5,5],samurai:[1,3,4,1],rapier:[4,4,4,2],luchador:[4,2,4,4],miner:[4,3,2,2],berserker:[4,2,3,5],boomerang:[4,2,2,2],laser:[2,3,5,4],scallywag:[4,4,2,2],shield:[1,4,3,1],sf:[4,1,4,5],roadrager:[5,1,5,4],delinquent:[5,2,5,3],wizard:[3,3,1,2],warlock:[3,2,2,3],druid:[2,3,3,2],photographer:[3,2,3,3],sorcerer:[3,3,3,2],spaceknight:[3,3,4,5],darksaber:[4,1,4,3],paladin:[1,4,2,3],jester:[3,4,3,1],sixpaths:[5,1,4,2],bard:[3,3,3,3],scythe:[2,3,3,4]};
-RATE.dejavu=[3,3,3,3];RATE.swordking=[5,5,3,4];RATE.archangel=[5,5,3,5];RATE.archdemon=[5,5,3,5];RATE.eclipse=[5,5,3,4];RATE.koi=[5,5,4,4];RATE.kraken=[5,5,3,4];RATE.grandmaster=[5,5,3,5];RATE.onearmy=[5,4,3,4];RATE.maffia=[5,4,4,5];
+RATE.dejavu=[3,3,3,3];RATE.swordking=[5,5,3,4];RATE.archangel=[5,5,3,5];RATE.archdemon=[5,5,3,5];RATE.eclipse=[5,5,3,4];RATE.koi=[5,5,4,4];RATE.kraken=[5,5,3,4];RATE.grandmaster=[5,5,3,5];RATE.onearmy=[5,4,3,4];RATE.maffia=[5,4,4,5];RATE.chessking=[5,4,3,4];
 RATE.serpent=[3,3,3,3];
 const STATK=[['dmg','Offense'],['def','Defense'],['spd','Speed'],['con','Consistency']];
 const rate=d=>RATE[d.id]||[3,3,3,3];
@@ -1128,7 +1129,7 @@ function icon(d,s){
   c.width=c.height=Math.round(s*dp);c.style.width=c.style.height=s+'px';
   ctx=c.getContext('2d');ctx.setTransform(c.width/120,0,0,c.width/120,0,0);
   const f={d,col:d.col,x:w?34:60,y:w?86:60,r:w?20:32,len:d.len*(d.w==='scythe'?.36:.85),ang:-.785,fl:0,hp:0,nt:1};
-  if(w&&DECO[d.id]){f.x=d.w==='scythe'||d.w==='nunchuck'?35:44;f.y=84;f.r=24;f.len=Math.min(f.len*.9,{bow:16,hammer:50,dhammer:46,scythe:8,pick:48}[d.w]||58)}else if(DECO[d.id]||d.id==='archdemon')f.y=66;else if(d.id==='koi'){f.x=68;f.r=27}
+  if(w&&DECO[d.id]){f.x=d.w==='scythe'||d.w==='nunchuck'?35:44;f.y=84;f.r=24;f.len=Math.min(f.len*.9,{bow:16,hammer:50,dhammer:46,scythe:8,pick:48}[d.w]||58)}else if(DECO[d.id]||d.id==='archdemon'||d.id==='chessking')f.y=66;else if(d.id==='koi'){f.x=68;f.r=27}
   drawW(f);
   if(d.sc){f.dA=-.9;f.dir=1;scDragon(f)}
   if(d.body&&!d.thorns){ctx.strokeStyle=tone(d.col,-.4);ctx.lineWidth=6;ctx.lineCap='round';for(const o of[0,Math.PI]){ctx.beginPath();ctx.arc(60,60,48,o-.5,o+.5);ctx.stroke()}}
@@ -7398,16 +7399,143 @@ function gldScene(s,c){const t=c.t,T=c.T,cm=calm(),p=c.full?t:t+GLD.cs-T,I=bdyE(
   if(!cm)for(const v of[t/.2,(p-1.76)/.22])if(v>=0&&v<1){ctx.globalAlpha=.55*(1-v)*(1-v);ctx.fillStyle='#fff6d0';ctx.fillRect(0,0,W,W)}
   ctx.restore();
   if(!cm&&O>0&&O<1)bdyRing(c.x1,c.y1,860*O*O,12*(1-O)+3,'#ffd84a',1)}
-const BXK={eclipse:[eclTick,eclBack,eclFace],koi:[koiTick,koiBack,koiFace],kraken:[qnTick,qnBack,qnFace],grandmaster:[gwTick,gwAura,gwFace],onearmy:[vetTick,vetBack,vetFace],maffia:[gldTick,gldBack,gldFace]};
-function bxTick(s,h){for(const f of s.F)if(BXK[f.d.id]&&!f.dead&&f.hp>0)BXK[f.d.id][0](s,f,h);eclFx(s,h);koiFx(s,h);qnFx(s,h);gwFx(s,h);vetFx(s,h);gldFx(s,h)}
+/* ---------- Boss Balls: Chess King ---------- */
+// pw* pawns (distance from him, size, reach of an attack, speed, damage, seconds per refresh, gap between two attacks). Slots: 0 top right, 1 bottom right, 2 bottom left, 3 top left
+// rk* rooks (warning, speed, speed along the wall, size, damage). bs* bishops (warning, speed, size, damage). kn* knights (width of a square, warning, gap, radius, damage)
+// qn* queens (orbit distance, turn speed, gap between slashes, reach, half angle, damage). lg* lunge (wind-up, speed, longest time, damage, seconds between two)
+// spc seconds between specials (2: castled), arm share of damage the castle blocks, tf HP share where he castles, slam/prom/wk: when the rooks crash in, when the pawns promote, when it is over
+const CHK={pwO:21,pwS:13,pwR:120,pwV:760,pwD:2,pwT:1.1,pwG:.22,rkT:.4,rkV:560,rkV2:430,rkS:21,rkD:5,bsT:.35,bsV:640,bsS:18,bsD:4.5,knW:64,knT:.75,knG:.06,knR:44,knD:4.5,
+  qnO:54,qnV:1.7,qnG:.16,qnL:165,qnA:.5,qnD:.9,lgT:.22,lgV:1150,lgL:.5,lgD:5,lgC:1.5,spc:2.3,spc2:1.9,arm:.25,tf:.7,slam:1.25,prom:2.15,wk:2.8};
+const CHKN=['Rooks','Bishops','Knights'],chkNext=k=>k.tf?1+k.n%2:k.n%3,CHKX=[[.7071,-.7071],[.7071,.7071],[-.7071,.7071],[-.7071,-.7071]];
+// the 8 squares a knight can jump to, clockwise from the top
+const CHKL=[[1,-2],[2,-1],[2,1],[1,2],[-1,2],[-2,1],[-2,-1],[-1,-2]];
+function chkStat(f){const k=f.bx;return k?(k.q?k.q.v0:CHKN[chkNext(k)]+': '+Math.max(0,k.t).toFixed(1)+'s')+'\nPawns: '+k.pw.filter(x=>x>0).length+'/'+(k.tf?2:4)+(k.dq.length?' (next '+Math.max(0,CHK.pwT-k.rf).toFixed(1)+'s)':'')+(k.tf?'\nCASTLED':''):''}
+const chkSay=(s,f,v)=>bxSay(s,f,v,'#ffffff','#14131a'),chkPawn=(f,i)=>{const d=f.r+CHK.pwO*sk(f);return{x:f.x+CHKX[i][0]*d,y:f.y+CHKX[i][1]*d}},chkQueen=(f,i)=>{const a=f.bx.qa+i*Math.PI,d=f.r+CHK.qnO*sk(f);return{x:f.x+Math.cos(a)*d,y:f.y+Math.sin(a)*d,a}};
+// a pawn is gone: it waits in line, and the line refreshes in the order they fell
+function chkLose(k,i){k.pw[i]=0;k.dq.push(i)}
+// pawns stand still around him. Each one strikes along its diagonals (never back through the King), and dies to weapons, bodies, arrows and shurikens
+function chkPawns(s,f,h,k){const K=sk(f),T=tg(f).filter(t=>t.gone!==1);k.pg-=h;
+  if(k.dq.length){k.rf+=h;if(k.rf>=CHK.pwT){k.rf=0;const i=k.dq.shift();k.pw[i]=1;const p=chkPawn(f,i);wzFx(p.x,p.y,'#ffffff',5)}}else k.rf=0;
+  for(let i=0;i<4;i++){if(!(k.pw[i]>0))continue;const p=chkPawn(f,i);let u=null;
+    if(k.pg<=0)for(const t of T){for(const d of CHKX){if(d[0]*CHKX[i][0]+d[1]*CHKX[i][1]<-.5)continue;const x=t.x-p.x,y=t.y-p.y,l=x*d[0]+y*d[1];if(l>0&&l<CHK.pwR*K+t.r&&Math.abs(x*d[1]-y*d[0])<t.r*.5){u=d;break}}if(u)break}
+    if(u){k.pg=CHK.pwG;chkLose(k,i);(s.chkP=s.chkP||[]).push({o:f,x:p.x,y:p.y,u,l:0,i});sfx('swing',.4);continue}
+    const S=CHK.pwS*K;if(T.some(t=>t.d.body&&Math.hypot(t.x-p.x,t.y-p.y)<t.r+S*.6||segsOf(t).some(g=>dSeg(p.x,p.y,g[0],g[1])<S))||['A','S'].some(n=>s[n].some(q=>q.o&&q.o.team!==f.team&&Math.hypot(q.x-p.x,q.y-p.y)<S+6))){chkLose(k,i);wzFx(p.x,p.y,i%2?'#2a2833':'#f6f3ea',9);sfx('clank',.4)}}}
+function chkQueens(s,f,h,k){k.qa+=CHK.qnV*h;k.qc-=h;if(k.qc>0)return;k.qc+=CHK.qnG;
+  for(let i=0;i<2;i++){const p=chkQueen(f,i);for(const t of tg(f)){if(t.gone===1)continue;const x=t.x-p.x,y=t.y-p.y,d=Math.hypot(x,y)||1;
+      if(d<CHK.qnL*sk(f)+t.r&&(d<t.r||Math.abs(kngNorm(Math.atan2(y,x)-p.a))<CHK.qnA+Math.asin(t.r/d)*.8)&&chkHit(f,t,CHK.qnD,'queen',.05,1))wzFx(t.x-x/d*t.r*.7,t.y-y/d*t.r*.7,i?'#8a8796':'#ffffff',2)}}}
+function chkHit(f,t,d,kind,kb,tick){const b=f.kb;f.kb=kb;const r=bxHurt(f,t,d,kind,tick,'#ffffff');f.kb=b;return r}
+function chkCast(s,f,k){const n=chkNext(k);k.n++;k.t=k.tf?CHK.spc2:CHK.spc;chkSay(s,f,CHKN[n].toUpperCase()+'!');sfx(n===2?'charge':'swing');
+  if(n===2){CHKL.forEach((d,i)=>{const x=f.x+d[0]*CHK.knW,y=f.y+d[1]*CHK.knW;if(x>8&&x<W-8&&y>8&&y<W-8)(s.chkN=s.chkN||[]).push({o:f,x,y,x0:f.x,y0:f.y,d,t:-i*CHK.knG,i})});return}
+  for(let i=0;i<4;i++){const a=i*Math.PI/2-(n?Math.PI/4:0);(s.chkR=s.chkR||[]).push({o:f,b:n,x:f.x,y:f.y,u:n?[Math.cos(a),Math.sin(a)]:[[1,0],[0,1],[-1,0],[0,-1]][i],t:0,ph:0,i,m:new Set})}}
+function chkTick(s,f,h){
+  const k=f.bx||Object.assign(bxNew(f,['pawn','rook','bishop','knight','queen','lunge']),{pw:[1,1,1,1],dq:[],rf:0,pg:.6,qa:0,qc:0,lc:0,h0:f.hp}),q=k.q,hurt=k.h0-f.hp;k.h0=f.hp;k.lc-=h;
+  // castling: nothing can touch him until it is done
+  if(q&&q.wake){bxFree(f);f.stn=f.frz=0;q.t+=h;f.vx=f.vy=0;f.pgInv=s.t+.05;f.hp=k.h0=Math.max(f.hp,q.hp);const at=t=>q.t-h<t&&q.t>=t;
+    if(at(.3))sfx('dash');
+    if(at(CHK.slam)){f.dr=CHK.arm;k.ar=s.t;s.hs=Math.max(s.hs,.14);s.shk=Math.max(s.shk||0,10);sfx('slam');sfx('boom');wzFx(f.x,f.y,'#b9b4a8',34);s.W.push({x:f.x,y:f.y,r:f.r,v:700,l:.3,c:'#ffffff'})}
+    if(at(CHK.slam+.15))sfx('charge');
+    if(at(CHK.prom)){k.pw=[-1,1,-1,1];k.dq=[];k.rf=0;k.qa=-Math.PI/4;bxTrue(s,f,'CASTLED!','#ffffff','#14131a');f.jinv=0;for(const i of[0,2]){const p=chkPawn(f,i);wzFx(p.x,p.y,'#ffd84a',16)}sfx('holy')}
+    if(q.t>=CHK.wk){bxEnd(f,0,.8);k.n=0}return}
+  if(bxOut(f)){if(q)bxEnd(f,1,k.t);return}
+  if(!f.pgPrint&&!f.gwC&&!k.tf&&f.hp<f.max*CHK.tf){if(q)bxEnd(f,0,1);k.q={v0:'CASTLING',wake:1,t:0,hp:f.hp,v:[f.vx,f.vy]};sfx('tstop');chkSay(s,f,'CASTLING...');return}
+  chkPawns(s,f,h,k);if(k.tf)chkQueens(s,f,h,k);
+  if(q){chkLunge(s,f,h,k,q);return}
+  // the castle answers every real hit (not bleeding or sudden death) with a rook move: a straight line along a row or a column, toward the enemy
+  if(k.tf&&hurt>.2&&k.lc<=0){const p=bxAim(f,.15);if(p){const x=p[0]-f.x,y=p[1]-f.y,v=[f.vx,f.vy];k.lc=CHK.lgC;k.q={v0:'LUNGE',t:0,ph:0,v,u:Math.abs(x)>Math.abs(y)?[Math.sign(x),0]:[0,Math.sign(y)||1]};sfx('clank',.8);return}}
+  if(f.pgPrint||(k.t-=h)>0)return;
+  chkCast(s,f,k)}
+function chkLunge(s,f,h,k,q){q.t+=h;f.vx=f.vy=0;if(!q.ph){if(q.t>=CHK.lgT){q.ph=1;q.t=0;f.gone=2;sfx('dash')}return}
+  f.x+=q.u[0]*CHK.lgV*h;f.y+=q.u[1]*CHK.lgV*h;s.G.push({x:f.x,y:f.y,r:f.r,c:'#b9b4a8',l:.16});
+  const t=tg(f).find(t=>t.gone!==1&&Math.hypot(t.x-f.x,t.y-f.y)<f.r+t.r+6);
+  if(t&&chkHit(f,t,CHK.lgD,'lunge',.2,0)){bxPush(t,q.u[0]*520,q.u[1]*520);s.shk=Math.max(s.shk||0,7);sfx('slam',.8)}
+  const w=f.x<f.r||f.x>W-f.r||f.y<f.r||f.y>W-f.r;f.x=bxClamp(f.x,f.r);f.y=bxClamp(f.y,f.r);if(w&&!t){s.shk=Math.max(s.shk||0,4);sfx('heavy',.5);wzFx(f.x+q.u[0]*f.r,f.y+q.u[1]*f.r,'#b9b4a8',10)}
+  if(t||w||q.t>=CHK.lgL){q.v=[-q.u[0]*f.d.spd*SP*.8+(Math.random()-.5)*200,-q.u[1]*f.d.spd*SP*.8+(Math.random()-.5)*200];bxEnd(f,0,Math.max(.4,k.t))}}
+function chkFx(s,h){
+  if(s.chkP){for(const q of s.chkP){if(q.o.dead){q.x9=1;continue}const v=CHK.pwV*h;q.x+=q.u[0]*v;q.y+=q.u[1]*v;q.l+=v;
+      for(const t of tg(q.o))if(t.gone!==1&&Math.hypot(t.x-q.x,t.y-q.y)<t.r+CHK.pwS*sk(q.o)){q.x9=1;chkHit(q.o,t,CHK.pwD,'pawn',.3,0);wzFx(q.x,q.y,q.i%2?'#2a2833':'#f6f3ea',8);break}
+      if(q.l>(CHK.pwR+40)*sk(q.o)||q.x<0||q.x>W||q.y<0||q.y>W)q.x9=1}
+    s.chkP=s.chkP.filter(q=>!q.x9)}
+  // rooks (b 0) fly in a + and then slide along the wall they reached, toward the enemy. Bishops (b 1) fly in an X
+  if(s.chkR){for(const q of s.chkR){const o=q.o,B=q.b;q.t+=h;if(o.dead){q.x9=1;continue}if(!q.ph){const T=B?CHK.bsT:CHK.rkT,d=(o.r+26)*Math.min(1,q.t/T*1.6);q.x=o.x+q.u[0]*d;q.y=o.y+q.u[1]*d;if(q.t>=T){q.ph=1;if(!q.i)sfx('dash',.7)}else continue}
+      const S=B?CHK.bsS:CHK.rkS,v=(B?CHK.bsV:q.ph===2?CHK.rkV2:CHK.rkV)*h;q.x+=q.u[0]*v;q.y+=q.u[1]*v;
+      for(const t of tg(o))if(!q.m.has(t)&&t.gone!==1&&Math.hypot(t.x-q.x,t.y-q.y)<t.r+S){q.m.add(t);chkHit(o,t,B?CHK.bsD:CHK.rkD,B?'bishop':'rook',.6,0)}
+      if(!(q.u[0]<0&&q.x<=S||q.u[0]>0&&q.x>=W-S||q.u[1]<0&&q.y<=S||q.u[1]>0&&q.y>=W-S))continue;q.x=bxClamp(q.x,S);q.y=bxClamp(q.y,S);
+      if(B||q.ph===2){q.x9=1;wzFx(q.x,q.y,q.i%2?'#2a2833':'#f6f3ea',8);sfx('clank',.3);continue}
+      const e=foe(o),z=q.u[0]?(e.y<q.y?-1:1):(e.x<q.x?-1:1);q.u=q.u[0]?[0,z]:[z,0];q.ph=2;q.m.clear();s.shk=Math.max(s.shk||0,3);sfx('heavy',.3);wzFx(q.x,q.y,'#b9b4a8',5)}
+    s.chkR=s.chkR.filter(q=>!q.x9)}
+  if(s.chkN){for(const q of s.chkN){q.t+=h;if(q.hit||q.t<CHK.knT)continue;q.hit=1;if(q.o.dead){q.t=99;continue}s.W.push({x:q.x,y:q.y,r:CHK.knR*.6,v:220,l:.22,c:q.i%2?'#8a8796':'#ffffff'});wzFx(q.x,q.y,'#b9b4a8',7);s.shk=Math.max(s.shk||0,4);sfx('slam',.4);
+      for(const t of tg(q.o))if(t.gone!==1&&Math.hypot(t.x-q.x,t.y-q.y)<CHK.knR+t.r*.7)chkHit(q.o,t,CHK.knD,'knight',.4,0)}
+    s.chkN=s.chkN.filter(q=>q.t<CHK.knT+.45)}}
+// art: every piece is one smooth outline, about 44 tall, standing on y 20. bk: black piece
+const CHKP={
+  base(c){c.moveTo(-15,20);c.lineTo(15,20);c.lineTo(14,14);c.quadraticCurveTo(0,8,-14,14);c.closePath()},
+  neck(c,w,y){c.moveTo(-10,14);c.quadraticCurveTo(-w,8,-w,y);c.lineTo(w,y);c.quadraticCurveTo(w,8,10,14);c.closePath()},
+  pawn(c){CHKP.neck(c,4,-4);c.moveTo(-8,-3);c.lineTo(8,-3);c.lineTo(6,-7);c.lineTo(-6,-7);c.closePath();c.moveTo(8,-13);c.arc(0,-13,8,0,6.283)},
+  rook(c){CHKP.neck(c,8,-8);for(const[i,p]of[[-12,-7],[-13,-22],[-7.5,-22],[-7.5,-17],[-3,-17],[-3,-22],[3,-22],[3,-17],[7.5,-17],[7.5,-22],[13,-22],[12,-7]].entries())i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);c.closePath()},
+  bishop(c){CHKP.neck(c,4,-3);c.moveTo(-8,-2);c.lineTo(8,-2);c.lineTo(6,-6);c.lineTo(-6,-6);c.closePath();c.moveTo(0,-26);c.bezierCurveTo(7,-20,11,-13,6,-6);c.lineTo(-6,-6);c.bezierCurveTo(-11,-13,-7,-20,0,-26);c.moveTo(3,-27);c.arc(0,-27,3,0,6.283)},
+  knight(c){c.moveTo(-10,14);c.bezierCurveTo(-9,4,1,2,1,-6);c.quadraticCurveTo(-5,-3,-9,-1);c.quadraticCurveTo(-15,1,-16,-5);c.quadraticCurveTo(-13,-12,-7,-18);c.lineTo(-6,-26);c.lineTo(0,-21);c.bezierCurveTo(13,-19,15,-3,11,14);c.closePath()},
+  queen(c){CHKP.neck(c,5,-5);for(const[i,p]of[[-8,-4],[-14,-22],[-7,-13],[-5,-26],[0,-14],[5,-26],[7,-13],[14,-22],[8,-4]].entries())i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);c.closePath();for(const[x,y]of[[-14,-23],[-5,-27],[5,-27],[14,-23]]){c.moveTo(x+2.8,y);c.arc(x,y,2.8,0,6.283)}},
+  king(c){CHKP.neck(c,5,-5);c.moveTo(-7,-4);c.bezierCurveTo(-20,-20,-6,-24,0,-15);c.bezierCurveTo(6,-24,20,-20,7,-4);c.closePath();for(const[x,y,w,h]of[[-2,-34,4,16],[-6,-30,12,4]]){c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath()}}};
+function chkPiece(n,x,y,z,bk,rot){ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.scale(z,z);ctx.lineJoin='round';ctx.beginPath();CHKP.base(ctx);CHKP[n](ctx);ctx.lineWidth=7;ctx.strokeStyle=bk?'#f6f3ea':'#14131a';ctx.stroke();ctx.fillStyle=bk?'#1d1c26':'#f6f3ea';ctx.fill();
+  ctx.globalAlpha*=.35;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.strokeStyle=bk?'#9a97ad':'#8a8578';ctx.beginPath();ctx.moveTo(-10,16);ctx.lineTo(10,16);if(n==='bishop'){ctx.moveTo(1,-20);ctx.lineTo(5,-13)}if(n==='knight'){ctx.moveTo(4,-16);ctx.quadraticCurveTo(10,-8,8,6)}ctx.stroke();ctx.restore()}
+// his body: a chess board wrapped around the ball that melts from all white to all black, and the direction it melts in keeps drifting
+function chkFace(f){const t=f.nt?0:sim.t,r=f.r,k=f.bx,q=k&&k.q,N=9,S=1.55,A=t*.45+.9,ca=Math.cos(A),sa=Math.sin(A),R=.3*Math.sin(t*.35)-.35,cr=Math.cos(R),sr=Math.sin(R);
+  const P=(i,j)=>{const x=(i*2/N-1)*S,y=(j*2/N-1)*S,m=1.35/Math.sqrt(1+.82*(x*x+y*y));return[(x*cr-y*sr)*m,(x*sr+y*cr)*m]};
+  ctx.save();ctx.translate(f.x,f.y);ctx.beginPath();ctx.arc(0,0,r-1,0,6.283);ctx.clip();ctx.lineWidth=1;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const c=[P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],mx=(c[0][0]+c[2][0])/2,my=(c[0][1]+c[2][1])/2;if(mx*mx+my*my>1.5)continue;
+    const u=Math.max(0,Math.min(1,(mx*ca+my*sa+.12*Math.sin(t*1.3+mx*4))/1.9+.5)),v=Math.round(20+232*((i+j)%2?Math.pow(1-u,2.6):1-Math.pow(u,2.6)));
+    ctx.fillStyle=ctx.strokeStyle='rgb('+v+','+Math.round(v*.985)+','+Math.min(255,Math.round(v*.95+8))+')';ctx.beginPath();c.forEach((p,n)=>n?ctx.lineTo(p[0]*r,p[1]*r):ctx.moveTo(p[0]*r,p[1]*r));ctx.closePath();ctx.fill();ctx.stroke()}
+  const g=ctx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.4)');ctx.fillStyle=f.fl>0?'rgba(255,255,255,.75)':g;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore();
+  ctx.beginPath();ctx.arc(f.x,f.y,r,0,6.283);ctx.lineWidth=5;ctx.strokeStyle='#14131a';ctx.stroke();ctx.lineWidth=1.6;ctx.strokeStyle='#f6f3ea';ctx.beginPath();ctx.arc(f.x,f.y,r+3.4,0,6.283);ctx.stroke();
+  if(k&&(k.tf||q&&q.wake&&q.t>=CHK.slam))chkCastle(f,k.ar===undefined?1:bdyC((sim.t-k.ar)/.25),q&&q.u);
+  // the crown of a chess king
+  ctx.save();ctx.translate(f.x,f.y-r*.88);ctx.scale(r/54,r/54);ctx.lineJoin='round';const cr2=()=>{ctx.beginPath();ctx.moveTo(-19,4);ctx.bezierCurveTo(-46,-26,-16,-38,0,-20);ctx.bezierCurveTo(16,-38,46,-26,19,4);ctx.quadraticCurveTo(0,-4,-19,4);ctx.closePath();for(const[x,y,w,h]of[[-3.5,-46,7,26],[-10,-40,20,7]]){ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath()}};
+  cr2();ctx.lineWidth=10;ctx.strokeStyle='#f6f3ea';ctx.stroke();ctx.lineWidth=6.5;ctx.strokeStyle='#14131a';ctx.stroke();const g2=ctx.createLinearGradient(-26,0,26,0);g2.addColorStop(.3,'#f6f3ea');g2.addColorStop(.7,'#33313f');ctx.fillStyle=g2;ctx.fill();ctx.restore()}
+// the castle armor: a ring of stone with battlements, and a tower on each side. u: how far it has closed around him, l: direction of a lunge
+function chkCastle(f,u,l){const r=f.r,a=1.55-.55*u,M=14;ctx.save();ctx.translate(f.x,f.y);ctx.scale(a,a);ctx.globalAlpha*=u;ctx.lineJoin='round';
+  const ring=()=>{ctx.beginPath();for(let i=0;i<M*2;i++){const b=(i-.5)*Math.PI/M,R=r*(i%2?1.11:1.24);ctx.arc(0,0,R,b,b+Math.PI/M)}ctx.closePath();ctx.moveTo(r*.86,0);ctx.arc(0,0,r*.86,0,6.283)};
+  ring();ctx.lineWidth=5;ctx.strokeStyle='#14131a';ctx.stroke();ctx.fillStyle=f.fl>0?'#ffffff':l?'#e6dcc0':'#a9a59b';ctx.fill('evenodd');
+  ctx.strokeStyle='#6c6960';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,0,r*.985,0,6.283);for(let i=0;i<M*2;i++){const b=(i+.5)*Math.PI/M,o=i%2?[.88,.98]:[.99,1.1];ctx.moveTo(Math.cos(b)*r*o[0],Math.sin(b)*r*o[0]);ctx.lineTo(Math.cos(b)*r*o[1],Math.sin(b)*r*o[1])}ctx.stroke();
+  for(const x of[-1,1]){chkPiece('rook',x*r*1.03,r*.08,r/54*1.2,x>0)}ctx.restore()}
+function chkBack(f){const k=f.bx,z=sk(f),q=k&&k.q;if(f.nt){for(let i=0;i<4;i++)chkPiece('pawn',f.x+CHKX[i][0]*48,f.y+CHKX[i][1]*(i%3?44:38),.5,i%2);return}if(!k)return;
+  for(let i=0;i<4;i++){if(!(k.pw[i]>0))continue;const p=chkPawn(f,i),pr=q&&q.wake&&!(i%2)&&q.t>CHK.slam;let y=p.y,w=1;
+    if(pr){const u=bdyC((q.t-CHK.slam-.1)/(CHK.prom-CHK.slam-.1));y-=22*u;w=Math.cos(u*u*25);glow(p.x,y,50*u+10,'#ffd84a',.9*u)}
+    else if(k.dq.length===0||k.rf>.15)y-=Math.abs(Math.sin(sim.t*5+i*1.57))*2.5;
+    ctx.save();ctx.translate(p.x,y);ctx.scale(Math.abs(w)<.08?.08:w,1);chkPiece('pawn',0,0,.78*z,i%2);ctx.restore()}}
+function chkUnder(s){if(s.over)return;
+  for(const f of s.F){const q=f.d.id==='chessking'&&!f.dead&&f.bx&&f.bx.q;if(!q||!q.wake)continue;
+    // the floor around him turns into a board while he castles
+    const a=bdyC(q.t/.35)*bdyC((CHK.wk-q.t)/.4),c=50;ctx.save();ctx.globalAlpha=.55*a;ctx.fillStyle='#08070c';ctx.fillRect(0,0,W,W);for(let j=0;j<12;j++)for(let i=0;i<12;i++){const d=Math.hypot(i*c+25-f.x,j*c+25-f.y),v=bdyC(q.t*700/Math.max(60,d)-.4);if(!v)continue;ctx.globalAlpha=.5*a*v*Math.max(.15,1-d/560);ctx.fillStyle=(i+j)%2?'#2a2833':'#f6f3ea';ctx.fillRect(i*c+25-c*v/2,j*c+25-c*v/2,c*v,c*v)}ctx.restore()}
+  // where the knights come down: a square each, and the L that leads there
+  for(const q of s.chkN||[]){if(q.t<0)continue;const u=bdyC(q.t/CHK.knT),al=q.hit?bdyC((CHK.knT+.45-q.t)/.45):1,c=CHK.knW,b=q.i%2;ctx.save();ctx.globalAlpha=.35*al*(1-.6*u);ctx.strokeStyle='#ffd84a';ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(q.x0,q.y0);if(Math.abs(q.d[0])>1)ctx.lineTo(q.x,q.y0);else ctx.lineTo(q.x0,q.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+    ctx.translate(q.x,q.y);ctx.globalAlpha=(.25+.4*u)*al;ctx.fillStyle=b?'#1d1c26':'#f6f3ea';ctx.fillRect(-c*.46,-c*.46,c*.92,c*.92);ctx.globalAlpha=.9*al;ctx.strokeStyle=q.hit?'#ffffff':'#ffd84a';ctx.lineWidth=3;ctx.strokeRect(-c*.46,-c*.46,c*.92,c*.92);ctx.globalAlpha=.4*u*al;ctx.fillStyle='#000000';ctx.beginPath();ctx.ellipse(0,18,20*u,8*u,0,0,6.283);ctx.fill();ctx.restore()}
+  for(const f of s.F){const k=f.d.id==='chessking'&&!f.dead&&f.bx;if(!k)continue;const q=k.q;
+    if(k.tf)for(let i=0;i<2;i++){const p=chkQueen(f,i),L=CHK.qnL*sk(f),c=i?'60,56,78':'255,206,70';ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);const g=ctx.createRadialGradient(0,0,8,0,0,L);g.addColorStop(0,'rgba('+c+',.6)');g.addColorStop(1,'rgba('+c+',.08)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,L,-CHK.qnA,CHK.qnA);ctx.closePath();ctx.fill();
+      // rapid slashes inside the cone
+      ctx.lineCap='round';for(let j=0;j<5;j++){const v=(s.t*4.5+j*.2)%1,a=Math.sin(j*2.4+Math.floor(s.t*4.5+j*.2)*1.7)*CHK.qnA*.8,R=L*(.25+.7*v);ctx.globalAlpha=(1-v)*.9;for(const[m,w]of[['#14131a',6],[i?'#c9c4dc':'#ffe9a0',3]]){ctx.strokeStyle=m;ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,R,a-.16,a+.16);ctx.stroke()}}ctx.restore()}
+    if(q&&q.u){ctx.save();ctx.globalAlpha=.5*(q.ph?1:bdyC(q.t/CHK.lgT));ctx.strokeStyle='#ffd84a';ctx.lineWidth=f.r*1.1;ctx.setLineDash([26,18]);ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(q.u[0]?(q.u[0]>0?W:0):f.x,q.u[1]?(q.u[1]>0?W:0):f.y);ctx.globalAlpha*=.4;ctx.stroke();ctx.restore()}
+    chkBack(f)}}
+function chkOver(s){if(s.over)return;
+  for(const q of s.chkR||[]){const B=q.b,z=(B?1:1.15)*(q.ph?1:bdyC(q.t/.2)),n=B?'bishop':'rook';if(q.ph)for(let i=3;i>0;i--){ctx.globalAlpha=.3-.07*i;chkPiece(n,q.x-q.u[0]*i*17,q.y-q.u[1]*i*17,z*(1-.08*i),q.i%2)}ctx.globalAlpha=1;chkPiece(n,q.x,q.y,z,q.i%2)}
+  for(const q of s.chkP||[]){ctx.globalAlpha=.35;chkPiece('pawn',q.x-q.u[0]*18,q.y-q.u[1]*18,.7*sk(q.o),q.i%2);ctx.globalAlpha=1;chkPiece('pawn',q.x,q.y,.9*sk(q.o),q.i%2)}
+  for(const q of s.chkN||[]){const f0=CHK.knT-.28;if(q.t<f0)continue;const u=bdyC((q.t-f0)/.28);ctx.globalAlpha=q.hit?bdyC((CHK.knT+.45-q.t)/.3):1;chkPiece('knight',q.x,q.y-4-(1-u*u)*520,1.35,q.i%2);ctx.globalAlpha=1}
+  for(const f of s.F){const k=f.d.id==='chessking'&&!f.dead&&f.bx;if(!k)continue;const q=k.q,K=sk(f);
+    if(q&&q.wake&&q.t<CHK.slam){
+      // his two rooks slide in from both walls
+      const u=bdyC((q.t-.3)/(CHK.slam-.3)),e=u*u*u;if(u>0)for(const x of[-1,1]){const X=f.x+x*(f.r*1.03+(1-e)*(x<0?f.x:W-f.x));for(let i=3;i>=0;i--){ctx.globalAlpha=i?.3-.07*i:1;chkPiece('rook',X+x*i*26*u,f.y,2.5-1.1*e,x>0)}}ctx.globalAlpha=1}
+    if(k.tf)for(let i=0;i<2;i++){const p=chkQueen(f,i);glow(p.x,p.y,34*K,'#ffd84a',.55);chkPiece('queen',p.x,p.y,1.08*K,i)}
+    // the refresh meter: one pawn at a time, with a pip for everyone still waiting
+    if(k.dq.length&&!(q&&q.wake)){const w=58,x=bxClamp(f.x,w/2+14)-w/2,y=f.y+f.r+32<W?f.y+f.r+22:f.y-f.r-60;ctx.fillStyle='#14131a';ctx.fillRect(x-3,y-3,w+6,12);ctx.fillStyle='#55525f';ctx.fillRect(x,y,w,6);ctx.fillStyle='#ffffff';ctx.fillRect(x,y,w*bdyC(k.rf/CHK.pwT),6);for(let i=0;i<k.dq.length;i++)chkPiece('pawn',x+6+i*15,y+17,.28,k.dq[i]%2)}}}
+const BXK={eclipse:[eclTick,eclBack,eclFace],koi:[koiTick,koiBack,koiFace],kraken:[qnTick,qnBack,qnFace],grandmaster:[gwTick,gwAura,gwFace],onearmy:[vetTick,vetBack,vetFace],maffia:[gldTick,gldBack,gldFace],chessking:[chkTick,chkBack,chkFace]};
+function bxTick(s,h){for(const f of s.F)if(BXK[f.d.id]&&!f.dead&&f.hp>0)BXK[f.d.id][0](s,f,h);eclFx(s,h);koiFx(s,h);qnFx(s,h);gwFx(s,h);vetFx(s,h);gldFx(s,h);chkFx(s,h)}
 
 /* ---------- Boss Balls: death animations ---------- */
 // Draw only: a dying boss leaves the fight at once and its death plays from s.BDY under the fighters. The fight never waits for it, except the last knockout:
 // then loop() holds the K.O. show until it is over (bdyHold). T: length. ev: [time, what happens once]. draw: one frame at time t
 const bdyC=u=>u<0?0:u>1?1:u,bdyE=u=>1-Math.pow(1-bdyC(u),3),bdyN=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
-const BDYB={archdemon:f=>dmnBack(f),eclipse:f=>eclBack(f),koi:f=>koiBack(f),kraken:f=>qnBack(f),grandmaster:f=>gwAura(f),onearmy:f=>vetBack(f),maffia:f=>gldBack(f)};
+const BDYB={archdemon:f=>dmnBack(f),eclipse:f=>eclBack(f),koi:f=>koiBack(f),kraken:f=>qnBack(f),grandmaster:f=>gwAura(f),onearmy:f=>vetBack(f),maffia:f=>gldBack(f),chessking:f=>chkBack(f)};
 // leftovers of a boss fight: with the clock stopped they would hang in the air for the whole death
-const BDYL=['KSW','KWV','APL','AFL','DFB','DFL','DSL','ecS','ecM','ecZ','ecT','ecF','ecB','koC','koF','koL','koP','qnR','qnS','qnL','qnI','gwF','gwP','gwG','gwB','gwS','vetU','vetC','vetX','vetB','vetR','vetN','vetP','vetM','gldB','gldT','gldL','gldZ','gldI','gldS','gldC'];
+const BDYL=['KSW','KWV','APL','AFL','DFB','DFL','DSL','ecS','ecM','ecZ','ecT','ecF','ecB','koC','koF','koL','koP','qnR','qnS','qnL','qnI','gwF','gwP','gwG','gwB','gwS','vetU','vetC','vetX','vetB','vetR','vetN','vetP','vetM','gldB','gldT','gldL','gldZ','gldI','gldS','gldC','chkP','chkR','chkN'];
 function bdyAdd(s,f){
   if(!BDY[f.d.id]||f.bdCopy||f.pgPrint||f.gwC)return false;
   const g=Object.assign(Object.create(Object.getPrototypeOf(f)),f,{bdG:1,dead:false,gone:0,gwH:0,fl:0,stn:0,frz:0,bld:0,slw:0,grb:null,ph2:0,x:bxClamp(f.x,f.r),y:bxClamp(f.y,f.r)});
@@ -7545,7 +7673,17 @@ maffia:{T:3.7,ev:[...[.05,.6,1.15].map(t=>[t,(d,s)=>{sfx('heavy',.8);sfx('tresum
       // Gilded Time waves him off and fades upwards
       if(b<1.3)gldStand(d.x,d.y-r*.6-b*70,z*1.2,d.g.bx&&d.g.bx.tf,s.t,.9*(1-bdyC(b/1.3)),null,1);
       for(let i=0;i<22;i++){const a=-1.57+(bdyN(i)-.5)*4.4,q=b*(240+220*bdyN(i+9)),w=.5*Math.sin(b*5+i),x=d.x+Math.cos(a+w*.3)*q,y=d.y+Math.sin(a+w*.3)*q-b*b*60;ctx.globalAlpha=bdyC(b/.15)*bdyC((3.6-t)/.4);gldBird(x,y,a+w*.5,.75+.5*bdyN(i+4),b+i,i%3>0)}ctx.globalAlpha=1;
-      const g=t-2.35;if(g>0){const u=bdyC(g/.6),bn=g>.6?Math.abs(Math.sin((g-.6)*15.7))*14*Math.max(0,1-(g-.6)/.4):0;ctx.globalAlpha=bdyC(g/.15)*bdyC((3.7-t)/.15);const y=d.y+r*.4-(1-u*u)*240-bn;glow(d.x,y,62,'#5aa0ff',.7);ctx.save();ctx.translate(d.x,y);ctx.rotate((1-u)*7);gldLady(0,0,2.3*z);ctx.restore()}}}}
+      const g=t-2.35;if(g>0){const u=bdyC(g/.6),bn=g>.6?Math.abs(Math.sin((g-.6)*15.7))*14*Math.max(0,1-(g-.6)/.4):0;ctx.globalAlpha=bdyC(g/.15)*bdyC((3.7-t)/.15);const y=d.y+r*.4-(1-u*u)*240-bn;glow(d.x,y,62,'#5aa0ff',.7);ctx.save();ctx.translate(d.x,y);ctx.rotate((1-u)*7);gldLady(0,0,2.3*z);ctx.restore()}}}},
+// checkmate: the board lights up under him, he breaks into black and white marble shards, and the piece that is left wobbles and falls over
+chessking:{T:3.7,ev:[...[.15,.55,.95].map(t=>[t,(d,s)=>{sfx('clank',.9);bdyBig(s,d,3);bdyPop(s,d.x,d.y,10,240,['#ffffff','#1d1c26','#a9a59b'])}]),[1.4,(d,s)=>{sfx('slam');sfx('boom');bdyBig(s,d,6);bdyPop(s,d.x,d.y,40,500,['#ffffff','#1d1c26','#ffd84a'])}],[2.95,(d,s)=>{sfx('heavy');bdyBig(s,d,4)}],[3.15,()=>sfx('ting',.5)]],
+  draw(d,t,r,s){const b=t-1.4,z=r/54,c=r*.9,al=bdyC(t/.3)*bdyC((3.7-t)/.3);
+    for(let j=-3;j<4;j++)for(let i=-3;i<4;i++){const m=Math.max(Math.abs(i),Math.abs(j)),v=bdyC(t*3-m*.45);if(!v)continue;ctx.globalAlpha=al*v*(.75-.16*m);ctx.fillStyle=!i&&!j?'#d8263a':(i+j)&1?'#1d1c26':'#f6f3ea';ctx.fillRect(d.x+(i-v/2)*c,d.y+(j-v/2)*c,c*v,c*v)}ctx.globalAlpha=1;
+    if(b<0){bdyBody(d,Math.sin(t*46)*3*t,0,1,1,.06*Math.sin(t*17)*t);bdyCrack(d.x,d.y,r*.95,bdyC(t/1.3),'#ffd84a')}
+    else{bdyFlash(d,b/.35,'#ffffff');bdyRing(d.x,d.y,r+400*bdyE(b/.8),14*(1-bdyC(b/.8)),'#ffffff',1-bdyC(b/.8));
+      for(let i=0;i<34;i++){const a=bdyN(i)*6.283,q=bdyE(b/1.5)*(90+230*bdyN(i+9)),w=r*(.16+.14*bdyN(i+4));ctx.save();ctx.globalAlpha=bdyC((1.6-b)/.6);ctx.translate(d.x+Math.cos(a)*q,d.y+Math.sin(a)*q+b*b*70);ctx.rotate(a+b*(4+5*bdyN(i+2)));ctx.fillStyle=i%2?'#1d1c26':'#f6f3ea';ctx.strokeStyle=i%2?'#f6f3ea':'#14131a';ctx.lineWidth=2;ctx.beginPath();for(let j=0,m=3+i%3;j<m;j++){const o=j/m*6.283+bdyN(i*7+j)*.8,l=w*(.8+.9*bdyN(i*5+j+3));ctx.lineTo(Math.cos(o)*l,Math.sin(o)*l)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+      // the last piece: it turns around the edge of its foot
+      const g=b-.75,f=g>0?bdyC(g/.8):0,an=g>0?1.5*f*f*f:.16*Math.sin(b*15)*bdyC(1-b/.8),Z=2*z;ctx.save();ctx.globalAlpha=al;ctx.translate(d.x+15*Z,d.y+20*Z);ctx.rotate(an+(f>=1?-.07*Math.abs(Math.sin((g-.8)*14))*bdyC(1-(g-.8)/.4):0));chkPiece('king',-15*Z,-20*Z,Z,0);ctx.restore();
+      if(f>=1){const u=bdyC((g-.8)/.15);ctx.save();ctx.globalAlpha=al*u;ctx.translate(Math.max(160,Math.min(W-160,d.x)),d.y>180?d.y-r*1.7:d.y+r*2.1);ctx.scale(1.5-.5*u,1.5-.5*u);ctx.font='bold 46px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=9;ctx.strokeStyle='#14131a';ctx.strokeText('CHECKMATE',0,0);ctx.fillStyle='#ffffff';ctx.fillText('CHECKMATE',0,0);ctx.restore()}}}}
 };
 const bdyAmmo=(d,i)=>[d.x+Math.cos(i*2.4)*d.r*(.7+.35*(i%3)),d.y+Math.sin(i*2.4)*d.r*(.7+.35*(i%3))];
 // where the koi comes down: toward the middle, never too close to an edge
@@ -7556,7 +7694,7 @@ const BSR={odds:1/3,p0:12,hp:160,dmg:1.5}; // tuned so he is a little harder tha
 function bsRoll(w){const Q=AD.run;if(w%5!==4||!Q||(w===4&&AD.nem))return false;if(Q.bR!==w){Q.bR=w;Q.bK=Math.random()<BSR.odds;Q.bI=BOSS[Math.random()*BOSS.length|0].id}return Q.bK}
 // no perks: whatever points a normal boss gained since match 5 go half into HP (+10 each) and half into damage (+10% each)
 // which boss it is (bI) is kept with the roll; runs saved before the second boss came have none and meet the King. BSA: Adventure numbers and line per boss
-const BSA={swordking:{hp:BSR.hp,dmg:BSR.dmg,say:'Kneel, or be made to kneel.'},archangel:{hp:135,dmg:1.4,say:'Be not afraid.'},archdemon:{hp:145,dmg:1.38,say:'Abandon all hope.'},eclipse:{hp:145,dmg:1.4,say:'Look at me. It is the last thing you will see.'},koi:{hp:145,dmg:1.4,say:'I swam up the sky. You are just rain.'},kraken:{hp:150,dmg:1.4,say:'The arena was always my mouth.'},grandmaster:{hp:125,dmg:1.08,say:'I have read how this ends.'},onearmy:{hp:135,dmg:1.35,say:'You brought a weapon. I brought the whole army.'},maffia:{hp:125,dmg:1.2,say:'You will never arrive at the truth. You will only arrive at zero.'}};
+const BSA={swordking:{hp:BSR.hp,dmg:BSR.dmg,say:'Kneel, or be made to kneel.'},archangel:{hp:135,dmg:1.4,say:'Be not afraid.'},archdemon:{hp:145,dmg:1.38,say:'Abandon all hope.'},eclipse:{hp:145,dmg:1.4,say:'Look at me. It is the last thing you will see.'},koi:{hp:145,dmg:1.4,say:'I swam up the sky. You are just rain.'},kraken:{hp:150,dmg:1.4,say:'The arena was always my mouth.'},grandmaster:{hp:125,dmg:1.08,say:'I have read how this ends.'},onearmy:{hp:135,dmg:1.35,say:'You brought a weapon. I brought the whole army.'},maffia:{hp:125,dmg:1.2,say:'You will never arrive at the truth. You will only arrive at zero.'},chessking:{hp:135,dmg:1.3,say:'Every move you made so far was mine.'}};
 function bsCard(w){const d=BOSS.find(b=>AD.run&&b.id===AD.run.bI)||BOSS[0],A=BSA[d.id],ex=Math.max(0,Math.floor(.9*Math.max(adPts(),Math.round((w+1)*ADT.rate.y)))-9),m=adFresh();m.list=[];m.budget=BSR.p0+ex;m.hp=Math.round(A.hp+5*ex);m.dmg=A.dmg*(1+.05*ex);
   const c={d,tier:'r',boss:true,m,mult:3,extra:0,say:A.say};adRampC(c,w);return c}
 // art: smooth shapes only. x runs along the blade
@@ -7573,12 +7711,12 @@ function kngBlade(f,r0,e){const k=f.kng,q=k&&k.st;if(q||k&&k.rip>0)glowBar(r0+20
 function kngCrown(f){const r=f.r,dk=f.kng&&f.kng.dk,w=r*.6,y=f.y-r*.8;ctx.save();ctx.translate(f.x,y);
   kngPoly([[-w,0],[-w*1.25,-r*.55],[-w*.6,-r*.3],[-w*.35,-r*.72],[0,-r*.36],[w*.35,-r*.72],[w*.6,-r*.3],[w*1.25,-r*.55],[w,0]],dk?'#2a1620':'#ffd34d',dk?'#ff2d4a':'#7a5208',2.5);
   ctx.fillStyle=dk?'#ff2d4a':'#e0263c';ctx.beginPath();ctx.arc(0,-r*.16,r*.09,0,6.283);ctx.fill();ctx.fillStyle=dk?'#ff2d4a':'#4aa3ff';for(const x of[-.5,.5]){ctx.beginPath();ctx.arc(w*x,-r*.14,r*.06,0,6.283);ctx.fill()}ctx.restore()}
-function bossUnder(s){bdyDraw(s);dmnUnder(s);eclUnder(s);koiUnder(s);qnUnder(s);gwUnder(s);vetUnder(s);gldUnder(s);
+function bossUnder(s){bdyDraw(s);dmnUnder(s);eclUnder(s);koiUnder(s);qnUnder(s);gwUnder(s);vetUnder(s);gldUnder(s);chkUnder(s);
   for(const q of s.KSW||[]){const u=Math.min(1,q.t/SKG.rnT),R=SKG.rnR;ctx.save();ctx.translate(q.x,q.y);const al=q.hit?Math.max(0,1-(q.t-SKG.rnT)/.5):1;
     ctx.globalAlpha=(.12+.3*u)*al;ctx.fillStyle='#0a0610';ctx.beginPath();ctx.arc(0,0,R*(.35+.65*u),0,6.283);ctx.fill();
     ctx.globalAlpha=.75*al;ctx.strokeStyle=q.c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.stroke();ctx.restore()}
   for(const f of s.F)if(f.kng&&f.kng.kn>0&&!f.dead){const u=1-Math.max(0,f.kng.kn-SKG.knE)/SKG.knT;ctx.save();ctx.globalAlpha=.2+.5*u;ctx.strokeStyle=kngHue(f);ctx.lineWidth=3+4*u;ctx.beginPath();ctx.arc(f.x,f.y,f.r+90*(1-u)+14,0,6.283);ctx.stroke();ctx.restore()}}
-function bossOver(s){dmnOver(s);eclOver(s);koiOver(s);qnOver(s);gwOver(s);vetOver(s);gldOver(s);
+function bossOver(s){dmnOver(s);eclOver(s);koiOver(s);qnOver(s);gwOver(s);vetOver(s);gldOver(s);chkOver(s);
   for(const q of s.KWV||[]){const L=SKG.knL,a=Math.atan2(q.vy,q.vx);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(a);ctx.lineCap='round';
     for(const[dx,w,c,al]of[[-16,5,q.c,.35],[-7,9,q.c,.7],[0,5,'#ffffff',.95]]){ctx.globalAlpha=al;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(dx-16,-L);ctx.quadraticCurveTo(dx+16,0,dx-16,L);ctx.stroke()}ctx.restore()}
   // the falling swords: guard as wide as the hit circle, tip in its middle
@@ -9998,7 +10136,7 @@ function adNemTop(all){const i=AD.nem?all.findIndex(r=>r.id===AD.nem.id):-1;if(i
 function adNemMark(c){c.nem=1;c.say='I ended your run at match '+(AD.nem.w+1)+'.'}
 function adNemBeat(){AD.gotNem=!!AD.card.nem;if(AD.gotNem)AD.nem=null;return AD.gotNem?1:0}
 function adNemNote(B){const d=AD.nem&&R.find(r=>r.id===AD.nem.id);if(d)B.append(adEl('p','sub','💀 Nemesis: '+d.name+' waits at match 5. Beat it for an extra 💎.'))}
-function adBossTags(c,tg){if(c.d.boss)tg.append(adEl('span','tag hot','👑 Boss Ball: no perks, full kit'),adEl('span','tag hot',c.d.id==='archangel'?'💛 Heals '+fm(ARG.rg*100)+'% HP every second until its 👁️ true form below '+Math.round(ARG.tf*100)+'% HP':c.d.id==='archdemon'?'😈 Destroyed imps heal it. Wings and portals below '+Math.round(DMN.tf*100)+'% HP':c.d.id==='eclipse'?'🌑 Total Eclipse below '+Math.round(ECG.tf*100)+'% HP':c.d.id==='koi'?'🐉 Becomes a dragon below '+Math.round(KOI.tf*100)+'% HP':c.d.id==='kraken'?'🐙 The Kraken wakes below '+Math.round(QNG.tf*100)+'% HP':c.d.id==='grandmaster'?'📖 His book eats him below '+Math.round(GWZ.tf*100)+'% HP':c.d.id==='onearmy'?'🪖 Headband, gatling gun and tank below '+Math.round(VET.tf*100)+'% HP':c.d.id==='maffia'?'🏹 Stabs himself with the arrow below '+Math.round(GLD.tf*100)+'% HP, then '+Math.round(GLD.zP*100)+'% of attacks Return to Zero':'🌑 Dark form below '+Math.round(SKG.dk*100)+'% HP'),adEl('span','tag pay','+1 extra 💎'));if(adPh2Is(c))tg.append(adEl('span','tag hot','⚡ Phase Two: +'+Math.round((PH2.k-1)*100)+'% damage'));if(c.nem)tg.append(adEl('span','tag pay','💀 Nemesis: +1 extra 💎'))}
+function adBossTags(c,tg){if(c.d.boss)tg.append(adEl('span','tag hot','👑 Boss Ball: no perks, full kit'),adEl('span','tag hot',c.d.id==='archangel'?'💛 Heals '+fm(ARG.rg*100)+'% HP every second until its 👁️ true form below '+Math.round(ARG.tf*100)+'% HP':c.d.id==='archdemon'?'😈 Destroyed imps heal it. Wings and portals below '+Math.round(DMN.tf*100)+'% HP':c.d.id==='eclipse'?'🌑 Total Eclipse below '+Math.round(ECG.tf*100)+'% HP':c.d.id==='koi'?'🐉 Becomes a dragon below '+Math.round(KOI.tf*100)+'% HP':c.d.id==='kraken'?'🐙 The Kraken wakes below '+Math.round(QNG.tf*100)+'% HP':c.d.id==='grandmaster'?'📖 His book eats him below '+Math.round(GWZ.tf*100)+'% HP':c.d.id==='onearmy'?'🪖 Headband, gatling gun and tank below '+Math.round(VET.tf*100)+'% HP':c.d.id==='maffia'?'🏹 Stabs himself with the arrow below '+Math.round(GLD.tf*100)+'% HP, then '+Math.round(GLD.zP*100)+'% of attacks Return to Zero':c.d.id==='chessking'?'🏰 Castles below '+Math.round(CHK.tf*100)+'% HP: armor, two Queens and lunges':'🌑 Dark form below '+Math.round(SKG.dk*100)+'% HP'),adEl('span','tag pay','+1 extra 💎'));if(adPh2Is(c))tg.append(adEl('span','tag hot','⚡ Phase Two: +'+Math.round((PH2.k-1)*100)+'% damage'));if(c.nem)tg.append(adEl('span','tag pay','💀 Nemesis: +1 extra 💎'))}
 // boss screens: one line with your real numbers (null on normal matches). The mutant boss and the 2v2 boss always carry their extra perk choices in c.extra
 function adBossIntro(L){if(L[0].d.boss)return'You: '+adPts()+' perk points. A Boss Ball blocks the way. There is no other opponent this round.';const c=L[0].boss?L.find(x=>x.extra):L.find(adPh2Is);if(!c)return null;const n=adPts(),pay=c.extra+' extra perk choice'+(c.extra===1?'':'s');
   return'You: '+n+' perk point'+(n===1?'':'s')+'. '+(L[0].boss?'Pick a boss: the mutant is tougher but pays ':'Pick an opponent: green is easiest, red is a 2v2 boss fight that pays ')+pay+'.'}
