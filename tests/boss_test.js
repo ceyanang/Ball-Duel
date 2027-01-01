@@ -202,7 +202,7 @@ for(const[dx,dy,D]of[[0,0,CHK.qnD],[200,0,CHK.qnF],[-170,170,CHK.qnF],[0,-200,CH
 for(const r of R)for(const x of sbPaths(r.id))if(r.id!=='wizard'||Math.random()<.4)go([K(CK),[r,x]],1);for(const b of BOSS)go([K(CK),K(b)],1);go([rnd(),K(CK),rnd(),K(CK),rnd()],1);
 // Adventure
 {AD.ball='sword';AD.p=adFresh();AD.lv=null;AD.nem=null;let n=0,N=600;const seen=new Set;for(let i=0;i<N;i++){AD.run={};AD.wins=4;const c=adCards();if(c[0].d.boss){n++;seen.add(c[0].d.id);ok('comes alone',c.length===1&&c[0].boss);for(let j=0;j<4;j++){const c2=adCards();ok('reroll keeps him',c2.length===1&&c2[0].d===c[0].d)}}else ok('normal round stays normal',c.length===2&&!adCards()[0].d.boss)}
-  ok('every boss shows up',seen.size===BOSS.length);ok('1 in 3 '+n,n>N*.25&&n<N*.42);AD.run={};AD.wins=5;ok('only boss rounds',!adCards().some(c=>c.d.boss));
+  ok('every boss shows up',seen.size===BOSS.length);ok('2 in 3 '+n,n>N*.58&&n<N*.75);AD.run={};AD.wins=5;ok('only boss rounds',!adCards().some(c=>c.d.boss));
   AD.nem={id:'bow',w:3};let q=0;for(let i=0;i<60;i++){AD.run={};AD.wins=4;if(adCards()[0].d.boss)q=1}ok('Nemesis goes first',!q);AD.nem=null;
   AD.run={bR:4,bK:true};AD.wins=4;const c=adCards()[0],c0=c;ok('no perks',c.m.list.length===0&&c.m.budget>=12);AD.wins=14;AD.run={bR:14,bK:true};const l=adCards()[0];ok('grows with the run',l.m.hp>c.m.hp&&l.m.dmg>c.m.dmg);
   const b=adCardIn(JSON.parse(JSON.stringify(adCardOut(c))));ok('survives a reload',b.d===KG&&b.boss&&b.m.hp===c.m.hp&&b.m.dmg===c.m.dmg);

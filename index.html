@@ -7708,8 +7708,8 @@ const bdyAmmo=(d,i)=>[d.x+Math.cos(i*2.4)*d.r*(.7+.35*(i%3)),d.y+Math.sin(i*2.4)
 // where the koi comes down: toward the middle, never too close to an edge
 const bdyLeap=d=>[Math.max(170,Math.min(W-170,d.x+(d.x<W/2?1:-1)*150)),Math.max(330,Math.min(W-130,d.y+(d.y<W/2?60:-20)))];
 
-// Adventure: a boss round (match 5, 10, ...) is a Boss Ball one time in three. The roll is kept with the run, so rerolls and reloads cannot dodge it
-const BSR={odds:1/3,p0:12,hp:160,dmg:1.5}; // tuned so he is a little harder than a normal boss, which gets 1.2x damage and Phase Two on top of its perks
+// Adventure: a boss round (match 5, 10, ...) is a Boss Ball two times in three. The roll is kept with the run, so rerolls and reloads cannot dodge it
+const BSR={odds:2/3,p0:12,hp:160,dmg:1.5}; // tuned so he is a little harder than a normal boss, which gets 1.2x damage and Phase Two on top of its perks
 function bsRoll(w){const Q=AD.run;if(w%5!==4||!Q||(w===4&&AD.nem))return false;if(Q.bR!==w){Q.bR=w;Q.bK=Math.random()<BSR.odds;Q.bI=BOSS[Math.random()*BOSS.length|0].id}return Q.bK}
 // no perks: whatever points a normal boss gained since match 5 go half into HP (+10 each) and half into damage (+10% each)
 // which boss it is (bI) is kept with the roll; runs saved before the second boss came have none and meet the King. BSA: Adventure numbers and line per boss
