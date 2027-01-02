@@ -21,7 +21,7 @@ const out = vm.runInContext(`(function(C){MUTE=true;globalThis.getComputedStyle=
         const bagBefore=AD.relics.filter(x=>!x.bk).length;
         adStartRun(C.ball);
         const rp=AD.p.rp||0;
-        const first=AD.perks[0];adPick(first);AD.first=false;
+        const first=AD.perks[Math.random()*AD.perks.length|0];adPick(first);AD.first=false;
         let guard=0;
         while(guard++<400){
           const cards=adCards();let idx=cards.length===1?0:cards[0].boss?Math.random()<.5?0:1:C.pol==='y'?1:C.pol==='r'?2:C.pol==='g'?0:(AD.wins%3);

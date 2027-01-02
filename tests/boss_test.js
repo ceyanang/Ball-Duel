@@ -15,7 +15,7 @@ const run=(dr)=>{let n=0,on=0;const B=(sim.ALL||sim.F).filter(f=>f.d.boss);while
 if(${SECS}&&!${+process.env.ADV || 0}){const t0=Date.now();let w=0,n=0,tm=0;const src={};while(Date.now()-t0<${SECS}*1000){const f=n%2,b=rnd();mkS(f?[b,K(BB)]:[K(BB),b]);const t=run();n++;tm+=sim.t;if(t===f)w++;const X=sim.ALL[f].kng||sim.ALL[f].arc||sim.ALL[f].dmn||sim.ALL[f].bx,q={...X.dmg,...(X.healed?{healed:X.healed}:{})};for(const k in q)src[k]=(src[k]||0)+q[k]}
   for(const k in src)src[k]=+(src[k]/n).toFixed(1);return JSON.stringify({w,n,rate:Math.round(100*w/n)+'%',avg:+(tm/n).toFixed(1),formSeen:Math.round(100*tfN/n)+'%',formSecs:+(tfT/Math.max(1,tfN)).toFixed(1),dmgPerFight:src})}
 if(${SECS}){const t0=Date.now(),res={};while(Date.now()-t0<${SECS}*1000)for(const w of[4,9,14,19]){const id=ADROSTER[Math.random()*ADROSTER.length|0];AD.ball=id;AD.run={};AD.wins=w;AD.p=adFresh();AD.lv=null;
-    const st=adStartPerks(id,AD.p);adPick(st.find(x=>x.core)||st[0]);for(let i=0;i<w;i++){AD.card={boss:i%5===4,tier:'y',extra:0};const o=adOffer();adPick(o.sort((a,b)=>COST[b.r]-COST[a.r])[0]);if(AD.p.pend)AD.p.pend=null}
+    const st=adStartPerks(id,AD.p);adPick(st[Math.random()*st.length|0]);for(let i=0;i<w;i++){AD.card={boss:i%5===4,tier:'y',extra:0};const o=adOffer();adPick(o.sort((a,b)=>COST[b.r]-COST[a.r])[0]);if(AD.p.pend)AD.p.pend=null}
     const p=JSON.stringify(AD.p);for(const kind of ${JSON.stringify((process.env.KIND || 'king,norm').split(','))}){AD.p=JSON.parse(p);AD.run={bR:w,bK:kind==='king',bI:BB.id};AD.card=adCards()[0];sim=adSim();const t=run(),q=res[w+1+kind]=res[w+1+kind]||[0,0,0,0,0];q[0]++;if(t===0)q[1]++;q[2]+=AD.card.m.hp;q[3]+=AD.card.m.dmg;q[4]+=sim.t}}
   return JSON.stringify(res)}
 // lists

@@ -49,7 +49,7 @@ const ok = (n, c, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
     await p.uncheck('#tAuto', { force: true }).catch(() => p.evaluate(() => { $('tAuto').checked = false; $('tAuto').onchange() }));
     await p.click('#tNew'); await p.click('#tourBack');
     // adventure: win, late tap guard, loss, run it back, forfeit confirm
-    await p.evaluate(() => { AD.inv.head = 1; AD.inv.luck = 1 }); await p.click('#advBtn'); await p.evaluate(() => { AD.sel = 'sword'; adStartRun('sword') }); await p.waitForTimeout(400);
+    await p.evaluate(() => { AD.inv.head = 1 }); await p.click('#advBtn'); await p.evaluate(() => { AD.sel = 'sword'; adStartRun('sword') }); await p.waitForTimeout(400);
     const toCards = async () => { await p.waitForTimeout(400); await p.click('#advBody .menu .mbtn >> nth=0'); await p.waitForTimeout(400) };
     const fight = async win => { await p.click('#advBody .menu .mbtn >> nth=0', { position: { x: 12, y: 12 } }); await p.evaluate(win => { for (const f of sim.F) if ((f.team === 0) !== win) f.hp = -1; for (const f of sim.F) if ((f.team === 0) === win) f.hp = 900 }, win) };
     await toCards(); await fight(true); ok(N('no random button in adventure'), !(await vis('#anoth'))); await noDraw('#wgo');
@@ -64,9 +64,9 @@ const ok = (n, c, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
     ok(N('armed forfeit cleared by the win'), await txt('#back') === 'Choose reward'); await p.click('#wgo'); await p.waitForTimeout(3300);
     ok(N('label stays clean, one reward screen'), await p.evaluate(() => AD.phase === 'perk' && AD.wins === 2) && await p.evaluate(() => $('back').textContent) === 'Change fighters');
     await toCards(); await fight(false); await noDraw('#wgo'); ok(N('loss waits for a tap'), await txt('#wgo') === 'Run results' && await p.evaluate(() => FL.tm === 0), await txt('#res'));
-    await p.waitForTimeout(350); await shot('adv_loss'); await p.evaluate(() => { AD.inv.luck = 1; AD.inv.head = 1 }); await p.click('#wgo'); await p.waitForTimeout(450); await shot('adv_over');
+    await p.waitForTimeout(350); await shot('adv_loss'); await p.evaluate(() => { AD.inv.head = 1 }); await p.click('#wgo'); await p.waitForTimeout(450); await shot('adv_over');
     const rb = p.locator('#advBody .mbtn', { hasText: 'Run it back' }); ok(N('run it back lists items'), true, await rb.textContent());
-    await rb.click(); ok(N('run it back starts a run'), await p.evaluate(() => AD.phase === 'perk' && AD.first && AD.wins === 0 && AD.ball === 'sword' && AD.inv.luck === 0 && AD.perks.length === 5));
+    await rb.click(); ok(N('run it back starts a run'), await p.evaluate(() => AD.phase === 'perk' && AD.first && AD.wins === 0 && AD.ball === 'sword' && AD.inv.head === 0 && AD.perks.length === 5));
     await toCards(); await p.click('#advBody .menu .mbtn >> nth=0', { position: { x: 12, y: 12 } }); await p.waitForTimeout(150); await p.click('#back'); await p.click('#back');
     ok(N('two taps forfeit'), await p.evaluate(() => AD.phase === 'over' && !$('adv').hidden && sim === null));
     // a draw replays by itself, and leaving during the wait cancels the replay

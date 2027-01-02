@@ -18,7 +18,7 @@ const out = vm.runInContext(`(function(C){MUTE=true;globalThis.getComputedStyle=
     try{
       AD.ball=C.ball;AD.wins=0;AD.score=0;AD.p=adFresh();AD.run={};AD.phase='perk';AD.first=true;AD.rivalLast=false;AD.inv={rev:0,head:0,luck:0,charm:0};
       if(typeof relicTestSetup==='function')relicTestSetup(C.ball,C.relics);
-      const first=ADP.filter(x=>x.r==='e'&&(!x.b||adPM(x,C.ball))&&(!x.ok||x.ok(AD.p))).sort(()=>Math.random()-.5).slice(0,3);
+      const first=adStartPerks(C.ball,AD.p).sort(()=>Math.random()-.5);
       adPick(first[0]);AD.first=false;
       let guard=0;
       while(guard++<400){

@@ -8825,8 +8825,8 @@ $('advBody').addEventListener('click',e=>{if(e.isTrusted&&performance.now()<FL.g
 // run over: same ball again without the menus. Says what it will use up.
 function flRunBack(B){
   const d=ALL.find(r=>r.id===AD.ball);if(!d||!adHas(d.id))return;
-  const n=adLoadout(d.id).length,it=SHOP.filter(x=>['charm','head','luck'].includes(x.k)&&AD.inv[x.k]>0).map(x=>x.t);
-  const b=adEl('button','mbtn'+(AD.inv.rev>0&&!AD.run.revUsed?'':' main')),x=adRow(d,'🔁 Run it back as '+d.name,'Straight to your starting epic'+(n?', wearing your '+n+' equipped relic'+(n>1?'s':''):'')+'.'+(it.length?' Uses up one of each shop item you own: '+it.join(', ')+'.':''));
+  const n=adLoadout(d.id).length,it=SHOP.filter(x=>['charm','head'].includes(x.k)&&AD.inv[x.k]>0).map(x=>x.t);
+  const b=adEl('button','mbtn'+(AD.inv.rev>0&&!AD.run.revUsed?'':' main')),x=adRow(d,'🔁 Run it back as '+d.name,'Straight to picking your subpath'+(n?', wearing your '+n+' equipped relic'+(n>1?'s':''):'')+'.'+(it.length?' Uses up one of each shop item you own: '+it.join(', ')+'.':''));
   b.append(x.r);b.style.marginBottom='10px';b.onclick=()=>{AD.sel=d.id;adStartRun(d.id)};B.append(b)}
 /* ---------- adventure ---------- */
 const adFresh=()=>({wspl:0,hpk:1,exe:0,rally:0,bsk:0,cmbT:0,cmbK:0,dr:0,mv:1,regen:0,thorn:0,adr:0,hp:0,dmg:1,spd:1,size:0,grow:0,steal:0,bigS:0,crit:0,critM:2,wind:0,sdmg:0,sgrow:0,arrows:0,reload:0,defl:0,bp:0,core:null,taken:{}});
@@ -8837,7 +8837,9 @@ const AD={phase:'select',ball:null,wins:0,score:0,p:adFresh(),cards:null,perks:n
 const ADK='bd_adv_v1';
 // shop wallet: a run's score turns into coins when the run ends; coins buy perk rerolls. Admin (code 999) has unlimited coins.
 AD.coins=0;AD.rr=0;AD.err=0;AD.admin=false;AD.gain=0;AD.dia=0;AD.unl=[];AD.inv={rev:0,head:0,luck:0,charm:0};AD.run={};
-try{const o=JSON.parse(localStorage.getItem(ADK)||'{}');AD.best=o.best|0;AD.bestScore=o.bestScore|0;AD.coins=o.coins|0;AD.rr=o.rr|0;AD.err=o.err|0;AD.admin=!!o.admin;AD.dia=o.dia|0;AD.unl=Array.isArray(o.unl)?o.unl:[];if(o.inv)for(const k in AD.inv)AD.inv[k]=o.inv[k]|0}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(ADK)||'{}');AD.best=o.best|0;AD.bestScore=o.bestScore|0;AD.coins=o.coins|0;AD.rr=o.rr|0;AD.err=o.err|0;AD.admin=!!o.admin;AD.dia=o.dia|0;AD.unl=Array.isArray(o.unl)?o.unl:[];if(o.inv)for(const k in AD.inv)AD.inv[k]=o.inv[k]|0;
+  // Lucky start (5 starting epics) is gone: you pick any subpath now. Owned ones are paid back
+  AD.coins+=AD.inv.luck*70;AD.inv.luck=0}catch(e){}
 AD.nem=null;try{const q=JSON.parse(localStorage.getItem(ADK)||'{}').nem;if(q&&R.some(r=>r.id===q.id))AD.nem={id:q.id,w:Math.max(0,q.w|0)}}catch(e){}
 /* ---------- relics ---------- */
 // four slots per ball: weapon, armor, helmet, trinket. Relics do nothing visually. Picked before a run, never during it.
@@ -9161,7 +9163,6 @@ function adSave(){try{localStorage.setItem(ADK,JSON.stringify({best:AD.best,best
 const SHOP=[{n:1,c:40},{n:5,c:175},{n:12,c:380},{n:1,c:50,e:1},{n:5,c:220,e:1},
   {k:'rev',n:1,c:300,t:'Second chance',d:'When a run match is lost, revive once and keep your run going.'},
   {k:'head',n:1,c:90,t:'Head start',d:'Your next run starts with 2 random common perks.'},
-  {k:'luck',n:1,c:70,t:'Lucky start',d:'Your next run lets you pick from 5 starting epics instead of 3.'},
   {k:'charm',n:1,c:120,t:'Fortune charm',d:'Your next run earns 50% more score (and coins).'},
   {k:'dia',n:1,c:600,t:'Diamond exchange',d:'Trade coins for 1 diamond.'}];
 const adCoins=()=>AD.admin?'∞':String(AD.coins);
@@ -10657,7 +10658,7 @@ function sbSim(){
   adTickOn(s);return s}
 function adLose(){AD.phase='over';AD.left=0;adRunClear();if(AD.wins>AD.best)AD.best=AD.wins;if(AD.score>AD.bestScore)AD.bestScore=AD.score;AD.gain=AD.score;AD.coins+=AD.score;adRelicWear();adNemSet();adSave()}
 function adReroll(){if(((AD.run&&AD.run.frr)|0)>0)AD.run.frr--;else{if(AD.rr<=0)return;AD.rr--;adSave()}
-  AD.perks=AD.first?adStartPerks(AD.ball,AD.p):adOffer();renderAdv()}
+  AD.perks=adOffer();renderAdv()}
 function adShop(B){
   {const tb=adEl('button','btn','← Back');tb.style.marginBottom='8px';tb.onclick=()=>{AD.phase=AD.from||'select';AD.from=null;renderAdv()};B.append(tb)}
   B.append(adEl('p','sub','Coins come from your score: when a run ends, its score is added to your coins. Spend them on perk rerolls and opponent rerolls, which carry over between runs.'));
@@ -10727,14 +10728,23 @@ function adRunResume(o){AD.ball=o.ball;AD.sel=o.ball;AD.wins=o.wins|0;AD.score=o
   else if(o.phase==='cards'){AD.phase='cards';AD.cards=adCards()}
   else{AD.phase='perk';AD.card=o.card&&ADODDS[o.card.boss?'boss':o.card.tier]?o.card:{boss:false,tier:'y',extra:0};AD.perks=AD.first?adStartPerks(o.ball,AD.p):adOffer()}
   renderAdv()}
-// every run starts with a free pick of one of three epics (it still counts toward your perk points)
-// starting epics: 3 (5 with Lucky start), and at least 2 of them are always build-defining epics for your ball
-function adStartPerks(id,p){const n=AD.run&&AD.run.luck?5:3,e=ADP.filter(x=>x.r==='e'&&(!x.b||adPM(x,id))&&(!x.ok||x.ok(p))).sort(()=>Math.random()-.5),cs=e.filter(x=>x.core).slice(0,2),rest=e.filter(x=>!cs.includes(x)).slice(0,n-cs.length);return cs.concat(rest).sort(()=>Math.random()-.5)}
+// every run starts by choosing one of your ball's subpaths (it still counts toward your perk points). All of them are on offer; Akuma and World Warrior
+// are earned during a run (ok is false). A Wizard picks his first spell here and learns the second one from rewards
+const adStartPerks=(id,p)=>ADP.filter(x=>x.b===id&&x.r==='e'&&(x.core||id==='wizard')&&(!x.ok||x.ok(p)));
+// chips like in Subpath Battle: tap one to read it, then start. AD.sub stays lit for the next run
+function adSubPick(B){
+  const d=ALL.find(r=>r.id===AD.ball),wz=d.id==='wizard',cur=AD.perks.includes(AD.sub)?AD.sub:AD.perks[0];
+  B.append(adEl('p','sub',wz?'Choose your first spell. You can learn a second one during the run.':'Choose your subpath. It shapes your whole run.'));
+  const bar=adEl('div','advbar'),w=adEl('div','sbp');
+  for(const x of AD.perks){const c=adEl('button','chip'+(x===cur?' on':''),x.n);c.setAttribute('aria-pressed',x===cur);c.onclick=()=>{AD.sub=x;renderAdv()};w.append(c)}
+  bar.append(w,adRow(d,cur.n,adPt(cur,AD.p)).r);
+  const g=adEl('div','menu'),b=adEl('button','mbtn main');b.append(adEl('b','','Start with '+cur.n));
+  b.onclick=()=>{adPick(cur);AD.first=false;AD.run.last=0;AD.phase='cards';AD.cards=adCards();adRunSave();renderAdv()};g.append(b);B.append(bar,g)}
 function adStartRun(id){AD.rivalLast=false;AD.ball=id;AD.wins=0;AD.score=0;AD.p=adFresh();AD.phase='perk';AD.first=true;AD.run={};
   if(AD.inv.charm>0){AD.inv.charm--;AD.run.charm=1}
   if(AD.inv.head>0){AD.inv.head--;AD.run.head=1;const c=ADP.filter(x=>x.r==='c'&&(!x.b||adPM(x,id))&&!(x.nb&&!ALL.find(r=>r.id===id).spin)&&(!x.ok||x.ok(AD.p))).sort(()=>Math.random()-.5);for(const x of c.slice(0,2))adPick(x)}
   adRelicStart(id);
-  let n=3;if(AD.inv.luck>0){AD.inv.luck--;AD.run.luck=1;n=5}adSave();
+  adSave();
   AD.perks=adStartPerks(id,AD.p);adRunSave();renderAdv()}
 function adEl(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function adRow(d,title,sub,size){const r=adEl('div','adrow');if(d)r.append(icon(d,size||46));const t=adEl('div');t.append(adEl('b','',title));if(sub)t.append(adEl('span','',sub));r.append(t);return{r,t}}
@@ -10819,8 +10829,8 @@ function renderAdv(){
     const eb=adEl('button','btn','🔄 Reroll opponents ('+AD.err+' left)');eb.style.marginTop='12px';eb.disabled=AD.err<=0||!!AD.cards[0].d.boss;eb.onclick=adEReroll;B.append(eb);
     return}
   if(ph==='perk'){
-    B.append(adBar());
-    B.append(adEl('p','sub',AD.first?'Pick a starting epic to shape your run.':'Victory! Choose one reward.'));adDropBanner(B);
+    B.append(adBar());if(AD.first){adSubPick(B);return}
+    B.append(adEl('p','sub','Victory! Choose one reward.'));adDropBanner(B);
     const g=adEl('div','menu');
     for(const o of AD.perks){const Rr=RAR[o.r],b=adEl('button','mbtn'),bx=o.base,have=bx?AD.p.taken[bx.id]||0:0;
       const eff=bx?adEff(bx,o.emp,AD.p):0,cap=bx&&eff<o.emp;
@@ -10829,7 +10839,7 @@ function renderAdv(){
       const tg=adEl('div'),lv=adEl('span','tag',Rr.n+' · '+COST[o.r]+' pt'+(COST[o.r]>1?'s':'')+(o.core?' · build-defining':''));lv.style.borderColor=Rr.c;lv.style.color=Rr.c;tg.append(lv);{const ci=adCapInfo(o,AD.p);if(ci&&ci.cap>1)tg.append(adEl('span','tag',ci.have?'Owned '+ci.have+' of '+ci.cap:'Max '+ci.cap))}if(AD.p.proto&&!o.mys&&!bx&&o.id!=='proto'&&o.id!=='knight'&&!o.duo){const sp=x.t.querySelector('span');if(sp&&adBoost(sp))tg.append(adEl('span','tag hero','★ Protagonist +'+Math.round((EPX.pr-1)*100)+'%'))}x.t.append(tg);b.append(x.r);
       if(o.duo)tg.append(adEl('span','tag duo','DUO'));
       if(bx&&!eff)b.disabled=true;
-      b.onclick=()=>{adPick(o);AD.first=false;AD.run.last=0;AD.phase='cards';AD.cards=adCards();adRunSave();renderAdv()};g.append(b)}
+      b.onclick=()=>{adPick(o);AD.run.last=0;AD.phase='cards';AD.cards=adCards();adRunSave();renderAdv()};g.append(b)}
     B.append(g);
     const rb=adEl('button','btn','🎲 Reroll ('+(AD.rr+((AD.run&&AD.run.frr)|0))+' left)');rb.style.marginTop='12px';rb.disabled=AD.rr+((AD.run&&AD.run.frr)|0)<=0;rb.onclick=adReroll;B.append(rb);
     if(AD.rr+((AD.run&&AD.run.frr)|0)<=0)B.append(adEl('p','sub','Buy rerolls in the shop with coins from your runs.'));
