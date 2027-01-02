@@ -1,6 +1,6 @@
 # Delinquent rework: Judge, Niche Abilities, Jailbird
 
-Status: waiting for the owner's approval. "My call" marks anything the owner did not decide.
+Status: approved by the owner on 2027-01-02, with one change: Jailbird is the strong one of the pair and Delinquent the weaker one. "My call" marks anything the owner did not decide.
 
 ## Why
 Star Finger plays like a random laser and Ora Rush is only a second stand. The owner likes Star Player (goes off often) and Judge (rushes outside stopped time). Every subclass needs its own visible move that happens often and outside stopped time.
@@ -38,7 +38,7 @@ Measured before any change (Adventure epic only / with two of its rares / Subpat
 - She does not move in stopped time.
 - If either falls, the other rages until the end of the fight: much faster and much stronger. My call: both can rage only once, and the fight is lost only when both are down, like the Street Fighter and Road Rager partners.
 - Perk power: Delinquent gets 80% of every number a perk gives, she gets 100%. My call: on/off perks work fully for both, and Delinquent-only perks that mean nothing to her are skipped.
-- My call: her base health and damage are small, so that two bodies are not worth double. Her perks are full strength, her starting numbers are what gets tuned.
+- She carries the pair (owner): more health and much more damage than him. In this subclass his own starting health and damage are cut, so that two bodies are not worth double. His numbers are tuned down first, hers last.
 - My call: opponents never roll this epic in Adventure (as with the Paladin's Crown). In Subpath Battle both sides can have it.
 - Looks: Delinquent in his older part 6 colours; she has two-tone hair buns and a teal outfit; Rock Clear is pale blue with sunglasses, visibly made of string.
 - Perks (my call on the list):
