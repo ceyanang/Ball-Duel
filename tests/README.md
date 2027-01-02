@@ -41,6 +41,7 @@ BALL=wizard RUNS=40 node tests/sword_test.js adv msl+arm
 | `axe_shield_six_test.js` | Axe, Shield and Six Paths Adventure paths (all 12), Jester morphing into them, and stacked and team fights with `draw()`. `PART=axe`, `shield` or `sixpaths` runs the stacked fights of one ball only. Expect `failures 0`. |
 | `ninja_test.js` | Shinobi and Kunoichi Adventure paths (toad, fox mode, clone bombs, big clone; teleport, wires, tornadoes, kunai ring), Jester morphing into them, and stacked and team fights with `draw()`. Expect `failures 0`. |
 | `dejavu_test.js` | Deja Vu: echoes, parries and paradoxes, the three Adventure epics, Jester, prints and brawls with `draw()`. Expect `failures 0`. |
+| `delinquent_test.js` | Delinquent Adventure paths (Judge beatdown, heavy breath and finger swipe, Jailbird with her ropes, rage and perk shares), time stops in the middle of a move, old saves, Jester, and stacked fights with `draw()`. Expect `failures 0`. |
 | `berserker_test.js` | Berserker Adventure builds, Jester and photo prints dropping his state, stacked fights and brawls with `draw()`. Expect `failures 0`. |
 | `tint.js` | Lag guard: golden Jester forms and photo prints recolor through `tint()`, never a live `ctx.filter`. Expect `tint ok` (Playwright). |
 | `picker.js` | Lag guard: tapping a ball card does not redraw every other card, and no card loses its picture. Expect `picker ok` (Playwright). |
@@ -82,5 +83,5 @@ If `ALL` is not defined in `page.evaluate`, the game script threw while loading 
   ```js
   const once=(a,b)=>{const n=s.split(a).length-1;if(n!==1)throw new Error('match '+n+' for: '+a.slice(0,80));s=s.replace(a,()=>b)};
   ```
-- `blue_count.js` currently flags a few epics with only 1 supporting rare (Warlock Fiend, Archfey and Old One, Delinquent Star Player, Photographer Autofocus, Street Fighter Temptation). The Temptation case is likely intended; the others were added after the rule was written, so check whether they need a second rare.
+- `blue_count.js` currently flags a few epics with only 1 supporting rare (Warlock Fiend, Archfey and Old One, Photographer Autofocus, Street Fighter Temptation). The Temptation case is likely intended; the others were added after the rule was written, so check whether they need a second rare.
 - `swarm_test.js`: subclass swarm checks (Sword, Bow, Scallywag, Unarmed, Hammer, Sniper, Spear, Boomerang, Dagger and later batches), expect "failures 0". `PART=<ball>` limits the stacked fights.

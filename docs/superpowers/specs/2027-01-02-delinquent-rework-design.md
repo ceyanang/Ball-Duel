@@ -14,7 +14,7 @@ Measured before any change (Adventure epic only / with two of its rares / Subpat
 - Smooth vector drawing only, no pixel art. Lines and time stops must work on both sides.
 
 ## 1. My Stand Will Be The Judge (`dljg`): the beatdown
-- Every 4 normal punches Star Platinum flies at the enemy and throws a storm of fists while pushing them across the arena into the wall, ending in one giant punch. This replaces the free bouncing release.
+- Every 3 normal punches (4 was too rare in tests) Star Platinum flies at the enemy and throws a storm of fists while pushing them across the arena into the wall, ending in one giant punch. This replaces the free bouncing release.
 - In stopped time he stays on the enemy and keeps punching instead of bouncing. My call: his speed steps raise the punch rate, and banked blows are capped by tuning.
 - My call: bosses and heavy balls are pushed less; a beatdown ends early if either side falls; a time stop that starts during one carries it over.
 - Look: black outfit with dark red maroon. The judge wig goes, the plain cap stays.
