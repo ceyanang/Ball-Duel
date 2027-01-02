@@ -23,7 +23,7 @@ Delinquent is in the Adventure roster, shop (12 coins), picker, enemy pool, Jest
 Knuckle Up (fists +12%), Stand Speed (start 2 steps faster, `P.tsh`), Longer Stop (+0.3 s), Quick Draw (8% sooner), Barrage Fury (all stand blows +15%, `dlTd`). Style perks: Tight Knots, Hard Time, Long Rope, Rock Clear Rush, String Trap, Cuffed, Unravel, Family Ties, Mobius (Next Generation); Quick Verdict, Lingering Verdict, Gavel (Judge); Heavy Finger, Deep Breath, Double Poke (Niche Abilities); Cool Down (Star Player, heal 4% max HP per stop end). Stack limits come from `ok` and show as cap tags automatically.
 
 ## Sim results (yellow card, 8 points, noisy +-7%)
-After the rework (January 2027, `sword_test.js adv`, several seeds): Judge ~76, Niche Abilities ~73, Next Generation ~76, Star Player ~76. With two of their own rares: Judge 70-79, Niche Abilities 63-79, Next Generation 64-79. Each rare raises the enemy budget, so a rare that only adds 5% damage loses fights. Subpath Battle: Next Generation ~62, the others 52-58.
+After the rework (January 2027, `sword_test.js adv`, several seeds): Judge ~76, Niche Abilities ~73, Next Generation ~77, Star Player ~76. With two of their own rares: Judge 70-79, Niche Abilities 63-79, Next Generation 58-79 (Mobius + Family Ties is the weak pair). Each rare raises the enemy budget, so a rare that only adds 5% damage loses fights. Subpath Battle: Next Generation ~59, the others 52-58.
 
 ## Test notes
 Crash test: `/tmp/allperk.js` copy with the four epics and ball delinquent (n 16, no errors). compat2 clean. foes.js clean. Screenshots checked for the beam, the Judge fist and the white coat.

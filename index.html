@@ -1442,6 +1442,12 @@ function scytheHit(a,b){
 // Weaken gauge over the victim's head: purple bar = how strong the weaken is (full at the cap), thin strip below = time left
 function wkBar(f,t){const w=56,x0=f.x-w/2,y0=f.y-f.r-(f.bus?28:16),tl=Math.max(0,Math.min(1,f.wkT/(f.wkTm||1)));ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x0-2,y0-2,w+4,9);ctx.fillStyle='#b9a7ff';ctx.fillRect(x0,y0,w*tl,5)}
 function wkFx(f){const t=(sim&&sim.t)||0;ctx.save();ctx.globalAlpha=.5+.25*Math.sin(t*9);ctx.strokeStyle='#9b7bff';ctx.lineWidth=3;ctx.setLineDash([7,6]);ctx.lineDashOffset=-t*45;ctx.beginPath();ctx.arc(f.x,f.y,f.r+7,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;wkBar(f,t);ctx.restore()}
+// Outnumbered: more targets means more hits, so a side that faces more living fighters than it has grows slower per hit.
+// 1 against 2 keeps 67% of its growth, 1 against 3 keeps 50%. Only the lasting growth is skipped (GRK): resets, counters and effects of a hit still happen
+const GRK=['dmg','dmgMax','len','r','sk','volley','bn','rad','kb','force','tsh','wlh','bdN','lr','spdMax','dg','kdmg','skn','bd','lh','sh','sw','bb','bsm','cn','spin','maceR','bskN','refl'];
+function grK(a){const f=a.o||a;if(f.team===undefined)return 1;const c={};for(const q of sim.F)if(!q.dead&&q.hp>0)c[q.team]=(c[q.team]||0)+1;const n=c[f.team]||1;let m=0;for(const t in c)if(+t!==f.team)m=Math.max(m,c[t]);return m>n?2/(1+m/n):1}
+function grOn(a){const k=grK(a);if(k>=1)return true;a.grC=(a.grC===undefined?.5:a.grC)+k;if(a.grC>=1-1e-9){a.grC-=1;return true}return false}
+function grSkip(a){const o=GRK.map(k=>a[k]),h=a.hcd;a.d.up(a);GRK.forEach((k,i)=>{if(k==='dmg'&&a.d.cmb)return;if(o[i]===undefined?a[k]>0&&k!=='dmg':a[k]>o[i])a[k]=o[i]});if(a.hcd<h)a.hcd=h}
 function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)return;if(a.jzHx&&!a.wlBlastNow&&!b.dead)jzHexed(a,b);if(a.wlHx&&!a.wlBlastNow&&!b.dead)b.wlHexU=sim.t+WLP.ht;
   // Adventure: a stunned or frozen fighter cannot land attacks
   if((a.stn>0||a.frz>0)&&!(sim.fly&&sim.fly.o===a)&&!(sim.ts>0||sim.tso===a&&sim.tsq))return;
@@ -1480,7 +1486,7 @@ function hit(a,b,sd,nu,mu,fx,big){if(b.pgInv>sim.t)return;if(a.wlFearU>sim.t)ret
   if(a.d.id==='unarmed'||a.lzSh&&!a.lzBm||a.sxGa)punch();else if(a.d.id==='hammer'||a.d.id==='sniper'&&!a.snAr)sfx('heavy');else if(a.d.sam||a.sxSu)sfx('slash');else if(a.d.fpu||a.d.fpl)sfx('saber');else if(a.d.id==='sword'&&AB_SW)swordHit();else sfx('hit',a.d.bd1?.35:1);
   if(a.thor&&a.thP>0)boltStrike(b.x,b.y);
   if(!nu&&a.d.wk&&!b.dead)scytheHit(a,b);
-  if(!nu&&!arAbs){if(!(a.thP>.5))a.d.up(a);if(a.jt)jesterHit(a);if(a.dlJg&&!a.dead)dlJudge(a);if(a.dlHs&&a.tsc>0&&!(sim.ts>0))a.tsc-=a.dlHs}
+  if(!nu&&!arAbs){const g1=grOn(a);if(!(a.thP>.5)){if(g1)a.d.up(a);else grSkip(a)}if(a.jt&&(g1||!(a.jT>0)||a.wtj)){const j0=a.jn;jesterHit(a);if(!g1)a.jn=j0}if(a.dlJg&&!a.dead)dlJudge(a);if(a.dlHs&&a.tsc>0&&!(sim.ts>0))a.tsc-=a.dlHs}
   if(!nu&&a.d.fpl)dsLand(a,b);
   if(!nu&&a.rp&&a.lgs>0)rpLand(a,b);
   if(!nu&&a.kz)kzLand(a,b);
@@ -4681,7 +4687,7 @@ function twSign(r0,e){const R=29,x=e-R*.92,O=k=>{const L=[];for(let i=0;i<8;i++)
 // hp, dm, r: her health, damage and size. sb: damage of both in Subpath Battle, where nobody else has perks. oh, od: what is left of Delinquent's health and damage next to her. pk: share of every perk number he keeps
 // c: wait between rope attacks. sw* Swing (speed, kick, throw), sn* Snare (rope flight, yank speed, punches, damage of each), zp* Zip (speed, punch). Rope damage counts her damage ceiling
 // rs, rd: speed and damage of rage. tr* String Trap (wait, lifetime, damage, trip). mb* Mobius (wait, smallest hit). uh: health after Unravel. rr: damage of each Rock Clear Rush punch
-const JBP={hp:95,dm:.95,sb:.8,r:.88,oh:.6,od:.55,pk:.8,c:3,swV:980,swK:1.5,swT:700,snF:.16,snV:760,snN:4,snK:.45,zpV:1050,zpK:1.3,rs:1.35,rd:1.6,trC:9,trT:4,trK:.5,trS:.2,mbC:4,mbM:2,uh:.25,rrN:5,rrK:.35};
+const JBP={hp:95,dm:.77,sb:.8,r:.88,oh:.6,od:.55,pk:.8,c:3,swV:980,swK:1.5,swT:700,snF:.16,snV:760,snN:4,snK:.45,zpV:1050,zpK:1.3,rs:1.35,rd:1.6,trC:9,trT:4,trK:.5,trS:.2,mbC:4,mbM:2,uh:.25,rrN:5,rrK:.35};
 const JBD={...ALL.find(r=>r.id==='unarmed'),name:'Jailbird Delinquent',col:'#2b93b8'};
 // the older Delinquent only gets part of every number a perk gives. On/off perks and counts stay whole
 function dlWash(g){if(!g.dlor)return g;const o=adFresh(),w={...g},K=JBP.pk;for(const k in g){if(typeof g[k]!=='number')continue;
@@ -10448,7 +10454,7 @@ function adSumo(f,s,h){
   // once ready, it waits (up to 1.5s) for the spinning hand to swing toward the enemy, then lunges along the hand
   let df=e?Math.atan2(e.y-f.y,e.x-f.x)-f.ang:0;df=Math.atan2(Math.sin(df),Math.cos(df));
   if(f.sumT<=0&&!busy&&e&&!e.dead&&(Math.abs(df)<.5||f.sumT<-1.5)){f.sumT=SUMI*(f.sumI||1);f.sumD=SUMD;f.sa0=f.ang;f.sumH=0;sfx('swing');s.T.push({x:f.x,y:f.y-f.r-18,v:'HARITE!',l:.7,c:'#ff8a3d'})}}
-function adStat(f){const L=[];
+function adStat(f){const L=[];if(!f.dead&&grK(f)<1)L.push('Outnumbered: grows '+Math.round(grK(f)*100)+'% as fast');
   if(f.wzS){const cd=v=>v===undefined||v<=0?'ready':v.toFixed(1)+'s';
     if(f.msl)L.push('Magic Missile: '+cd(f.mmT));if(f.fbl)L.push('Fireball: '+cd(f.fbT));if(f.tpt)L.push('Teleport: '+cd(f.tpT));
     if(f.arm)L.push('Mage Armor: '+(f.maB>0?Math.ceil(f.maB)+'/'+f.maM+' absorb':'down, back in '+Math.max(0,8*(f.arQ||1)-(f.maT||0)).toFixed(1)+'s'))}

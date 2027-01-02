@@ -31,6 +31,10 @@ for(const who of[0,2]){const F=duel(['dlor']),m=F[2-who];const u=m.udm,v=m.mvk||
 {const[a,b,j]=duel(['dlor','jbun']);j.hp=0;step(H);ok(!j.dead&&j.hp>0&&j.jbUu,'unravel');j.jinv=0;j.hp=0;until(()=>0,10);ok(j.dead,'only once')}
 {const[a,b,j]=duel(['dlor','jbmb']);a.hp=a.max=j.hp=j.max=100;hit(b,j,1,1,1,10);ok(near(j.hp,95),'mobius '+j.hp);hit(b,j,1,1,1,10);ok(near(j.hp,85),'mobius waits '+j.hp);hit(b,a,1,1,1,10);ok(near(a.hp,95),'mobius covers him too '+a.hp)}
 {const[a,b,j]=duel(['dlor','jbtr']);j.jbWt=0;step(H);ok(j.jbW,'trap');const q=j.jbW,h0=b.hp;until(()=>{j.jbT=9;put(b,(q.a.x+q.b.x)/2,(q.a.y+q.b.y)/2);put(a,40,40);put(j,560,40);a.cd=j.cd=b.cd=9;return b.hp<h0},90);ok(b.hp<h0&&b.stn>0,'trap trips')}
+// ---- outnumbered: whoever faces more fighters grows slower, and only the growth is skipped ----
+{const[a,b,j]=duel(['dlor']);ok(near(grK(b),2/3)&&grK(a)===1&&grK(j)===1,'1 against 2 is 67%');const d0=b.dmg;for(let i=0;i<30;i++){a.hp=a.max;j.hp=j.max;hit(b,a,1,0,1,.1)}ok(near(b.dmg-d0,20),'20 of 30 hits grow '+(b.dmg-d0));j.hp=0;until(()=>j.dead,10);ok(grK(b)===1,'full growth once it is 1 against 1')}
+{const[a,b]=duel(['dljg']);const d0=b.dmg;for(let i=0;i<10;i++){a.hp=a.max;hit(b,a,1,0,1,.1)}ok(near(b.dmg-d0,10),'a duel grows as always')}
+{const[a,b]=duel(['dlor'],'unarmed');b.dmgMax=5;b.grC=0;b.dmg=4;b.rt=1;hit(b,a,1,0,1,.1);ok(b.dmg===1&&b.rt===0&&b.dmgMax===5,'a skipped hit still resets the ramp '+b.dmg+' '+b.dmgMax)}
 ok(P('dlor').po===1,'opponents never roll Jailbird');{for(let i=0;i<2000;i++)if(adOppPerks(24,true,null,'delinquent').list.some(x=>x.id==='dlor'||/^jb/.test(x.id))){bad.push('opponent rolled Jailbird');break}}
 // a run saved before the rework still loads: old perk counts are harmless
 {AD.ball='delinquent';AD.p=adFresh();Object.assign(AD.p,{dlor:1,dlOx:2,dlOh:3,core:'dlor',taken:{dlor:1,dlox:2,dloh:3}});AD.card=adCards()[0];sim=adSim();for(let i=0;i<600&&!sim.over;i++){step(H);if(i%30===0)draw()}ok(sim.ALL.some(f=>f.jb),'old save gets Jailbird')}
